@@ -75,8 +75,7 @@
 	class="max-w-lg"
 	aria-labelledby="export-vault-title"
 	aria-busy={exporting}
-	bind:card
-	onBackdropClick={close}>
+	bind:card>
 	<div class="dialog-heading">
 		<div>
 			<h2 id="export-vault-title">

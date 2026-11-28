@@ -483,6 +483,7 @@
 					data-account-menu
 					type="button"
 					aria-label="More actions"
+					aria-haspopup="menu"
 					aria-expanded={workspace.accountContextMenu?.accountId ===
 						selectedAccount.id && !workspace.accountContextMenu.anchor}
 					data-tooltip="More actions"

@@ -355,12 +355,12 @@
 						if (!bookmarksMode && store.query.trim()) void store.search()
 						else searchInput?.focus()
 					}}>
-					<div class="search-field">
+					<div class="search-field" data-search-field>
 						<Icon
 							svg={magnifyingGlassIcon}
 							size={16}
 							aria-hidden="true" /><input
-							type="text"
+							type="search"
 							placeholder={bookmarksMode
 								? "Search bookmarks"
 								: "Search Roblox"}
@@ -392,24 +392,22 @@
 							>{/if}
 					</div>
 					{#if !bookmarksMode}
-						<div class="tag-filter-host">
-							<button
-								class="tag-filter-trigger"
-								type="submit"
-								aria-label="Search Roblox"
-								aria-busy={store.searching}
-								data-tooltip="Search Roblox"
-								data-tooltip-side="bottom-end">
-								{#if store.searching && !store.results.length}<Icon
-										svg={circleNotchIcon}
-										class="spinner"
-										size={16}
-										aria-hidden="true" />{:else}<Icon
-										svg={arrowRightIcon}
-										size={16}
-										aria-hidden="true" />{/if}
-							</button>
-						</div>
+						<button
+							class="button-icon size-8 shrink-0"
+							type="submit"
+							aria-label="Search Roblox"
+							aria-busy={store.searching}
+							data-tooltip="Search Roblox"
+							data-tooltip-side="bottom-end">
+							{#if store.searching && !store.results.length}<Icon
+									svg={circleNotchIcon}
+									class="spinner"
+									size={16}
+									aria-hidden="true" />{:else}<Icon
+									svg={arrowRightIcon}
+									size={16}
+									aria-hidden="true" />{/if}
+						</button>
 					{/if}
 				</form>
 				<div class="segmented" role="group" aria-label="Show games">

@@ -66,6 +66,7 @@
 			<button
 				class="button"
 				type="button"
+				aria-haspopup="menu"
 				aria-expanded={workspace.accountContextMenu !== null}
 				onclick={(event) =>
 					workspace.openAccountContextMenu(
@@ -107,6 +108,7 @@
 					bind:this={trigger}
 					class="button-primary"
 					type="button"
+					aria-haspopup="menu"
 					aria-expanded={menuOpen}
 					disabled={store.busy}
 					onclick={() => workspace.toggleAccountMenu("empty-add-account")}>

@@ -160,7 +160,7 @@
 		{/if}
 
 		<div class="@container flex min-w-0 flex-1 flex-col gap-2">
-			<div class="search-field flex-none">
+			<div class="search-field flex-none" data-search-field>
 				<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" />
 				<input
 					bind:this={filterInput}

@@ -7,7 +7,12 @@
 	import MenuItem from "../shared/MenuItem.svelte"
 	import { onDestroy, tick } from "svelte"
 	import type { AccountStore } from "../accounts/account-store.svelte"
-	import { menuIn, menuOut, placeMenuAtPoint } from "../shared/transitions"
+	import {
+		menuIn,
+		menuOut,
+		placeMenuAtPoint,
+		registerMenuTrigger,
+	} from "../shared/transitions"
 	import type { WorkspaceState } from "./workspace-state.svelte"
 
 	let {
@@ -53,6 +58,7 @@
 		const place = (next: { x: number; y: number }) => {
 			placeMenuAtPoint(node, next)
 		}
+		registerMenuTrigger(node, trigger ?? null)
 		place(position)
 		return { update: place }
 	}

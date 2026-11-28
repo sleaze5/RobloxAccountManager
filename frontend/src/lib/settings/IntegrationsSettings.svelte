@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
-	import arrowsClockwiseIcon from "@phosphor-icons/core/regular/arrows-clockwise.svg?raw"
 	import Icon from "../shared/Icon.svelte"
+	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import ConnectionHosts from "./ConnectionHosts.svelte"
 	import SectionLink from "./SectionLink.svelte"
 	import { untrack } from "svelte"
@@ -111,14 +111,7 @@
 								store.busyRoValraRegion ||
 								store.busyRoValra}
 							onclick={() => void store.loadServerRegions(true)}>
-							<Icon
-								svg={arrowsClockwiseIcon}
-								data-turn
-								class={store.loadingServerRegions
-									? "spinner"
-									: undefined}
-								size={16}
-								aria-hidden="true" />
+							<RefreshIcon isRefreshing={store.loadingServerRegions} />
 							Refresh regions
 						</button>
 					</div>

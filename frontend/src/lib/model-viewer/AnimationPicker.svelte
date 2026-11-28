@@ -261,7 +261,7 @@ a press outside the panel and its trigger closes it. -->
 		out:menuOut>
 		<h2 id={headingId} class="sr-only">Select an animation</h2>
 		<div class="p-2 pb-1">
-			<div class="search-field">
+			<div class="search-field" data-search-field>
 				<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" />
 				<input
 					bind:this={searchInput}

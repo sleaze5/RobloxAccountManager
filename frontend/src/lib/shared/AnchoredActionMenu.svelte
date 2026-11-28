@@ -42,6 +42,7 @@
 		menuIn,
 		menuOut,
 		placeMenuAtAnchor,
+		registerMenuTrigger,
 	} from "./transitions"
 	import MenuItem from "./MenuItem.svelte"
 	import MenuSection from "./MenuSection.svelte"
@@ -77,6 +78,7 @@
 	function positionMenu(node: HTMLElement, trigger: HTMLElement) {
 		const place = (current: HTMLElement) => {
 			restoreFocus = false
+			registerMenuTrigger(node, current)
 			placeMenuAtAnchor(node, current)
 			;(enabledItems(node)[0] ?? node).focus({ preventScroll: true })
 		}
@@ -112,6 +114,8 @@
 			restoreFocus = true
 			onClose()
 		} else if (event.key === "Tab") {
+			// The key moves on from the trigger, as if the menu were not there.
+			anchor.focus({ preventScroll: true })
 			onClose()
 		} else {
 			focusMenuItemForKey(event, enabledItems(menu))

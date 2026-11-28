@@ -1,4 +1,6 @@
 <script lang="ts">
+	import arrowRightIcon from "@phosphor-icons/core/regular/arrow-right.svg?raw"
+	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import diamondIcon from "@phosphor-icons/core/regular/diamond.svg?raw"
 	import eyeIcon from "@phosphor-icons/core/regular/eye.svg?raw"
 	import funnelIcon from "@phosphor-icons/core/regular/funnel.svg?raw"
@@ -180,15 +182,16 @@
 			{#snippet tools()}
 				<form
 					novalidate
+					class="flex items-center gap-1"
 					role="search"
 					onsubmit={(event) => {
 						event.preventDefault()
 						store.submitKeyword()
 					}}>
-					<div class="search-field">
+					<div class="search-field" data-search-field>
 						<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" />
 						<input
-							type="text"
+							type="search"
 							placeholder="Search Marketplace"
 							aria-label="Search Marketplace items by name or keyword"
 							maxlength={100}
@@ -206,6 +209,22 @@
 							</button>
 						{/if}
 					</div>
+					<button
+						class="button-icon size-8 shrink-0"
+						type="submit"
+						aria-label="Search Marketplace"
+						aria-busy={store.loading}
+						data-tooltip="Search Marketplace"
+						data-tooltip-side="bottom-end">
+						{#if store.loading}<Icon
+								svg={circleNotchIcon}
+								class="spinner"
+								size={16}
+								aria-hidden="true" />{:else}<Icon
+								svg={arrowRightIcon}
+								size={16}
+								aria-hidden="true" />{/if}
+					</button>
 				</form>
 			{/snippet}
 			<nav
@@ -304,6 +323,20 @@
 							></span>
 					{/if}
 				</button>
+				{#if isFiltersPanelOpen}
+					<CatalogFiltersPanel
+						anchor={filtersButton}
+						{search}
+						onApply={(change) => {
+							isFiltersPanelOpen = false
+							filtersButton?.focus()
+							store.applySearch(change)
+						}}
+						onClose={() => {
+							isFiltersPanelOpen = false
+							filtersButton?.focus()
+						}} />
+				{/if}
 				{#if activeFilterCount > 0}
 					<ul
 						class="flex min-w-0 flex-1 items-center gap-1 overflow-hidden"
@@ -412,18 +445,3 @@
 		</div>
 	</footer>
 </main>
-
-{#if isFiltersPanelOpen}
-	<CatalogFiltersPanel
-		anchor={filtersButton}
-		{search}
-		onApply={(change) => {
-			isFiltersPanelOpen = false
-			filtersButton?.focus()
-			store.applySearch(change)
-		}}
-		onClose={() => {
-			isFiltersPanelOpen = false
-			filtersButton?.focus()
-		}} />
-{/if}

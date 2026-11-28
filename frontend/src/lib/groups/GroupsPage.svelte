@@ -322,12 +322,12 @@
 						event.preventDefault()
 						if (isSearchMode) submitSearch()
 					}}>
-					<div class="search-field">
+					<div class="search-field" data-search-field>
 						<Icon
 							svg={magnifyingGlassIcon}
 							size={16}
 							aria-hidden="true" /><input
-							type="text"
+							type="search"
 							placeholder={isSearchMode
 								? "Search Roblox groups"
 								: "Filter my groups"}
@@ -354,7 +354,7 @@
 					</div>
 					{#if isSearchMode}
 						<button
-							class="button-icon shrink-0"
+							class="button-icon size-8 shrink-0"
 							type="submit"
 							aria-label="Search Roblox groups"
 							aria-busy={store.isSearching}

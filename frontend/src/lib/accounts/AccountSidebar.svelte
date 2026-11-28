@@ -93,6 +93,7 @@
 				data-open={workspace.activeAccountMenu === "add-account" || undefined}
 				type="button"
 				aria-label="Add account"
+				aria-haspopup="menu"
 				aria-expanded={workspace.activeAccountMenu === "add-account"}
 				data-tooltip="Add account"
 				data-tooltip-side="bottom-end"
@@ -133,13 +134,13 @@
 	{/snippet}
 	{#snippet tools()}
 		<div class="flex items-center gap-1">
-			<div class="search-field">
+			<div class="search-field" data-search-field>
 				<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" />
 				<input
 					value={store.query}
 					oninput={(event) =>
 						store.setQuery((event.currentTarget as HTMLInputElement).value)}
-					type="text"
+					type="search"
 					placeholder="Search accounts"
 					aria-label="Search accounts"
 					data-account-search
@@ -159,10 +160,9 @@
 			<div class="relative shrink-0" data-account-menu>
 				<button
 					class={[
-						"relative flex size-8 items-center justify-center rounded-md border bg-transparent text-2xs transition-colors duration-100 hover:border-line-focus hover:bg-hover hover:text-accent-strong data-open:border-line-focus data-open:bg-hover data-open:text-accent-strong",
-						store.selectedTagIds.length > 0
-							? "border-line-strong text-accent-strong"
-							: "border-line text-fg-muted",
+						"relative button-icon size-8 text-2xs",
+						store.selectedTagIds.length > 0 &&
+							"border-line-strong text-accent-strong",
 					]}
 					data-open={workspace.activeAccountMenu === "tag-filter" ||
 						undefined}

@@ -265,8 +265,7 @@
 	class="max-w-lg"
 	aria-labelledby="import-vault-title"
 	aria-busy={busy}
-	bind:card
-	onBackdropClick={close}>
+	bind:card>
 	<div class="dialog-heading">
 		<div>
 			<h2 id="import-vault-title">

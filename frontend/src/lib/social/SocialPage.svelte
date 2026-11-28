@@ -498,12 +498,12 @@
 						event.preventDefault()
 						search()
 					}}>
-					<div class="search-field">
+					<div class="search-field" data-search-field>
 						<Icon
 							svg={magnifyingGlassIcon}
 							size={16}
 							aria-hidden="true" /><input
-							type="text"
+							type="search"
 							placeholder={players
 								? "Search users or id:123"
 								: `Filter ${current.noun}`}

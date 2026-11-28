@@ -96,9 +96,7 @@
 			{/each}
 		</div>
 	</div>
-	<div
-		class="search-field h-7 w-56 flex-none"
-		data-closes-on-escape={query ? "" : undefined}>
+	<div class="search-field h-7 w-56 flex-none" data-search-field>
 		<Icon svg={magnifyingGlassIcon} size={14} aria-hidden="true" />
 		<input
 			bind:this={searchInput}
@@ -108,13 +106,7 @@
 			autocomplete="off"
 			spellcheck="false"
 			disabled={!universeDeveloperProducts.developerProducts}
-			bind:value={query}
-			onkeydown={(event) => {
-				if (event.key === "Escape" && query) {
-					event.preventDefault()
-					query = ""
-				}
-			}} />
+			bind:value={query} />
 		{#if query}
 			<button
 				type="button"

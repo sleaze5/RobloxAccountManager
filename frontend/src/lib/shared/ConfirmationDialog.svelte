@@ -63,8 +63,7 @@
 	class={[children || account ? "max-w-md" : "max-w-sm", "text-left"]}
 	role="alertdialog"
 	aria-labelledby={`${dialogId}-title`}
-	aria-describedby={`${dialogId}-description`}
-	onBackdropClick={cancel}>
+	aria-describedby={`${dialogId}-description`}>
 	<div class="dialog-heading mb-2">
 		<div class="min-w-0">
 			<h2 id={`${dialogId}-title`} class="wrap-anywhere">{title}</h2>

@@ -65,8 +65,7 @@
 
 <Dialog
 	class="max-w-sm"
-	aria-labelledby={`${elementIdPrefix}-avatar-outfit-name-title`}
-	onBackdropClick={close}>
+	aria-labelledby={`${elementIdPrefix}-avatar-outfit-name-title`}>
 	<form
 		novalidate
 		onsubmit={(event) => {

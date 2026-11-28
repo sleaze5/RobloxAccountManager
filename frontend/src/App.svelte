@@ -25,6 +25,7 @@
 	import StartupDialogs from "./lib/layout/StartupDialogs.svelte"
 	import { unsavedChangesGuard } from "./lib/layout/unsaved-changes-guard"
 	import {
+		clearSearchOnEscape,
 		isTextField,
 		pageHistoryStepOfKey,
 		pageHistoryStepOfMouseButton,
@@ -226,6 +227,9 @@
 		}
 		if (restrictSelectAllToFocusedText(event)) return
 		if (event.key === "Escape") closeOnEscape(event)
+		else if (event.key === "Tab" && workspace.hasOpenAccountMenu) {
+			workspace.closeAccountMenus()
+		}
 	}
 
 	function handleWindowMouseUp(event: MouseEvent): void {
@@ -258,8 +262,10 @@
 </svelte:head>
 
 <svelte:window
-	onclick={(event) => workspace.handleWindowClick(event)}
+	onclick={(event) => workspace.handleWindowClickOrScroll(event)}
+	onscrollcapture={(event) => workspace.handleWindowClickOrScroll(event)}
 	oncontextmenu={(event) => event.preventDefault()}
+	onkeydowncapture={clearSearchOnEscape}
 	onkeydown={handleWindowKeydown}
 	onmouseup={handleWindowMouseUp} />
 

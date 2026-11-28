@@ -22,6 +22,25 @@ export function restrictSelectAllToFocusedText(event: KeyboardEvent): boolean {
 	return true
 }
 
+// clearSearchOnEscape empties a search field that has text on Escape, as its
+// clear button does. In an empty field, Escape passes on to the dialog, menu,
+// or page that handles it.
+export function clearSearchOnEscape(event: KeyboardEvent): void {
+	const field = event.target
+	if (
+		event.key !== "Escape" ||
+		!(field instanceof HTMLInputElement) ||
+		field.value === "" ||
+		!field.closest("[data-search-field]")
+	) {
+		return
+	}
+	event.preventDefault()
+	event.stopPropagation()
+	field.value = ""
+	field.dispatchEvent(new Event("input", { bubbles: true }))
+}
+
 // pageHistoryStepOfKey returns -1 for Alt+Left and 1 for Alt+Right, which go
 // back and forward through what the page showed, and 0 for any other key.
 export function pageHistoryStepOfKey(event: KeyboardEvent): -1 | 0 | 1 {

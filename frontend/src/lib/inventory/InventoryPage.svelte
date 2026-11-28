@@ -247,7 +247,7 @@
 					{/if}
 				</h2>
 				<div class="ml-auto w-48 shrink-0">
-					<div class="search-field">
+					<div class="search-field" data-search-field>
 						<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" />
 						<input
 							bind:this={filterInput}

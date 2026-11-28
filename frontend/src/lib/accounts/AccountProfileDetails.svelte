@@ -476,7 +476,6 @@
 				<dt>
 					<Icon
 						svg={arrowsClockwiseIcon}
-						data-turn
 						size={16}
 						aria-hidden="true" />Cookie renewed
 				</dt>

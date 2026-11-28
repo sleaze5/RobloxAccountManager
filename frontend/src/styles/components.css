@@ -356,7 +356,7 @@
 }
 
 @utility sub-tab {
-	@apply flex h-6 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg aria-selected:bg-raised aria-selected:text-fg;
+	@apply flex h-6 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap text-fg-muted transition-colors duration-100 hover:text-fg aria-selected:bg-raised aria-selected:text-fg;
 }
 
 @utility menu {

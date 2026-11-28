@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from "svelte"
-	import arrowsClockwiseIcon from "@phosphor-icons/core/regular/arrows-clockwise.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import fileMagnifyingGlassIcon from "@phosphor-icons/core/regular/file-magnifying-glass.svg?raw"
 	import fileTextIcon from "@phosphor-icons/core/regular/file-text.svg?raw"
@@ -84,12 +83,12 @@
 			{/snippet}
 			{#snippet tools()}
 				<div class="flex items-center gap-1">
-					<div class="search-field">
+					<div class="search-field" data-search-field>
 						<Icon
 							svg={magnifyingGlassIcon}
 							size={16}
 							aria-hidden="true" /><input
-							type="text"
+							type="search"
 							placeholder="Search logs or IDs"
 							aria-label="Search logs, user IDs, place IDs, or server IDs"
 							bind:this={searchInput}
@@ -204,12 +203,9 @@
 						<button
 							class="button"
 							type="button"
+							aria-busy={store.refreshing}
 							onclick={() => void store.refreshAll()}
-							><Icon
-								svg={arrowsClockwiseIcon}
-								data-turn
-								size={16}
-								aria-hidden="true" />Refresh logs</button>
+							><RefreshIcon isRefreshing={store.refreshing} />Refresh logs</button>
 					{:else if !store.sessions.length}<Icon
 							svg={fileMagnifyingGlassIcon}
 							size={28}
@@ -219,12 +215,9 @@
 						<button
 							class="button"
 							type="button"
+							aria-busy={store.refreshing}
 							onclick={() => void store.refreshAll()}
-							><Icon
-								svg={arrowsClockwiseIcon}
-								data-turn
-								size={16}
-								aria-hidden="true" />Refresh logs</button>
+							><RefreshIcon isRefreshing={store.refreshing} />Refresh logs</button>
 					{:else if !sessions.length}<Icon
 							svg={magnifyingGlassIcon}
 							size={28}

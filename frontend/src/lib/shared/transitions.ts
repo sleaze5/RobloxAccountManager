@@ -175,6 +175,22 @@ export function liftToTopLayer(node: HTMLElement): void {
 	node.showPopover()
 }
 
+// A menu closes as soon as one of its items opens a dialog, so the dialog
+// returns the focus to the control that opened the menu instead.
+const menuTriggers = new WeakMap<Element, HTMLElement>()
+
+export function registerMenuTrigger(menu: Element, trigger: Element | null): void {
+	if (trigger instanceof HTMLElement) menuTriggers.set(menu, trigger)
+}
+
+function focusReturnTarget(focused: HTMLElement | null): HTMLElement | null {
+	let menu = focused?.closest('[role="menu"], .menu')
+	while (menu && !menuTriggers.has(menu)) {
+		menu = menu.parentElement?.closest('[role="menu"], .menu')
+	}
+	return (menu && menuTriggers.get(menu)) ?? focused
+}
+
 export function focusMenuItemForKey(event: KeyboardEvent, items: HTMLElement[]): void {
 	const current = items.indexOf(document.activeElement as HTMLElement)
 	let next: number
@@ -205,7 +221,9 @@ export function menuKeyboard(node: HTMLElement): { destroy: () => void } {
 				node.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"),
 			).filter((button) => button.checkVisibility({ visibilityProperty: true })),
 		handleKeydown = (event: KeyboardEvent) => {
-			if (event.key === "Escape") {
+			// Tab also returns the focus, so that the key moves on from the
+			// trigger while the host closes the menu.
+			if (event.key === "Escape" || event.key === "Tab") {
 				if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
 					previousFocus.focus({ preventScroll: true })
 				}
@@ -213,6 +231,7 @@ export function menuKeyboard(node: HTMLElement): { destroy: () => void } {
 			}
 			focusMenuItemForKey(event, items())
 		}
+	registerMenuTrigger(node, previousFocus)
 	// A menu whose items are all disabled while it loads takes focus itself, so
 	// the keyboard still reaches it.
 	const initialFocus = items()[0] ?? node
@@ -368,10 +387,11 @@ function tokenNumber(node: Element, token: string, fallback: number): number {
 }
 
 export function modalFocus(node: HTMLElement): { destroy: () => void } {
-	const previous =
+	const previous = focusReturnTarget(
 			document.activeElement instanceof HTMLElement
 				? document.activeElement
 				: null,
+		),
 		focusableSelector =
 			'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])',
 		fieldSelector =
