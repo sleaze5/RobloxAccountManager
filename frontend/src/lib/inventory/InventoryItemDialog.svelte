@@ -186,7 +186,6 @@
 		},
 		metaClass =
 			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted",
-		sectionHeadingClass = "text-xs font-semibold text-fg-muted",
 		name = $derived(item.name || "Unnamed item"),
 		subtypeLabel = $derived(inventoryTypeLabel(item.typeName)),
 		// The category names the kind of item and the type narrows it, as in
@@ -1226,7 +1225,7 @@
 							aria-labelledby={`${elementIdPrefix}-inventory-item-description`}>
 							<h3
 								id={`${elementIdPrefix}-inventory-item-description`}
-								class={sectionHeadingClass}>
+								class="section-heading">
 								Description
 							</h3>
 							<p
@@ -1242,7 +1241,7 @@
 							aria-labelledby={`${elementIdPrefix}-inventory-item-market`}>
 							<h3
 								id={`${elementIdPrefix}-inventory-item-market`}
-								class={sectionHeadingClass}>
+								class="section-heading">
 								Market
 							</h3>
 							<dl class="facts">
@@ -1297,7 +1296,7 @@
 						aria-labelledby={`${elementIdPrefix}-inventory-item-details`}>
 						<h3
 							id={`${elementIdPrefix}-inventory-item-details`}
-							class={sectionHeadingClass}>
+							class="section-heading">
 							Details
 						</h3>
 						<dl class="facts">
@@ -1364,7 +1363,7 @@
 					aria-labelledby={`${elementIdPrefix}-inventory-item-related`}>
 					<h3
 						id={`${elementIdPrefix}-inventory-item-related`}
-						class={["flex items-center gap-2", sectionHeadingClass]}>
+						class="flex items-center gap-2 section-heading">
 						{isBundle ? "Includes" : "Dependencies"}
 						{#if relatedItems?.length}
 							<span class="font-mono text-2xs font-normal text-fg-faint"

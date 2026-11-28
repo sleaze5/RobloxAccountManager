@@ -313,7 +313,7 @@
 				</div>
 			{/if}
 			<div class="flex flex-col gap-1.5">
-				<h3 class="text-xs font-semibold text-fg-muted">Activity</h3>
+				<h3 class="section-heading">Activity</h3>
 				<div
 					bind:this={activityLog}
 					class="max-h-40 overflow-y-auto rounded-md border border-line bg-fill px-3 py-2 font-mono text-2xs leading-5 select-text"

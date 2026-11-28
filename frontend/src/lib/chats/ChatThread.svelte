@@ -454,7 +454,7 @@
 			aria-labelledby="chat-members-title">
 			<div
 				class="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-line-subtle px-3">
-				<h3 id="chat-members-title" class="text-xs font-semibold text-fg-muted">
+				<h3 id="chat-members-title" class="section-heading">
 					Members
 					<span class="font-mono font-normal text-fg-faint"
 						>{participants.length}/{chat.groupMemberLimit}</span>

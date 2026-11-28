@@ -331,9 +331,7 @@
 			{@const headingId = `avatar-adjust-${assetId}-${kind}`}
 			<section class="flex min-w-0 flex-col gap-1" aria-labelledby={headingId}>
 				<div class="flex min-h-6 items-center gap-2">
-					<h4
-						id={headingId}
-						class="flex-1 text-xs font-semibold text-fg-muted">
+					<h4 id={headingId} class="flex-1 section-heading">
 						{label}
 						<span class="font-normal text-fg-faint">{unitLabel}</span>
 					</h4>

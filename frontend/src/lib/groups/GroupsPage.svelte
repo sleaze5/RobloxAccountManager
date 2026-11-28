@@ -291,7 +291,7 @@
 			{#snippet title()}Groups
 				{#if !isSearchMode && store.myGroups}<span
 						class="font-mono text-2xs font-normal text-fg-faint"
-						>({myGroups.length})</span
+						>{myGroups.length}</span
 					>{/if}{/snippet}
 			{#snippet actions()}
 				<SelectionModeButton

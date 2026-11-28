@@ -25,9 +25,7 @@
 
 {#if relations.length > 0}
 	<section class="@container flex flex-col gap-2" aria-labelledby={headingId}>
-		<h3
-			id={headingId}
-			class="flex items-center gap-2 text-xs font-semibold text-fg-muted">
+		<h3 id={headingId} class="flex items-center gap-2 section-heading">
 			Saved accounts
 			<span class="font-mono text-2xs font-normal text-fg-faint"
 				>{relations.length}</span>

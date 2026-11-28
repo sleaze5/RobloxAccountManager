@@ -326,9 +326,7 @@
 				<section
 					class="flex flex-col gap-2"
 					aria-labelledby="social-about-heading">
-					<h3
-						id="social-about-heading"
-						class="text-xs font-semibold text-fg-muted">
+					<h3 id="social-about-heading" class="section-heading">
 						Description
 					</h3>
 					{#if profile.description}
@@ -362,7 +360,7 @@
 				</section>
 			{:else if sections?.isSectionPending(SocialProfileSection.SocialSectionAbout)}
 				<section class="flex flex-col gap-2" aria-busy="true">
-					<h3 class="text-xs font-semibold text-fg-muted">Description</h3>
+					<h3 class="section-heading">Description</h3>
 					<p class="text-block" data-variant="prose">
 						<Skeleton className="w-72" label="Loading description…" />
 					</p>
@@ -373,11 +371,7 @@
 				<section
 					class="flex flex-col gap-2"
 					aria-labelledby="social-details-heading">
-					<h3
-						id="social-details-heading"
-						class="text-xs font-semibold text-fg-muted">
-						Details
-					</h3>
+					<h3 id="social-details-heading" class="section-heading">Details</h3>
 					<dl class="facts">
 						{#if profile?.createdAtMs}
 							<div>
@@ -616,11 +610,7 @@
 			<section
 				class="flex min-w-0 flex-col gap-2"
 				aria-labelledby="social-request-heading">
-				<h3
-					id="social-request-heading"
-					class="text-xs font-semibold text-fg-muted">
-					Request
-				</h3>
+				<h3 id="social-request-heading" class="section-heading">Request</h3>
 				<dl class="facts">
 					{#if request?.sentAtMs}
 						<div>

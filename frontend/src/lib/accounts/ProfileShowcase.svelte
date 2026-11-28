@@ -159,15 +159,13 @@
 		<TileCarousel id={`${headingID}-${id}`} label={title}>
 			{#snippet heading()}
 				{title}<span class="font-mono text-2xs font-normal text-fg-faint"
-					>({count})</span>
+					>{count}</span>
 			{/snippet}
 			{@render tiles()}
 		</TileCarousel>
 	{:else if count !== 0}
 		<section class="flex flex-col gap-2" aria-labelledby={`${headingID}-${id}`}>
-			<h3
-				id={`${headingID}-${id}`}
-				class="flex h-6 items-center text-xs font-semibold text-fg-muted">
+			<h3 id={`${headingID}-${id}`} class="flex h-6 items-center section-heading">
 				{title}
 			</h3>
 			{#if showcase?.failedParts.includes(id)}
@@ -259,9 +257,9 @@
 				{#snippet heading()}
 					Marketplace creations<span
 						class="font-mono text-2xs font-normal text-fg-faint"
-						>({creations.length}{showcase?.hasMoreCreations
+						>{creations.length}{showcase?.hasMoreCreations
 							? "+"
-							: ""})</span>
+							: ""}</span>
 				{/snippet}
 				{#snippet actions()}
 					<button

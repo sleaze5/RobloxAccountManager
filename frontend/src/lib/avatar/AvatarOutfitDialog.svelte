@@ -49,8 +49,7 @@
 		}),
 		exactNumbers = new Intl.NumberFormat("en-US"),
 		metaClass =
-			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted",
-		sectionHeadingClass = "text-xs font-semibold text-fg-muted"
+			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted"
 
 	let view = $state<ImageView>("2D"),
 		playback = $state<AnimationPlayback>()
@@ -225,7 +224,7 @@
 				aria-labelledby={`${elementIdPrefix}-avatar-outfit-body`}>
 				<h3
 					id={`${elementIdPrefix}-avatar-outfit-body`}
-					class={sectionHeadingClass}>
+					class="section-heading">
 					Body
 				</h3>
 				<div class="flex flex-wrap items-start gap-6 @max-md:flex-col">

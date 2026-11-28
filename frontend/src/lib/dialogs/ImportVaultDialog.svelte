@@ -371,8 +371,7 @@
 							onToggleAll={toggleAllAccounts} />
 					{/if}
 					<fieldset class="mt-3 flex flex-col gap-1.5">
-						<legend class="mb-1 text-xs font-semibold text-fg-muted"
-							>Games</legend>
+						<legend class="mb-1 section-heading">Games</legend>
 						<label class="check-option">
 							<span class="checkbox">
 								<input
@@ -406,8 +405,7 @@
 						</label>
 					</fieldset>
 					<fieldset class="mt-3 flex flex-col gap-1.5">
-						<legend class="mb-1 text-xs font-semibold text-fg-muted"
-							>Settings</legend>
+						<legend class="mb-1 section-heading">Settings</legend>
 						<p class="text-2xs text-fg-muted">
 							Selected settings replace your current ones.
 						</p>

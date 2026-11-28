@@ -383,7 +383,6 @@
 		node.focus()
 		node.select()
 	}
-	const sectionHeadingClass = "text-xs font-semibold text-fg-muted"
 
 	notifyErrors("Game details not loaded", () => store.detailsError)
 </script>
@@ -649,7 +648,7 @@
 						<section
 							class="flex flex-col gap-2"
 							aria-labelledby="game-description">
-							<h3 id="game-description" class={sectionHeadingClass}>
+							<h3 id="game-description" class="section-heading">
 								Description
 							</h3>
 							<p
@@ -677,7 +676,7 @@
 						</section>
 					{:else if isWaitingForGame}
 						<section class="flex flex-col gap-2" aria-busy="true">
-							<h3 class={sectionHeadingClass}>Description</h3>
+							<h3 class="section-heading">Description</h3>
 							<p class="text-block" data-variant="prose">
 								<Skeleton
 									className="w-72"
@@ -689,9 +688,7 @@
 					<section
 						class="flex flex-col gap-2"
 						aria-labelledby="game-information">
-						<h3 id="game-information" class={sectionHeadingClass}>
-							Details
-						</h3>
+						<h3 id="game-information" class="section-heading">Details</h3>
 						<dl class="facts">
 							{#if !rootPlace}
 								{#each universeDetails as fact (fact.label)}{@render row(
@@ -759,7 +756,7 @@
 					<section
 						class="flex min-w-0 flex-col gap-2"
 						aria-labelledby="game-features">
-						<h3 id="game-features" class={sectionHeadingClass}>
+						<h3 id="game-features" class="section-heading">
 							Access and features
 						</h3>
 						<dl class="facts">

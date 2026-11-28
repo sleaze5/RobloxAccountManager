@@ -44,8 +44,7 @@
 
 	const games = getGamesStore(),
 		notifications = getNotificationCenter(),
-		numbers = new Intl.NumberFormat(),
-		sectionHeadingClass = "text-xs font-semibold text-fg-muted"
+		numbers = new Intl.NumberFormat()
 
 	let game = $state.raw<Game | null>(null),
 		loadError = $state(""),
@@ -233,7 +232,7 @@
 	{:else if game}
 		{#if game.description}
 			<section class="flex flex-col gap-3" aria-label="Description">
-				<h3 class={sectionHeadingClass}>Description</h3>
+				<h3 class="section-heading">Description</h3>
 				<p
 					class="max-h-40 overflow-y-auto text-block select-text"
 					data-variant="prose">
@@ -242,7 +241,7 @@
 			</section>
 		{/if}
 		<section class="flex flex-col gap-3" aria-label="Details">
-			<h3 class={sectionHeadingClass}>Details</h3>
+			<h3 class="section-heading">Details</h3>
 			<dl class="facts">
 				{#if !rootPlace && genre}
 					<div>

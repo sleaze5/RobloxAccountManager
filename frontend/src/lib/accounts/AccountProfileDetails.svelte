@@ -181,9 +181,7 @@
 <section
 	class="flex flex-col gap-2 @4xl:col-span-2"
 	aria-labelledby="profile-account-heading">
-	<h3 id="profile-account-heading" class="text-xs font-semibold text-fg-muted">
-		Account
-	</h3>
+	<h3 id="profile-account-heading" class="section-heading">Account</h3>
 	<dl class="facts">
 		{#if account.createdAtMs}
 			<div>
@@ -423,9 +421,7 @@
 <section
 	class="flex flex-col gap-2 @4xl:col-start-3 @4xl:row-span-2 @4xl:row-start-1"
 	aria-labelledby="profile-vault-heading">
-	<h3 id="profile-vault-heading" class="text-xs font-semibold text-fg-muted">
-		Vault
-	</h3>
+	<h3 id="profile-vault-heading" class="section-heading">Vault</h3>
 	<dl class="facts">
 		<div data-tone={session.tone}>
 			<dt>

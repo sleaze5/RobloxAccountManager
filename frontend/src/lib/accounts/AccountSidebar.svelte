@@ -84,7 +84,7 @@
 	{#snippet title()}Accounts
 		{#if store.vault.unlocked}<span
 				class="font-mono text-2xs font-normal text-fg-faint"
-				>({store.accountTotal})</span
+				>{store.accountTotal}</span
 			>{/if}{/snippet}
 	{#snippet actions()}
 		<div class="relative" data-account-menu>

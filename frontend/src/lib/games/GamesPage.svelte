@@ -340,7 +340,7 @@
 			{#snippet title()}Games
 				{#if bookmarksMode}<span
 						class="font-mono text-2xs font-normal text-fg-faint"
-						>({store.bookmarks.length})</span
+						>{store.bookmarks.length}</span
 					>{/if}{/snippet}
 			{#snippet actions()}
 				<SelectionModeButton

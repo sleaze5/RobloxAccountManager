@@ -52,8 +52,7 @@
 
 	const id = $props.id(),
 		metaClass =
-			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted",
-		sectionHeadingClass = "text-xs font-semibold text-fg-muted"
+			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted"
 	const robloxPages = getRobloxPageOpener(),
 		notifications = getNotificationCenter()
 	let view = $state<GamePassView>("details"),
@@ -366,7 +365,7 @@
 			</div>
 
 			<section class="flex flex-col gap-3" aria-labelledby={`${id}-details`}>
-				<h3 id={`${id}-details`} class={sectionHeadingClass}>Details</h3>
+				<h3 id={`${id}-details`} class="section-heading">Details</h3>
 				<dl class="facts">
 					{@render dateFact(
 						clockCounterClockwiseIcon,
@@ -382,9 +381,7 @@
 			</section>
 
 			<section class="flex flex-col gap-3" aria-labelledby={`${id}-description`}>
-				<h3 id={`${id}-description`} class={sectionHeadingClass}>
-					Description
-				</h3>
+				<h3 id={`${id}-description`} class="section-heading">Description</h3>
 				{#if gamePass.description}
 					<p class="text-block" data-variant="prose">
 						{gamePass.description}

@@ -43,7 +43,6 @@
 	let { store }: { store: GroupsStore } = $props()
 
 	const exactNumbers = new Intl.NumberFormat("en-US"),
-		sectionHeadingClass = "text-xs font-semibold text-fg-muted",
 		metaClass =
 			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted",
 		maxShoutLength = 255,
@@ -174,7 +173,7 @@
 )}
 	{#if summaries.length > 0 || unavailable.has(source)}
 		<section class="flex flex-col gap-3" aria-label={title}>
-			<h3 class={["flex items-center gap-2", sectionHeadingClass]}>
+			<h3 class="flex items-center gap-2 section-heading">
 				{title}
 				{#if summaries.length > 0}<span
 						class="font-mono text-2xs font-normal text-fg-faint"
@@ -360,7 +359,7 @@
 		{#if details.shout || permissions.canPostShout}
 			<section class="flex flex-col gap-2" aria-labelledby="group-shout-heading">
 				<div class="flex min-h-6 items-center gap-2">
-					<h3 id="group-shout-heading" class={sectionHeadingClass}>Shout</h3>
+					<h3 id="group-shout-heading" class="section-heading">Shout</h3>
 					{#if permissions.canPostShout && !isEditingShout}
 						<button
 							class="ml-auto button-ghost-sm"
@@ -454,7 +453,7 @@
 				class="flex flex-col gap-2"
 				aria-labelledby="group-description-heading">
 				<div class="flex min-h-6 items-center gap-2">
-					<h3 id="group-description-heading" class={sectionHeadingClass}>
+					<h3 id="group-description-heading" class="section-heading">
 						Description
 					</h3>
 					{#if permissions.canConfigure && !isEditingDescription}
@@ -516,9 +515,7 @@
 		<section
 			class="flex flex-col gap-3"
 			aria-labelledby="group-information-heading">
-			<h3 id="group-information-heading" class={sectionHeadingClass}>
-				Information
-			</h3>
+			<h3 id="group-information-heading" class="section-heading">Information</h3>
 			<dl class="facts">
 				<GroupMembershipFacts
 					{membership}

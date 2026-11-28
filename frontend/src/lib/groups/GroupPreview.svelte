@@ -40,8 +40,7 @@
 	} = $props()
 
 	const metaClass =
-			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted",
-		sectionHeadingClass = "text-xs font-semibold text-fg-muted"
+		"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted"
 
 	let profile = $state.raw<GroupProfile | null>(null),
 		loadError = $state(""),
@@ -219,7 +218,7 @@
 	{:else if group}
 		{#if group.description}
 			<section class="flex flex-col gap-3" aria-label="Description">
-				<h3 class={sectionHeadingClass}>Description</h3>
+				<h3 class="section-heading">Description</h3>
 				<p
 					class="max-h-40 overflow-y-auto text-block select-text"
 					data-variant="prose">
@@ -228,7 +227,7 @@
 			</section>
 		{/if}
 		<section class="flex flex-col gap-3" aria-label="Details">
-			<h3 class={sectionHeadingClass}>Details</h3>
+			<h3 class="section-heading">Details</h3>
 			<dl class="facts">
 				{#if membership}<GroupMembershipFacts
 						{membership}

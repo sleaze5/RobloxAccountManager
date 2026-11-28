@@ -474,7 +474,7 @@
 					}} />
 				{#if store.showsTrustedFilter && store.page && !accountModerated}
 					<div
-						class="segmented animate-enter"
+						class="segmented animate-enter auto-cols-auto"
 						role="group"
 						aria-label="Show friends">
 						<button

@@ -67,7 +67,7 @@
 			bind:width={store.sidebarWidth}>
 			{#snippet title()}Logs <span
 					class="font-mono text-2xs font-normal text-fg-faint"
-					>({store.sessions.length})</span
+					>{store.sessions.length}</span
 				>{/snippet}
 			{#snippet actions()}
 				<button

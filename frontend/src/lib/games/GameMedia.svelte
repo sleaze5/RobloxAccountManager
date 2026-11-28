@@ -87,7 +87,7 @@
 	<TileCarousel id={headingId} label="Media">
 		{#snippet heading()}
 			Media<span class="font-mono text-2xs font-normal text-fg-faint"
-				>({media?.length})</span>
+				>{media?.length}</span>
 		{/snippet}
 		{#each media as entry, index (index)}
 			<li class={["shrink-0", tileWidthClass]}>
@@ -136,11 +136,7 @@
 	</TileCarousel>
 {:else if !media}
 	<section class="flex flex-col gap-2" aria-labelledby={headingId}>
-		<h3
-			id={headingId}
-			class="flex h-6 items-center text-xs font-semibold text-fg-muted">
-			Media
-		</h3>
+		<h3 id={headingId} class="flex h-6 items-center section-heading">Media</h3>
 		{#if hasFailed}
 			<p class="text-xs text-fg-muted">Unavailable</p>
 		{:else}

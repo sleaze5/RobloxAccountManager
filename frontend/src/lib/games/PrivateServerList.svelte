@@ -175,10 +175,11 @@
 				<div class="flex min-w-0 flex-1 flex-col gap-0.5">
 					<h3
 						id={`${menuID}-saved`}
-						class="text-xs font-semibold text-fg-muted">
+						class="flex items-center gap-2 section-heading">
 						Saved links
-						{#if savedShown.length}<span class="font-normal"
-								>({savedShown.length})</span
+						{#if savedShown.length}<span
+								class="font-mono text-2xs font-normal text-fg-faint"
+								>{savedShown.length}</span
 							>{/if}
 					</h3>
 					<p class="text-2xs text-fg-faint">

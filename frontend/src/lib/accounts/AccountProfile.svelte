@@ -534,10 +534,7 @@
 					<section
 						class="flex flex-col gap-2 @4xl:col-span-2"
 						aria-busy="true">
-						<h3
-							class="flex h-6 items-center text-xs font-semibold text-fg-muted">
-							About
-						</h3>
+						<h3 class="flex h-6 items-center section-heading">About</h3>
 						<p class="text-block" data-variant="prose">
 							<Skeleton className="w-72" label="Loading description…" />
 						</p>
