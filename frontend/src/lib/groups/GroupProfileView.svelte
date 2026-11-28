@@ -512,10 +512,8 @@
 			</section>
 		{/if}
 
-		<section
-			class="flex flex-col gap-1"
-			aria-labelledby="group-information-heading">
-			<h3 id="group-information-heading" class="section-heading">Information</h3>
+		<section class="flex flex-col gap-1" aria-labelledby="group-details-heading">
+			<h3 id="group-details-heading" class="section-heading">Details</h3>
 			<dl class="facts">
 				<GroupMembershipFacts
 					{membership}

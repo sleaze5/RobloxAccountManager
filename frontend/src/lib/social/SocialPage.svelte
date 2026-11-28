@@ -823,9 +823,7 @@
 			{/if}
 		</div>
 	</div>
-	<footer
-		class="flex h-6 shrink-0 items-center justify-between border-t border-line-subtle bg-surface pl-3 text-2xs text-fg-faint"
-		aria-label="Social status">
+	<footer class="status-strip justify-between" aria-label="Social status">
 		<div class="flex min-w-0 items-center gap-1">
 			<AccountSwitcher store={accounts} />
 			<StatusTrail

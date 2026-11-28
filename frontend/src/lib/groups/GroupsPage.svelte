@@ -612,9 +612,7 @@
 			{/if}
 		</div>
 	</div>
-	<footer
-		class="flex h-6 shrink-0 items-center justify-between border-t border-line-subtle bg-surface pl-3 text-2xs text-fg-faint"
-		aria-label="Group list">
+	<footer class="status-strip justify-between" aria-label="Group list">
 		<div class="flex min-w-0 items-center gap-1">
 			<AccountSwitcher store={accounts} />
 			<StatusTrail
@@ -625,10 +623,6 @@
 						].filter(Boolean)
 					: []} />
 		</div>
-		{#if store.selectedGroupId}
-			<span class="shrink-0 pr-3"
-				>Group ID: <span class="font-mono">{store.selectedGroupId}</span></span>
-		{/if}
 	</footer>
 </main>
 

@@ -433,9 +433,7 @@
 			</div>
 		</section>
 	</div>
-	<footer
-		class="flex h-6 shrink-0 items-center border-t border-line-subtle bg-surface pl-3 text-2xs text-fg-faint"
-		aria-label="Marketplace status">
+	<footer class="status-strip" aria-label="Marketplace status">
 		<div class="flex min-w-0 items-center gap-4">
 			<AccountSwitcher store={accounts} />
 		</div>

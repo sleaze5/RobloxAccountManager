@@ -132,6 +132,7 @@ Layout:
 - `tab-bar`: the 36px row that holds the page tabs, the tabs of a profile, or a row of `sub-tab` buttons.
 - `sub-tab`: a tab of a second level inside a pane, such as the sections of the avatar editor, with `aria-selected` on the selected tab.
 - The workbench: the sidebar and detail pane layout of Accounts, Social, Groups, Games, Marketplace, and Logs Explorer, with `lib/layout/SidebarResizer.svelte` as the resizer and `lib/layout/StatusBar.svelte` as the status strip of Accounts.
+- `status-strip`: the `h-6` strip at the bottom of a workbench page.
 - `lib/layout/AccountSwitcher.svelte`: the account switcher at the left of the status strip of Social, Groups, Games, Marketplace, and Logs Explorer.
 - `settings-page`, `settings-header`, `settings-layout`, `settings-sidebar`, `settings-nav` with `nav-item`, and `settings-content`: Settings, account settings, chats, and other sub-pages with a navigation sidebar.
 - `settings-section`, `settings-rows`, `settings-row`, and `settings-row-copy`: groups of settings. The `h3` of a `settings-section` shows above its bordered group. Put a setting that refines the setting before it, such as an update interval under its switch, in `settings-suboptions`.
