@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from "svelte"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import { searchTerms } from "../shared/search"
 	import { matchesSetting } from "./settings-search"
@@ -63,6 +64,8 @@
 	let { store, query = "" }: { store: SettingsStore; query?: string } = $props(),
 		timestampFormat = $state<string>(defaultTimestampFormats.shown),
 		timestampHoverFormat = $state<string>(defaultTimestampFormats.hover),
+		timestampFormatInput = $state<HTMLInputElement>(),
+		timestampHoverFormatInput = $state<HTMLInputElement>(),
 		shownDraft = $state<DraftFormat>({ format: null, error: "" }),
 		hoverDraft = $state<DraftFormat>({ format: null, error: "" }),
 		previewValue = $state(Date.now() - 16 * 60 * 60 * 1_000),
@@ -130,9 +133,13 @@
 		}
 	}
 
-	function restoreDefaults(): void {
+	async function restoreDefaults(): Promise<void> {
 		timestampFormat = defaultTimestampFormats.shown
 		timestampHoverFormat = defaultTimestampFormats.hover
+		// The reset disables its own button, so the focus moves to the first
+		// field that it reset.
+		await tick()
+		;(timestampFormatInput ?? timestampHoverFormatInput)?.focus()
 	}
 
 	function refreshPreview(): void {
@@ -234,6 +241,7 @@
 							spellcheck="false"
 							maxlength={maxFormatLength}
 							disabled={!store.initialized || store.busyTimestampFormats}
+							bind:this={timestampFormatInput}
 							bind:value={timestampFormat} />
 					</div>
 				{/if}
@@ -255,6 +263,7 @@
 							spellcheck="false"
 							maxlength={maxFormatLength}
 							disabled={!store.initialized || store.busyTimestampFormats}
+							bind:this={timestampHoverFormatInput}
 							bind:value={timestampHoverFormat} />
 					</div>
 				{/if}
@@ -288,7 +297,7 @@
 						disabled={store.busyTimestampFormats ||
 							(timestampFormat === defaultTimestampFormats.shown &&
 								timestampHoverFormat === defaultTimestampFormats.hover)}
-						onclick={restoreDefaults}>
+						onclick={() => void restoreDefaults()}>
 						<Icon
 							svg={arrowCounterClockwiseIcon}
 							size={16}

@@ -48,7 +48,10 @@
 	})
 
 	notifyErrors("Chats not loaded", () => chat.listError)
-	notifyErrors("Chat action not completed", () => chat.error)
+	notifyErrors(
+		() => chat.errorTitle,
+		() => chat.error,
+	)
 </script>
 
 <section class="settings-page" aria-labelledby="chats-title">

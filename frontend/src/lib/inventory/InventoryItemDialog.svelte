@@ -611,7 +611,10 @@
 		else onClose()
 	}
 
-	notifyErrors("Item action not completed", () => inventory.itemActionError)
+	notifyErrors(
+		() => inventory.itemActionErrorTitle,
+		() => inventory.itemActionError,
+	)
 
 	notifyErrors("Avatar not loaded", () => tryOnAvatarError)
 	notifyErrors("Item not tried on", () => tryOnError)

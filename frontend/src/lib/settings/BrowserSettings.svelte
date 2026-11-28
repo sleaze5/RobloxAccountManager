@@ -91,7 +91,7 @@
 	}
 
 	notifyErrors(
-		"Browser action not completed",
+		() => (browser.error ? browser.errorTitle : "Browser not ready"),
 		() => browser.error || runtime.error || "",
 	)
 </script>

@@ -22,7 +22,10 @@
 		}
 	}
 
-	notifyErrors("Password not checked", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 </script>
 
 <Dialog

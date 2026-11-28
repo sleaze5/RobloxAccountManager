@@ -29,7 +29,10 @@
 		if (!store.vault.unlocked) onClose()
 	}
 
-	notifyErrors("Vault not locked", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 </script>
 
 <Dialog class="max-w-sm text-left" role="alertdialog" aria-labelledby="lock-title">

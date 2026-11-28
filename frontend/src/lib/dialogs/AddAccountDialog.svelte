@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from "svelte"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import Icon from "../shared/Icon.svelte"
@@ -102,6 +103,13 @@
 		} finally {
 			operation = null
 		}
+		// The checked controls were disabled, so the focus moves on to the next
+		// step: saving the accounts, or else fixing the cookies.
+		await tick()
+		;(
+			card?.querySelector<HTMLElement>("[data-save-accounts]:not(:disabled)") ??
+			card?.querySelector<HTMLElement>("textarea")
+		)?.focus()
 	}
 
 	async function addValidated(): Promise<void> {
@@ -227,7 +235,10 @@
 		selectedIndexes = allReadySelected ? [] : defaultSelectedIndexes(preview)
 	}
 
-	notifyErrors("Account not added", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 </script>
 
 <Dialog class="max-w-xl" aria-labelledby="add-account-title" bind:card>
@@ -283,6 +294,7 @@
 				<button
 					class="button-primary"
 					type="button"
+					data-save-accounts
 					disabled={store.busy || selectedCount === 0}
 					onclick={() => void addValidated()}>
 					{saveActionLabel()}

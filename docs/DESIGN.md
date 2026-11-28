@@ -101,6 +101,7 @@ Surfaces and feedback:
 - `lib/shared/SkeletonList.svelte`: placeholder rows for a list, in a `role="status"` region. `lib/shared/SkeletonMediaRow.svelte` is a row with an image and two lines, and `lib/shared/SettingsRowsSkeleton.svelte` is a set of `settings-row` placeholders.
 - `lib/shared/SkeletonTile.svelte`: a placeholder item tile in a grid. Set `hasDetailLine={false}` when the real tiles show only a name.
 - `lib/shared/LoadMore.svelte`: the end of a list that loads in pages. See [Lists](#lists).
+- `lib/shared/SearchResultsBar.svelte`: the bar docked below a list of search results, with the count of loaded results and Clear search.
 - `lib/shared/MissingFactValue.svelte`: the value of a fact whose section has no value yet. It shows a skeleton while the section loads, "Unavailable" when it failed, and "N/A" or another empty label when the value does not apply.
 
 Content:

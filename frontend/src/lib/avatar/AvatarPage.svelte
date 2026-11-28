@@ -309,7 +309,10 @@
 			: "",
 	)
 
-	notifyErrors("Outfit not deleted", () => avatar.outfitActionError)
+	notifyErrors(
+		() => avatar.outfitActionErrorTitle,
+		() => avatar.outfitActionError,
+	)
 </script>
 
 <svelte:window

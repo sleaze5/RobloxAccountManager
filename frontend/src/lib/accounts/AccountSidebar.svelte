@@ -104,6 +104,9 @@
 		</div>
 		<SelectionModeButton
 			noun="accounts"
+			disabledReason={store.vault.unlocked && store.accounts.length < 2
+				? "Add another account to select several"
+				: undefined}
 			isSelecting={store.isAccountSelectionShown}
 			disabled={!store.vault.unlocked || store.accounts.length < 2}
 			onToggle={() => {

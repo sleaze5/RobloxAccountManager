@@ -52,7 +52,10 @@
 		if (!isWorking) onClose()
 	}
 
-	notifyErrors("Outfit action not completed", () => avatar.outfitActionError)
+	notifyErrors(
+		() => avatar.outfitActionErrorTitle,
+		() => avatar.outfitActionError,
+	)
 </script>
 
 <svelte:window

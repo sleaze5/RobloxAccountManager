@@ -84,7 +84,10 @@
 	})
 
 	notifyErrors("Outfits not loaded", () => avatar.outfitsError)
-	notifyErrors("Outfit action not completed", () => avatar.outfitActionError)
+	notifyErrors(
+		() => avatar.outfitActionErrorTitle,
+		() => avatar.outfitActionError,
+	)
 </script>
 
 <div class="flex flex-col gap-4 p-3">

@@ -14,6 +14,9 @@ class UpdateStore {
 		totalBytes: 0,
 	})
 	error = $state("")
+	// errorTitle names the update action that failed, as the title of its
+	// notification.
+	errorTitle = $state("")
 	#notifications: NotificationCenter | null = null
 
 	mount(notifications: NotificationCenter): () => void {
@@ -30,6 +33,7 @@ class UpdateStore {
 			this.state = next
 			this.#notify(previous, next)
 		} catch {
+			this.errorTitle = "Update status not loaded"
 			this.error = "Could not load the update status."
 		}
 	})
@@ -81,6 +85,7 @@ class UpdateStore {
 	async check(): Promise<void> {
 		await this.#run(
 			() => accountBackend.CheckForUpdate(),
+			"Updates not checked",
 			"Could not check the updates. Try again.",
 		)
 	}
@@ -88,6 +93,7 @@ class UpdateStore {
 	async install(): Promise<void> {
 		await this.#run(
 			() => accountBackend.InstallUpdate(),
+			"Update not downloaded",
 			"Could not download the update. Try again.",
 		)
 	}
@@ -95,6 +101,7 @@ class UpdateStore {
 	async cancelDownload(): Promise<void> {
 		await this.#run(
 			() => accountBackend.CancelUpdateDownload(),
+			"Download not canceled",
 			"Could not cancel the download.",
 		)
 	}
@@ -102,15 +109,21 @@ class UpdateStore {
 	async restart(): Promise<void> {
 		await this.#run(
 			() => accountBackend.RestartToUpdate(),
+			"Update not installed",
 			"Could not restart the app to install the update. Try again.",
 		)
 	}
 
-	async #run(action: () => Promise<void>, failure: string): Promise<void> {
+	async #run(
+		action: () => Promise<void>,
+		failureTitle: string,
+		failure: string,
+	): Promise<void> {
 		this.error = ""
 		try {
 			await action()
 		} catch {
+			this.errorTitle = failureTitle
 			this.error = failure
 		}
 		await this.refresh()

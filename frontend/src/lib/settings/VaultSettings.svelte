@@ -47,7 +47,10 @@
 		}
 	}
 
-	notifyErrors("Setting not saved", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 </script>
 
 <svelte:window onkeydown={handleKeydown} />

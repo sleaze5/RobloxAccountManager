@@ -21,6 +21,7 @@
 	import Icon from "../shared/Icon.svelte"
 	import SelectionActionsMenu from "../shared/SelectionActionsMenu.svelte"
 	import SelectionModeButton from "../shared/SelectionModeButton.svelte"
+	import SearchResultsBar from "../shared/SearchResultsBar.svelte"
 	import SelectionToolbar from "../shared/SelectionToolbar.svelte"
 	import SkeletonList from "../shared/SkeletonList.svelte"
 	import SkeletonMediaRow from "../shared/SkeletonMediaRow.svelte"
@@ -297,7 +298,10 @@
 		return () => store.closeMenu()
 	})
 
-	notifyErrors("Action not completed", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 	notifyErrors("Search not completed", () => store.searchError)
 </script>
 
@@ -569,23 +573,13 @@
 							isBusy={store.savingBookmark} />
 					</SelectionToolbar>
 				{:else if hasSearch}
-					<div
-						class="absolute inset-x-0 bottom-0 flex h-11 animate-enter items-center gap-2 border-t border-line bg-overlay pr-2 pl-3">
-						<span class="min-w-0 flex-1 truncate text-xs text-fg-muted"
-							><strong class="font-mono font-medium text-fg"
-								>{count}{hasMore ? "+" : ""}</strong>
-							{count === 1 && !hasMore ? "result" : "results"}</span>
-						<button
-							class="button"
-							type="button"
-							onclick={() => {
-								store.clearSearch()
-								searchInput?.focus()
-							}}>
-							<Icon svg={xIcon} size={14} aria-hidden="true" />
-							<span>Clear search</span>
-						</button>
-					</div>
+					<SearchResultsBar
+						{count}
+						{hasMore}
+						onClear={() => {
+							store.clearSearch()
+							searchInput?.focus()
+						}} />
 				{/if}
 			</div>
 		</WorkbenchSidebar>

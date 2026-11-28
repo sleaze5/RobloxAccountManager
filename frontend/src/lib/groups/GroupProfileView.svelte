@@ -161,7 +161,7 @@
 	}
 
 	notifyErrors("Group not loaded", () => store.profileError)
-	notifyErrors("Group action not completed", () => store.actionError)
+	notifyErrors("Group not changed", () => store.actionError)
 
 	notifyErrors("Link not opened", () => linkError)
 </script>

@@ -41,6 +41,7 @@
 		setNotificationCenter,
 	} from "./lib/notifications/notification-center.svelte"
 	import { appSettings } from "./lib/settings/settings-store.svelte"
+	import { returnFocusToReenabledControls } from "./lib/shared/busy-focus"
 	import ExpandedImageDialog from "./lib/shared/ExpandedImageDialog.svelte"
 	import Icon from "./lib/shared/Icon.svelte"
 	import { setProfilePreviews } from "./lib/shared/profile-preview"
@@ -104,17 +105,20 @@
 	refreshOnlineStatusesWhileShown(store, () => navigation.activePage === "accounts")
 	// A dialog reports its own failure, so the page reports only the errors
 	// of actions that ran while no dialog was open.
-	notifyErrors("Action not completed", () => {
-		const message = store.error
-		return untrack(
-			() =>
-				navigation.activePage === "accounts" &&
-				dialogs.open === null &&
-				store.vault.unlocked,
-		)
-			? message
-			: ""
-	})
+	notifyErrors(
+		() => store.errorTitle,
+		() => {
+			const message = store.error
+			return untrack(
+				() =>
+					navigation.activePage === "accounts" &&
+					dialogs.open === null &&
+					store.vault.unlocked,
+			)
+				? message
+				: ""
+		},
+	)
 
 	function resetAccountPages(): void {
 		games.reset()
@@ -143,8 +147,10 @@
 		void appSettings.initialize(notificationCenter)
 		const unmountAccounts = store.mount(),
 			unmountBrowser = browserStore.mount(notificationCenter),
-			unmountUpdates = updateStore.mount(notificationCenter)
+			unmountUpdates = updateStore.mount(notificationCenter),
+			stopReturningFocus = returnFocusToReenabledControls()
 		return () => {
+			stopReturningFocus()
 			resetAccountPages()
 			unmountAccounts()
 			unmountBrowser()

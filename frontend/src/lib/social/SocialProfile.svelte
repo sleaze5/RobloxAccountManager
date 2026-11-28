@@ -207,12 +207,10 @@
 						{#if canNickname}<button
 								class="button-ghost-sm"
 								type="button"
-								aria-label={nickname
-									? "Edit nickname"
-									: "Add a nickname"}
+								aria-label={nickname ? "Edit nickname" : "Add nickname"}
 								data-tooltip={nickname
 									? "Edit nickname on Roblox"
-									: "Add a nickname on Roblox"}
+									: "Add nickname on Roblox"}
 								disabled={store.savingNickname}
 								onclick={() => onEditNickname(nickname)}
 								><Icon

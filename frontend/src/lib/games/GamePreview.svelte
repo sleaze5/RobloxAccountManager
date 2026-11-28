@@ -143,7 +143,10 @@
 				[listedGame.genre, listedGame.subgenre].filter(Boolean).join("; "),
 		)
 
-	notifyErrors("Action not completed", () => games.error)
+	notifyErrors(
+		() => games.errorTitle,
+		() => games.error,
+	)
 </script>
 
 {#snippet quickActions()}

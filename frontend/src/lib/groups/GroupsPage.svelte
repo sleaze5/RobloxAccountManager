@@ -26,6 +26,7 @@
 	import { moveListFocus } from "../shared/move-shortcut"
 	import SelectionActionsMenu from "../shared/SelectionActionsMenu.svelte"
 	import SelectionModeButton from "../shared/SelectionModeButton.svelte"
+	import SearchResultsBar from "../shared/SearchResultsBar.svelte"
 	import SelectionToolbar from "../shared/SelectionToolbar.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import { matchesSearch, searchTerms } from "../shared/search"
@@ -67,6 +68,7 @@
 		detailPane = $state<HTMLElement | undefined>(undefined)
 
 	const isSearchMode = $derived(store.mode === "search"),
+		hasSearch = $derived(isSearchMode && !!store.searchedText),
 		account = $derived(accounts.selectedAccount),
 		terms = $derived(isSearchMode ? [] : searchTerms(store.query)),
 		myGroups = $derived(store.myGroups?.groups ?? []),
@@ -343,7 +345,7 @@
 								type="button"
 								aria-label="Clear search"
 								onclick={() => {
-									store.clearSearch()
+									store.query = ""
 									searchInput?.focus()
 								}}
 								><Icon
@@ -397,7 +399,7 @@
 				<div
 					class={[
 						"min-h-0 scrollbar-stable overflow-y-auto",
-						selection.isSelecting && "pb-12",
+						(selection.isSelecting || hasSearch) && "pb-12",
 					]}
 					role="group"
 					aria-label={isSearchMode ? "Group search results" : "My groups"}
@@ -498,6 +500,14 @@
 							selectedCount={selection.selectedCount}
 							actions={selectionActions} />
 					</SelectionToolbar>
+				{:else if hasSearch}
+					<SearchResultsBar
+						count={rows.length}
+						hasMore={!!store.searchCursor}
+						onClear={() => {
+							store.clearSearch()
+							searchInput?.focus()
+						}} />
 				{/if}
 			</div>
 		</WorkbenchSidebar>

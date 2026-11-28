@@ -37,7 +37,10 @@
 		}
 	}
 
-	notifyErrors("Password not changed", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 </script>
 
 <Dialog

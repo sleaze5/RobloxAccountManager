@@ -46,7 +46,10 @@
 		}
 	})
 
-	notifyErrors("Update action not completed", () => error)
+	notifyErrors(
+		() => (updateStore.error ? updateStore.errorTitle : "Update not completed"),
+		() => error,
+	)
 </script>
 
 <section class="settings-section" aria-labelledby="about-updates-title">

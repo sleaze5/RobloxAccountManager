@@ -25,6 +25,7 @@
 		} = $props(),
 		location = $state<AppLocation | null>(null),
 		error = $state(""),
+		errorTitle = $state(""),
 		moving = $state(false),
 		terms = $derived(searchTerms(query))
 
@@ -47,7 +48,10 @@
 				const next = await accountBackend.GetAppLocation()
 				if (!disposed) location = next
 			} catch {
-				if (!disposed) error = "Could not load the storage location."
+				if (!disposed) {
+					errorTitle = "Storage location not loaded"
+					error = "Could not load the storage location."
+				}
 			}
 		})()
 		return () => {
@@ -64,11 +68,15 @@
 				"Data folder path copied to clipboard.",
 			))
 		) {
+			errorTitle = "Not copied"
 			error = "Could not copy the data folder path. Try again."
 		}
 	}
 
-	notifyErrors("Storage action not completed", () => error)
+	notifyErrors(
+		() => errorTitle,
+		() => error,
+	)
 </script>
 
 {#if (location || error) && (matchesSetting(terms, "storageLocation") || (other && matchesSetting(terms, "moveStorage")))}

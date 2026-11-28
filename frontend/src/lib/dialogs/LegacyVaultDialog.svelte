@@ -29,7 +29,10 @@
 		if (await store.setAsideLegacyVault(confirmation)) confirmation = ""
 	}
 
-	notifyErrors("Vault not moved", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 </script>
 
 <Dialog

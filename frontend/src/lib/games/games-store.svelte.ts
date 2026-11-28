@@ -162,6 +162,8 @@ export class GamesStore {
 	nicknameRequest = $state<number | null>(null)
 	nextPageToken = $state("")
 	error = $state("")
+	// errorTitle names the action that failed, as the title of its notification.
+	errorTitle = $state("")
 	searchError = $state("")
 	detailsError = $state("")
 	#sessionId = ""
@@ -204,6 +206,11 @@ export class GamesStore {
 	)
 
 	constructor(private readonly notifications: NotificationCenter) {}
+
+	#fail(title: string, message: string): void {
+		this.errorTitle = title
+		this.error = message
+	}
 
 	get places(): GamePlace[] {
 		if (this.mode !== "bookmarks") return this.results
@@ -279,7 +286,7 @@ export class GamesStore {
 				`${label} copied to clipboard.`,
 			))
 		) {
-			this.error = copyFailureMessage(label)
+			this.#fail("Not copied", copyFailureMessage(label))
 		}
 	}
 
@@ -289,7 +296,10 @@ export class GamesStore {
 		try {
 			await Browser.OpenURL(url)
 		} catch (error) {
-			this.error = errorMessage(error, "Could not open the link. Try again.")
+			this.#fail(
+				"Link not opened",
+				errorMessage(error, "Could not open the link. Try again."),
+			)
 		}
 	}
 
@@ -344,7 +354,7 @@ export class GamesStore {
 					"Could not load the games. Try again.",
 				)
 				if (more) {
-					this.error = reason
+					this.#fail("Games not loaded", reason)
 					this.loadMoreFailed = true
 				} else this.searchError = reason
 			}
@@ -378,9 +388,9 @@ export class GamesStore {
 			this.bookmarksLoaded = true
 		} catch (error) {
 			if (this.#bookmarksRequest === request) {
-				this.error = errorMessage(
-					error,
-					"Could not load the bookmarks. Try again.",
+				this.#fail(
+					"Bookmarks not loaded",
+					errorMessage(error, "Could not load the bookmarks. Try again."),
 				)
 			}
 		} finally {
@@ -729,9 +739,9 @@ export class GamesStore {
 			}
 		} catch (error) {
 			if (this.#epoch === epoch) {
-				this.error = errorMessage(
-					error,
-					"Could not update the bookmarks. Try again.",
+				this.#fail(
+					"Bookmarks not changed",
+					errorMessage(error, "Could not update the bookmarks. Try again."),
 				)
 			}
 		} finally {
@@ -804,9 +814,12 @@ export class GamesStore {
 		const failure = saves.find((save) => save.status === "rejected"),
 			savedCount = saves.filter((save) => save.status === "fulfilled").length
 		if (failure) {
-			this.error = errorMessage(
-				failure.reason,
-				"Could not update the bookmarks. Try again.",
+			this.#fail(
+				"Bookmarks not changed",
+				errorMessage(
+					failure.reason,
+					"Could not update the bookmarks. Try again.",
+				),
 			)
 		}
 		if (savedCount > 0) {
@@ -849,9 +862,9 @@ export class GamesStore {
 		} catch (error) {
 			if (this.#epoch === epoch) {
 				this.bookmarks = previous
-				this.error = errorMessage(
-					error,
-					"Could not reorder the bookmarks. Try again.",
+				this.#fail(
+					"Bookmarks not moved",
+					errorMessage(error, "Could not reorder the bookmarks. Try again."),
 				)
 			}
 		} finally {
@@ -893,9 +906,9 @@ export class GamesStore {
 			return true
 		} catch (error) {
 			if (this.#epoch === epoch) {
-				this.error = errorMessage(
-					error,
-					"Could not save the nickname. Try again.",
+				this.#fail(
+					"Nickname not saved",
+					errorMessage(error, "Could not save the nickname. Try again."),
 				)
 			}
 			return false

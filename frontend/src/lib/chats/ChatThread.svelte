@@ -186,7 +186,7 @@
 
 	notifyErrors("Chat not renamed", () => chat.renameError)
 	notifyErrors("Messages not loaded", () => chat.messagesError)
-	notifyErrors("Chat action not completed", () => chat.actionError)
+	notifyErrors("Chat not marked as read", () => chat.actionError)
 
 	notifyErrors(
 		"Message not sent",

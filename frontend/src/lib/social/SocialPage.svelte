@@ -19,6 +19,7 @@
 	import type { MenuAction } from "../shared/AnchoredActionMenu.svelte"
 	import SelectionActionsMenu from "../shared/SelectionActionsMenu.svelte"
 	import SelectionModeButton from "../shared/SelectionModeButton.svelte"
+	import SearchResultsBar from "../shared/SearchResultsBar.svelte"
 	import SelectionToolbar from "../shared/SelectionToolbar.svelte"
 	import prohibitIcon from "@phosphor-icons/core/regular/prohibit.svg?raw"
 	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
@@ -45,7 +46,6 @@
 	import Select from "../shared/Select.svelte"
 	import { moveListFocus } from "../shared/move-shortcut"
 	import { isMultiSelectGesture } from "../shared/list-selection.svelte"
-	import { menuIn, menuOut } from "../shared/transitions"
 	import SocialAvatar from "./SocialAvatar.svelte"
 	import SocialMenu from "./SocialMenu.svelte"
 	import SocialProfile from "./SocialProfile.svelte"
@@ -341,7 +341,10 @@
 		return `${total}${more} ${current.noun}${online}`
 	}
 
-	notifyErrors("Action not completed", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 	notifyErrors("List not loaded", () => store.loadError)
 </script>
 
@@ -678,23 +681,15 @@
 					</SelectionToolbar>
 				{/if}
 				{#if players && store.playerQuery && !selection.isSelecting}
-					<div
-						class="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
-						<button
-							class="pointer-events-auto button bg-raised shadow-float hover:bg-raised-hover"
-							type="button"
-							in:menuIn
-							out:menuOut
-							onclick={() =>
-								unsavedChangesGuard.leave(() => {
-									store.clearPlayers()
-									searchError = ""
-									searchInput?.focus()
-								})}>
-							<Icon svg={xIcon} size={14} aria-hidden="true" />
-							<span>Clear search</span>
-						</button>
-					</div>
+					<SearchResultsBar
+						count={total}
+						hasMore={!!store.page?.nextCursor}
+						onClear={() =>
+							unsavedChangesGuard.leave(() => {
+								store.clearPlayers()
+								searchError = ""
+								searchInput?.focus()
+							})} />
 				{/if}
 			</div>
 		</WorkbenchSidebar>
@@ -840,7 +835,7 @@
 						)
 					: []} />
 		</div>
-		{#if store.page}
+		{#if store.page && !(players && store.playerQuery)}
 			<span class="ml-auto truncate pr-3" aria-live="polite"
 				>{statusSummary()}</span>
 		{/if}

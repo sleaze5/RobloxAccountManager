@@ -240,8 +240,11 @@ export function menuKeyboard(node: HTMLElement): { destroy: () => void } {
 	return {
 		destroy: () => {
 			node.removeEventListener("keydown", handleKeydown)
+			// An item that disables itself while its action runs drops the focus
+			// to the page, so the focus also returns from there.
 			if (
-				node.contains(document.activeElement) &&
+				(node.contains(document.activeElement) ||
+					document.activeElement === document.body) &&
 				previousFocus instanceof HTMLElement &&
 				previousFocus.isConnected
 			) {
@@ -386,12 +389,22 @@ function tokenNumber(node: Element, token: string, fallback: number): number {
 	return Number.isFinite(parsedToken) ? parsedToken : fallback
 }
 
+// The open dialogs, the topmost last, and the control that each returns the
+// focus to when it closes.
+const openModals: HTMLElement[] = []
+const modalReturnTargets = new WeakMap<HTMLElement, HTMLElement | null>()
+
 export function modalFocus(node: HTMLElement): { destroy: () => void } {
-	const previous = focusReturnTarget(
+	const focused =
 			document.activeElement instanceof HTMLElement
 				? document.activeElement
 				: null,
-		),
+		previous = focusReturnTarget(focused),
+		// A dialog that another dialog opens, such as the lock screen after Lock
+		// vault, returns the focus to that dialog's trigger when the first dialog
+		// is gone.
+		parentModal = openModals.find((modal) => modal.contains(focused)),
+		fallback = parentModal ? (modalReturnTargets.get(parentModal) ?? null) : null,
 		focusableSelector =
 			'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])',
 		fieldSelector =
@@ -428,12 +441,36 @@ export function modalFocus(node: HTMLElement): { destroy: () => void } {
 		}
 	}
 
+	// A control that disables itself while its action runs drops the focus out
+	// of the dialog, so Tab brings it back instead of reaching the page behind.
+	const returnFocusToDialog = (event: KeyboardEvent) => {
+		if (
+			event.key !== "Tab" ||
+			openModals.at(-1) !== node ||
+			node.contains(document.activeElement)
+		) {
+			return
+		}
+		const focusable = Array.from(
+			node.querySelectorAll<HTMLElement>(focusableSelector),
+		).filter((element) => element.getClientRects().length > 0)
+		event.preventDefault()
+		;(event.shiftKey ? focusable.at(-1) : focusable[0])?.focus()
+	}
+
+	openModals.push(node)
+	modalReturnTargets.set(node, previous?.isConnected ? previous : fallback)
 	node.addEventListener("keydown", trapFocus)
+	document.addEventListener("keydown", returnFocusToDialog, true)
 	return {
 		destroy: () => {
 			node.removeEventListener("keydown", trapFocus)
+			document.removeEventListener("keydown", returnFocusToDialog, true)
+			openModals.splice(openModals.indexOf(node), 1)
 			if (previous?.isConnected) {
 				previous.focus()
+			} else if (fallback?.isConnected) {
+				fallback.focus()
 			}
 		},
 	}

@@ -46,7 +46,7 @@
 	<div class="dialog-heading">
 		<div>
 			<h2 id="nickname-title">
-				{nickname ? "Edit nickname" : "Add a nickname"}
+				{nickname ? "Edit nickname" : "Add nickname"}
 			</h2>
 			<p id="nickname-description">
 				Saved to Roblox for @{account.username}. Only that account sees it, on

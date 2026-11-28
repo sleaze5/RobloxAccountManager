@@ -17,9 +17,16 @@ export class LogsExplorerStore {
 	readonly refreshingFiles = new SvelteSet<string>()
 	loaded = $state(false)
 	error = $state("")
+	// errorTitle names the action that failed, as the title of its notification.
+	errorTitle = $state("")
 
 	#request = 0
 	readonly #appliedRequests = new Map<string, number>()
+
+	#fail(title: string, message: string): void {
+		this.errorTitle = title
+		this.error = message
+	}
 
 	get filteredSessions(): LogsExplorerSession[] {
 		const terms = searchTerms(this.query)
@@ -77,9 +84,9 @@ export class LogsExplorerStore {
 				this.selectedFile = this.filteredSessions[0]?.fileName ?? ""
 			}
 		} catch (error) {
-			this.error = errorMessage(
-				error,
-				"Could not load the logs. Refresh to try again.",
+			this.#fail(
+				"Logs not loaded",
+				errorMessage(error, "Could not load the logs. Refresh to try again."),
 			)
 		} finally {
 			this.refreshing = false
@@ -99,9 +106,12 @@ export class LogsExplorerStore {
 				current.fileName === fileName ? session : current,
 			)
 		} catch (error) {
-			this.error = errorMessage(
-				error,
-				"Could not refresh this launch session. Refresh all logs to try again.",
+			this.#fail(
+				"Launch session not refreshed",
+				errorMessage(
+					error,
+					"Could not refresh this launch session. Refresh all logs to try again.",
+				),
 			)
 		} finally {
 			this.refreshingFiles.delete(fileName)

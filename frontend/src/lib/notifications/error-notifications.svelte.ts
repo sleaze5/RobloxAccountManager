@@ -7,16 +7,27 @@ import {
 // notifyErrors shows each message that readMessage returns as an error
 // snackbar while the calling component is mounted. The message is the
 // notification ID, so a repeated failure, or one that two components report,
-// shows one snackbar.
-export function notifyErrors(title: string, readMessage: () => string): void {
+// shows one snackbar. A message that clears, because the action runs again or
+// the user fixes the input, takes its snackbar away, so that an old failure
+// never shows next to the result that replaced it.
+// A store that runs several kinds of action passes readTitle, so that the
+// title names the action that failed.
+export function notifyErrors(
+	title: string | (() => string),
+	readMessage: () => string,
+): void {
 	const notifications = getNotificationCenter()
+	let shownId = ""
 	$effect(() => {
-		const message = readMessage()
+		const message = readMessage(),
+			id = message ? `error:${message}` : ""
+		if (shownId && shownId !== id) notifications.dismiss(shownId)
+		shownId = id
 		if (!message) return
 		notifications.show({
-			id: `error:${message}`,
+			id,
 			message,
-			title,
+			title: typeof title === "function" ? title() : title,
 			tone: "error",
 		})
 	})

@@ -48,7 +48,10 @@
 
 	onMount(() => store.initialize())
 
-	notifyErrors("Action not completed", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 </script>
 
 <main class="flex min-h-0 flex-1 flex-col bg-canvas" aria-label="Logs Explorer">
