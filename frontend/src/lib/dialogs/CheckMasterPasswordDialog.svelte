@@ -2,7 +2,6 @@
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import eyeIcon from "@phosphor-icons/core/regular/eye.svg?raw"
 	import eyeSlashIcon from "@phosphor-icons/core/regular/eye-slash.svg?raw"
-	import shieldCheckIcon from "@phosphor-icons/core/regular/shield-check.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import Icon from "../shared/Icon.svelte"
 	import type { AccountStore } from "../accounts/account-store.svelte"
@@ -28,30 +27,26 @@
 	)
 </script>
 
-<Dialog
-	class="relative max-w-sm text-center"
-	aria-labelledby="check-password-title"
-	bind:card>
-	<button
-		class="absolute top-3 right-3 button-close"
-		type="button"
-		aria-label="Close dialog"
-		disabled={store.busy}
-		onclick={onClose}>
-		<Icon svg={xIcon} size={14} aria-hidden="true" />
-	</button>
+<Dialog class="max-w-sm" aria-labelledby="check-password-title" bind:card>
 	<form
 		novalidate
 		onsubmit={(event) => {
 			event.preventDefault()
 			void checkPassword()
 		}}>
-		<div
-			class="mx-auto mb-3 grid size-8 place-items-center rounded-md border border-line-strong bg-raised text-fg">
-			<Icon svg={shieldCheckIcon} size={16} aria-hidden="true" />
+		<div class="dialog-heading">
+			<div>
+				<h2 id="check-password-title">Check master password</h2>
+				<p>Confirm that you still know the master password.</p>
+			</div>
+			<button
+				type="button"
+				aria-label="Close dialog"
+				disabled={store.busy}
+				onclick={onClose}>
+				<Icon svg={xIcon} size={14} aria-hidden="true" />
+			</button>
 		</div>
-		<h2 id="check-password-title">Check master password</h2>
-		<p>Confirm that you still know the master password.</p>
 
 		<label class="dialog-field">
 			<span>Master password</span>

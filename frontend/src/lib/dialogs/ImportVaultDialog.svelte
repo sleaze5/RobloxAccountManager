@@ -533,7 +533,6 @@
 			<button
 				class="mt-2 button-text *:animate-pop"
 				type="button"
-				aria-pressed={visible}
 				disabled={!readable}
 				onclick={() => (visible = !visible)}>
 				{#if visible}<Icon svg={eyeSlashIcon} size={14} aria-hidden="true" /> Hide

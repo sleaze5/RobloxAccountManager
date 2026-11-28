@@ -4,7 +4,6 @@
 	import checkIcon from "@phosphor-icons/core/regular/check.svg?raw"
 	import eyeIcon from "@phosphor-icons/core/regular/eye.svg?raw"
 	import eyeSlashIcon from "@phosphor-icons/core/regular/eye-slash.svg?raw"
-	import keyIcon from "@phosphor-icons/core/regular/key.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import Icon from "../shared/Icon.svelte"
 	import type { AccountStore } from "../accounts/account-store.svelte"
@@ -43,33 +42,29 @@
 	)
 </script>
 
-<Dialog
-	class="relative max-w-md text-center"
-	aria-labelledby="change-password-title"
-	bind:card>
-	<button
-		class="absolute top-3 right-3 button-close"
-		type="button"
-		aria-label="Close dialog"
-		disabled={store.busy}
-		onclick={onClose}>
-		<Icon svg={xIcon} size={14} aria-hidden="true" />
-	</button>
+<Dialog class="max-w-lg" aria-labelledby="change-password-title" bind:card>
 	<form
 		novalidate
 		onsubmit={(event) => {
 			event.preventDefault()
 			void changePassword()
 		}}>
-		<div
-			class="mx-auto mb-3 grid size-8 place-items-center rounded-md border border-line-strong bg-raised text-fg">
-			<Icon svg={keyIcon} size={16} aria-hidden="true" />
+		<div class="dialog-heading">
+			<div>
+				<h2 id="change-password-title">Change master password</h2>
+				<p>
+					This changes the vault encryption key and deletes backups that hold
+					old secrets.
+				</p>
+			</div>
+			<button
+				type="button"
+				aria-label="Close dialog"
+				disabled={store.busy}
+				onclick={onClose}>
+				<Icon svg={xIcon} size={14} aria-hidden="true" />
+			</button>
 		</div>
-		<h2 id="change-password-title">Change master password</h2>
-		<p>
-			This changes the vault encryption key and deletes backups that hold old
-			secrets.
-		</p>
 
 		{#if store.vault.validAutomaticUnlock}
 			<div class="mt-3 notice-note">
@@ -86,22 +81,24 @@
 					required />
 			</label>
 		{/if}
-		<label class="dialog-field">
-			<span>New master password</span>
-			<input
-				bind:value={newPassword}
-				type={visible ? "text" : "password"}
-				autocomplete="new-password"
-				required />
-		</label>
-		<label class="dialog-field">
-			<span>Confirm new master password</span>
-			<input
-				bind:value={confirmation}
-				type={visible ? "text" : "password"}
-				autocomplete="new-password"
-				required />
-		</label>
+		<div class="grid grid-cols-2 gap-3">
+			<label class="dialog-field">
+				<span>New master password</span>
+				<input
+					bind:value={newPassword}
+					type={visible ? "text" : "password"}
+					autocomplete="new-password"
+					required />
+			</label>
+			<label class="dialog-field">
+				<span>Confirm new master password</span>
+				<input
+					bind:value={confirmation}
+					type={visible ? "text" : "password"}
+					autocomplete="new-password"
+					required />
+			</label>
+		</div>
 		<button
 			class="mt-2 button-text *:animate-pop"
 			type="button"
