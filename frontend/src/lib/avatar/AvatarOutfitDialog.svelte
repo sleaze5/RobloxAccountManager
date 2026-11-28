@@ -47,9 +47,7 @@
 			style: "percent",
 			maximumFractionDigits: 0,
 		}),
-		exactNumbers = new Intl.NumberFormat("en-US"),
-		metaClass =
-			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted"
+		exactNumbers = new Intl.NumberFormat("en-US")
 
 	let view = $state<ImageView>("2D"),
 		playback = $state<AnimationPlayback>()
@@ -162,7 +160,7 @@
 						</button>
 					</div>
 				</div>
-				<div class={metaClass}>
+				<div class="metadata-line">
 					<span class="select-text">ID: {outfit.outfitId}</span>
 					{#if details}
 						<span class="text-fg-faint" aria-hidden="true">·</span>

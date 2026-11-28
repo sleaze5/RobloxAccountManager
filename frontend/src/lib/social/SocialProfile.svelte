@@ -222,8 +222,7 @@
 					</span>
 				{/if}
 			</div>
-			<div
-				class="flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted">
+			<div class="metadata-line">
 				{#if person.username}<span class="select-text">@{person.username}</span>
 					<span class="text-fg-faint" aria-hidden="true">·</span>{/if}
 				<span class="select-text">ID: {person.userId}</span>

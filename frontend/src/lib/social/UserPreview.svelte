@@ -186,8 +186,7 @@
 				aria-label="Verified" />{/if}
 	{/snippet}
 	{#snippet summary()}
-		<div
-			class="flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted">
+		<div class="metadata-line">
 			{#if username}<span class="select-text">@{username}</span>
 				<span class="text-fg-faint" aria-hidden="true">·</span>{/if}
 			<span class="select-text">ID: {user.userId}</span>

@@ -108,6 +108,7 @@ Content:
 
 - `empty-state`: empty, loading, and unavailable states for a page or pane.
 - `section-heading`: the heading of a section inside a page, pane, or dialog. `settings-section` uses it for its `h3`.
+- `metadata-line`: the technical line under the title of a profile, preview, or details dialog, such as the username and the IDs.
 - `lib/shared/MoreActionsMenu.svelte`: the More actions button at the top right of a profile or a details dialog, with its menu.
 - `lib/shared/SavedAccountRelations.svelte`: the Saved accounts section of a user, a game, or an item, with badges that name how each other saved account relates to it.
 - `lib/shared/AccountConfirmationActions.svelte`: the bottom row of a confirmation that changes Roblox or spends Robux, with the saved account that acts on the left and the actions on the right.

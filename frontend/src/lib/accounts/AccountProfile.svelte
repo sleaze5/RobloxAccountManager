@@ -313,8 +313,7 @@
 							aria-label="Verified" />{/if}
 				</h2>
 				{#if hasAccount}
-					<div
-						class="flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted">
+					<div class="metadata-line">
 						<span class="select-text">@{selectedAccount.username}</span>
 						<span class="text-fg-faint" aria-hidden="true">·</span>
 						<span class="select-text">ID: {selectedAccount.userId}</span>

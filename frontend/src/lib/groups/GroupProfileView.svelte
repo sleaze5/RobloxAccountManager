@@ -43,8 +43,6 @@
 	let { store }: { store: GroupsStore } = $props()
 
 	const exactNumbers = new Intl.NumberFormat("en-US"),
-		metaClass =
-			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted",
 		maxShoutLength = 255,
 		maxDescriptionLength = 1000
 
@@ -237,7 +235,7 @@
 							size={16}
 							aria-label="Verified group" />{/if}
 				</h2>
-				<div class={metaClass}>
+				<div class="metadata-line">
 					<span class="select-text">ID: {group.groupId}</span>
 				</div>
 				{#if details.owner}

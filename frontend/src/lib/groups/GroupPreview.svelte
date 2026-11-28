@@ -39,9 +39,6 @@
 		onMembershipChanged: (groupId: number) => void
 	} = $props()
 
-	const metaClass =
-		"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted"
-
 	let profile = $state.raw<GroupProfile | null>(null),
 		loadError = $state(""),
 		loadCount = $state(0),
@@ -186,7 +183,7 @@
 			unavailable{:else}<Skeleton className="w-48" label="Loading group…" />{/if}
 	{/snippet}
 	{#snippet summary()}
-		<div class={metaClass}>
+		<div class="metadata-line">
 			<span class="select-text">ID: {groupId}</span>
 		</div>
 		{#if profile?.details.owner}

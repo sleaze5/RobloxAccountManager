@@ -50,9 +50,7 @@
 		onClose: () => void
 	} = $props()
 
-	const id = $props.id(),
-		metaClass =
-			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted"
+	const id = $props.id()
 	const robloxPages = getRobloxPageOpener(),
 		notifications = getNotificationCenter()
 	let view = $state<GamePassView>("details"),
@@ -310,12 +308,12 @@
 							</button>
 						</div>
 					</div>
-					<div class={metaClass}>
+					<div class="metadata-line">
 						<span class="select-text">ID: {gamePass.gamePassId}</span>
 						<span class="text-fg-faint" aria-hidden="true">·</span>
 						<span>Game pass</span>
 					</div>
-					<div class={metaClass}><span>{gameName}</span></div>
+					<div class="metadata-line"><span>{gameName}</span></div>
 					<p
 						class={[
 							"inline-flex items-center gap-1 text-xs font-medium tabular-nums",

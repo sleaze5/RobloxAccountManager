@@ -184,8 +184,6 @@
 				"Marketplace and some games",
 			[InventorySaleLocation.SaleInGames]: "Games only",
 		},
-		metaClass =
-			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted",
 		name = $derived(item.name || "Unnamed item"),
 		subtypeLabel = $derived(inventoryTypeLabel(item.typeName)),
 		// The category names the kind of item and the type narrows it, as in
@@ -1115,7 +1113,7 @@
 								</button>
 							</div>
 						</div>
-						<div class={metaClass}>
+						<div class="metadata-line">
 							<span class="select-text">ID: {item.itemId}</span>
 							<span class="text-fg-faint" aria-hidden="true">·</span>
 							<span>{typeLabel}</span>
@@ -1127,7 +1125,7 @@
 								name={item.creatorName}
 								hasVerifiedBadge={item.creatorHasVerifiedBadge} />
 						{:else if item.creatorName}
-							<div class={metaClass}>
+							<div class="metadata-line">
 								<span>by {item.creatorName}</span>
 							</div>
 						{/if}

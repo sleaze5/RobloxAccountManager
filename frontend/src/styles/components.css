@@ -621,6 +621,10 @@
 	@apply flex min-h-7 cursor-pointer items-center gap-2 rounded-md px-2 text-xs text-fg transition-colors duration-100 hover:bg-hover data-disabled:cursor-not-allowed data-disabled:opacity-45 data-disabled:hover:bg-transparent;
 }
 
+@utility metadata-line {
+	@apply flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted;
+}
+
 /* The heading row is as tall as a button-ghost-sm, so that a heading lines up
    the same with or without an action beside it. */
 @utility section-heading {
