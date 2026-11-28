@@ -649,7 +649,7 @@
 								onclick={() => void searchGames()}
 								><Icon
 									svg={magnifyingGlassIcon}
-									size={16}
+									size={14}
 									aria-hidden="true" />Search games</button>
 						{:else}<Icon svg={bookmarkIcon} size={28} aria-hidden="true" />
 							<h2>Select a bookmark</h2>

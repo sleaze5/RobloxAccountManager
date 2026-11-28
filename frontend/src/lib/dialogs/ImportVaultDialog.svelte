@@ -536,8 +536,8 @@
 				aria-pressed={visible}
 				disabled={!readable}
 				onclick={() => (visible = !visible)}>
-				{#if visible}<Icon svg={eyeSlashIcon} size={16} aria-hidden="true" /> Hide
-					password{:else}<Icon svg={eyeIcon} size={16} aria-hidden="true" /> Show
+				{#if visible}<Icon svg={eyeSlashIcon} size={14} aria-hidden="true" /> Hide
+					password{:else}<Icon svg={eyeIcon} size={14} aria-hidden="true" /> Show
 					password{/if}
 			</button>
 			{#if details?.hint}

@@ -266,7 +266,7 @@
 						class="button"
 						type="button"
 						onclick={() => onShowCreations(username)}>
-						<Icon svg={storefrontIcon} size={16} aria-hidden="true" />
+						<Icon svg={storefrontIcon} size={14} aria-hidden="true" />
 						Show in Marketplace
 					</button>
 				{/snippet}

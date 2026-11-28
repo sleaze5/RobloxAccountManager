@@ -99,7 +99,7 @@
 							class="button"
 							type="button"
 							onclick={() => void copyPath()}>
-							<Icon svg={copyIcon} size={16} aria-hidden="true" />
+							<Icon svg={copyIcon} size={14} aria-hidden="true" />
 							Copy path
 						</button>
 					</div>
@@ -123,7 +123,7 @@
 							onclick={() => (moving = true)}>
 							<Icon
 								svg={arrowsLeftRightIcon}
-								size={16}
+								size={14}
 								aria-hidden="true" />
 							Move data
 						</button>

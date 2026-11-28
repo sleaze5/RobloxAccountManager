@@ -107,7 +107,7 @@
 				type="button"
 				disabled={isChanged || avatar.isSaving || avatar.isChangingOutfit}
 				onclick={onCreateOutfit}>
-				<Icon svg={floppyDiskIcon} size={16} aria-hidden="true" />
+				<Icon svg={floppyDiskIcon} size={14} aria-hidden="true" />
 				Save as outfit
 			</button>
 		{/if}

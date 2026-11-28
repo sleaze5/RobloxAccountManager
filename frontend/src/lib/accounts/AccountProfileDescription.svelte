@@ -84,7 +84,7 @@
 								onclick={() => void openLink(link)}>
 								<Icon
 									svg={arrowSquareOutIcon}
-									size={16}
+									size={14}
 									aria-hidden="true" />
 								{link.name}
 							</button>

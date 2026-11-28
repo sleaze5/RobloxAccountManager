@@ -300,7 +300,7 @@
 						onclick={() => void restoreDefaults()}>
 						<Icon
 							svg={arrowCounterClockwiseIcon}
-							size={16}
+							size={14}
 							aria-hidden="true" />
 						Reset to defaults
 					</button>
@@ -311,7 +311,7 @@
 							store.busyTimestampFormats ||
 							!changed ||
 							validationErrors.length > 0}>
-						<Icon svg={floppyDiskIcon} size={16} aria-hidden="true" />
+						<Icon svg={floppyDiskIcon} size={14} aria-hidden="true" />
 						{store.busyTimestampFormats ? "Saving…" : "Save changes"}
 					</button>
 				</div>

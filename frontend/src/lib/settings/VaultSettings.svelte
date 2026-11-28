@@ -78,7 +78,7 @@
 						type="button"
 						disabled={store.busy}
 						onclick={() => openDialog("check")}>
-						<Icon svg={shieldCheckIcon} size={16} aria-hidden="true" />
+						<Icon svg={shieldCheckIcon} size={14} aria-hidden="true" />
 						Check password
 					</button>
 					<button
@@ -86,7 +86,7 @@
 						type="button"
 						disabled={store.busy || !store.vault.unlocked}
 						onclick={onLock}>
-						<Icon svg={lockKeyIcon} size={16} aria-hidden="true" />
+						<Icon svg={lockKeyIcon} size={14} aria-hidden="true" />
 						Lock
 					</button>
 				</div>
@@ -130,7 +130,7 @@
 					type="button"
 					disabled={store.busy}
 					onclick={() => openDialog("change")}>
-					<Icon svg={keyIcon} size={16} aria-hidden="true" />
+					<Icon svg={keyIcon} size={14} aria-hidden="true" />
 					Change password
 				</button>
 			</div>

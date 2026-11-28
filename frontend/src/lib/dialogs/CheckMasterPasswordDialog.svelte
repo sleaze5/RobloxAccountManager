@@ -65,9 +65,9 @@
 			class="mt-2 button-text *:animate-pop"
 			type="button"
 			onclick={() => (visible = !visible)}>
-			{#if visible}<Icon svg={eyeSlashIcon} size={16} aria-hidden="true" /> Hide password{:else}<Icon
+			{#if visible}<Icon svg={eyeSlashIcon} size={14} aria-hidden="true" /> Hide password{:else}<Icon
 					svg={eyeIcon}
-					size={16}
+					size={14}
 					aria-hidden="true" /> Show password{/if}
 		</button>
 		{#if store.vault.passwordHint}

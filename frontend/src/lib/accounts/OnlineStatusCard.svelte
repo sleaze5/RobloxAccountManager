@@ -113,7 +113,7 @@
 		</button>
 	{:else if onFollowUser}
 		<button class="button-primary" type="button" onclick={onFollowUser}>
-			<Icon svg={signInIcon} size={16} aria-hidden="true" />
+			<Icon svg={signInIcon} size={14} aria-hidden="true" />
 			Fill launch options to follow
 		</button>
 	{/if}

@@ -312,7 +312,7 @@
 					data-open={isFiltersPanelOpen || undefined}
 					bind:this={filtersButton}
 					onclick={() => (isFiltersPanelOpen = !isFiltersPanelOpen)}>
-					<Icon svg={funnelIcon} size={16} aria-hidden="true" />
+					<Icon svg={funnelIcon} size={14} aria-hidden="true" />
 					<span>Filters</span>
 					{#if activeFilterCount > 0}
 						<span

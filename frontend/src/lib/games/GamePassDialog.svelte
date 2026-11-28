@@ -292,7 +292,7 @@
 									onclick={() => void showView("purchase")}>
 									<Icon
 										svg={shoppingCartIcon}
-										size={16}
+										size={14}
 										aria-hidden="true" />
 									{price === 0 ? "Get" : "Buy"}
 								</button>

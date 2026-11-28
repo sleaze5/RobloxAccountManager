@@ -147,7 +147,7 @@
 								onclick={() => void wear()}>
 								<Icon
 									svg={personArmsSpreadIcon}
-									size={16}
+									size={14}
 									aria-hidden="true" />
 								{isWearing ? "Putting on…" : "Put on outfit"}
 							</button>

@@ -350,7 +350,7 @@
 									onclick={() => void store.openLink(link.url)}>
 									<Icon
 										svg={arrowSquareOutIcon}
-										size={16}
+										size={14}
 										aria-hidden="true" />
 									{link.name}
 								</button>

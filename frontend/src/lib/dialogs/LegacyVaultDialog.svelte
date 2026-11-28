@@ -72,8 +72,8 @@
 				type="button"
 				aria-pressed={visible}
 				onclick={() => (visible = !visible)}>
-				{#if visible}<Icon svg={eyeSlashIcon} size={16} aria-hidden="true" /> Hide
-					password{:else}<Icon svg={eyeIcon} size={16} aria-hidden="true" /> Show
+				{#if visible}<Icon svg={eyeSlashIcon} size={14} aria-hidden="true" /> Hide
+					password{:else}<Icon svg={eyeIcon} size={14} aria-hidden="true" /> Show
 					password{/if}
 			</button>
 			{#if store.vault.passwordHint}
@@ -112,7 +112,7 @@
 			class="mt-3 button w-full"
 			type="button"
 			onclick={() => void Browser.OpenURL(bridgeReleaseURL)}>
-			<Icon svg={arrowSquareOutIcon} size={16} aria-hidden="true" />
+			<Icon svg={arrowSquareOutIcon} size={14} aria-hidden="true" />
 			Download version 0.9.2
 		</button>
 		<div class="mt-3 notice-warning">

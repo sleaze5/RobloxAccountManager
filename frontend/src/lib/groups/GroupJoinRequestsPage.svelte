@@ -170,14 +170,14 @@
 							type="button"
 							disabled={answeringUserId !== 0}
 							onclick={() => void answer(request, false)}>
-							<Icon svg={xIcon} size={16} aria-hidden="true" />Decline
+							<Icon svg={xIcon} size={14} aria-hidden="true" />Decline
 						</button>
 						<button
 							class="button shrink-0"
 							type="button"
 							disabled={answeringUserId !== 0}
 							onclick={() => void answer(request, true)}>
-							<Icon svg={checkIcon} size={16} aria-hidden="true" />Accept
+							<Icon svg={checkIcon} size={14} aria-hidden="true" />Accept
 						</button>
 					</li>
 				{/each}

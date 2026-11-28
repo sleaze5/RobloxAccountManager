@@ -118,7 +118,7 @@
 			class="ml-auto button"
 			type="button"
 			onclick={() => onShowCreations(groupName)}>
-			<Icon svg={arrowSquareOutIcon} size={16} aria-hidden="true" />Show in
+			<Icon svg={arrowSquareOutIcon} size={14} aria-hidden="true" />Show in
 			Marketplace
 		</button>
 	</div>

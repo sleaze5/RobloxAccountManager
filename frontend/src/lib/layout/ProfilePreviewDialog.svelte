@@ -211,7 +211,7 @@ as a confirmation, and an open menu handle their own Escape. -->
 			type="button"
 			data-open-full-profile
 			onclick={() => onOpenFull(subject)}>
-			<Icon svg={arrowsOutSimpleIcon} size={16} aria-hidden="true" />
+			<Icon svg={arrowsOutSimpleIcon} size={14} aria-hidden="true" />
 			Open in {pageNameByKind[subject.kind]}
 		</button>
 		<MoreActionsMenu
