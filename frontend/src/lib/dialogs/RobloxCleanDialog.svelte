@@ -312,7 +312,7 @@
 						>{doneTitle}. {cleanReportSummary(report)}</span>
 				</div>
 			{/if}
-			<div class="flex flex-col gap-1.5">
+			<div class="flex flex-col gap-1">
 				<h3 class="section-heading">Activity</h3>
 				<div
 					bind:this={activityLog}

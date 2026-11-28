@@ -364,7 +364,7 @@
 				</div>
 			</div>
 
-			<section class="flex flex-col gap-3" aria-labelledby={`${id}-details`}>
+			<section class="flex flex-col gap-1" aria-labelledby={`${id}-details`}>
 				<h3 id={`${id}-details`} class="section-heading">Details</h3>
 				<dl class="facts">
 					{@render dateFact(
@@ -380,7 +380,7 @@
 				</dl>
 			</section>
 
-			<section class="flex flex-col gap-3" aria-labelledby={`${id}-description`}>
+			<section class="flex flex-col gap-1" aria-labelledby={`${id}-description`}>
 				<h3 id={`${id}-description`} class="section-heading">Description</h3>
 				{#if gamePass.description}
 					<p class="text-block" data-variant="prose">

@@ -79,7 +79,7 @@
 			</div>
 		</div>
 
-		<section class="flex flex-col gap-3" aria-labelledby={`${id}-description`}>
+		<section class="flex flex-col gap-1" aria-labelledby={`${id}-description`}>
 			<h3 id={`${id}-description`} class="section-heading">Description</h3>
 			{#if developerProduct.description}
 				<p class="text-block" data-variant="prose">

@@ -220,7 +220,7 @@
 				headingIdPrefix={`${elementIdPrefix}-avatar-outfit-adjust`} />
 
 			<section
-				class="flex flex-col gap-3"
+				class="flex flex-col gap-1"
 				aria-labelledby={`${elementIdPrefix}-avatar-outfit-body`}>
 				<h3
 					id={`${elementIdPrefix}-avatar-outfit-body`}

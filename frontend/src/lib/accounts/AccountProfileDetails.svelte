@@ -179,7 +179,7 @@
 {/snippet}
 
 <section
-	class="flex flex-col gap-2 @4xl:col-span-2"
+	class="flex flex-col gap-1 @4xl:col-span-2"
 	aria-labelledby="profile-account-heading">
 	<h3 id="profile-account-heading" class="section-heading">Account</h3>
 	<dl class="facts">
@@ -419,7 +419,7 @@
 </section>
 
 <section
-	class="flex flex-col gap-2 @4xl:col-start-3 @4xl:row-span-2 @4xl:row-start-1"
+	class="flex flex-col gap-1 @4xl:col-start-3 @4xl:row-span-2 @4xl:row-start-1"
 	aria-labelledby="profile-vault-heading">
 	<h3 id="profile-vault-heading" class="section-heading">Vault</h3>
 	<dl class="facts">

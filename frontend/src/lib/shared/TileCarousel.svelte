@@ -71,9 +71,9 @@
 	})
 </script>
 
-<section class="flex min-w-0 flex-col gap-2" aria-labelledby={id}>
+<section class="flex min-w-0 flex-col gap-1" aria-labelledby={id}>
 	<div class="flex h-6 items-center gap-1.5">
-		<h3 {id} class="flex min-w-0 items-center gap-2 section-heading">
+		<h3 {id} class="section-heading min-w-0">
 			{@render heading()}
 		</h3>
 		<div class="ml-auto flex shrink-0 items-center gap-1">

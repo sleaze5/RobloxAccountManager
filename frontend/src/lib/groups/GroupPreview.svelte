@@ -217,7 +217,7 @@
 		</div>
 	{:else if group}
 		{#if group.description}
-			<section class="flex flex-col gap-3" aria-label="Description">
+			<section class="flex flex-col gap-1" aria-label="Description">
 				<h3 class="section-heading">Description</h3>
 				<p
 					class="max-h-40 overflow-y-auto text-block select-text"
@@ -226,7 +226,7 @@
 				</p>
 			</section>
 		{/if}
-		<section class="flex flex-col gap-3" aria-label="Details">
+		<section class="flex flex-col gap-1" aria-label="Details">
 			<h3 class="section-heading">Details</h3>
 			<dl class="facts">
 				{#if membership}<GroupMembershipFacts

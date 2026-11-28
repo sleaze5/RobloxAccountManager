@@ -135,8 +135,8 @@
 		{/each}
 	</TileCarousel>
 {:else if !media}
-	<section class="flex flex-col gap-2" aria-labelledby={headingId}>
-		<h3 id={headingId} class="flex h-6 items-center section-heading">Media</h3>
+	<section class="flex flex-col gap-1" aria-labelledby={headingId}>
+		<h3 id={headingId} class="section-heading">Media</h3>
 		{#if hasFailed}
 			<p class="text-xs text-fg-muted">Unavailable</p>
 		{:else}

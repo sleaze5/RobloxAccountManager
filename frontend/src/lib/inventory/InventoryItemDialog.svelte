@@ -1221,7 +1221,7 @@
 
 					{#if item.description}
 						<section
-							class="flex flex-col gap-3"
+							class="flex flex-col gap-1"
 							aria-labelledby={`${elementIdPrefix}-inventory-item-description`}>
 							<h3
 								id={`${elementIdPrefix}-inventory-item-description`}
@@ -1237,7 +1237,7 @@
 					{/if}
 					{#if hasMarketSection}
 						<section
-							class="flex flex-col gap-3"
+							class="flex flex-col gap-1"
 							aria-labelledby={`${elementIdPrefix}-inventory-item-market`}>
 							<h3
 								id={`${elementIdPrefix}-inventory-item-market`}
@@ -1292,7 +1292,7 @@
 					{/if}
 
 					<section
-						class="flex flex-col gap-3"
+						class="flex flex-col gap-1"
 						aria-labelledby={`${elementIdPrefix}-inventory-item-details`}>
 						<h3
 							id={`${elementIdPrefix}-inventory-item-details`}
@@ -1359,11 +1359,11 @@
 
 			{#if canHaveRelatedItems}
 				<section
-					class="flex flex-col gap-3"
+					class="flex flex-col gap-1"
 					aria-labelledby={`${elementIdPrefix}-inventory-item-related`}>
 					<h3
 						id={`${elementIdPrefix}-inventory-item-related`}
-						class="flex items-center gap-2 section-heading">
+						class="section-heading">
 						{isBundle ? "Includes" : "Dependencies"}
 						{#if relatedItems?.length}
 							<span class="font-mono text-2xs font-normal text-fg-faint"

@@ -164,8 +164,8 @@
 			{@render tiles()}
 		</TileCarousel>
 	{:else if count !== 0}
-		<section class="flex flex-col gap-2" aria-labelledby={`${headingID}-${id}`}>
-			<h3 id={`${headingID}-${id}`} class="flex h-6 items-center section-heading">
+		<section class="flex flex-col gap-1" aria-labelledby={`${headingID}-${id}`}>
+			<h3 id={`${headingID}-${id}`} class="section-heading">
 				{title}
 			</h3>
 			{#if showcase?.failedParts.includes(id)}

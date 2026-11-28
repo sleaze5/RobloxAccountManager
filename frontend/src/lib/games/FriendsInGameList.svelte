@@ -89,10 +89,10 @@
 {/snippet}
 
 <section
-	class="flex flex-col gap-2 border-b border-line-subtle p-3"
+	class="flex flex-col gap-1 border-b border-line-subtle p-3"
 	aria-labelledby={headingID}
 	aria-busy={friendsInGame.loading}>
-	<h2 id={headingID} class="flex items-center gap-2 section-heading">
+	<h2 id={headingID} class="section-heading">
 		<Icon svg={usersIcon} class="text-fg-faint" size={14} aria-hidden="true" />
 		Friends in this game
 		{#if friendCount > 0}

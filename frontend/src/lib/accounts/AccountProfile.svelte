@@ -532,9 +532,9 @@
 						{onEditDescription} />
 				{:else if profileVisible && profileState?.sections.isSectionPending(AccountProfileSection.ProfileSectionAbout)}
 					<section
-						class="flex flex-col gap-2 @4xl:col-span-2"
+						class="flex flex-col gap-1 @4xl:col-span-2"
 						aria-busy="true">
-						<h3 class="flex h-6 items-center section-heading">About</h3>
+						<h3 class="section-heading">About</h3>
 						<p class="text-block" data-variant="prose">
 							<Skeleton className="w-72" label="Loading description…" />
 						</p>

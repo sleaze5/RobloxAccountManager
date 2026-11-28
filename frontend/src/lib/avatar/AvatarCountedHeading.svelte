@@ -14,7 +14,7 @@
 	} = $props()
 </script>
 
-<h3 {id} class="flex items-center gap-2 section-heading">
+<h3 {id} class="section-heading">
 	{#if icon}
 		<Icon svg={icon} class="text-fg-faint" size={14} aria-hidden="true" />
 	{/if}

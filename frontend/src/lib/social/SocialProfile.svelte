@@ -324,7 +324,7 @@
 				: "contents"}>
 			{#if profile && store.profileLoad?.hasSection(SocialProfileSection.SocialSectionAbout) && (profile.description || profile.socialLinks?.length)}
 				<section
-					class="flex flex-col gap-2"
+					class="flex flex-col gap-1"
 					aria-labelledby="social-about-heading">
 					<h3 id="social-about-heading" class="section-heading">
 						Description
@@ -359,7 +359,7 @@
 					{/if}
 				</section>
 			{:else if sections?.isSectionPending(SocialProfileSection.SocialSectionAbout)}
-				<section class="flex flex-col gap-2" aria-busy="true">
+				<section class="flex flex-col gap-1" aria-busy="true">
 					<h3 class="section-heading">Description</h3>
 					<p class="text-block" data-variant="prose">
 						<Skeleton className="w-72" label="Loading description…" />
@@ -369,7 +369,7 @@
 
 			{#if sections}
 				<section
-					class="flex flex-col gap-2"
+					class="flex flex-col gap-1"
 					aria-labelledby="social-details-heading">
 					<h3 id="social-details-heading" class="section-heading">Details</h3>
 					<dl class="facts">
@@ -608,7 +608,7 @@
 		</div>
 		{#if request}
 			<section
-				class="flex min-w-0 flex-col gap-2"
+				class="flex min-w-0 flex-col gap-1"
 				aria-labelledby="social-request-heading">
 				<h3 id="social-request-heading" class="section-heading">Request</h3>
 				<dl class="facts">

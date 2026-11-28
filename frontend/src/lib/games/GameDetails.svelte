@@ -646,7 +646,7 @@
 					]}>
 					{#if game && game.description.trim()}
 						<section
-							class="flex flex-col gap-2"
+							class="flex flex-col gap-1"
 							aria-labelledby="game-description">
 							<h3 id="game-description" class="section-heading">
 								Description
@@ -675,7 +675,7 @@
 							{/if}
 						</section>
 					{:else if isWaitingForGame}
-						<section class="flex flex-col gap-2" aria-busy="true">
+						<section class="flex flex-col gap-1" aria-busy="true">
 							<h3 class="section-heading">Description</h3>
 							<p class="text-block" data-variant="prose">
 								<Skeleton
@@ -686,7 +686,7 @@
 					{/if}
 
 					<section
-						class="flex flex-col gap-2"
+						class="flex flex-col gap-1"
 						aria-labelledby="game-information">
 						<h3 id="game-information" class="section-heading">Details</h3>
 						<dl class="facts">
@@ -754,7 +754,7 @@
 
 				{#if !rootPlace && (game || isWaitingForGame)}
 					<section
-						class="flex min-w-0 flex-col gap-2"
+						class="flex min-w-0 flex-col gap-1"
 						aria-labelledby="game-features">
 						<h3 id="game-features" class="section-heading">
 							Access and features

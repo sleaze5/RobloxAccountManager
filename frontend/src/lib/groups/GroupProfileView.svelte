@@ -172,8 +172,8 @@
 	source: GroupSource,
 )}
 	{#if summaries.length > 0 || unavailable.has(source)}
-		<section class="flex flex-col gap-3" aria-label={title}>
-			<h3 class="flex items-center gap-2 section-heading">
+		<section class="flex flex-col gap-1" aria-label={title}>
+			<h3 class="section-heading">
 				{title}
 				{#if summaries.length > 0}<span
 						class="font-mono text-2xs font-normal text-fg-faint"
@@ -357,8 +357,8 @@
 		<!-- A section with nothing to show is left out, unless the account can
 		fill it. -->
 		{#if details.shout || permissions.canPostShout}
-			<section class="flex flex-col gap-2" aria-labelledby="group-shout-heading">
-				<div class="flex min-h-6 items-center gap-2">
+			<section class="flex flex-col gap-1" aria-labelledby="group-shout-heading">
+				<div class="flex min-h-6 items-center gap-1">
 					<h3 id="group-shout-heading" class="section-heading">Shout</h3>
 					{#if permissions.canPostShout && !isEditingShout}
 						<button
@@ -450,9 +450,9 @@
 
 		{#if group.description || permissions.canConfigure}
 			<section
-				class="flex flex-col gap-2"
+				class="flex flex-col gap-1"
 				aria-labelledby="group-description-heading">
-				<div class="flex min-h-6 items-center gap-2">
+				<div class="flex min-h-6 items-center gap-1">
 					<h3 id="group-description-heading" class="section-heading">
 						Description
 					</h3>
@@ -513,7 +513,7 @@
 		{/if}
 
 		<section
-			class="flex flex-col gap-3"
+			class="flex flex-col gap-1"
 			aria-labelledby="group-information-heading">
 			<h3 id="group-information-heading" class="section-heading">Information</h3>
 			<dl class="facts">
