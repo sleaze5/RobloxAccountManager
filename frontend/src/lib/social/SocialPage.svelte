@@ -461,39 +461,6 @@
 							>{personName(subject)}</span>
 					</nav>
 				{/if}
-				<Select
-					label="List"
-					value={store.list}
-					options={viewOptions}
-					disabled={account.id === 0 || accountModerated}
-					className="w-full"
-					onChange={(view) => {
-						if (view !== store.list) {
-							unsavedChangesGuard.leave(() => void changeView(view))
-						}
-					}} />
-				{#if store.showsTrustedFilter && store.page && !accountModerated}
-					<div
-						class="segmented animate-enter auto-cols-auto"
-						role="group"
-						aria-label="Show friends">
-						<button
-							type="button"
-							aria-pressed={!store.trustedOnly}
-							onclick={() => store.setTrustedOnly(false)}>
-							All <span>{total}</span>
-						</button>
-						<button
-							type="button"
-							aria-pressed={store.trustedOnly}
-							disabled={!store.page.people?.length ||
-								store.page.unavailable?.includes("trusted")}
-							onclick={() => store.setTrustedOnly(true)}>
-							<Icon svg={shieldCheckIcon} size={14} aria-hidden="true" />
-							Trusted friends <span>{store.trustedCount}</span>
-						</button>
-					</div>
-				{/if}
 				<form
 					novalidate
 					role="search"
@@ -539,6 +506,39 @@
 						</p>
 					{/if}
 				</form>
+				<Select
+					label="List"
+					value={store.list}
+					options={viewOptions}
+					disabled={account.id === 0 || accountModerated}
+					className="w-full"
+					onChange={(view) => {
+						if (view !== store.list) {
+							unsavedChangesGuard.leave(() => void changeView(view))
+						}
+					}} />
+				{#if store.showsTrustedFilter && store.page && !accountModerated}
+					<div
+						class="segmented animate-enter auto-cols-auto"
+						role="group"
+						aria-label="Show friends">
+						<button
+							type="button"
+							aria-pressed={!store.trustedOnly}
+							onclick={() => store.setTrustedOnly(false)}>
+							All <span>{total}</span>
+						</button>
+						<button
+							type="button"
+							aria-pressed={store.trustedOnly}
+							disabled={!store.page.people?.length ||
+								store.page.unavailable?.includes("trusted")}
+							onclick={() => store.setTrustedOnly(true)}>
+							<Icon svg={shieldCheckIcon} size={14} aria-hidden="true" />
+							Trusted friends <span>{store.trustedCount}</span>
+						</button>
+					</div>
+				{/if}
 			{/snippet}
 			<div class="relative grid min-h-0 flex-1 grid-rows-1">
 				<div

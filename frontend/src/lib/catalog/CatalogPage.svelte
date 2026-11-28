@@ -11,7 +11,7 @@
 	import userIcon from "@phosphor-icons/core/regular/user.svg?raw"
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
-	import { onMount, tick, untrack } from "svelte"
+	import { tick, untrack } from "svelte"
 	import {
 		CatalogCreatorType,
 		CatalogSalesType,
@@ -129,10 +129,6 @@
 	$effect(() => {
 		void store.resultsVersion
 		untrack(() => resultsElement?.scrollTo({ top: 0 }))
-	})
-
-	onMount(() => {
-		if (!store.hasResults) searchInput?.focus()
 	})
 </script>
 
