@@ -272,8 +272,8 @@
 			</div>
 			{#if items.length > 0}
 				<div
-					class="flex h-10 shrink-0 animate-enter items-center gap-2 border-b border-line-subtle px-3"
-					role="toolbar"
+					class="list-toolbar animate-enter"
+					role="group"
 					aria-label={`Filter and sort ${category.noun}`}>
 					{#if typeOptions.length > 0}
 						<Select

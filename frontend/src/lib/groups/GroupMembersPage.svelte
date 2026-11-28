@@ -205,10 +205,7 @@
 			<RefreshIcon isRefreshing={members.isLoading && members.hasLoaded} />
 		</button>
 	</ProfilePageHeader>
-	<div
-		class="flex min-h-10 shrink-0 items-center gap-2 border-b border-line-subtle px-3 py-1.5"
-		role="toolbar"
-		aria-label="Filter members">
+	<div class="list-toolbar" role="group" aria-label="Filter members">
 		<Select
 			label="Role"
 			value={roleFilterId}
@@ -216,8 +213,9 @@
 			className="w-56"
 			disabled={roles.length === 0}
 			onChange={showRole} />
-		<span class="text-2xs text-fg-muted"
-			>{exactNumbers.format(group.memberCount)} members in total</span>
+		<span class="ml-auto font-mono text-2xs text-fg-muted"
+			><strong class="font-semibold text-fg"
+				>{exactNumbers.format(group.memberCount)}</strong> members in total</span>
 	</div>
 	<div
 		class="min-h-0 flex-1 scrollbar-stable overflow-y-auto"

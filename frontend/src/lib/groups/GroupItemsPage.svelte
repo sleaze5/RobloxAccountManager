@@ -82,10 +82,7 @@
 				isRefreshing={groupCatalog.loading && groupCatalog.hasResults} />
 		</button>
 	</ProfilePageHeader>
-	<div
-		class="flex min-h-10 shrink-0 flex-wrap items-center gap-2 border-b border-line-subtle px-3 py-1.5"
-		role="toolbar"
-		aria-label="Sort and filter items">
+	<div class="list-toolbar flex-wrap" role="group" aria-label="Sort and filter items">
 		<Select
 			label="Sort by"
 			value={search.sortOrder}

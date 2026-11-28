@@ -92,10 +92,7 @@
 			<RefreshIcon isRefreshing={games.isLoading && games.hasLoaded} />
 		</button>
 	</ProfilePageHeader>
-	<div
-		class="flex min-h-10 shrink-0 items-center gap-2 border-b border-line-subtle px-3 py-1.5"
-		role="toolbar"
-		aria-label="Filter games">
+	<div class="list-toolbar" role="group" aria-label="Filter games">
 		<div class="segmented" role="group" aria-label="Show games">
 			{#each filterOptions as option (option.value)}
 				<button
@@ -106,8 +103,12 @@
 			{/each}
 		</div>
 		{#if games.hasLoaded}
-			<span class="animate-enter text-2xs text-fg-muted" aria-live="polite"
-				>{games.items.length}{games.nextCursor ? "+" : ""} loaded · {privateCount}
+			<span
+				class="ml-auto animate-enter font-mono text-2xs text-fg-muted"
+				aria-live="polite"
+				><strong class="font-semibold text-fg"
+					>{games.items.length}{games.nextCursor ? "+" : ""}</strong>
+				loaded · {privateCount}
 				private</span>
 		{/if}
 	</div>

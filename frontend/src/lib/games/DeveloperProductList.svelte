@@ -75,26 +75,20 @@
 	notifyErrors("Developer products not loaded", () => universeDeveloperProducts.error)
 </script>
 
-<div
-	class="flex flex-wrap items-end gap-x-3 gap-y-2 border-b border-line-subtle p-3"
-	role="group"
-	aria-label="Developer product filters">
-	<div class="flex flex-col gap-1 text-2xs text-fg-muted">
-		<span id={`${filterID}-filter`}>Show</span>
-		<div class="segmented" role="radiogroup" aria-labelledby={`${filterID}-filter`}>
-			{#each filterOptions as option (option.id)}
-				<label>
-					<input
-						type="radio"
-						name={`${filterID}-filter`}
-						value={option.id}
-						checked={filter === option.id}
-						disabled={!universeDeveloperProducts.developerProducts}
-						onchange={() => (filter = option.id)} />
-					<span>{option.label}</span>
-				</label>
-			{/each}
-		</div>
+<div class="list-toolbar" role="group" aria-label="Developer product filters">
+	<div class="segmented" role="radiogroup" aria-label="Show developer products">
+		{#each filterOptions as option (option.id)}
+			<label>
+				<input
+					type="radio"
+					name={`${filterID}-filter`}
+					value={option.id}
+					checked={filter === option.id}
+					disabled={!universeDeveloperProducts.developerProducts}
+					onchange={() => (filter = option.id)} />
+				<span>{option.label}</span>
+			</label>
+		{/each}
 	</div>
 	<div class="search-field h-7 w-56 flex-none" data-search-field>
 		<Icon svg={magnifyingGlassIcon} size={14} aria-hidden="true" />
