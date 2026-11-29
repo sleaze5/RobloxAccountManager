@@ -118,6 +118,7 @@
 		position: fixed;
 		inset: auto;
 		margin: 0;
+		overflow: visible;
 		background-color: transparent;
 		color: inherit;
 	}
