@@ -316,7 +316,6 @@ export class SocialStore {
 	nicknameError = $state("")
 	menu = $state<SocialMenu | null>(null)
 	error = $state("")
-	// errorTitle names the action that failed, as the title of its notification.
 	errorTitle = $state("")
 	trustedOnly = $state(false)
 	readonly selection = new ListSelection<number>()
@@ -341,7 +340,7 @@ export class SocialStore {
 
 	constructor(private readonly notifications: NotificationCenter) {}
 
-	#fail(title: string, message: string): void {
+	#setError(title: string, message: string): void {
 		this.errorTitle = title
 		this.error = message
 	}
@@ -680,7 +679,7 @@ export class SocialStore {
 			if (this.error === onlineStatusRefreshError) this.error = ""
 		} catch {
 			if (request !== this.#onlineStatusRequest || epoch !== this.#epoch) return
-			this.#fail("Online status not updated", onlineStatusRefreshError)
+			this.#setError("Online status not updated", onlineStatusRefreshError)
 		} finally {
 			if (request === this.#onlineStatusRequest) this.#onlineStatusRequest = null
 		}
@@ -1068,7 +1067,7 @@ export class SocialStore {
 				`${label} copied to clipboard.`,
 			))
 		) {
-			this.#fail("Not copied", copyFailureMessage(label))
+			this.#setError("Not copied", copyFailureMessage(label))
 		}
 	}
 
@@ -1078,7 +1077,7 @@ export class SocialStore {
 		try {
 			await Browser.OpenURL(url)
 		} catch (error) {
-			this.#fail(
+			this.#setError(
 				"Link not opened",
 				errorMessage(error, "Could not open the link. Try again."),
 			)

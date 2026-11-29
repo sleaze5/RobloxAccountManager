@@ -14,8 +14,6 @@ class UpdateStore {
 		totalBytes: 0,
 	})
 	error = $state("")
-	// errorTitle names the update action that failed, as the title of its
-	// notification.
 	errorTitle = $state("")
 	#notifications: NotificationCenter | null = null
 

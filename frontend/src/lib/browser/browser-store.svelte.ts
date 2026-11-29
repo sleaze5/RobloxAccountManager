@@ -34,7 +34,6 @@ export class BrowserStore {
 	snapshot = $state<BrowserSnapshot>(emptySnapshot)
 	loading = $state(false)
 	error = $state("")
-	// errorTitle names the action that failed, as the title of its notification.
 	errorTitle = $state("")
 	#notifications: NotificationCenter | null = null
 	#cleanupNotified = false
@@ -44,7 +43,7 @@ export class BrowserStore {
 	#runtimeDownloadReplacing = false
 	#runtimeViewCount = 0
 
-	#fail(title: string, message: string): void {
+	setError(title: string, message: string): void {
 		this.errorTitle = title
 		this.error = message
 	}
@@ -114,7 +113,7 @@ export class BrowserStore {
 			this.snapshot = next
 			this.#updateNotifications(next)
 		} catch (error) {
-			this.#fail(
+			this.setError(
 				"Browser status not loaded",
 				errorMessage(error, browserOperationError),
 			)
@@ -242,7 +241,10 @@ export class BrowserStore {
 			await this.refresh()
 			return true
 		} catch (error) {
-			this.#fail("Browser not opened", errorMessage(error, browserOperationError))
+			this.setError(
+				"Browser not opened",
+				errorMessage(error, browserOperationError),
+			)
 			return false
 		} finally {
 			this.loading = false
@@ -307,7 +309,10 @@ export class BrowserStore {
 			await this.refresh()
 			return saveResult
 		} catch (error) {
-			this.#fail("Accounts not saved", errorMessage(error, browserOperationError))
+			this.setError(
+				"Accounts not saved",
+				errorMessage(error, browserOperationError),
+			)
 			return null
 		} finally {
 			this.loading = false
@@ -332,7 +337,7 @@ export class BrowserStore {
 		} catch (error) {
 			this.#runtimeDownloadPending = false
 			this.#runtimeDownloadReplacing = false
-			this.#fail(
+			this.setError(
 				"Browser not downloaded",
 				errorMessage(error, browserOperationError),
 			)
@@ -343,7 +348,7 @@ export class BrowserStore {
 		try {
 			await accountBackend.CancelBrowserRuntimeDownload()
 		} catch (error) {
-			this.#fail(
+			this.setError(
 				"Download not canceled",
 				errorMessage(error, browserOperationError),
 			)
@@ -375,7 +380,7 @@ export class BrowserStore {
 			await this.refresh()
 			return true
 		} catch (error) {
-			this.#fail(failureTitle, errorMessage(error, browserOperationError))
+			this.setError(failureTitle, errorMessage(error, browserOperationError))
 			return false
 		}
 	}

@@ -77,7 +77,6 @@ export class InventoryState {
 	// undefined while it loads, and null when it failed.
 	robuxBalance = $state<number | null | undefined>(undefined)
 	itemActionError = $state("")
-	// itemActionErrorTitle names the action that failed, as the title of its notification.
 	itemActionErrorTitle = $state("")
 	wornAssetIds = $state.raw(new Set<number>())
 	// The details and the ownership by the account of each opened item, by
@@ -136,7 +135,7 @@ export class InventoryState {
 		this.userId = userId
 	}
 
-	#failItemAction(title: string, message: string): void {
+	#setItemActionError(title: string, message: string): void {
 		this.itemActionErrorTitle = title
 		this.itemActionError = message
 	}
@@ -487,7 +486,7 @@ export class InventoryState {
 			})
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.#failItemAction(
+				this.#setItemActionError(
 					"Item not downloaded",
 					errorMessage(
 						error,
@@ -518,7 +517,7 @@ export class InventoryState {
 				: null
 		} catch (error) {
 			if (this.#gamePassPlaceRequest === request && scope.isCurrent) {
-				this.#failItemAction(
+				this.#setItemActionError(
 					"Game not found",
 					errorMessage(error, "Could not find this pass's game. Try again."),
 				)
@@ -564,7 +563,7 @@ export class InventoryState {
 			)
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.#failItemAction(
+				this.#setItemActionError(
 					"Favorite not checked",
 					errorMessage(
 						error,
@@ -620,7 +619,7 @@ export class InventoryState {
 			return true
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.#failItemAction(
+				this.#setItemActionError(
 					"Favorites not changed",
 					errorMessage(
 						error,
@@ -672,7 +671,7 @@ export class InventoryState {
 			return true
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.#failItemAction(
+				this.#setItemActionError(
 					"Item not bought",
 					errorMessage(error, "Could not buy the item. Try again."),
 				)
@@ -700,7 +699,7 @@ export class InventoryState {
 			return true
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.#failItemAction(
+				this.#setItemActionError(
 					"Item not deleted",
 					errorMessage(error, "Could not delete the item. Try again."),
 				)

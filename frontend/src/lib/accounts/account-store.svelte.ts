@@ -68,7 +68,6 @@ export class AccountStore {
 	refreshing = $state(false)
 	onlineStatusesRefreshedAt = 0
 	error = $state("")
-	// errorTitle names the action that failed, as the title of its notification.
 	errorTitle = $state("")
 	accountListError = $state("")
 	nextCursor = $state<AccountCursor | null>(null)
@@ -177,7 +176,7 @@ export class AccountStore {
 			return true
 		} catch (error) {
 			if (this.vault.unlocked)
-				this.#fail("Not copied", errorMessage(error, operationError))
+				this.#setError("Not copied", errorMessage(error, operationError))
 			return false
 		} finally {
 			this.copying = false
@@ -440,11 +439,11 @@ export class AccountStore {
 				await this.refreshAccounts()
 			}
 		} catch (error) {
-			this.#fail("Accounts not loaded", errorMessage(error, operationError))
+			this.#setError("Accounts not loaded", errorMessage(error, operationError))
 		}
 	}
 
-	#fail(title: string, message: string): void {
+	#setError(title: string, message: string): void {
 		this.errorTitle = title
 		this.error = message
 	}
@@ -464,7 +463,7 @@ export class AccountStore {
 			await action()
 			return true
 		} catch (error) {
-			this.#fail(
+			this.#setError(
 				typeof failureTitle === "function" ? failureTitle() : failureTitle,
 				errorMessage(error, operationError),
 			)
@@ -589,7 +588,7 @@ export class AccountStore {
 		try {
 			return (await accountBackend.ListBackups()) ?? []
 		} catch (error) {
-			this.#fail("Backups not loaded", errorMessage(error, operationError))
+			this.#setError("Backups not loaded", errorMessage(error, operationError))
 			return []
 		}
 	}
@@ -736,7 +735,7 @@ export class AccountStore {
 			)
 		} catch (error) {
 			if (version !== this.#accountListVersion || !this.vault.unlocked) return
-			this.#fail("Accounts not loaded", errorMessage(error, operationError))
+			this.#setError("Accounts not loaded", errorMessage(error, operationError))
 		} finally {
 			if (version === this.#accountListVersion) this.loadingMore = false
 		}
@@ -783,7 +782,7 @@ export class AccountStore {
 			await this.refreshAccounts()
 		} catch (error) {
 			this.accounts = previous
-			this.#fail("Account not moved", errorMessage(error, operationError))
+			this.#setError("Account not moved", errorMessage(error, operationError))
 		} finally {
 			this.busy = false
 		}
@@ -794,7 +793,7 @@ export class AccountStore {
 			return null
 		}
 		if (!cookieInput.trim()) {
-			this.#fail(
+			this.#setError(
 				"Cookies not checked",
 				"Enter at least one .ROBLOSECURITY cookie.",
 			)
@@ -809,7 +808,7 @@ export class AccountStore {
 			preview.items = items
 			return preview
 		} catch (error) {
-			this.#fail("Cookies not checked", errorMessage(error, operationError))
+			this.#setError("Cookies not checked", errorMessage(error, operationError))
 			return null
 		} finally {
 			this.busy = false
@@ -854,19 +853,19 @@ export class AccountStore {
 				return true
 			}
 			if (failed.length > 0) {
-				this.#fail(
+				this.#setError(
 					"Accounts not saved",
 					`Could not save ${failed.length} ${failed.length === 1 ? "account" : "accounts"}. Check the cookies again.`,
 				)
 			} else if (duplicates.length > 0) {
-				this.#fail(
+				this.#setError(
 					"Accounts not saved",
 					`${duplicates.length} ${duplicates.length === 1 ? "account is" : "accounts are"} already in the vault. Their cookies did not change.`,
 				)
 			}
 			return false
 		} catch (error) {
-			this.#fail("Accounts not saved", errorMessage(error, operationError))
+			this.#setError("Accounts not saved", errorMessage(error, operationError))
 			return false
 		} finally {
 			this.busy = false
@@ -908,7 +907,7 @@ export class AccountStore {
 			return null
 		}
 		if (!isValidTagName(name)) {
-			this.#fail("Tag not created", tagNameError(name))
+			this.#setError("Tag not created", tagNameError(name))
 			return null
 		}
 
@@ -922,7 +921,7 @@ export class AccountStore {
 			await this.refreshAccounts()
 			return tag
 		} catch (error) {
-			this.#fail("Tag not created", errorMessage(error, operationError))
+			this.#setError("Tag not created", errorMessage(error, operationError))
 			return null
 		} finally {
 			this.busy = false
@@ -969,7 +968,7 @@ export class AccountStore {
 			if (version === this.#remoteDataVersion) await this.refreshAccounts()
 		} catch (error) {
 			if (version === this.#remoteDataVersion) {
-				this.#fail(
+				this.#setError(
 					"Account not checked",
 					errorMessage(error, "Could not check this account. Try again."),
 				)
@@ -1064,7 +1063,7 @@ export class AccountStore {
 			return this.vault.unlocked
 		} catch (error) {
 			if (this.vault.unlocked) {
-				this.#fail(
+				this.#setError(
 					copyOptions ? "Not copied" : "Roblox not launched",
 					errorMessage(error, operationError),
 				)
@@ -1079,7 +1078,7 @@ export class AccountStore {
 	private showLaunchResult(launchResult: LaunchResult, selected: Account[]): boolean {
 		const failures = launchResult.failures ?? [],
 			launched = launchResult.launched?.length ?? 0
-		this.#fail(
+		this.#setError(
 			"Roblox not launched",
 			failures
 				.map((failure) => {
@@ -1136,7 +1135,7 @@ export class AccountStore {
 			this.#onlineStatusRefreshed(accountId)
 		} catch {
 			if (version !== this.#remoteDataVersion || !this.vault.unlocked) return
-			this.#fail("Online status not updated", onlineStatusRefreshError)
+			this.#setError("Online status not updated", onlineStatusRefreshError)
 		} finally {
 			if (this.#onlineStatusRequests.get(key) === request) {
 				this.#onlineStatusRequests.delete(key)
