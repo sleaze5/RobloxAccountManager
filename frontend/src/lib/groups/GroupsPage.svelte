@@ -289,8 +289,7 @@
 			bind:collapsed={store.sidebarCollapsed}
 			bind:width={store.sidebarWidth}>
 			{#snippet title()}Groups
-				{#if !isSearchMode && store.myGroups}<span
-						class="font-mono text-2xs font-normal text-fg-faint"
+				{#if !isSearchMode && store.myGroups}<span class="heading-count"
 						>{myGroups.length}</span
 					>{/if}{/snippet}
 			{#snippet actions()}

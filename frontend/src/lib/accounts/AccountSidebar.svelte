@@ -82,9 +82,7 @@
 	bind:collapsed={workspace.sidebarCollapsed}
 	bind:width={workspace.sidebarWidth}>
 	{#snippet title()}Accounts
-		{#if store.vault.unlocked}<span
-				class="font-mono text-2xs font-normal text-fg-faint"
-				>{store.accountTotal}</span
+		{#if store.vault.unlocked}<span class="heading-count">{store.accountTotal}</span
 			>{/if}{/snippet}
 	{#snippet actions()}
 		<div class="relative" data-account-menu>

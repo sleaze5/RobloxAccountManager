@@ -158,8 +158,7 @@
 	{#if count}
 		<TileCarousel id={`${headingID}-${id}`} label={title}>
 			{#snippet heading()}
-				{title}<span class="font-mono text-2xs font-normal text-fg-faint"
-					>{count}</span>
+				{title}<span class="heading-count">{count}</span>
 			{/snippet}
 			{@render tiles()}
 		</TileCarousel>
@@ -255,8 +254,7 @@
 		{#if creations?.length}
 			<TileCarousel id={`${headingID}-creations`} label="Marketplace creations">
 				{#snippet heading()}
-					Marketplace creations<span
-						class="font-mono text-2xs font-normal text-fg-faint"
+					Marketplace creations<span class="heading-count"
 						>{creations.length}{showcase?.hasMoreCreations
 							? "+"
 							: ""}</span>

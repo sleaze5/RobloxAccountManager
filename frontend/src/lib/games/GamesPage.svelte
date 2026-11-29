@@ -338,8 +338,7 @@
 			bind:collapsed={store.sidebarCollapsed}
 			bind:width={store.sidebarWidth}>
 			{#snippet title()}Games
-				{#if bookmarksMode}<span
-						class="font-mono text-2xs font-normal text-fg-faint"
+				{#if bookmarksMode}<span class="heading-count"
 						>{store.bookmarks.length}</span
 					>{/if}{/snippet}
 			{#snippet actions()}

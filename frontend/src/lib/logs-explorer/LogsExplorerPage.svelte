@@ -65,8 +65,7 @@
 			count={store.sessions.length}
 			bind:collapsed={store.sidebarCollapsed}
 			bind:width={store.sidebarWidth}>
-			{#snippet title()}Logs <span
-					class="font-mono text-2xs font-normal text-fg-faint"
+			{#snippet title()}Logs <span class="heading-count"
 					>{store.sessions.length}</span
 				>{/snippet}
 			{#snippet actions()}

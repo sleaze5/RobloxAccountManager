@@ -27,8 +27,7 @@
 	<section class="@container flex flex-col gap-1" aria-labelledby={headingId}>
 		<h3 id={headingId} class="section-heading">
 			Saved accounts
-			<span class="font-mono text-2xs font-normal text-fg-faint"
-				>{relations.length}</span>
+			<span class="heading-count">{relations.length}</span>
 		</h3>
 		<ul
 			class="grid grid-cols-1 gap-2 @md:grid-cols-2 @3xl:grid-cols-3"
