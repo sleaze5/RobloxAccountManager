@@ -17,6 +17,11 @@ class UpdateStore {
 	errorTitle = $state("")
 	#notifications: NotificationCenter | null = null
 
+	#setError(title: string, message: string): void {
+		this.errorTitle = title
+		this.error = message
+	}
+
 	mount(notifications: NotificationCenter): () => void {
 		this.#notifications = notifications
 		const remove = Events.On("update:state-changed", () => void this.refresh())
@@ -31,8 +36,10 @@ class UpdateStore {
 			this.state = next
 			this.#notify(previous, next)
 		} catch {
-			this.errorTitle = "Update status not loaded"
-			this.error = "Could not load the update status."
+			this.#setError(
+				"Update status not loaded",
+				"Could not load the update status.",
+			)
 		}
 	})
 
@@ -121,8 +128,7 @@ class UpdateStore {
 		try {
 			await action()
 		} catch {
-			this.errorTitle = failureTitle
-			this.error = failure
+			this.#setError(failureTitle, failure)
 		}
 		await this.refresh()
 	}

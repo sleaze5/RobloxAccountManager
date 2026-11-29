@@ -112,6 +112,7 @@ Check each applicable item before you finish a change. The change does only what
     - Do not add abstractions, options, or parameters for hypothetical future needs. Add a parameter only when two callers pass different values.
     - Do not choose behavior by comparing a string such as an endpoint name. Pass the difference as a parameter.
     - Search for an existing helper before you write one, and reuse or extend it. Never leave two implementations of the same behavior. Define a type or value that several modules need once, in `frontend/src/lib/shared/` or the Go package that owns it.
+    - Set state that must change together, such as an error and its title, in one function. Then no caller can set one without the other.
     - Name everything as described in [Naming](#naming).
     - All text, including comments, logs, errors, commits, and pull requests, follows `docs/WRITING.md` and uses the terms in `docs/GLOSSARY.md`. Complete the writing checklist in `docs/WRITING.md`.
     - Prefer self-documenting code. Write a comment only for a fact the code cannot show, such as an operating system or Roblox behavior, a format layout, or the reason for an ordering. Do not write comments that restate the code, including a doc comment that only repeats the name and signature of a function, type, field, or prop.
