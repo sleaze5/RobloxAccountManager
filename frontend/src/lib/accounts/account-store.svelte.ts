@@ -478,14 +478,14 @@ export class AccountStore {
 			return false
 		}
 
-		let failedStep = "Vault not unlocked"
+		let failedStepTitle = "Vault not unlocked"
 		return this.#runBusy(
-			() => failedStep,
+			() => failedStepTitle,
 			async () => {
 				await accountBackend.UnlockVault(password)
 				this.vault = await accountBackend.GetVaultState()
 				await this.refreshAccounts()
-				failedStep = automaticUnlock
+				failedStepTitle = automaticUnlock
 					? "Automatic unlock not turned on"
 					: "Automatic unlock not turned off"
 				await accountBackend.SetAutomaticUnlock(automaticUnlock)

@@ -16,6 +16,7 @@
 	import { GroupsStore } from "./lib/groups/groups-store.svelte"
 	import { AppNavigation } from "./lib/layout/app-navigation.svelte"
 	import { AppStartup } from "./lib/layout/app-startup.svelte"
+	import { returnFocusToReenabledControls } from "./lib/layout/busy-focus"
 	import { LaunchOptionsFiller } from "./lib/layout/launch-options-filler"
 	import { trackPageHistories } from "./lib/layout/page-histories.svelte"
 	import PageNavigation from "./lib/layout/PageNavigation.svelte"
@@ -41,7 +42,6 @@
 		setNotificationCenter,
 	} from "./lib/notifications/notification-center.svelte"
 	import { appSettings } from "./lib/settings/settings-store.svelte"
-	import { returnFocusToReenabledControls } from "./lib/shared/busy-focus"
 	import ExpandedImageDialog from "./lib/shared/ExpandedImageDialog.svelte"
 	import Icon from "./lib/shared/Icon.svelte"
 	import { setProfilePreviews } from "./lib/shared/profile-preview"
