@@ -24,14 +24,17 @@ export function restrictSelectAllToFocusedText(event: KeyboardEvent): boolean {
 
 // clearSearchOnEscape empties a search field that has text on Escape, as its
 // clear button does. In an empty field, Escape passes on to the dialog, menu,
-// or page that handles it.
+// or page that handles it. The app adds it to the window before any dialog or
+// panel adds its own Escape handler there, and Svelte skips the later handlers
+// of an event that stopped propagating, so the Escape that clears the field
+// closes nothing.
 export function clearSearchOnEscape(event: KeyboardEvent): void {
 	const field = event.target
 	if (
 		event.key !== "Escape" ||
 		!(field instanceof HTMLInputElement) ||
 		field.value === "" ||
-		!field.closest("[data-search-field]")
+		!field.closest(".search-field")
 	) {
 		return
 	}

@@ -359,7 +359,7 @@
 						if (!bookmarksMode && store.query.trim()) void store.search()
 						else searchInput?.focus()
 					}}>
-					<div class="search-field" data-search-field>
+					<div class="search-field">
 						<Icon
 							svg={magnifyingGlassIcon}
 							size={16}

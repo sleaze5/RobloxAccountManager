@@ -345,7 +345,7 @@
 
 		<div class="settings-layout" style:--sidebar-width={`${sidebarWidth}px`}>
 			<div class="settings-sidebar">
-				<div class="m-3 search-field" data-search-field>
+				<div class="m-3 search-field">
 					<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" />
 					<input
 						bind:value={query}

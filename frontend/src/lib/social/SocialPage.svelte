@@ -468,7 +468,7 @@
 						event.preventDefault()
 						search()
 					}}>
-					<div class="search-field" data-search-field>
+					<div class="search-field">
 						<Icon
 							svg={magnifyingGlassIcon}
 							size={16}

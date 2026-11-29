@@ -137,7 +137,7 @@
 	{/snippet}
 	{#snippet tools()}
 		<div class="flex items-center gap-1">
-			<div class="search-field" data-search-field>
+			<div class="search-field">
 				<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" />
 				<input
 					value={store.query}
