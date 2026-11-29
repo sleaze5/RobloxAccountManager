@@ -127,6 +127,7 @@
 		subject = $derived(store.subject),
 		owner = $derived(subject ? personName(subject) : `@${account.username}`),
 		players = $derived(store.list === playersView),
+		hasPlayerSearch = $derived(players && !!store.playerQuery),
 		requestsOpen = $derived(store.list === SocialList.SocialRequests),
 		current = $derived(views[store.list]),
 		viewOptions = $derived([
@@ -544,8 +545,7 @@
 				<div
 					class={[
 						"min-h-0 scrollbar-stable overflow-y-auto",
-						((players && store.playerQuery) || selection.isSelecting) &&
-							"pb-12",
+						(hasPlayerSearch || selection.isSelecting) && "pb-12",
 					]}
 					data-load-more-root
 					role="group"
@@ -680,7 +680,7 @@
 							isBusy={store.removingSelected} />
 					</SelectionToolbar>
 				{/if}
-				{#if players && store.playerQuery && !selection.isSelecting}
+				{#if hasPlayerSearch && !selection.isSelecting}
 					<SearchResultsBar
 						count={total}
 						hasMore={!!store.page?.nextCursor}
@@ -833,7 +833,7 @@
 						)
 					: []} />
 		</div>
-		{#if store.page && !(players && store.playerQuery)}
+		{#if store.page && !hasPlayerSearch}
 			<span class="ml-auto truncate pr-3" aria-live="polite"
 				>{statusSummary()}</span>
 		{/if}

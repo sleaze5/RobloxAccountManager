@@ -16,6 +16,8 @@
 		selectedIndexes = $state<number[]>([]),
 		operation = $state<"check" | "save" | null>(null),
 		card = $state<HTMLDivElement>(),
+		cookieField = $state<HTMLTextAreaElement>(),
+		saveAccountsButton = $state<HTMLButtonElement>(),
 		selectedCount = $derived(selectedIndexes.length),
 		selectedUpdateCount = $derived(
 			selectedIndexes.filter((index) =>
@@ -106,9 +108,9 @@
 		// The checked controls were disabled, so the focus moves on to the next
 		// step: saving the accounts, or else fixing the cookies.
 		await tick()
-		;(
-			card?.querySelector<HTMLElement>("[data-save-accounts]:not(:disabled)") ??
-			card?.querySelector<HTMLElement>("textarea")
+		;(saveAccountsButton && !saveAccountsButton.disabled
+			? saveAccountsButton
+			: cookieField
 		)?.focus()
 	}
 
@@ -273,6 +275,7 @@
 				placeholder="Paste one cookie per line"
 				disabled={store.busy}
 				required
+				bind:this={cookieField}
 				oninput={(event) => updateInput(event.currentTarget.value)}></textarea>
 		</label>
 		{#if preview}
@@ -294,8 +297,8 @@
 				<button
 					class="button-primary"
 					type="button"
-					data-save-accounts
 					disabled={store.busy || selectedCount === 0}
+					bind:this={saveAccountsButton}
 					onclick={() => void addValidated()}>
 					{saveActionLabel()}
 				</button>
