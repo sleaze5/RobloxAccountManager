@@ -11,7 +11,8 @@ This file gives the rules for commits, branches, pull requests, issues, and merg
 
 ## Branches
 
-- Keep a branch with your changes local. Ask the user before you push it.
+- Commit each change to your branch.
+- Ask the user before you push a new branch for the first time. After that, push every commit without asking, so that the local and remote branches stay in sync.
 
 ## Pull requests and issues
 
@@ -45,7 +46,7 @@ Worked on by: `{model_slug}` (`{harness}`), `{model_slug}` (`{harness}`)
 
 - [ ] Each commit uses the configured identity of the author and has no AI attribution.
 - [ ] Each commit message and title is one line in sentence case that starts with an imperative verb and names what changed for the user.
-- [ ] The user confirmed each push and each pull request.
+- [ ] The user confirmed the first push of the branch and its first pull request. Every later commit is pushed.
 - [ ] The title and description match the latest commits, and the description says shortly and directly what changed and why.
 - [ ] The description ends with one "Worked on by" line that names each model and harness once.
 - [ ] No title, description, or comment has a chat session link, or AI attribution or a link that a tool added.
