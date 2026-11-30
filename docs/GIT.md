@@ -11,22 +11,26 @@ This file gives the rules for commits, pull requests, issues, and merging. Write
 
 ## Pull requests and issues
 
+- Do not open a pull request for a branch until the user asks for one.
 - Write the title like a commit message.
-- Keep the description to a short list of the changes and the reasons.
-- End the first description with this line. Replace `{model_slug}` with the slug of the current model and `{harness}` with the harness that runs it:
+- Write the description as a short, direct summary of what changed and why. Do not list every change.
+- After each commit or series of commits that you push, check whether the title and description still match the pull request. If they do not, update them, and keep them short. Do this every time.
+- Keep the text of other authors, unless your commits make it wrong.
 
-    ```markdown
-    This was written by `{model_slug}` in `{harness}` on behalf of the author.
-    ```
+### Attribution
 
-- When you edit the description of a pull request or issue during a review, keep the text of the author unchanged and add this line at the end:
+End the description of each pull request and issue with one line that names every agent that opened or edited it:
 
-    ```markdown
-    This was also edited by `{model_slug}` in `{harness}`.
-    ```
+```markdown
+Worked on by: `{model_slug}` (`{harness}`), `{model_slug}` (`{harness}`)
+```
 
+- Replace `{model_slug}` with the slug of the model and `{harness}` with the harness that runs it.
+- When you open a pull request or issue, write the line with your model and harness.
+- When you edit one, add your model and harness to the end of the line. If the line already names the same model and harness, such as from another thread, do not add it again.
+- Add AI attribution only with this line. Never add it to commits, code comments, documents, or the comments of a pull request or issue.
 - Never add chat session links, such as `claude.ai/code/session_...` or `chatgpt.com/c/...`, to titles, descriptions, or comments.
-- Add AI attribution only with the two lines above. Never add it to commits, code comments, documents, or later messages.
+- After you open or edit a pull request or issue, read it again. Remove what a tool added that these rules do not allow, such as an AI footer, a "Generated with" line, or a session or website link.
 
 ## Merging
 
@@ -37,7 +41,9 @@ This file gives the rules for commits, pull requests, issues, and merging. Write
 
 - [ ] Each commit uses the configured identity of the author and has no AI attribution.
 - [ ] Each commit message and title is one line in sentence case that starts with an imperative verb and names what changed for the user.
-- [ ] The pull request description is a short list of the changes and the reasons, and its first version ends with the disclosure line.
-- [ ] No title, description, or comment has a chat session link.
+- [ ] No pull request exists that the user did not ask for.
+- [ ] The title and description match the latest commits, and the description says shortly and directly what changed and why.
+- [ ] The description ends with one "Worked on by" line that names each model and harness once.
+- [ ] No title, description, or comment has a chat session link, or AI attribution or a link that a tool added.
 - [ ] The branch is up to date with `main` before Squash and merge.
 - [ ] Each text passes the [Writing checklist](./WRITING.md#writing-checklist).
