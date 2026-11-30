@@ -42,7 +42,7 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<Dialog class="max-w-md" aria-labelledby="launch-data-title" onBackdropClick={onClose}>
+<Dialog class="max-w-md" aria-labelledby="launch-data-title">
 	<form
 		novalidate
 		onsubmit={(event) => {

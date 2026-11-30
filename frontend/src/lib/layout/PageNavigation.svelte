@@ -9,6 +9,7 @@
 	import usersIcon from "@phosphor-icons/core/regular/users.svg?raw"
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import Icon from "../shared/Icon.svelte"
+	import { moveTabFocus } from "../shared/move-shortcut"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 
 	type NavigationPage =
@@ -36,12 +37,12 @@
 		"flex w-8 items-center justify-center text-fg-muted transition-colors duration-100 hover:text-fg"
 </script>
 
-<div
-	class="flex h-9 shrink-0 items-stretch border-b border-line-subtle bg-surface pr-3">
-	<nav class="flex items-stretch" aria-label="Page navigation">
+<div class="tab-bar bg-surface pr-3">
+	<nav class="flex items-stretch" aria-label="Page navigation" data-tab-row>
 		<button
 			class="tab"
 			type="button"
+			onkeydown={moveTabFocus}
 			aria-current={activePage === "accounts" ? "page" : undefined}
 			onclick={() => onPage("accounts")}>
 			<Icon svg={usersIcon} size={16} aria-hidden="true" />
@@ -50,6 +51,7 @@
 		<button
 			class="tab"
 			type="button"
+			onkeydown={moveTabFocus}
 			aria-current={activePage === "social" ? "page" : undefined}
 			onclick={() => onPage("social")}>
 			<Icon svg={handshakeIcon} size={16} aria-hidden="true" />
@@ -58,6 +60,7 @@
 		<button
 			class="tab"
 			type="button"
+			onkeydown={moveTabFocus}
 			aria-current={activePage === "groups" ? "page" : undefined}
 			onclick={() => onPage("groups")}>
 			<Icon svg={usersThreeIcon} size={16} aria-hidden="true" />
@@ -66,6 +69,7 @@
 		<button
 			class="tab"
 			type="button"
+			onkeydown={moveTabFocus}
 			aria-current={activePage === "games" ? "page" : undefined}
 			onclick={() => onPage("games")}>
 			<Icon svg={gameControllerIcon} size={16} aria-hidden="true" />
@@ -74,6 +78,7 @@
 		<button
 			class="tab"
 			type="button"
+			onkeydown={moveTabFocus}
 			aria-current={activePage === "catalog" ? "page" : undefined}
 			onclick={() => onPage("catalog")}>
 			<Icon svg={storefrontIcon} size={16} aria-hidden="true" />
@@ -82,6 +87,7 @@
 		<button
 			class="tab"
 			type="button"
+			onkeydown={moveTabFocus}
 			aria-current={activePage === "logs-explorer" ? "page" : undefined}
 			onclick={() => onPage("logs-explorer")}>
 			<Icon svg={fileMagnifyingGlassIcon} size={16} aria-hidden="true" />

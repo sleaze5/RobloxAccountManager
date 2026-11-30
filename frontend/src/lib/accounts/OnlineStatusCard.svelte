@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { getProfilePreviews } from "../shared/profile-preview"
-	import arrowsOutSimpleIcon from "@phosphor-icons/core/regular/arrows-out-simple.svg?raw"
+	import caretRightIcon from "@phosphor-icons/core/regular/caret-right.svg?raw"
 	import signInIcon from "@phosphor-icons/core/regular/sign-in.svg?raw"
 	import Icon from "../shared/Icon.svelte"
 	import { OnlineStatusType, UserJoinability } from "../backend/bridge"
 	import type { OnlineStatus } from "../backend/bridge"
-	import PlaceHeader from "../games/PlaceHeader.svelte"
+	import GameCard from "../games/GameCard.svelte"
 	import { floatMenu, menuIn, menuOut } from "../shared/transitions"
 	import {
 		onlineStatusIcon,
@@ -69,7 +69,7 @@
 			size={14}
 			aria-hidden="true" />{onlineStatusLabel(onlineStatus)}
 	</h2>
-	{#if universeId > 0 && placeId > 0}<PlaceHeader {universeId} {placeId} />{/if}
+	{#if universeId > 0 && placeId > 0}<GameCard {universeId} {placeId} />{/if}
 	<dl class="detail-grid" aria-label="Game IDs">
 		{#if placeId > 0}<div>
 				<dt>Place ID</dt>
@@ -113,7 +113,7 @@
 		</button>
 	{:else if onFollowUser}
 		<button class="button-primary" type="button" onclick={onFollowUser}>
-			<Icon svg={signInIcon} size={16} aria-hidden="true" />
+			<Icon svg={signInIcon} size={14} aria-hidden="true" />
 			Fill launch options to follow
 		</button>
 	{/if}
@@ -137,7 +137,11 @@
 			aria-label={previewLabel}
 			data-tooltip={previewLabel}
 			onclick={onPreview}>
-			<Icon svg={arrowsOutSimpleIcon} size={14} aria-hidden="true" />
+			<Icon
+				svg={caretRightIcon}
+				data-nudge="right"
+				size={14}
+				aria-hidden="true" />
 		</button>
 	</dd>
 {/snippet}

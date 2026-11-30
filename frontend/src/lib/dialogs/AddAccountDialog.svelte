@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from "svelte"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import Icon from "../shared/Icon.svelte"
@@ -15,6 +16,8 @@
 		selectedIndexes = $state<number[]>([]),
 		operation = $state<"check" | "save" | null>(null),
 		card = $state<HTMLDivElement>(),
+		cookieField = $state<HTMLTextAreaElement>(),
+		saveAccountsButton = $state<HTMLButtonElement>(),
 		selectedCount = $derived(selectedIndexes.length),
 		selectedUpdateCount = $derived(
 			selectedIndexes.filter((index) =>
@@ -102,6 +105,13 @@
 		} finally {
 			operation = null
 		}
+		// The checked controls were disabled, so the focus moves on to the next
+		// step: saving the accounts, or else fixing the cookies.
+		await tick()
+		;(saveAccountsButton && !saveAccountsButton.disabled
+			? saveAccountsButton
+			: cookieField
+		)?.focus()
 	}
 
 	async function addValidated(): Promise<void> {
@@ -227,7 +237,10 @@
 		selectedIndexes = allReadySelected ? [] : defaultSelectedIndexes(preview)
 	}
 
-	notifyErrors("Account not added", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 </script>
 
 <Dialog class="max-w-xl" aria-labelledby="add-account-title" bind:card>
@@ -262,6 +275,7 @@
 				placeholder="Paste one cookie per line"
 				disabled={store.busy}
 				required
+				bind:this={cookieField}
 				oninput={(event) => updateInput(event.currentTarget.value)}></textarea>
 		</label>
 		{#if preview}
@@ -284,6 +298,7 @@
 					class="button-primary"
 					type="button"
 					disabled={store.busy || selectedCount === 0}
+					bind:this={saveAccountsButton}
 					onclick={() => void addValidated()}>
 					{saveActionLabel()}
 				</button>

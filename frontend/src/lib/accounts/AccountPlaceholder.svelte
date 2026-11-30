@@ -66,6 +66,7 @@
 			<button
 				class="button"
 				type="button"
+				aria-haspopup="menu"
 				aria-expanded={workspace.accountContextMenu !== null}
 				onclick={(event) =>
 					workspace.openAccountContextMenu(
@@ -73,7 +74,7 @@
 						store.selectedAccountIds[0],
 						false,
 					)}>
-				<Icon svg={dotsThreeIcon} size={16} aria-hidden="true" />More actions
+				<Icon svg={dotsThreeIcon} size={14} aria-hidden="true" />More actions
 			</button>
 			<button
 				class="button"
@@ -107,10 +108,11 @@
 					bind:this={trigger}
 					class="button-primary"
 					type="button"
+					aria-haspopup="menu"
 					aria-expanded={menuOpen}
 					disabled={store.busy}
 					onclick={() => workspace.toggleAccountMenu("empty-add-account")}>
-					<Icon svg={plusIcon} size={16} aria-hidden="true" />Add account
+					<Icon svg={plusIcon} size={14} aria-hidden="true" />Add account
 				</button>
 				{#if menuOpen}
 					<AddAccountMenu

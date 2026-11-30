@@ -98,7 +98,10 @@
 		}
 	}
 
-	notifyErrors("Tags not changed", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 </script>
 
 <Dialog class="max-w-sm" aria-labelledby="manage-tags-title">

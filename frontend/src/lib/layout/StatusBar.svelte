@@ -14,8 +14,7 @@
 		)
 </script>
 
-<footer
-	class="flex h-6 shrink-0 items-center gap-1 border-t border-line-subtle bg-surface pl-3 text-2xs text-fg-faint">
+<footer class="status-strip">
 	{#if !store.multipleSelected && selectedPosition > 0}
 		<span class="shrink-0" aria-live="polite">Account #{selectedPosition}</span>
 		<StatusTrail

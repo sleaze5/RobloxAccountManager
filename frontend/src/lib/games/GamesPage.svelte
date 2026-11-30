@@ -21,6 +21,7 @@
 	import Icon from "../shared/Icon.svelte"
 	import SelectionActionsMenu from "../shared/SelectionActionsMenu.svelte"
 	import SelectionModeButton from "../shared/SelectionModeButton.svelte"
+	import SearchResultsBar from "../shared/SearchResultsBar.svelte"
 	import SelectionToolbar from "../shared/SelectionToolbar.svelte"
 	import SkeletonList from "../shared/SkeletonList.svelte"
 	import SkeletonMediaRow from "../shared/SkeletonMediaRow.svelte"
@@ -32,7 +33,7 @@
 	import { isMoveShortcut, moveListFocus } from "../shared/move-shortcut"
 	import { isMultiSelectGesture } from "../shared/list-selection.svelte"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
-	import { menuIn, menuOut } from "../shared/transitions"
+	import BookmarkRemovalDialog from "./BookmarkRemovalDialog.svelte"
 	import GameContextMenu from "./GameContextMenu.svelte"
 	import GameBadgesPage from "./GameBadgesPage.svelte"
 	import GameDetails from "./GameDetails.svelte"
@@ -127,7 +128,8 @@
 		draggedPlaceId = $state<number | null>(null),
 		dropTarget = $state<{ placeId: number; after: boolean } | null>(null),
 		moveAnnouncement = $state(""),
-		isConfirmingBookmarkRemoval = $state(false)
+		isConfirmingBookmarkRemoval = $state(false),
+		bookmarkRemovalPlace = $state.raw<GamePlace | null>(null)
 
 	// A selected place that the list no longer has, such as after a new
 	// search, leaves the selection.
@@ -298,7 +300,10 @@
 		return () => store.closeMenu()
 	})
 
-	notifyErrors("Action not completed", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 	notifyErrors("Search not completed", () => store.searchError)
 </script>
 
@@ -335,9 +340,8 @@
 			bind:collapsed={store.sidebarCollapsed}
 			bind:width={store.sidebarWidth}>
 			{#snippet title()}Games
-				{#if bookmarksMode}<span
-						class="font-mono text-2xs font-normal text-fg-faint"
-						>({store.bookmarks.length})</span
+				{#if bookmarksMode}<span class="heading-count"
+						>{store.bookmarks.length}</span
 					>{/if}{/snippet}
 			{#snippet actions()}
 				<SelectionModeButton
@@ -361,7 +365,7 @@
 							svg={magnifyingGlassIcon}
 							size={16}
 							aria-hidden="true" /><input
-							type="text"
+							type="search"
 							placeholder={bookmarksMode
 								? "Search bookmarks"
 								: "Search Roblox"}
@@ -393,24 +397,22 @@
 							>{/if}
 					</div>
 					{#if !bookmarksMode}
-						<div class="tag-filter-host">
-							<button
-								class="tag-filter-trigger"
-								type="submit"
-								aria-label="Search Roblox"
-								aria-busy={store.searching}
-								data-tooltip="Search Roblox"
-								data-tooltip-side="bottom-end">
-								{#if store.searching && !store.results.length}<Icon
-										svg={circleNotchIcon}
-										class="spinner"
-										size={16}
-										aria-hidden="true" />{:else}<Icon
-										svg={arrowRightIcon}
-										size={16}
-										aria-hidden="true" />{/if}
-							</button>
-						</div>
+						<button
+							class="button-icon size-8 shrink-0"
+							type="submit"
+							aria-label="Search Roblox"
+							aria-busy={store.searching}
+							data-tooltip="Search Roblox"
+							data-tooltip-side="bottom-end">
+							{#if store.searching && !store.results.length}<Icon
+									svg={circleNotchIcon}
+									class="spinner"
+									size={16}
+									aria-hidden="true" />{:else}<Icon
+									svg={arrowRightIcon}
+									size={16}
+									aria-hidden="true" />{/if}
+						</button>
 					{/if}
 				</form>
 				<div class="segmented" role="group" aria-label="Show games">
@@ -572,21 +574,13 @@
 							isBusy={store.savingBookmark} />
 					</SelectionToolbar>
 				{:else if hasSearch}
-					<div
-						class="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
-						<button
-							class="pointer-events-auto button bg-raised shadow-float hover:bg-raised-hover"
-							type="button"
-							in:menuIn
-							out:menuOut
-							onclick={() => {
-								store.clearSearch()
-								searchInput?.focus()
-							}}>
-							<Icon svg={xIcon} size={14} aria-hidden="true" />
-							<span>Clear search</span>
-						</button>
-					</div>
+					<SearchResultsBar
+						{count}
+						{hasMore}
+						onClear={() => {
+							store.clearSearch()
+							searchInput?.focus()
+						}} />
 				{/if}
 			</div>
 		</WorkbenchSidebar>
@@ -656,7 +650,7 @@
 								onclick={() => void searchGames()}
 								><Icon
 									svg={magnifyingGlassIcon}
-									size={16}
+									size={14}
 									aria-hidden="true" />Search games</button>
 						{:else}<Icon svg={bookmarkIcon} size={28} aria-hidden="true" />
 							<h2>Select a bookmark</h2>
@@ -697,9 +691,7 @@
 			{/if}
 		</div>
 	</div>
-	<footer
-		class="flex h-6 shrink-0 items-center justify-between border-t border-line-subtle bg-surface pl-3 text-2xs text-fg-faint"
-		aria-label="Game list">
+	<footer class="status-strip justify-between" aria-label="Game list">
 		<div class="flex min-w-0 items-center gap-1">
 			<AccountSwitcher store={accounts} />
 			<StatusTrail
@@ -714,7 +706,11 @@
 </main>
 
 {#if store.menu}
-	<GameContextMenu {store} menu={store.menu} {onFillLaunch} />
+	<GameContextMenu
+		{store}
+		menu={store.menu}
+		{onFillLaunch}
+		onRemoveBookmark={(place) => (bookmarkRemovalPlace = place)} />
 {/if}
 
 {#if isConfirmingBookmarkRemoval}
@@ -726,4 +722,11 @@
 		isWorking={store.savingBookmark}
 		onConfirm={() => void removeSelectedBookmarks()}
 		onCancel={() => (isConfirmingBookmarkRemoval = false)} />
+{/if}
+
+{#if bookmarkRemovalPlace}
+	<BookmarkRemovalDialog
+		{store}
+		place={bookmarkRemovalPlace}
+		onClose={() => (bookmarkRemovalPlace = null)} />
 {/if}

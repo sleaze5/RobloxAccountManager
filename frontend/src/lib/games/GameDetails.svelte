@@ -26,7 +26,7 @@
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import videoCameraIcon from "@phosphor-icons/core/regular/video-camera.svg?raw"
 	import { accountBackend, GameSection } from "../backend/bridge"
-	import type { GameSocialLinks, Playability } from "../backend/bridge"
+	import type { GamePlace, GameSocialLinks, Playability } from "../backend/bridge"
 	import { AccountScope } from "../accounts/account-scope"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import Icon from "../shared/Icon.svelte"
@@ -39,6 +39,7 @@
 	import CreatorByline from "../shared/CreatorByline.svelte"
 	import ProfileStats from "../shared/ProfileStats.svelte"
 	import ProfileTabs from "../shared/ProfileTabs.svelte"
+	import BookmarkRemovalDialog from "./BookmarkRemovalDialog.svelte"
 	import GameMedia from "./GameMedia.svelte"
 	import GameSavedAccounts from "./GameSavedAccounts.svelte"
 	import GameSubplaces from "./GameSubplaces.svelte"
@@ -68,6 +69,7 @@
 	let playability = $state.raw<Playability | null>(null),
 		robloxActions = $state.raw<GameRobloxActionsState | null>(null),
 		isManaging = $state(false),
+		bookmarkRemovalPlace = $state.raw<GamePlace | null>(null),
 		socialLinks = $state.raw<GameSocialLinks | null>(null),
 		socialLinksFailed = $state(false),
 		detailsRefreshCount = $state(0)
@@ -383,7 +385,6 @@
 		node.focus()
 		node.select()
 	}
-	const sectionHeadingClass = "text-xs font-semibold text-fg-muted"
 
 	notifyErrors("Game details not loaded", () => store.detailsError)
 </script>
@@ -427,7 +428,7 @@
 		class="@container min-h-0 min-w-0 animate-enter overflow-y-auto"
 		aria-label={store.displayName(place)}
 		aria-busy={store.loadingDetails}>
-		<div class="flex flex-col gap-5 p-4 pb-5">
+		<div class="flex flex-col gap-4 p-3">
 			<div class="flex items-start gap-4">
 				<ImageMenuTarget
 					imageUrl={place.iconUrl}
@@ -548,7 +549,10 @@
 						disabled={store.savingBookmark ||
 							store.savingNickname ||
 							!store.bookmarksLoaded}
-						onclick={() => void store.toggleBookmark(place)}>
+						onclick={() => {
+							if (isBookmarked) bookmarkRemovalPlace = place
+							else void store.toggleBookmark(place)
+						}}>
 						{#if isBookmarked}
 							<Icon
 								svg={bookmarkFillIcon}
@@ -603,7 +607,7 @@
 				</div>
 			</div>
 
-			<div class="-mx-4 h-8 border-b border-line-subtle">
+			<div class="-mx-3 tab-bar">
 				<ProfileTabs />
 			</div>
 
@@ -637,19 +641,19 @@
 
 			<div
 				class={[
-					"grid min-w-0 items-start gap-5 @4xl:gap-6",
+					"grid min-w-0 items-start gap-4 @4xl:gap-x-6",
 					!rootPlace && "@4xl:grid-cols-3",
 				]}>
 				<div
 					class={[
-						"flex min-w-0 flex-col gap-5",
+						"flex min-w-0 flex-col gap-4",
 						!rootPlace && "@4xl:col-span-2",
 					]}>
 					{#if game && game.description.trim()}
 						<section
-							class="flex flex-col gap-2"
+							class="flex flex-col gap-1"
 							aria-labelledby="game-description">
-							<h3 id="game-description" class={sectionHeadingClass}>
+							<h3 id="game-description" class="section-heading">
 								Description
 							</h3>
 							<p
@@ -676,8 +680,8 @@
 							{/if}
 						</section>
 					{:else if isWaitingForGame}
-						<section class="flex flex-col gap-2" aria-busy="true">
-							<h3 class={sectionHeadingClass}>Description</h3>
+						<section class="flex flex-col gap-1" aria-busy="true">
+							<h3 class="section-heading">Description</h3>
 							<p class="text-block" data-variant="prose">
 								<Skeleton
 									className="w-72"
@@ -687,11 +691,9 @@
 					{/if}
 
 					<section
-						class="flex flex-col gap-2"
+						class="flex flex-col gap-1"
 						aria-labelledby="game-information">
-						<h3 id="game-information" class={sectionHeadingClass}>
-							Details
-						</h3>
+						<h3 id="game-information" class="section-heading">Details</h3>
 						<dl class="facts">
 							{#if !rootPlace}
 								{#each universeDetails as fact (fact.label)}{@render row(
@@ -718,7 +720,7 @@
 														void store.openLink(link.url)}>
 													<Icon
 														svg={arrowSquareOutIcon}
-														size={16}
+														size={14}
 														aria-hidden="true" />
 													{link.title || link.type}
 												</button>
@@ -757,9 +759,9 @@
 
 				{#if !rootPlace && (game || isWaitingForGame)}
 					<section
-						class="flex min-w-0 flex-col gap-2"
+						class="flex min-w-0 flex-col gap-1"
 						aria-labelledby="game-features">
-						<h3 id="game-features" class={sectionHeadingClass}>
+						<h3 id="game-features" class="section-heading">
 							Access and features
 						</h3>
 						<dl class="facts">
@@ -786,4 +788,11 @@
 		{notifications}
 		onSaved={refreshGameDetails}
 		onClose={() => (isManaging = false)} />
+{/if}
+
+{#if bookmarkRemovalPlace}
+	<BookmarkRemovalDialog
+		{store}
+		place={bookmarkRemovalPlace}
+		onClose={() => (bookmarkRemovalPlace = null)} />
 {/if}

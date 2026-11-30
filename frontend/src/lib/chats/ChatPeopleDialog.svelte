@@ -201,8 +201,7 @@
 <Dialog
 	class="flex max-h-full max-w-md flex-col text-left"
 	aria-labelledby="chat-people-title"
-	aria-describedby="chat-people-description"
-	onBackdropClick={close}>
+	aria-describedby="chat-people-description">
 	<div class="dialog-heading">
 		<div>
 			<h2 id="chat-people-title">{title}</h2>
@@ -259,6 +258,7 @@
 			<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" /><input
 				bind:value={query}
 				bind:this={searchInput}
+				type="search"
 				aria-label="Search friends or enter a username"
 				placeholder="Search friends or enter a username"
 				autocomplete="off"

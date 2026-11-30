@@ -179,7 +179,7 @@
 	notifyErrors("Profile not loaded", () => store.profileError)
 </script>
 
-<section class="flex flex-col gap-5 p-4 pb-5" aria-labelledby="social-name">
+<section class="flex flex-col gap-4 p-3" aria-labelledby="social-name">
 	<div class="flex items-start gap-4">
 		<AvatarPortraitFrame
 			portraitLoad={avatarPortrait}
@@ -207,12 +207,10 @@
 						{#if canNickname}<button
 								class="button-ghost-sm"
 								type="button"
-								aria-label={nickname
-									? "Edit nickname"
-									: "Add a nickname"}
+								aria-label={nickname ? "Edit nickname" : "Add nickname"}
 								data-tooltip={nickname
 									? "Edit nickname on Roblox"
-									: "Add a nickname on Roblox"}
+									: "Add nickname on Roblox"}
 								disabled={store.savingNickname}
 								onclick={() => onEditNickname(nickname)}
 								><Icon
@@ -224,8 +222,7 @@
 					</span>
 				{/if}
 			</div>
-			<div
-				class="flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted">
+			<div class="metadata-line">
 				{#if person.username}<span class="select-text">@{person.username}</span>
 					<span class="text-fg-faint" aria-hidden="true">·</span>{/if}
 				<span class="select-text">ID: {person.userId}</span>
@@ -311,26 +308,24 @@
 		</div>
 	</div>
 
-	<div class="-mx-4 h-8 border-b border-line-subtle">
+	<div class="-mx-3 tab-bar">
 		<ProfileTabs />
 	</div>
 
 	<div
 		class={[
-			"grid min-w-0 items-start gap-5 @4xl:gap-6",
+			"grid min-w-0 items-start gap-4 @4xl:gap-x-6",
 			request ? "@4xl:grid-cols-3" : "@4xl:grid-cols-2",
 		]}>
 		<div
 			class={request
-				? "flex min-w-0 flex-col gap-5 @4xl:col-span-2"
+				? "flex min-w-0 flex-col gap-4 @4xl:col-span-2"
 				: "contents"}>
 			{#if profile && store.profileLoad?.hasSection(SocialProfileSection.SocialSectionAbout) && (profile.description || profile.socialLinks?.length)}
 				<section
-					class="flex flex-col gap-2"
+					class="flex flex-col gap-1"
 					aria-labelledby="social-about-heading">
-					<h3
-						id="social-about-heading"
-						class="text-xs font-semibold text-fg-muted">
+					<h3 id="social-about-heading" class="section-heading">
 						Description
 					</h3>
 					{#if profile.description}
@@ -354,7 +349,7 @@
 									onclick={() => void store.openLink(link.url)}>
 									<Icon
 										svg={arrowSquareOutIcon}
-										size={16}
+										size={14}
 										aria-hidden="true" />
 									{link.name}
 								</button>
@@ -363,8 +358,8 @@
 					{/if}
 				</section>
 			{:else if sections?.isSectionPending(SocialProfileSection.SocialSectionAbout)}
-				<section class="flex flex-col gap-2" aria-busy="true">
-					<h3 class="text-xs font-semibold text-fg-muted">Description</h3>
+				<section class="flex flex-col gap-1" aria-busy="true">
+					<h3 class="section-heading">Description</h3>
 					<p class="text-block" data-variant="prose">
 						<Skeleton className="w-72" label="Loading description…" />
 					</p>
@@ -373,13 +368,9 @@
 
 			{#if sections}
 				<section
-					class="flex flex-col gap-2"
+					class="flex flex-col gap-1"
 					aria-labelledby="social-details-heading">
-					<h3
-						id="social-details-heading"
-						class="text-xs font-semibold text-fg-muted">
-						Details
-					</h3>
+					<h3 id="social-details-heading" class="section-heading">Details</h3>
 					<dl class="facts">
 						{#if profile?.createdAtMs}
 							<div>
@@ -616,13 +607,9 @@
 		</div>
 		{#if request}
 			<section
-				class="flex min-w-0 flex-col gap-2"
+				class="flex min-w-0 flex-col gap-1"
 				aria-labelledby="social-request-heading">
-				<h3
-					id="social-request-heading"
-					class="text-xs font-semibold text-fg-muted">
-					Request
-				</h3>
+				<h3 id="social-request-heading" class="section-heading">Request</h3>
 				<dl class="facts">
 					{#if request?.sentAtMs}
 						<div>

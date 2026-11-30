@@ -48,8 +48,7 @@
 	class="max-w-md text-left"
 	role="alertdialog"
 	aria-labelledby={`${dialogId}-title`}
-	aria-describedby={`${dialogId}-reasons`}
-	onBackdropClick={onCancel}>
+	aria-describedby={`${dialogId}-reasons`}>
 	<div class="dialog-heading mb-2">
 		<div class="min-w-0">
 			<h2 id={`${dialogId}-title`}>{title}</h2>

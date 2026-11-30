@@ -91,7 +91,7 @@
 	}
 
 	notifyErrors(
-		"Browser action not completed",
+		() => (browser.error ? browser.errorTitle : "Browser not ready"),
 		() => browser.error || runtime.error || "",
 	)
 </script>
@@ -134,7 +134,7 @@
 								onclick={() => void browser.download()}
 								><Icon
 									svg={downloadSimpleIcon}
-									size={16}
+									size={14}
 									aria-hidden="true" />Download</button
 							>{:else}<button
 								class="button"
@@ -142,7 +142,7 @@
 								onclick={() => void requestAction("redownload")}
 								><Icon
 									svg={arrowCounterClockwiseIcon}
-									size={16}
+									size={14}
 									aria-hidden="true" />Redownload</button
 							><button
 								class="button"
@@ -150,7 +150,7 @@
 								onclick={() => void requestAction("remove")}
 								><Icon
 									svg={trashIcon}
-									size={16}
+									size={14}
 									aria-hidden="true" />Remove</button
 							>{/if}
 					</div>

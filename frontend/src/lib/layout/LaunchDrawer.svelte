@@ -133,7 +133,7 @@
 					workspace.closeAccountMenus()
 					processesOpen = true
 				}}>
-				<Icon svg={prohibitIcon} size={16} aria-hidden="true" />
+				<Icon svg={prohibitIcon} size={14} aria-hidden="true" />
 			</button>
 			<button
 				class="button-ghost-sm"

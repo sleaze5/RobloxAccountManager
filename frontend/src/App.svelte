@@ -16,6 +16,7 @@
 	import { GroupsStore } from "./lib/groups/groups-store.svelte"
 	import { AppNavigation } from "./lib/layout/app-navigation.svelte"
 	import { AppStartup } from "./lib/layout/app-startup.svelte"
+	import { returnFocusToReenabledControls } from "./lib/layout/busy-focus"
 	import { LaunchOptionsFiller } from "./lib/layout/launch-options-filler"
 	import { trackPageHistories } from "./lib/layout/page-histories.svelte"
 	import PageNavigation from "./lib/layout/PageNavigation.svelte"
@@ -25,6 +26,7 @@
 	import StartupDialogs from "./lib/layout/StartupDialogs.svelte"
 	import { unsavedChangesGuard } from "./lib/layout/unsaved-changes-guard"
 	import {
+		clearSearchOnEscape,
 		isTextField,
 		pageHistoryStepOfKey,
 		pageHistoryStepOfMouseButton,
@@ -103,17 +105,20 @@
 	refreshOnlineStatusesWhileShown(store, () => navigation.activePage === "accounts")
 	// A dialog reports its own failure, so the page reports only the errors
 	// of actions that ran while no dialog was open.
-	notifyErrors("Action not completed", () => {
-		const message = store.error
-		return untrack(
-			() =>
-				navigation.activePage === "accounts" &&
-				dialogs.open === null &&
-				store.vault.unlocked,
-		)
-			? message
-			: ""
-	})
+	notifyErrors(
+		() => store.errorTitle,
+		() => {
+			const message = store.error
+			return untrack(
+				() =>
+					navigation.activePage === "accounts" &&
+					dialogs.open === null &&
+					store.vault.unlocked,
+			)
+				? message
+				: ""
+		},
+	)
 
 	function resetAccountPages(): void {
 		games.reset()
@@ -142,8 +147,10 @@
 		void appSettings.initialize(notificationCenter)
 		const unmountAccounts = store.mount(),
 			unmountBrowser = browserStore.mount(notificationCenter),
-			unmountUpdates = updateStore.mount(notificationCenter)
+			unmountUpdates = updateStore.mount(notificationCenter),
+			stopReturningFocus = returnFocusToReenabledControls()
 		return () => {
+			stopReturningFocus()
 			resetAccountPages()
 			unmountAccounts()
 			unmountBrowser()
@@ -226,6 +233,9 @@
 		}
 		if (restrictSelectAllToFocusedText(event)) return
 		if (event.key === "Escape") closeOnEscape(event)
+		else if (event.key === "Tab" && workspace.hasOpenAccountMenu) {
+			workspace.closeAccountMenus()
+		}
 	}
 
 	function handleWindowMouseUp(event: MouseEvent): void {
@@ -258,8 +268,10 @@
 </svelte:head>
 
 <svelte:window
-	onclick={(event) => workspace.handleWindowClick(event)}
+	onclick={(event) => workspace.handleWindowClickOrScroll(event)}
+	onscrollcapture={(event) => workspace.handleWindowClickOrScroll(event)}
 	oncontextmenu={(event) => event.preventDefault()}
+	onkeydowncapture={clearSearchOnEscape}
 	onkeydown={handleWindowKeydown}
 	onmouseup={handleWindowMouseUp} />
 

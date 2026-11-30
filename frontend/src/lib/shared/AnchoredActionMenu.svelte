@@ -42,6 +42,7 @@
 		menuIn,
 		menuOut,
 		placeMenuAtAnchor,
+		registerMenuTrigger,
 	} from "./transitions"
 	import MenuItem from "./MenuItem.svelte"
 	import MenuSection from "./MenuSection.svelte"
@@ -65,7 +66,6 @@
 		onClose: () => void
 	} = $props()
 	let menu = $state<HTMLElement>()
-	let restoreFocus = false
 	const actionGroups = $derived(groupMenuActions(actions))
 
 	function enabledItems(node: HTMLElement | undefined): HTMLButtonElement[] {
@@ -76,7 +76,7 @@
 
 	function positionMenu(node: HTMLElement, trigger: HTMLElement) {
 		const place = (current: HTMLElement) => {
-			restoreFocus = false
+			registerMenuTrigger(node, current)
 			placeMenuAtAnchor(node, current)
 			;(enabledItems(node)[0] ?? node).focus({ preventScroll: true })
 		}
@@ -84,10 +84,12 @@
 		return {
 			update: place,
 			destroy() {
+				// An item that disables itself while its action runs drops the
+				// focus to the page, so the focus also returns from there.
 				if (
 					anchor.isConnected &&
 					(node.contains(document.activeElement) ||
-						(restoreFocus && document.activeElement === document.body))
+						document.activeElement === document.body)
 				) {
 					anchor.focus({ preventScroll: true })
 				}
@@ -109,9 +111,10 @@
 		if (event.key === "Escape") {
 			event.preventDefault()
 			event.stopPropagation()
-			restoreFocus = true
 			onClose()
 		} else if (event.key === "Tab") {
+			// The key moves on from the trigger, as if the menu were not there.
+			anchor.focus({ preventScroll: true })
 			onClose()
 		} else {
 			focusMenuItemForKey(event, enabledItems(menu))

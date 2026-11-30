@@ -43,15 +43,14 @@
 
 	// The preview reads only the sections that it shows.
 	const previewSections = [
-			SocialProfileSection.SocialSectionRelationship,
-			SocialProfileSection.SocialSectionAbout,
-			SocialProfileSection.SocialSectionFriends,
-			SocialProfileSection.SocialSectionFollowers,
-			SocialProfileSection.SocialSectionFollowing,
-			SocialProfileSection.SocialSectionPremium,
-			SocialProfileSection.SocialSectionPrimaryGroup,
-		],
-		sectionClass = "text-xs font-semibold text-fg-muted"
+		SocialProfileSection.SocialSectionRelationship,
+		SocialProfileSection.SocialSectionAbout,
+		SocialProfileSection.SocialSectionFriends,
+		SocialProfileSection.SocialSectionFollowers,
+		SocialProfileSection.SocialSectionFollowing,
+		SocialProfileSection.SocialSectionPremium,
+		SocialProfileSection.SocialSectionPrimaryGroup,
+	]
 
 	const sections = new SectionLoad<SocialProfileSnapshot, SocialProfileSection>(
 			socialProfileSections.filter(({ section }) =>
@@ -187,8 +186,7 @@
 				aria-label="Verified" />{/if}
 	{/snippet}
 	{#snippet summary()}
-		<div
-			class="flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted">
+		<div class="metadata-line">
 			{#if username}<span class="select-text">@{username}</span>
 				<span class="text-fg-faint" aria-hidden="true">·</span>{/if}
 			<span class="select-text">ID: {user.userId}</span>
@@ -213,18 +211,18 @@
 	{/snippet}
 
 	{#if profile.description}
-		<section class="flex flex-col gap-3" aria-label="Description">
-			<h3 class={sectionClass}>Description</h3>
+		<section class="flex flex-col gap-1" aria-label="Description">
+			<h3 class="section-heading">Description</h3>
 			<p
-				class="max-h-40 text-block overflow-y-auto select-text"
+				class="max-h-40 overflow-y-auto text-block select-text"
 				data-variant="prose">
 				{profile.description}
 			</p>
 		</section>
 	{/if}
 	{#if profile.createdAtMs || profile.primaryGroup}
-		<section class="flex flex-col gap-3" aria-label="Details">
-			<h3 class={sectionClass}>Details</h3>
+		<section class="flex flex-col gap-1" aria-label="Details">
+			<h3 class="section-heading">Details</h3>
 			<dl class="facts">
 				{#if profile.createdAtMs}
 					<div>

@@ -170,8 +170,7 @@
 <Dialog
 	class="max-w-md"
 	aria-labelledby="player-path-title"
-	aria-busy={loading || busy}
-	onBackdropClick={onClose}>
+	aria-busy={loading || busy}>
 	<form
 		novalidate
 		onsubmit={(event) => {

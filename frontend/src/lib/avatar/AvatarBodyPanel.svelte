@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from "svelte"
 	import checkIcon from "@phosphor-icons/core/regular/check.svg?raw"
 	import { AvatarType } from "../backend/bridge"
 	import type { AvatarScaleLimit, AvatarScales } from "../backend/bridge"
@@ -25,6 +26,8 @@
 		maxHexDigits = 6
 
 	let selectedParts = $state(new Set<BodyPart>(bodyParts.map(({ part }) => part))),
+		selectAllButton = $state<HTMLButtonElement>(),
+		clearSelectionButton = $state<HTMLButtonElement>(),
 		hexInput = $state<HTMLInputElement | undefined>(undefined),
 		hexText = $state(""),
 		isHexTouched = $state(false)
@@ -277,20 +280,29 @@
 						{/if}
 					</div>
 					{#if canEdit}
+						<!-- Each button disables itself, so the focus moves to the other. -->
 						<button
 							class="button"
 							type="button"
 							disabled={isAllSelected}
-							onclick={() =>
-								(selectedParts = new Set(
+							bind:this={selectAllButton}
+							onclick={async () => {
+								selectedParts = new Set(
 									bodyParts.map(({ part }) => part),
-								))}>Select all</button>
+								)
+								await tick()
+								clearSelectionButton?.focus()
+							}}>Select all</button>
 						<button
 							class="button"
 							type="button"
 							disabled={selectedParts.size === 0}
-							onclick={() => (selectedParts = new Set())}
-							>Clear selection</button>
+							bind:this={clearSelectionButton}
+							onclick={async () => {
+								selectedParts = new Set()
+								await tick()
+								selectAllButton?.focus()
+							}}>Clear selection</button>
 					{/if}
 				</div>
 				{#if canEdit}

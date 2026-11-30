@@ -28,7 +28,10 @@
 		}
 	}
 
-	notifyErrors("Account not removed", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 </script>
 
 <Dialog

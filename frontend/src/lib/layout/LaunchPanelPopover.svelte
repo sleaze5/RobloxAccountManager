@@ -58,6 +58,7 @@
 		type="button"
 		bind:this={trigger}
 		aria-label={triggerLabel}
+		aria-haspopup="dialog"
 		aria-expanded={isOpen}
 		aria-controls={isOpen ? panelID : undefined}
 		data-open={isOpen || undefined}
@@ -71,15 +72,16 @@
 		<Icon svg={triggerIcon} size={isTriggerCompact ? 14 : 16} aria-hidden="true" />
 	</button>
 	{#if isOpen}
-		<section
+		<div
 			class="absolute right-0 bottom-full z-10 mb-2 flex w-80 flex-col gap-3 rounded-xl border border-line-strong bg-overlay p-3 shadow-menu"
 			style="--menu-origin: bottom right"
 			id={panelID}
+			role="dialog"
 			aria-label={title}
 			in:menuIn
 			out:menuOut>
 			<strong class="text-xs font-semibold text-fg">{title}</strong>
 			{@render children(closeAndFocusTrigger)}
-		</section>
+		</div>
 	{/if}
 </div>

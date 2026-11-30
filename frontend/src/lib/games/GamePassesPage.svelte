@@ -216,29 +216,20 @@
 			{universeDeveloperProducts}
 			gameName={store.displayName(place)} />
 	{:else if account.id !== 0}
-		<div
-			class="flex flex-wrap items-end gap-x-3 gap-y-2 border-b border-line-subtle p-3"
-			role="group"
-			aria-label="Game pass filters">
-			<div class="flex flex-col gap-1 text-2xs text-fg-muted">
-				<span id={`${filterID}-filter`}>Show</span>
-				<div
-					class="segmented"
-					role="radiogroup"
-					aria-labelledby={`${filterID}-filter`}>
-					{#each filterOptions as option (option.id)}
-						<label>
-							<input
-								type="radio"
-								name={`${filterID}-filter`}
-								value={option.id}
-								checked={filter === option.id}
-								disabled={!hasOwnership}
-								onchange={() => (filter = option.id)} />
-							<span>{option.label}</span>
-						</label>
-					{/each}
-				</div>
+		<div class="list-toolbar" role="group" aria-label="Game pass filters">
+			<div class="segmented" role="radiogroup" aria-label="Show game passes">
+				{#each filterOptions as option (option.id)}
+					<label>
+						<input
+							type="radio"
+							name={`${filterID}-filter`}
+							value={option.id}
+							checked={filter === option.id}
+							disabled={!hasOwnership}
+							onchange={() => (filter = option.id)} />
+						<span>{option.label}</span>
+					</label>
+				{/each}
 			</div>
 			{#if hasOwnership && gamePasses.length > 0}
 				<p class="ml-auto font-mono text-2xs text-fg-muted" role="status">

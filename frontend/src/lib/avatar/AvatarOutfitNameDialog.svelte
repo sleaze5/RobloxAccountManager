@@ -52,7 +52,10 @@
 		if (!isWorking) onClose()
 	}
 
-	notifyErrors("Outfit action not completed", () => avatar.outfitActionError)
+	notifyErrors(
+		() => avatar.outfitActionErrorTitle,
+		() => avatar.outfitActionError,
+	)
 </script>
 
 <svelte:window
@@ -65,8 +68,7 @@
 
 <Dialog
 	class="max-w-sm"
-	aria-labelledby={`${elementIdPrefix}-avatar-outfit-name-title`}
-	onBackdropClick={close}>
+	aria-labelledby={`${elementIdPrefix}-avatar-outfit-name-title`}>
 	<form
 		novalidate
 		onsubmit={(event) => {
