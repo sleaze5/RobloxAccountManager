@@ -117,7 +117,7 @@ Screen readers hear the name of the vector before each axis. -->
 
 {#if !instance}
 	{@const model = node.model}
-	<div class="flex min-h-0 flex-1 animate-enter flex-col gap-4 overflow-y-auto p-4">
+	<div class="flex min-h-0 flex-1 animate-enter flex-col gap-4 overflow-y-auto p-3">
 		<header class="flex items-center gap-3">
 			<span
 				class="grid size-9 shrink-0 place-items-center rounded-md border border-line bg-raised text-fg-muted">
@@ -182,9 +182,7 @@ Screen readers hear the name of the vector before each axis. -->
 						>{instancePath(node)}</span>
 				</p>
 			</div>
-			<div
-				class="search-field h-7 w-44 flex-none lg:w-56"
-				data-closes-on-escape={propertyQuery ? "" : undefined}>
+			<div class="search-field h-7 w-44 flex-none lg:w-56">
 				<Icon svg={funnelSimpleIcon} size={14} aria-hidden="true" />
 				<input
 					bind:this={searchInput}
@@ -193,13 +191,7 @@ Screen readers hear the name of the vector before each axis. -->
 					aria-label="Filter properties by name or value"
 					autocomplete="off"
 					spellcheck="false"
-					bind:value={propertyQuery}
-					onkeydown={(event) => {
-						if (event.key === "Escape" && propertyQuery) {
-							event.preventDefault()
-							propertyQuery = ""
-						}
-					}} />
+					bind:value={propertyQuery} />
 				{#if propertyQuery}
 					<button
 						type="button"

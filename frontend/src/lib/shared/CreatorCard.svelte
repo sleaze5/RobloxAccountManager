@@ -22,6 +22,7 @@
 		displayName = "",
 		hasVerifiedBadge,
 		role,
+		memberRoleName = "",
 		memberCount = null,
 	}: {
 		kind: CreatorKind
@@ -30,7 +31,12 @@
 		name: string
 		displayName?: string
 		hasVerifiedBadge: boolean
-		role: CreatorRole
+		// role is absent when the card shows a group that the page does not
+		// relate to, such as the primary group of a user.
+		role?: CreatorRole
+		// memberRoleName is the role that the user of the page holds in the
+		// group.
+		memberRoleName?: string
 		memberCount?: number | null
 	} = $props()
 
@@ -52,9 +58,14 @@
 		subtitle = $derived(
 			!isGroup
 				? `@${name}`
-				: memberCount === null
-					? "Group"
-					: `${compactNumbers.format(memberCount)} ${memberCount === 1 ? "member" : "members"}`,
+				: [
+						memberRoleName,
+						memberCount === null
+							? "Group"
+							: `${compactNumbers.format(memberCount)} ${memberCount === 1 ? "member" : "members"}`,
+					]
+						.filter(Boolean)
+						.join(" · "),
 		)
 
 	$effect(() => {
@@ -89,5 +100,5 @@
 	{title}
 	{subtitle}
 	{hasVerifiedBadge}
-	badges={[roleBadges[role]]}
+	badges={role ? [roleBadges[role]] : []}
 	action={{ label: isGroup ? "Show group" : "Show profile", open }} />

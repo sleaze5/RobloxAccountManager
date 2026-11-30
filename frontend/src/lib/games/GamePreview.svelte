@@ -7,7 +7,7 @@
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
 	import { accountBackend, GameSection } from "../backend/bridge"
-	import type { Game } from "../backend/bridge"
+	import type { Game, GamePlace } from "../backend/bridge"
 	import CreatorByline from "../shared/CreatorByline.svelte"
 	import { errorMessage } from "../shared/errors"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
@@ -21,6 +21,7 @@
 	import { AccountScope } from "../accounts/account-scope"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import { getNotificationCenter } from "../notifications/notification-center.svelte"
+	import BookmarkRemovalDialog from "./BookmarkRemovalDialog.svelte"
 	import GameIcon from "./GameIcon.svelte"
 	import GameRobloxActions from "./GameRobloxActions.svelte"
 	import {
@@ -44,15 +45,15 @@
 
 	const games = getGamesStore(),
 		notifications = getNotificationCenter(),
-		numbers = new Intl.NumberFormat(),
-		sectionHeadingClass = "text-xs font-semibold text-fg-muted"
+		numbers = new Intl.NumberFormat()
 
 	let game = $state.raw<Game | null>(null),
 		loadError = $state(""),
 		isLoadingVotes = $state(true),
 		hasVotes = $state(false),
 		loadCount = $state(0),
-		robloxActions = $state.raw<GameRobloxActionsState | null>(null)
+		robloxActions = $state.raw<GameRobloxActionsState | null>(null),
+		bookmarkRemovalPlace = $state.raw<GamePlace | null>(null)
 
 	// Bookmarks load with Games, which may not have opened yet.
 	$effect(() => {
@@ -143,7 +144,10 @@
 				[listedGame.genre, listedGame.subgenre].filter(Boolean).join("; "),
 		)
 
-	notifyErrors("Action not completed", () => games.error)
+	notifyErrors(
+		() => games.errorTitle,
+		() => games.error,
+	)
 </script>
 
 {#snippet quickActions()}
@@ -157,7 +161,10 @@
 			aria-busy={games.savingBookmark}
 			data-tooltip={isBookmarked ? "Remove bookmark" : "Bookmark in the app"}
 			disabled={games.savingBookmark || !games.bookmarksLoaded}
-			onclick={() => void games.toggleBookmark(bookmarkPlace)}>
+			onclick={() => {
+				if (isBookmarked) bookmarkRemovalPlace = bookmarkPlace
+				else void games.toggleBookmark(bookmarkPlace)
+			}}>
 			{#if isBookmarked}
 				<Icon
 					svg={bookmarkFillIcon}
@@ -229,17 +236,17 @@
 		</div>
 	{:else if game}
 		{#if game.description}
-			<section class="flex flex-col gap-3" aria-label="Description">
-				<h3 class={sectionHeadingClass}>Description</h3>
+			<section class="flex flex-col gap-1" aria-label="Description">
+				<h3 class="section-heading">Description</h3>
 				<p
-					class="max-h-40 text-block overflow-y-auto select-text"
+					class="max-h-40 overflow-y-auto text-block select-text"
 					data-variant="prose">
 					{game.description}
 				</p>
 			</section>
 		{/if}
-		<section class="flex flex-col gap-3" aria-label="Details">
-			<h3 class={sectionHeadingClass}>Details</h3>
+		<section class="flex flex-col gap-1" aria-label="Details">
+			<h3 class="section-heading">Details</h3>
 			<dl class="facts">
 				{#if !rootPlace && genre}
 					<div>
@@ -281,3 +288,10 @@
 			><span class="sr-only">Loading game…</span></span>
 	{/if}
 </ProfilePreviewLayout>
+
+{#if bookmarkRemovalPlace}
+	<BookmarkRemovalDialog
+		store={games}
+		place={bookmarkRemovalPlace}
+		onClose={() => (bookmarkRemovalPlace = null)} />
+{/if}

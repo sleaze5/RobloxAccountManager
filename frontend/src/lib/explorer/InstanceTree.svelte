@@ -181,7 +181,7 @@
 </script>
 
 <div class="flex shrink-0 items-center gap-2 border-b border-line-subtle p-2">
-	<div class="search-field" data-closes-on-escape={searchQuery ? "" : undefined}>
+	<div class="search-field">
 		<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" />
 		<input
 			bind:this={searchInput}
@@ -193,10 +193,7 @@
 			spellcheck="false"
 			bind:value={searchQuery}
 			onkeydown={(event) => {
-				if (event.key === "Escape" && searchQuery) {
-					event.preventDefault()
-					searchQuery = ""
-				} else if (event.key === "ArrowDown") {
+				if (event.key === "ArrowDown") {
 					event.preventDefault()
 					treeElement?.focus()
 					if (selectedIndex < 0) selectRow(rows[0])

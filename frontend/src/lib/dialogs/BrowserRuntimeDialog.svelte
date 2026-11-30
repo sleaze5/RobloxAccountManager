@@ -21,7 +21,7 @@
 	$effect(() => browser.trackRuntimeView())
 
 	notifyErrors(
-		"Browser action not completed",
+		() => (browser.error ? browser.errorTitle : "Browser not ready"),
 		() => browser.error || runtime.error || "",
 	)
 </script>
@@ -65,7 +65,7 @@
 					void browser.download(
 						runtime.status === RuntimeStatus.RuntimeDamaged,
 					)}
-				><Icon svg={downloadSimpleIcon} size={16} aria-hidden="true" />{damaged
+				><Icon svg={downloadSimpleIcon} size={14} aria-hidden="true" />{damaged
 					? "Redownload browser"
 					: "Download browser"}</button
 			>{/if}

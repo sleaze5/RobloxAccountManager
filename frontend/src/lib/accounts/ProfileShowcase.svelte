@@ -158,16 +158,13 @@
 	{#if count}
 		<TileCarousel id={`${headingID}-${id}`} label={title}>
 			{#snippet heading()}
-				{title}<span class="font-mono text-2xs font-normal text-fg-faint"
-					>({count})</span>
+				{title}<span class="heading-count">{count}</span>
 			{/snippet}
 			{@render tiles()}
 		</TileCarousel>
 	{:else if count !== 0}
-		<section class="flex flex-col gap-2" aria-labelledby={`${headingID}-${id}`}>
-			<h3
-				id={`${headingID}-${id}`}
-				class="flex h-6 items-center text-xs font-semibold text-fg-muted">
+		<section class="flex flex-col gap-1" aria-labelledby={`${headingID}-${id}`}>
+			<h3 id={`${headingID}-${id}`} class="section-heading">
 				{title}
 			</h3>
 			{#if showcase?.failedParts.includes(id)}
@@ -257,18 +254,17 @@
 		{#if creations?.length}
 			<TileCarousel id={`${headingID}-creations`} label="Marketplace creations">
 				{#snippet heading()}
-					Marketplace creations<span
-						class="font-mono text-2xs font-normal text-fg-faint"
-						>({creations.length}{showcase?.hasMoreCreations
+					Marketplace creations<span class="heading-count"
+						>{creations.length}{showcase?.hasMoreCreations
 							? "+"
-							: ""})</span>
+							: ""}</span>
 				{/snippet}
 				{#snippet actions()}
 					<button
 						class="button"
 						type="button"
 						onclick={() => onShowCreations(username)}>
-						<Icon svg={storefrontIcon} size={16} aria-hidden="true" />
+						<Icon svg={storefrontIcon} size={14} aria-hidden="true" />
 						Show in Marketplace
 					</button>
 				{/snippet}

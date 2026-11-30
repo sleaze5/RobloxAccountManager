@@ -225,7 +225,7 @@
 	</div>
 	{#if hasStarted && phases.length > 0}
 		<div
-			class="-mx-4 mt-2 flex min-h-0 animate-enter flex-col gap-3 overflow-y-auto px-4">
+			class="-mx-3 mt-2 flex min-h-0 animate-enter flex-col gap-3 overflow-y-auto px-3">
 			<p class="sr-only" role="status">{statusText}</p>
 			<ol
 				class="flex flex-col"
@@ -312,8 +312,8 @@
 						>{doneTitle}. {cleanReportSummary(report)}</span>
 				</div>
 			{/if}
-			<div class="flex flex-col gap-1.5">
-				<h3 class="text-xs font-semibold text-fg-muted">Activity</h3>
+			<div class="flex flex-col gap-1">
+				<h3 class="section-heading">Activity</h3>
 				<div
 					bind:this={activityLog}
 					class="max-h-40 overflow-y-auto rounded-md border border-line bg-fill px-3 py-2 font-mono text-2xs leading-5 select-text"

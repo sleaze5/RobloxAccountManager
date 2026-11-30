@@ -136,9 +136,14 @@ export class WorkspaceState {
 		this.imageContextMenu = { image, ...menuPointFor(event, 0) }
 	}
 
-	handleWindowClick(event: MouseEvent): void {
+	// A click or a scroll outside the open menu closes it, so that a menu never
+	// stays behind while its trigger scrolls away.
+	handleWindowClickOrScroll(event: Event): void {
 		const { target } = event
-		if (target instanceof Element && target.closest("[data-account-menu]")) {
+		if (
+			!this.hasOpenAccountMenu ||
+			(target instanceof Element && target.closest("[data-account-menu]"))
+		) {
 			return
 		}
 

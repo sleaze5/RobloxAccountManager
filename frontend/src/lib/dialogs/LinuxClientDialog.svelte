@@ -61,11 +61,7 @@
 		}
 	}} />
 
-<Dialog
-	class="max-w-md"
-	aria-labelledby="linux-client-dialog-title"
-	aria-busy={saving}
-	onBackdropClick={onClose}>
+<Dialog class="max-w-md" aria-labelledby="linux-client-dialog-title" aria-busy={saving}>
 	<form
 		novalidate
 		onsubmit={(event) => {

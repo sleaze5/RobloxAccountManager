@@ -1,7 +1,7 @@
 <script lang="ts">
 	import gameControllerIcon from "@phosphor-icons/core/regular/game-controller.svg?raw"
 	import Icon from "../shared/Icon.svelte"
-	type Size = "xs" | "sm" | "md" | "lg" | "xl"
+	type Size = "xs" | "sm" | "md" | "xl"
 	let { url, size = "md" }: { url: string; size?: Size } = $props()
 	let failed = $state("")
 
@@ -9,7 +9,6 @@
 		xs: "size-5 rounded-sm",
 		sm: "size-6 rounded-sm",
 		md: "size-9 rounded-md",
-		lg: "size-10 rounded-md",
 		xl: "size-24 rounded-md",
 	}
 </script>

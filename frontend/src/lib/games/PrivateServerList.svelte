@@ -173,12 +173,10 @@
 			aria-labelledby={`${menuID}-saved`}>
 			<div class="flex items-center gap-3 px-3 pt-3 pb-2">
 				<div class="flex min-w-0 flex-1 flex-col gap-0.5">
-					<h3
-						id={`${menuID}-saved`}
-						class="text-xs font-semibold text-fg-muted">
+					<h3 id={`${menuID}-saved`} class="section-heading">
 						Saved links
-						{#if savedShown.length}<span class="font-normal"
-								>({savedShown.length})</span
+						{#if savedShown.length}<span class="heading-count"
+								>{savedShown.length}</span
 							>{/if}
 					</h3>
 					<p class="text-2xs text-fg-faint">

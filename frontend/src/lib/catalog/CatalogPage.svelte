@@ -1,4 +1,6 @@
 <script lang="ts">
+	import arrowRightIcon from "@phosphor-icons/core/regular/arrow-right.svg?raw"
+	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import diamondIcon from "@phosphor-icons/core/regular/diamond.svg?raw"
 	import eyeIcon from "@phosphor-icons/core/regular/eye.svg?raw"
 	import funnelIcon from "@phosphor-icons/core/regular/funnel.svg?raw"
@@ -9,7 +11,7 @@
 	import userIcon from "@phosphor-icons/core/regular/user.svg?raw"
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
-	import { onMount, tick, untrack } from "svelte"
+	import { tick, untrack } from "svelte"
 	import {
 		CatalogCreatorType,
 		CatalogSalesType,
@@ -128,10 +130,6 @@
 		void store.resultsVersion
 		untrack(() => resultsElement?.scrollTo({ top: 0 }))
 	})
-
-	onMount(() => {
-		if (!store.hasResults) searchInput?.focus()
-	})
 </script>
 
 {#snippet categoryButton(option: CatalogCategoryOption, isBranch: boolean)}
@@ -180,6 +178,7 @@
 			{#snippet tools()}
 				<form
 					novalidate
+					class="flex items-center gap-1"
 					role="search"
 					onsubmit={(event) => {
 						event.preventDefault()
@@ -188,7 +187,7 @@
 					<div class="search-field">
 						<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" />
 						<input
-							type="text"
+							type="search"
 							placeholder="Search Marketplace"
 							aria-label="Search Marketplace items by name or keyword"
 							maxlength={100}
@@ -206,6 +205,22 @@
 							</button>
 						{/if}
 					</div>
+					<button
+						class="button-icon size-8 shrink-0"
+						type="submit"
+						aria-label="Search Marketplace"
+						aria-busy={store.loading}
+						data-tooltip="Search Marketplace"
+						data-tooltip-side="bottom-end">
+						{#if store.loading}<Icon
+								svg={circleNotchIcon}
+								class="spinner"
+								size={16}
+								aria-hidden="true" />{:else}<Icon
+								svg={arrowRightIcon}
+								size={16}
+								aria-hidden="true" />{/if}
+					</button>
 				</form>
 			{/snippet}
 			<nav
@@ -264,10 +279,7 @@
 				</button>
 			</div>
 
-			<div
-				class="flex min-h-10 shrink-0 items-center gap-2 border-b border-line-subtle px-3 py-1.5"
-				role="toolbar"
-				aria-label="Sort and filter items">
+			<div class="list-toolbar" role="group" aria-label="Sort and filter items">
 				<Select
 					label="Sort by"
 					value={search.sortOrder}
@@ -293,7 +305,7 @@
 					data-open={isFiltersPanelOpen || undefined}
 					bind:this={filtersButton}
 					onclick={() => (isFiltersPanelOpen = !isFiltersPanelOpen)}>
-					<Icon svg={funnelIcon} size={16} aria-hidden="true" />
+					<Icon svg={funnelIcon} size={14} aria-hidden="true" />
 					<span>Filters</span>
 					{#if activeFilterCount > 0}
 						<span
@@ -304,6 +316,20 @@
 							></span>
 					{/if}
 				</button>
+				{#if isFiltersPanelOpen}
+					<CatalogFiltersPanel
+						anchor={filtersButton}
+						{search}
+						onApply={(change) => {
+							isFiltersPanelOpen = false
+							filtersButton?.focus()
+							store.applySearch(change)
+						}}
+						onClose={() => {
+							isFiltersPanelOpen = false
+							filtersButton?.focus()
+						}} />
+				{/if}
 				{#if activeFilterCount > 0}
 					<ul
 						class="flex min-w-0 flex-1 items-center gap-1 overflow-hidden"
@@ -404,26 +430,9 @@
 			</div>
 		</section>
 	</div>
-	<footer
-		class="flex h-6 shrink-0 items-center border-t border-line-subtle bg-surface pl-3 text-2xs text-fg-faint"
-		aria-label="Marketplace status">
+	<footer class="status-strip" aria-label="Marketplace status">
 		<div class="flex min-w-0 items-center gap-4">
 			<AccountSwitcher store={accounts} />
 		</div>
 	</footer>
 </main>
-
-{#if isFiltersPanelOpen}
-	<CatalogFiltersPanel
-		anchor={filtersButton}
-		{search}
-		onApply={(change) => {
-			isFiltersPanelOpen = false
-			filtersButton?.focus()
-			store.applySearch(change)
-		}}
-		onClose={() => {
-			isFiltersPanelOpen = false
-			filtersButton?.focus()
-		}} />
-{/if}

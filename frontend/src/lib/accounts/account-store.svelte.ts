@@ -68,6 +68,7 @@ export class AccountStore {
 	refreshing = $state(false)
 	onlineStatusesRefreshedAt = 0
 	error = $state("")
+	errorTitle = $state("")
 	accountListError = $state("")
 	nextCursor = $state<AccountCursor | null>(null)
 	accountTotal = $state(0)
@@ -174,7 +175,8 @@ export class AccountStore {
 			notifyCopied(this.notifications, message)
 			return true
 		} catch (error) {
-			if (this.vault.unlocked) this.error = errorMessage(error, operationError)
+			if (this.vault.unlocked)
+				this.#setError("Not copied", errorMessage(error, operationError))
 			return false
 		} finally {
 			this.copying = false
@@ -437,11 +439,21 @@ export class AccountStore {
 				await this.refreshAccounts()
 			}
 		} catch (error) {
-			this.error = errorMessage(error, operationError)
+			this.#setError("Accounts not loaded", errorMessage(error, operationError))
 		}
 	}
 
-	async #runBusy(action: () => Promise<void>): Promise<boolean> {
+	#setError(title: string, message: string): void {
+		this.errorTitle = title
+		this.error = message
+	}
+
+	// failureTitle is read when the action fails, so that an action with several
+	// steps names the step that failed.
+	async #runBusy(
+		failureTitle: string | (() => string),
+		action: () => Promise<void>,
+	): Promise<boolean> {
 		if (this.busy) {
 			return false
 		}
@@ -451,7 +463,10 @@ export class AccountStore {
 			await action()
 			return true
 		} catch (error) {
-			this.error = errorMessage(error, operationError)
+			this.#setError(
+				typeof failureTitle === "function" ? failureTitle() : failureTitle,
+				errorMessage(error, operationError),
+			)
 			return false
 		} finally {
 			this.busy = false
@@ -463,13 +478,20 @@ export class AccountStore {
 			return false
 		}
 
-		return this.#runBusy(async () => {
-			await accountBackend.UnlockVault(password)
-			this.vault = await accountBackend.GetVaultState()
-			await this.refreshAccounts()
-			await accountBackend.SetAutomaticUnlock(automaticUnlock)
-			this.vault = await accountBackend.GetVaultState()
-		})
+		let failedStepTitle = "Vault not unlocked"
+		return this.#runBusy(
+			() => failedStepTitle,
+			async () => {
+				await accountBackend.UnlockVault(password)
+				this.vault = await accountBackend.GetVaultState()
+				await this.refreshAccounts()
+				failedStepTitle = automaticUnlock
+					? "Automatic unlock not turned on"
+					: "Automatic unlock not turned off"
+				await accountBackend.SetAutomaticUnlock(automaticUnlock)
+				this.vault = await accountBackend.GetVaultState()
+			},
+		)
 	}
 
 	async createVault(
@@ -478,7 +500,7 @@ export class AccountStore {
 		hint: string,
 		automaticUnlock: boolean,
 	): Promise<boolean> {
-		return this.#runBusy(async () => {
+		return this.#runBusy("Vault not created", async () => {
 			await accountBackend.CreateVault(
 				password,
 				confirmation,
@@ -495,7 +517,7 @@ export class AccountStore {
 			return
 		}
 
-		await this.#runBusy(async () => {
+		await this.#runBusy("Vault not locked", async () => {
 			await accountBackend.LockVault()
 			this.resetLockedState()
 		})
@@ -505,21 +527,21 @@ export class AccountStore {
 		if (!password) {
 			return false
 		}
-		return this.#runBusy(async () => {
+		return this.#runBusy("Password not checked", async () => {
 			await accountBackend.CheckVaultPassword(password)
 			this.vault = await accountBackend.GetVaultState()
 		})
 	}
 
 	async dismissPasswordReminder(): Promise<boolean> {
-		return this.#runBusy(async () => {
+		return this.#runBusy("Reminder not dismissed", async () => {
 			await accountBackend.DismissPasswordReminder()
 			this.vault = await accountBackend.GetVaultState()
 		})
 	}
 
 	async setPasswordCheckIntervalDays(days: number): Promise<void> {
-		await this.#runBusy(async () => {
+		await this.#runBusy("Setting not saved", async () => {
 			await accountBackend.SetPasswordCheckIntervalDays(days)
 			this.vault = await accountBackend.GetVaultState()
 		})
@@ -529,10 +551,15 @@ export class AccountStore {
 		if (!this.vault.unlocked) {
 			return
 		}
-		await this.#runBusy(async () => {
-			await accountBackend.SetAutomaticUnlock(enabled)
-			this.vault = await accountBackend.GetVaultState()
-		})
+		await this.#runBusy(
+			enabled
+				? "Automatic unlock not turned on"
+				: "Automatic unlock not turned off",
+			async () => {
+				await accountBackend.SetAutomaticUnlock(enabled)
+				this.vault = await accountBackend.GetVaultState()
+			},
+		)
 	}
 
 	async changeVaultPassword(
@@ -542,7 +569,7 @@ export class AccountStore {
 		hint: string,
 		automaticUnlock: boolean,
 	): Promise<boolean> {
-		return this.#runBusy(async () => {
+		return this.#runBusy("Password not changed", async () => {
 			await accountBackend.ChangeVaultPassword(
 				currentPassword,
 				newPassword,
@@ -561,27 +588,27 @@ export class AccountStore {
 		try {
 			return (await accountBackend.ListBackups()) ?? []
 		} catch (error) {
-			this.error = errorMessage(error, operationError)
+			this.#setError("Backups not loaded", errorMessage(error, operationError))
 			return []
 		}
 	}
 
 	async restoreBackup(name: string, password: string): Promise<boolean> {
-		return this.#runBusy(async () => {
+		return this.#runBusy("Backup not restored", async () => {
 			await accountBackend.RestoreBackup(name, password)
 			this.vault = await accountBackend.GetVaultState()
 		})
 	}
 
 	async resetVault(confirmation: string): Promise<boolean> {
-		return this.#runBusy(async () => {
+		return this.#runBusy("Vault not reset", async () => {
 			await accountBackend.ResetVault(confirmation)
 			this.vault = await accountBackend.GetVaultState()
 		})
 	}
 
 	async migrateLegacyVault(password: string): Promise<boolean> {
-		return this.#runBusy(async () => {
+		return this.#runBusy("Vault not moved", async () => {
 			await accountBackend.MigrateLegacyVault(password)
 			this.vault = await accountBackend.GetVaultState()
 			await this.refreshAccounts()
@@ -589,7 +616,7 @@ export class AccountStore {
 	}
 
 	async setAsideLegacyVault(confirmation: string): Promise<boolean> {
-		return this.#runBusy(async () => {
+		return this.#runBusy("Old vault not set aside", async () => {
 			await accountBackend.SetAsideLegacyVault(confirmation)
 			this.vault = await accountBackend.GetVaultState()
 		})
@@ -708,7 +735,7 @@ export class AccountStore {
 			)
 		} catch (error) {
 			if (version !== this.#accountListVersion || !this.vault.unlocked) return
-			this.error = errorMessage(error, operationError)
+			this.#setError("Accounts not loaded", errorMessage(error, operationError))
 		} finally {
 			if (version === this.#accountListVersion) this.loadingMore = false
 		}
@@ -755,7 +782,7 @@ export class AccountStore {
 			await this.refreshAccounts()
 		} catch (error) {
 			this.accounts = previous
-			this.error = errorMessage(error, operationError)
+			this.#setError("Account not moved", errorMessage(error, operationError))
 		} finally {
 			this.busy = false
 		}
@@ -766,7 +793,10 @@ export class AccountStore {
 			return null
 		}
 		if (!cookieInput.trim()) {
-			this.error = "Enter at least one .ROBLOSECURITY cookie."
+			this.#setError(
+				"Cookies not checked",
+				"Enter at least one .ROBLOSECURITY cookie.",
+			)
 			return null
 		}
 
@@ -778,7 +808,7 @@ export class AccountStore {
 			preview.items = items
 			return preview
 		} catch (error) {
-			this.error = errorMessage(error, operationError)
+			this.#setError("Cookies not checked", errorMessage(error, operationError))
 			return null
 		} finally {
 			this.busy = false
@@ -823,13 +853,19 @@ export class AccountStore {
 				return true
 			}
 			if (failed.length > 0) {
-				this.error = `Could not save ${failed.length} ${failed.length === 1 ? "account" : "accounts"}. Check the cookies again.`
+				this.#setError(
+					"Accounts not saved",
+					`Could not save ${failed.length} ${failed.length === 1 ? "account" : "accounts"}. Check the cookies again.`,
+				)
 			} else if (duplicates.length > 0) {
-				this.error = `${duplicates.length} ${duplicates.length === 1 ? "account is" : "accounts are"} already in the vault. Their cookies did not change.`
+				this.#setError(
+					"Accounts not saved",
+					`${duplicates.length} ${duplicates.length === 1 ? "account is" : "accounts are"} already in the vault. Their cookies did not change.`,
+				)
 			}
 			return false
 		} catch (error) {
-			this.error = errorMessage(error, operationError)
+			this.#setError("Accounts not saved", errorMessage(error, operationError))
 			return false
 		} finally {
 			this.busy = false
@@ -871,7 +907,7 @@ export class AccountStore {
 			return null
 		}
 		if (!isValidTagName(name)) {
-			this.error = tagNameError(name)
+			this.#setError("Tag not created", tagNameError(name))
 			return null
 		}
 
@@ -885,7 +921,7 @@ export class AccountStore {
 			await this.refreshAccounts()
 			return tag
 		} catch (error) {
-			this.error = errorMessage(error, operationError)
+			this.#setError("Tag not created", errorMessage(error, operationError))
 			return null
 		} finally {
 			this.busy = false
@@ -897,7 +933,7 @@ export class AccountStore {
 			return
 		}
 
-		await this.#runBusy(async () => {
+		await this.#runBusy("Tag not deleted", async () => {
 			await accountBackend.RemoveTag(tagId)
 			this.selectedTagIds = this.selectedTagIds.filter(
 				(selectedTagId) => selectedTagId !== tagId,
@@ -916,7 +952,7 @@ export class AccountStore {
 			return
 		}
 
-		await this.#runBusy(async () => {
+		await this.#runBusy("Tags not changed", async () => {
 			await accountBackend.SetAccountsTag(accountIds, tag.id, selected)
 			await this.refreshAccounts()
 		})
@@ -932,9 +968,9 @@ export class AccountStore {
 			if (version === this.#remoteDataVersion) await this.refreshAccounts()
 		} catch (error) {
 			if (version === this.#remoteDataVersion) {
-				this.error = errorMessage(
-					error,
-					"Could not check this account. Try again.",
+				this.#setError(
+					"Account not checked",
+					errorMessage(error, "Could not check this account. Try again."),
 				)
 			}
 		} finally {
@@ -985,7 +1021,7 @@ export class AccountStore {
 			return false
 		}
 
-		return this.#runBusy(async () => {
+		return this.#runBusy("Account not removed", async () => {
 			await accountBackend.RemoveAccount(accountId)
 			this.#removeProfile(accountId)
 			await this.refreshAccounts()
@@ -1026,7 +1062,12 @@ export class AccountStore {
 			}
 			return this.vault.unlocked
 		} catch (error) {
-			if (this.vault.unlocked) this.error = errorMessage(error, operationError)
+			if (this.vault.unlocked) {
+				this.#setError(
+					copyOptions ? "Not copied" : "Roblox not launched",
+					errorMessage(error, operationError),
+				)
+			}
 			return false
 		} finally {
 			this.launching = false
@@ -1037,14 +1078,17 @@ export class AccountStore {
 	private showLaunchResult(launchResult: LaunchResult, selected: Account[]): boolean {
 		const failures = launchResult.failures ?? [],
 			launched = launchResult.launched?.length ?? 0
-		this.error = failures
-			.map((failure) => {
-				const account = selected.find(
-					(selectedAccount) => selectedAccount.id === failure.accountId,
-				)
-				return `${account ? `@${account.username}: ` : ""}${failure.message}`
-			})
-			.join("\n")
+		this.#setError(
+			"Roblox not launched",
+			failures
+				.map((failure) => {
+					const account = selected.find(
+						(selectedAccount) => selectedAccount.id === failure.accountId,
+					)
+					return `${account ? `@${account.username}: ` : ""}${failure.message}`
+				})
+				.join("\n"),
+		)
 		if (selected.length > 1 && (launched > 0 || failures.length > 0)) {
 			this.notifications.show({
 				id: "batch-launch",
@@ -1091,7 +1135,7 @@ export class AccountStore {
 			this.#onlineStatusRefreshed(accountId)
 		} catch {
 			if (version !== this.#remoteDataVersion || !this.vault.unlocked) return
-			this.error = onlineStatusRefreshError
+			this.#setError("Online status not updated", onlineStatusRefreshError)
 		} finally {
 			if (this.#onlineStatusRequests.get(key) === request) {
 				this.#onlineStatusRequests.delete(key)

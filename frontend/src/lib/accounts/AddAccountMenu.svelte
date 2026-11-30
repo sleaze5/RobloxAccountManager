@@ -3,7 +3,7 @@
 	import fileArrowDownIcon from "@phosphor-icons/core/regular/file-arrow-down.svg?raw"
 	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import MenuItem from "../shared/MenuItem.svelte"
-	import { floatMenu, menuIn, menuOut } from "../shared/transitions"
+	import { floatMenu, menuIn, menuKeyboard, menuOut } from "../shared/transitions"
 
 	let {
 		disabled,
@@ -27,6 +27,7 @@
 	aria-label="Add account"
 	tabindex="-1"
 	use:floatMenu={{ anchor, align: "center" }}
+	use:menuKeyboard
 	in:menuIn
 	out:menuOut>
 	<MenuItem

@@ -200,7 +200,7 @@ and a press outside it closes it. -->
 		{#if isSpeedPanelOpen}
 			<div
 				id={speedPanelId}
-				class="absolute right-0 bottom-full z-20 mb-2 flex w-52 animate-enter flex-col gap-1 rounded-lg border border-line-strong bg-overlay py-2 pr-2 pl-3 shadow-float"
+				class="absolute right-0 bottom-full z-20 mb-2 flex w-52 animate-enter flex-col gap-1 rounded-xl border border-line-strong bg-overlay py-2 pr-2 pl-3 shadow-menu"
 				role="group"
 				aria-label="Playback speed"
 				data-closes-on-escape>

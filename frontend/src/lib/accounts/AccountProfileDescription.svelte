@@ -44,14 +44,10 @@
 </script>
 
 <section
-	class="flex flex-col gap-2 @4xl:col-span-2"
+	class="flex flex-col gap-1 @4xl:col-span-2"
 	aria-labelledby="profile-description-heading">
 	<div class="flex items-center gap-1">
-		<h3
-			id="profile-description-heading"
-			class="text-xs font-semibold text-fg-muted">
-			Description
-		</h3>
+		<h3 id="profile-description-heading" class="section-heading">Description</h3>
 		<button
 			class="button-ghost-sm"
 			type="button"
@@ -88,7 +84,7 @@
 								onclick={() => void openLink(link)}>
 								<Icon
 									svg={arrowSquareOutIcon}
-									size={16}
+									size={14}
 									aria-hidden="true" />
 								{link.name}
 							</button>

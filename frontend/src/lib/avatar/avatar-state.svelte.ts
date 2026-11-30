@@ -89,6 +89,7 @@ export class AvatarState {
 	wearingOutfitId = $state(0)
 	isChangingOutfit = $state(false)
 	outfitActionError = $state("")
+	outfitActionErrorTitle = $state("")
 	// How each opened outfit looks, by outfit ID. null means that the request
 	// failed.
 	outfitDetailsById = $state.raw(new Map<number, Avatar | null>())
@@ -119,6 +120,11 @@ export class AvatarState {
 		this.#notifications = notifications
 		this.userId = userId
 		this.isEditable = Number(store.selectedAccount.userId) === userId
+	}
+
+	#setOutfitActionError(title: string, message: string): void {
+		this.outfitActionErrorTitle = title
+		this.outfitActionError = message
 	}
 
 	get accountId(): number {
@@ -438,9 +444,9 @@ export class AvatarState {
 			return true
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.outfitActionError = errorMessage(
-					error,
-					"Could not put on the outfit. Try again.",
+				this.#setOutfitActionError(
+					"Outfit not put on",
+					errorMessage(error, "Could not put on the outfit. Try again."),
 				)
 			}
 			return false
@@ -454,6 +460,7 @@ export class AvatarState {
 	async createOutfit(name: string): Promise<boolean> {
 		return this.#changeOutfits(
 			() => accountBackend.CreateAvatarOutfit(this.#scope.accountId, name),
+			"Outfit not saved",
 			"Could not save the outfit. Try again.",
 		)
 	}
@@ -466,6 +473,7 @@ export class AvatarState {
 					outfit.outfitId,
 					name,
 				),
+			"Outfit not renamed",
 			"Could not rename the outfit. Try again.",
 		)
 	}
@@ -477,6 +485,7 @@ export class AvatarState {
 					this.#scope.accountId,
 					outfit.outfitId,
 				),
+			"Outfit not deleted",
 			"Could not delete the outfit. Try again.",
 		)
 	}
@@ -729,6 +738,7 @@ export class AvatarState {
 	// Roblox does not return the changed list.
 	async #changeOutfits(
 		change: () => ReturnType<typeof accountBackend.CreateAvatarOutfit>,
+		failureTitle: string,
 		fallback: string,
 	): Promise<boolean> {
 		if (this.isChangingOutfit) return false
@@ -741,7 +751,7 @@ export class AvatarState {
 			return true
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.outfitActionError = errorMessage(error, fallback)
+				this.#setOutfitActionError(failureTitle, errorMessage(error, fallback))
 			}
 			return false
 		} finally {

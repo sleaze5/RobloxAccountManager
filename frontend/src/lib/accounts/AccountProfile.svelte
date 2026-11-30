@@ -275,7 +275,7 @@
 {:else}
 	<section
 		bind:this={profileSection}
-		class="flex flex-col gap-5 p-4 pb-5"
+		class="flex flex-col gap-4 p-3"
 		aria-labelledby="account-name">
 		<div class="flex items-start gap-4">
 			{#if hasAccount}
@@ -313,8 +313,7 @@
 							aria-label="Verified" />{/if}
 				</h2>
 				{#if hasAccount}
-					<div
-						class="flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted">
+					<div class="metadata-line">
 						<span class="select-text">@{selectedAccount.username}</span>
 						<span class="text-fg-faint" aria-hidden="true">·</span>
 						<span class="select-text">ID: {selectedAccount.userId}</span>
@@ -483,6 +482,7 @@
 					data-account-menu
 					type="button"
 					aria-label="More actions"
+					aria-haspopup="menu"
 					aria-expanded={workspace.accountContextMenu?.accountId ===
 						selectedAccount.id && !workspace.accountContextMenu.anchor}
 					data-tooltip="More actions"
@@ -511,11 +511,11 @@
 		{/if}
 
 		{#if hasAccount}
-			<div class="-mx-4 h-8 border-b border-line-subtle">
+			<div class="-mx-3 tab-bar">
 				<ProfileTabs />
 			</div>
 
-			<div class="grid min-w-0 items-start gap-5 @4xl:grid-cols-3 @4xl:gap-x-6">
+			<div class="grid min-w-0 items-start gap-4 @4xl:grid-cols-3 @4xl:gap-x-6">
 				{#if profileState && hasAbout}
 					<AccountProfileDescription
 						snapshot={profileState.snapshot}
@@ -531,12 +531,9 @@
 						{onEditDescription} />
 				{:else if profileVisible && profileState?.sections.isSectionPending(AccountProfileSection.ProfileSectionAbout)}
 					<section
-						class="flex flex-col gap-2 @4xl:col-span-2"
+						class="flex flex-col gap-1 @4xl:col-span-2"
 						aria-busy="true">
-						<h3
-							class="flex h-6 items-center text-xs font-semibold text-fg-muted">
-							About
-						</h3>
+						<h3 class="section-heading">About</h3>
 						<p class="text-block" data-variant="prose">
 							<Skeleton className="w-72" label="Loading description…" />
 						</p>

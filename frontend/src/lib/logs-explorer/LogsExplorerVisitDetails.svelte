@@ -1,10 +1,8 @@
 <script lang="ts">
-	import { getProfilePreviews } from "../shared/profile-preview"
 	import type { LogsExplorerVisit } from "../backend/bridge"
-	import PlaceHeader from "../games/PlaceHeader.svelte"
+	import GameCard from "../games/GameCard.svelte"
 
 	let { visit }: { visit: LogsExplorerVisit } = $props()
-	const previews = getProfilePreviews()
 
 	const universeId = $derived(Number(visit.universeId)),
 		placeId = $derived(Number(visit.placeId))
@@ -12,10 +10,9 @@
 </script>
 
 <div class="flex flex-col gap-2">
-	{#if validId(universeId) && validId(placeId)}<PlaceHeader
-			{universeId}
-			{placeId}
-			onShowGame={() => previews.show({ kind: "Place", placeId })} />{/if}
+	{#if validId(universeId) && validId(placeId)}<div class="w-72 max-w-full">
+			<GameCard {universeId} {placeId} />
+		</div>{/if}
 	<dl class="detail-grid" aria-label="Game IDs">
 		<div>
 			<dt>Place ID</dt>
