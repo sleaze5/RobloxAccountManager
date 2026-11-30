@@ -111,6 +111,7 @@ Content:
 - `heading-count`: the count beside a section heading or a sidebar title.
 - `metadata-line`: the technical line under the title of a profile, preview, or details dialog, such as the username and the IDs.
 - `lib/shared/MoreActionsMenu.svelte`: the More actions button at the top right of a profile or a details dialog, with its menu.
+- `lib/shared/ProfileCard.svelte`: the card of a user, a group, or a game, with its image, its name, a line below the name, and badges. With an action, the whole card is a button that ends in a caret. `lib/shared/CreatorCard.svelte` shows a user or a group by ID, `lib/games/GameCard.svelte` shows a place by ID, and `lib/shared/ProfileCardSkeleton.svelte` stands in for a card while it loads.
 - `lib/shared/SavedAccountRelations.svelte`: the Saved accounts section of a user, a game, or an item, with badges that name how each other saved account relates to it.
 - `lib/shared/AccountConfirmationActions.svelte`: the bottom row of a confirmation that changes Roblox or spends Robux, with the saved account that acts on the left and the actions on the right.
 - `lib/shared/SettingChangeList.svelte`: the list of changed settings, each with its value before and after, that a confirmation shows before it saves.

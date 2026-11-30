@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+	import { getProfilePreviews } from "./profile-preview"
 	import ProfileCard from "./ProfileCard.svelte"
 
 	// SavedAccountRelations lists the other saved accounts that relate to a
@@ -20,7 +21,8 @@
 		relations,
 		failedAccountCount = 0,
 	}: { relations: SavedAccountRelation[]; failedAccountCount?: number } = $props()
-	const headingId = $props.id()
+	const headingId = $props.id(),
+		previews = getProfilePreviews()
 </script>
 
 {#if relations.length > 0}
@@ -40,7 +42,19 @@
 						title={relation.account.displayName}
 						subtitle={`@${relation.account.username}`}
 						isFavorite={relation.account.favorite}
-						badges={relation.badges} />
+						badges={relation.badges}
+						action={Number(relation.account.userId) > 0
+							? {
+									label: "Show profile",
+									open: () =>
+										previews.show({
+											kind: "User",
+											userId: Number(relation.account.userId),
+											username: relation.account.username,
+											displayName: relation.account.displayName,
+										}),
+								}
+							: undefined} />
 				</li>
 			{/each}
 		</ul>

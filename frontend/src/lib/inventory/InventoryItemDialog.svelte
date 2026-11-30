@@ -24,7 +24,7 @@
 	import gameControllerIcon from "@phosphor-icons/core/regular/game-controller.svg?raw"
 	import starFillIcon from "@phosphor-icons/core/fill/star-fill.svg?raw"
 	import starIcon from "@phosphor-icons/core/regular/star.svg?raw"
-	import arrowsOutSimpleIcon from "@phosphor-icons/core/regular/arrows-out-simple.svg?raw"
+	import caretRightIcon from "@phosphor-icons/core/regular/caret-right.svg?raw"
 	import mapPinIcon from "@phosphor-icons/core/regular/map-pin.svg?raw"
 	import packageIcon from "@phosphor-icons/core/regular/package.svg?raw"
 	import shoppingCartIcon from "@phosphor-icons/core/regular/shopping-cart.svg?raw"
@@ -1018,7 +1018,8 @@
 												placeId: badge.awardingPlaceId,
 											})}>
 										<Icon
-											svg={arrowsOutSimpleIcon}
+											svg={caretRightIcon}
+											data-nudge="right"
 											size={16}
 											aria-hidden="true" />
 									</button>
@@ -1035,7 +1036,7 @@
 										<Icon
 											svg={inventory.isFindingGamePassPlace
 												? circleNotchIcon
-												: arrowsOutSimpleIcon}
+												: caretRightIcon}
 											class={inventory.isFindingGamePassPlace
 												? "spinner"
 												: undefined}

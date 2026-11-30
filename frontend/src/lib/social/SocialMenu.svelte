@@ -5,7 +5,7 @@
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import listPlusIcon from "@phosphor-icons/core/regular/list-plus.svg?raw"
-	import arrowsOutSimpleIcon from "@phosphor-icons/core/regular/arrows-out-simple.svg?raw"
+	import gameControllerIcon from "@phosphor-icons/core/regular/game-controller.svg?raw"
 	import textTIcon from "@phosphor-icons/core/regular/text-t.svg?raw"
 	import userListIcon from "@phosphor-icons/core/regular/user-list.svg?raw"
 	import { unsavedChangesGuard } from "../layout/unsaved-changes-guard"
@@ -94,7 +94,7 @@
 	{#if isInGame && placeId > 0 && !menu.isFromProfile}
 		<MenuItem
 			label="Show game"
-			icon={arrowsOutSimpleIcon}
+			icon={gameControllerIcon}
 			onSelect={() => {
 				previews.show({ kind: "Place", placeId })
 				store.closeMenu()

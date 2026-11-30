@@ -3,7 +3,7 @@
 	import { getProfilePreviews } from "../shared/profile-preview"
 	import type { LabeledBadge } from "../shared/labeled-badge"
 	import ProfileCard from "../shared/ProfileCard.svelte"
-	import Skeleton from "../shared/Skeleton.svelte"
+	import ProfileCardSkeleton from "../shared/ProfileCardSkeleton.svelte"
 	import { accountBackend, TagKind } from "../backend/bridge"
 
 	interface LogUser {
@@ -114,14 +114,6 @@
 			title="Unavailable"
 			subtitle={`User ID ${userId}`} />
 	{:else}
-		<div class="flex min-w-0 items-center gap-2 rounded-lg border border-line p-2">
-			<span class="size-8 shrink-0 skeleton rounded-md"></span>
-			<span class="flex min-w-0 flex-1 flex-col leading-snug">
-				<span class="text-xs"
-					><Skeleton className="w-28" label="Loading user…" /></span>
-				<span class="text-2xs"
-					><Skeleton className="w-20" label="Loading username…" /></span>
-			</span>
-		</div>
+		<ProfileCardSkeleton label="Loading user…" />
 	{/if}
 </div>
