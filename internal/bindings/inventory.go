@@ -111,7 +111,7 @@ func (service *Service) saveDownload(ctx context.Context, operation string, item
 }
 
 func downloadCanceled(operation string, cause error) error {
-	return &roblox.Error{Kind: roblox.KindCancelled, Endpoint: operation, Message: "The download was canceled.", Cause: cause}
+	return &roblox.Error{Kind: roblox.KindCanceled, Endpoint: operation, Message: "The download was canceled.", Cause: cause}
 }
 
 func (service *Service) IsInventoryItemOwned(ctx context.Context, accountID int64, category robloxservices.InventoryCategory, itemID int64) (bool, error) {

@@ -1,4 +1,4 @@
-import type { CancellableRequest } from "../shared/cancellable-request"
+import type { CancelableRequest } from "../shared/cancelable-request"
 import type { AccountStore } from "./account-store.svelte"
 
 export interface KeptPageData<Value> {
@@ -9,7 +9,7 @@ export interface KeptPageData<Value> {
 export class AccountScope {
 	readonly accountId: number
 	readonly #store: AccountStore
-	readonly #requests = new Set<CancellableRequest<unknown>>()
+	readonly #requests = new Set<CancelableRequest<unknown>>()
 	readonly #remoteDataVersion: number
 	#isActive = true
 
@@ -30,7 +30,7 @@ export class AccountScope {
 		)
 	}
 
-	async track<T>(request: CancellableRequest<T>): Promise<T> {
+	async track<T>(request: CancelableRequest<T>): Promise<T> {
 		this.#requests.add(request)
 		try {
 			return await request

@@ -354,7 +354,7 @@ func (service *Service) ReactivateAccount(ctx context.Context, accountID int64) 
 	defer timer.Stop()
 	select {
 	case <-ctx.Done():
-		return accounts.AccountView{}, &roblox.Error{Kind: roblox.KindCancelled, Endpoint: "account-reactivate", Message: "Roblox reactivated the account. Refresh to see its status.", Cause: ctx.Err()}
+		return accounts.AccountView{}, &roblox.Error{Kind: roblox.KindCanceled, Endpoint: "account-reactivate", Message: "Roblox reactivated the account. Refresh to see its status.", Cause: ctx.Err()}
 	case <-timer.C:
 	}
 	view, err := service.CheckAccount(ctx, accountID)

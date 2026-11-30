@@ -156,7 +156,7 @@ func (client *Client) requestSnapshot(ctx context.Context, request Request) (Ses
 			return SessionSnapshot{}, err
 		}
 		if request.ExpectedSecretVersion != 0 && snapshot.SecretVersion != request.ExpectedSecretVersion {
-			return SessionSnapshot{}, &Error{Kind: KindCancelled, Endpoint: request.Endpoint, Message: "The cookie of this account changed. Refresh to continue."}
+			return SessionSnapshot{}, &Error{Kind: KindCanceled, Endpoint: request.Endpoint, Message: "The cookie of this account changed. Refresh to continue."}
 		}
 		if snapshot.State == accounts.StateDisabled {
 			return SessionSnapshot{}, &Error{Kind: KindForbidden, Endpoint: request.Endpoint, Message: "Network use is turned off for this account."}
@@ -234,7 +234,7 @@ func (client *Client) rotateResponseCookie(ctx context.Context, request *Request
 			return snapshotError
 		}
 		if latest.SecretVersion != version {
-			return &Error{Kind: KindCancelled, Endpoint: request.Endpoint, Message: "The cookie of this account changed while the app saved a new one."}
+			return &Error{Kind: KindCanceled, Endpoint: request.Endpoint, Message: "The cookie of this account changed while the app saved a new one."}
 		}
 		*snapshot = latest
 		if request.ExpectedSecretVersion != 0 {
@@ -261,7 +261,7 @@ func (client *Client) handleSendError(ctx context.Context, execution *requestExe
 			execution.serverAttempt--
 			return nil, true, nil
 		}
-		return nil, false, &Error{Kind: KindCancelled, Endpoint: request.Endpoint, Message: "The cookie of this account changed during the request."}
+		return nil, false, &Error{Kind: KindCanceled, Endpoint: request.Endpoint, Message: "The cookie of this account changed during the request."}
 	}
 	if execution.serverAttempt < execution.maxAttempts && retryableTransport(sendError) {
 		if err := waitForRetry(ctx, backoff(execution.serverAttempt, 0)); err != nil {
@@ -289,7 +289,7 @@ func (client *Client) handleStaleResponse(execution *requestExecution, response 
 		execution.serverAttempt--
 		return nil, true, nil
 	}
-	return nil, false, &Error{Kind: KindCancelled, Endpoint: request.Endpoint, Status: response.Status, Message: "The cookie of this account changed during the request."}
+	return nil, false, &Error{Kind: KindCanceled, Endpoint: request.Endpoint, Status: response.Status, Message: "The cookie of this account changed during the request."}
 }
 
 func (client *Client) handleAttemptResponse(ctx context.Context, execution *requestExecution, snapshot SessionSnapshot, response *Response, sentCSRFToken string) (*Response, bool, error) {
@@ -844,7 +844,7 @@ func (client *Client) storeRotatedCookie(ctx context.Context, request Request, s
 	record, err := client.store.RotateCookie(ctx, snapshot.AccountID, snapshot.SecretVersion, rotatedCookie, expires)
 	if err != nil {
 		if errors.Is(err, accounts.ErrStaleSecret) {
-			return 0, &Error{Kind: KindCancelled, Endpoint: request.Endpoint, Message: "The saved cookie changed. The app kept the newer cookie.", Cause: err}
+			return 0, &Error{Kind: KindCanceled, Endpoint: request.Endpoint, Message: "The saved cookie changed. The app kept the newer cookie.", Cause: err}
 		}
 		return 0, &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "Could not save the new cookie from Roblox. Update the cookie.", Cause: err}
 	}

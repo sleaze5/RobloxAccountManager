@@ -1,9 +1,9 @@
 import { AccountProfileSection, accountBackend } from "../backend/bridge"
-import type { CancellableRequest } from "../shared/cancellable-request"
+import type { CancelableRequest } from "../shared/cancelable-request"
 
 export async function readRobuxBalance(
 	accountId: number,
-	track: <T>(request: CancellableRequest<T>) => Promise<T>,
+	track: <T>(request: CancelableRequest<T>) => Promise<T>,
 ): Promise<number | null> {
 	try {
 		const profile = await track(

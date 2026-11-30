@@ -58,7 +58,7 @@ func (service *Service) readAccountSettings(ctx context.Context, accountID, vers
 	}()
 	group.Wait()
 	if ctx.Err() != nil || !service.sessions.VersionCurrent(accountID, version) {
-		return AccountSettingsSnapshot{}, accountSettingsError(roblox.KindCancelled, "The settings request ended or the account session changed. Refresh to continue.")
+		return AccountSettingsSnapshot{}, accountSettingsError(roblox.KindCanceled, "The settings request ended or the account session changed. Refresh to continue.")
 	}
 	snapshot := AccountSettingsSnapshot{
 		AccountID: accountID,
@@ -130,7 +130,7 @@ func (service *Service) lockAccountSettings(ctx context.Context, accountID int64
 		return func() { <-lock.gate; drop() }, nil
 	case <-ctx.Done():
 		drop()
-		return nil, accountSettingsError(roblox.KindCancelled, "The settings request ended before saving.")
+		return nil, accountSettingsError(roblox.KindCanceled, "The settings request ended before saving.")
 	}
 }
 
@@ -188,7 +188,7 @@ func (service *Service) UpdateAccountSetting(ctx context.Context, accountID int6
 		return AccountSettingUpdateResult{}, accountSettingsError(roblox.KindForbidden, "Roblox does not allow this change. Refresh to see the available options.")
 	}
 	if ctx.Err() != nil || !service.sessions.VersionCurrent(accountID, version) {
-		return AccountSettingUpdateResult{}, accountSettingsError(roblox.KindCancelled, "The account session changed before saving. Refresh to continue.")
+		return AccountSettingUpdateResult{}, accountSettingsError(roblox.KindCanceled, "The account session changed before saving. Refresh to continue.")
 	}
 	var writeError error
 	if change.BoolValue != nil {

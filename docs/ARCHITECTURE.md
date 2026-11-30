@@ -105,7 +105,7 @@ These helpers are in `frontend/src/lib/shared/`. The UI components are in the [B
 - `search.ts`: search terms and matching.
 - `clipboard.ts`: copying, with the copy notification.
 - `errors.ts`: error messages. It shows the fallback message of the caller instead of the text of a programming error, such as a `TypeError`.
-- `cancellable-request.ts`: the type of a backend call that can be canceled.
+- `cancelable-request.ts`: the type of a backend call that can be canceled.
 - `cursor-paged-list.svelte.ts`: a list that loads one page at a time.
 - `profile-preview.ts`: `getProfilePreviews().show` opens the preview of a user, a group, or a game from any page.
 - `text-filter-check.svelte.ts`: Roblox text filter results that apply only while the text is unchanged.

@@ -1,5 +1,5 @@
 import type { AccountScope } from "../accounts/account-scope"
-import type { CancellableRequest } from "./cancellable-request"
+import type { CancelableRequest } from "./cancelable-request"
 import { errorMessage } from "./errors"
 
 // KeyedLoad holds what a page reads for one key at a time, such as the 3D
@@ -15,7 +15,7 @@ export class KeyedLoad<Loaded> {
 	isLoading = $state(false)
 	error = $state("")
 	readonly #scope: AccountScope
-	#request: CancellableRequest<Loaded> | null = null
+	#request: CancelableRequest<Loaded> | null = null
 
 	constructor(scope: AccountScope) {
 		this.#scope = scope
@@ -34,7 +34,7 @@ export class KeyedLoad<Loaded> {
 	// matches nothing, so its first call always reads.
 	async load(
 		key: string,
-		read: () => CancellableRequest<Loaded>,
+		read: () => CancelableRequest<Loaded>,
 		fallbackError: string,
 	): Promise<void> {
 		if (!this.#scope.isCurrent) return

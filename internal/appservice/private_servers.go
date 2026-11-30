@@ -198,7 +198,7 @@ func (service *Service) ResolveRBXServersLink(ctx context.Context, placeID int64
 
 func (service *Service) rbxserversError(ctx context.Context, operation string, placeID int64, err error) error {
 	if errors.Is(err, context.Canceled) && ctx.Err() != nil {
-		return &roblox.Error{Kind: roblox.KindCancelled, Endpoint: operation, Message: "The RBXServers request was canceled."}
+		return &roblox.Error{Kind: roblox.KindCanceled, Endpoint: operation, Message: "The RBXServers request was canceled."}
 	}
 	service.logs.Module("integration.rbxservers").WarnContext(ctx, "could not complete the RBXServers request", "operation", operation, "place_id", placeID, "error", err)
 	return &roblox.Error{Kind: roblox.KindServer, Endpoint: operation, Message: "Could not reach RBXServers. Try again later.", Cause: err}

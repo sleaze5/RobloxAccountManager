@@ -1092,19 +1092,19 @@ export class AccountStore {
 		if (selected.length > 1 && (launched > 0 || failures.length > 0)) {
 			this.notifications.show({
 				id: "batch-launch",
-				title: launchResult.cancelled
+				title: launchResult.canceled
 					? "Launch stopped"
 					: "Account launch complete",
 				tone:
 					failures.length > 0
 						? "error"
-						: launchResult.cancelled
+						: launchResult.canceled
 							? "warning"
 							: "success",
 				message: `Launch requested for ${launched} of ${selected.length} accounts.${failures.length > 0 ? ` ${failures.length} failed. See the error details.` : ""}`,
 			})
 		}
-		return !launchResult.cancelled && failures.length === 0
+		return !launchResult.canceled && failures.length === 0
 	}
 
 	private createAccount(record: AccountView): Account {

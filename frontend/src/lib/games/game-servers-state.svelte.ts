@@ -21,7 +21,7 @@ import type {
 	SavedPrivateServer,
 } from "../backend/bridge"
 import { appSettings } from "../settings/settings-store.svelte"
-import type { CancellableRequest } from "../shared/cancellable-request"
+import type { CancelableRequest } from "../shared/cancelable-request"
 import { errorMessage } from "../shared/errors"
 import { detailsKeepMs, isFresh } from "../shared/freshness"
 
@@ -98,7 +98,7 @@ abstract class ServerPager<
 	// a later page adds to it.
 	listVersion = $state(0)
 	#nextCursor = $state<Cursor | null>(null)
-	#request: CancellableRequest<Page> | null = null
+	#request: CancelableRequest<Page> | null = null
 	#requestKeyId = ""
 	#shownKeyId = ""
 
@@ -109,7 +109,7 @@ abstract class ServerPager<
 	) {}
 
 	protected abstract key(cursor: Cursor): PageKey
-	protected abstract fetch(key: PageKey): CancellableRequest<Page>
+	protected abstract fetch(key: PageKey): CancelableRequest<Page>
 	protected abstract nextCursor(page: Page): Cursor | null
 	protected abstract serverKey(server: Server): string | number
 
@@ -289,7 +289,7 @@ export class GameServers extends ServerPager<string, GameServer, GameServerPage>
 		}
 	}
 
-	protected fetch(key: PageKey): CancellableRequest<GameServerPage> {
+	protected fetch(key: PageKey): CancelableRequest<GameServerPage> {
 		return accountBackend.ListGameServers({
 			placeId: this.placeId,
 			cursor: key.cursor as string,
@@ -344,7 +344,7 @@ export class RecordedServers extends ServerPager<
 		}
 	}
 
-	protected fetch(key: PageKey): CancellableRequest<GameServerRecordPage> {
+	protected fetch(key: PageKey): CancelableRequest<GameServerRecordPage> {
 		return accountBackend.ListRecordedGameServers({
 			placeId: this.placeId,
 			cursor: key.cursor as number,
@@ -392,7 +392,7 @@ export class PrivateServers extends ServerPager<
 		return { placeId: this.placeId, cursor, accountId: this.#accountId }
 	}
 
-	protected fetch(key: PageKey): CancellableRequest<PrivateServerPage> {
+	protected fetch(key: PageKey): CancelableRequest<PrivateServerPage> {
 		return accountBackend.ListPlacePrivateServers({
 			placeId: this.placeId,
 			accountId: key.accountId as number,
@@ -416,7 +416,7 @@ export class ListedServers extends ServerPager<
 > {
 	resolving = $state("")
 	readonly #links = new Map<string, string>()
-	#linkRequest: CancellableRequest<string> | null = null
+	#linkRequest: CancelableRequest<string> | null = null
 
 	constructor(placeId: number, cache: ServerPageCache<ListedPrivateServerPage>) {
 		super(placeId, 0, cache)
@@ -454,7 +454,7 @@ export class ListedServers extends ServerPager<
 		return { placeId: this.placeId }
 	}
 
-	protected fetch(): CancellableRequest<ListedPrivateServerPage> {
+	protected fetch(): CancelableRequest<ListedPrivateServerPage> {
 		return accountBackend.ListRBXServersPrivateServers(this.placeId)
 	}
 
@@ -652,7 +652,7 @@ export class ServerDetailsLoader {
 	readonly #states = new SvelteMap<string, ServerDetailsState>()
 	readonly #fetchedAt = new Map<string, number>()
 	readonly #queue: { placeId: number; serverId: string }[] = []
-	readonly #requests = new Set<CancellableRequest<GameServerDetails>>()
+	readonly #requests = new Set<CancelableRequest<GameServerDetails>>()
 	#accountId: number
 
 	constructor(accountId: number) {

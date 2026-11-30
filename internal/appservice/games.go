@@ -336,7 +336,7 @@ func (service *Service) rovalraError(ctx context.Context, operation string, plac
 		return nil
 	}
 	if errors.Is(err, context.Canceled) && ctx.Err() != nil {
-		return &roblox.Error{Kind: roblox.KindCancelled, Endpoint: operation, Message: "The RoValra request was canceled."}
+		return &roblox.Error{Kind: roblox.KindCanceled, Endpoint: operation, Message: "The RoValra request was canceled."}
 	}
 	service.logs.Module("integration.rovalra").WarnContext(ctx, "could not complete the RoValra request", "operation", operation, "place_id", placeID, "error", err)
 	return &roblox.Error{Kind: roblox.KindServer, Endpoint: operation, Message: "Could not reach RoValra. Try again later.", Cause: err}
@@ -492,7 +492,7 @@ func (service *Service) gamesError(ctx context.Context, operation string, err er
 		return mapRepositoryError(err)
 	}
 	if errors.Is(err, context.Canceled) {
-		return &roblox.Error{Kind: roblox.KindCancelled, Endpoint: operation, Message: "The game request was canceled."}
+		return &roblox.Error{Kind: roblox.KindCanceled, Endpoint: operation, Message: "The game request was canceled."}
 	}
 	logger := service.logs.Module("application.games")
 	logger.WarnContext(ctx, "could not complete the game request", "operation", operation, "error", err)

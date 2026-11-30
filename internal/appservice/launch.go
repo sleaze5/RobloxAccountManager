@@ -22,9 +22,9 @@ type AccountLaunchFailure struct {
 }
 
 type LaunchResult struct {
-	Launched  []int64                `json:"launched"`
-	Failures  []AccountLaunchFailure `json:"failures"`
-	Cancelled bool                   `json:"cancelled"`
+	Launched []int64                `json:"launched"`
+	Failures []AccountLaunchFailure `json:"failures"`
+	Canceled bool                   `json:"canceled"`
 }
 
 func (service *Service) LaunchAccounts(ctx context.Context, accountIDs []int64, input gamelaunch.Input) (LaunchResult, error) {
@@ -37,7 +37,7 @@ func (service *Service) LaunchAccounts(ctx context.Context, accountIDs []int64, 
 		if len(accountIDs) > 1 {
 			approved, err := service.confirmBatchLaunch(ctx, len(accountIDs), shouldClean)
 			if err != nil || !approved {
-				launchResult.Cancelled = true
+				launchResult.Canceled = true
 				return err
 			}
 			// Approving a batch while cleaning is on skips cleaning for this
@@ -46,12 +46,12 @@ func (service *Service) LaunchAccounts(ctx context.Context, accountIDs []int64, 
 		}
 		for _, accountID := range accountIDs {
 			if ctx.Err() != nil || !service.vault.Unlocked() {
-				launchResult.Cancelled = true
+				launchResult.Canceled = true
 				break
 			}
 			err := service.launchAccount(ctx, accountID, input, shouldClean)
-			if errors.Is(err, robloxmulti.ErrLaunchCancelled) {
-				launchResult.Cancelled = true
+			if errors.Is(err, robloxmulti.ErrLaunchCanceled) {
+				launchResult.Canceled = true
 				break
 			}
 			if err != nil {
@@ -73,14 +73,14 @@ func (service *Service) serializeLaunch(ctx context.Context, action func() error
 	service.launchMutex.Lock()
 	defer service.launchMutex.Unlock()
 	if ctx.Err() != nil || !service.vault.Unlocked() {
-		return launchError(roblox.KindCancelled, "The launch was canceled or the vault is locked. Unlock the vault and try again.")
+		return launchError(roblox.KindCanceled, "The launch was canceled or the vault is locked. Unlock the vault and try again.")
 	}
 	return action()
 }
 
 func (service *Service) executeLaunch(ctx context.Context, shouldClean bool, confirm func(context.Context, int, bool) (bool, error), action func() error) error {
 	if err := service.multiClient.PrepareForLaunch(ctx, confirm); err != nil {
-		if errors.Is(err, robloxmulti.ErrLaunchCancelled) {
+		if errors.Is(err, robloxmulti.ErrLaunchCanceled) {
 			return err
 		}
 		if failure, ok := errors.AsType[*roblox.Error](err); ok {
@@ -94,10 +94,10 @@ func (service *Service) executeLaunch(ctx context.Context, shouldClean bool, con
 		}
 	}
 	if err := service.elevatedHelper.WaitForStoppedTask(ctx); err != nil {
-		return launchError(roblox.KindCancelled, "Roblox is still being cleaned. Try again later.")
+		return launchError(roblox.KindCanceled, "Roblox is still being cleaned. Try again later.")
 	}
 	if ctx.Err() != nil || !service.vault.Unlocked() {
-		return launchError(roblox.KindCancelled, "The launch was canceled or the vault is locked. Unlock the vault and try again.")
+		return launchError(roblox.KindCanceled, "The launch was canceled or the vault is locked. Unlock the vault and try again.")
 	}
 	if err := action(); err != nil {
 		return err
@@ -186,7 +186,7 @@ func (service *Service) accountLaunchOptions(ctx context.Context, accountID int6
 			return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "copy-launch-options", Message: userLaunchMessage(err, "Could not prepare the launch options. Check that Roblox is installed and try again."), Cause: err}
 		}
 		if ctx.Err() != nil {
-			return launchError(roblox.KindCancelled, "The account session changed. Try again.")
+			return launchError(roblox.KindCanceled, "The account session changed. Try again.")
 		}
 		return nil
 	})
@@ -252,7 +252,7 @@ func (service *Service) runLaunchOperation(ctx context.Context, accountID int64,
 		}
 		stage = "validate-session"
 		if ctx.Err() != nil || !service.vault.Unlocked() || !service.sessions.VersionCurrent(accountID, session.SecretVersion) {
-			return "", launchError(roblox.KindCancelled, "The launch ended or the account session changed. Try again.")
+			return "", launchError(roblox.KindCanceled, "The launch ended or the account session changed. Try again.")
 		}
 		stage = operation
 		return ticketValue, nil
@@ -308,13 +308,13 @@ func launchError(kind roblox.ErrorKind, message string) error {
 
 func launchPreparationError(err error) *roblox.Error {
 	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
-		return &roblox.Error{Kind: roblox.KindCancelled, Endpoint: "game-launch", Message: "The launch was canceled or timed out. Try again."}
+		return &roblox.Error{Kind: roblox.KindCanceled, Endpoint: "game-launch", Message: "The launch was canceled or timed out. Try again."}
 	}
 	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-launch", Message: userLaunchMessage(err, "Could not read the launch details. Try again."), Cause: err}
 }
 
 func logLaunchResult(ctx context.Context, logger *slog.Logger, operation, stage string, launchError error) {
-	if errors.Is(launchError, robloxmulti.ErrLaunchCancelled) {
+	if errors.Is(launchError, robloxmulti.ErrLaunchCanceled) {
 		logger.InfoContext(ctx, "Roblox launch canceled")
 		return
 	}

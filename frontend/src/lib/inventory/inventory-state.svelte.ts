@@ -14,7 +14,7 @@ import type { AccountStore } from "../accounts/account-store.svelte"
 import { AccountScope } from "../accounts/account-scope"
 import { readRobuxBalance } from "../accounts/robux-balance"
 import type { NotificationCenter } from "../notifications/notification-center.svelte"
-import type { CancellableRequest } from "../shared/cancellable-request"
+import type { CancelableRequest } from "../shared/cancelable-request"
 import { copyFailureMessage, copyText } from "../shared/clipboard"
 import { errorMessage } from "../shared/errors"
 import { isFresh } from "../shared/freshness"
@@ -730,7 +730,7 @@ export class InventoryState {
 	// #loadItemFact stores null when the request fails, so that the dialog
 	// shows the fact as unavailable. The backend logs the failure.
 	async #loadItemFact<Fact>(
-		request: CancellableRequest<Fact>,
+		request: CancelableRequest<Fact>,
 		store: (fact: Fact | null) => void,
 	): Promise<void> {
 		let fact: Fact | null

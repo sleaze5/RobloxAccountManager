@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-var ErrLaunchCancelled = errors.New("game launch canceled")
+var ErrLaunchCanceled = errors.New("game launch canceled")
 
 type Snapshot struct {
 	Supported bool   `json:"supported"`
@@ -96,7 +96,7 @@ func (manager *Manager) replacePlayersLocked(ctx context.Context, players *playe
 		return err
 	}
 	if !approved {
-		return ErrLaunchCancelled
+		return ErrLaunchCanceled
 	}
 	if err := manager.checkLaunchLocked(ctx); err != nil {
 		return err
