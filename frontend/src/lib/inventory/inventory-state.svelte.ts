@@ -567,7 +567,7 @@ export class InventoryState {
 					"Favorite not checked",
 					errorMessage(
 						error,
-						"Could not check whether this item is a favorite.",
+						"Could not check whether this item is a favorite. Try again.",
 					),
 				)
 			}

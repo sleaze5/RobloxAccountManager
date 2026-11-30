@@ -376,11 +376,11 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `field`: a text field. `search-field` wraps a search input with a leading icon and a clear button.
 - `lib/shared/Select.svelte`: a dropdown. Use it instead of `<select>`. Pass its width with `className`. Set `variant="status-strip"` for its compact, borderless form in a status strip.
 - `lib/shared/NumberStepper.svelte`: a numeric input.
-- `range`: a slider. Set `--range-fill` to the filled share of the track, such as `40%`, because the track cannot read the value of its input.
+- `range`: a slider. Set `--range-fill` to the filled share of the track, such as `40%`, because the track cannot read the value of its input. Set `--range-fill-start` where the fill begins when it grows from a value inside the range, such as `50%`.
 - `checkbox`: a checkbox. `check-option` is a checkbox with a label and an optional description. Render the check mark with `lib/shared/CheckboxMark.svelte`, and set `isIndeterminate` for a partial selection.
 - `switch`: a switch. Its input has `role="switch"`.
 - `radio` inside `radio-option`: a radio button with its label.
-- `action-strip` with `lib/shared/RobloxActionStrip.svelte`: the bordered strip that holds every action that changes Roblox for the selected account, as icon-only buttons with a tooltip that names the action. Set `aria-pressed` on a toggled action and `data-tone` on a destructive one. Set `aria-disabled` instead of `disabled` on an action that Roblox refuses, and name the reason in its label, so that the keyboard reaches the reason.
+- `action-strip` with `lib/shared/RobloxActionStrip.svelte`: the bordered strip that holds every action that changes Roblox for the selected account, as icon-only buttons with a tooltip that names the action. Set `aria-pressed` on a toggled action and `data-tone` on a destructive or warning one. Set `aria-disabled` instead of `disabled` on an action that Roblox refuses, and name the reason in its label, so that the keyboard reaches the reason.
 - `segmented`: two to four mutually exclusive options that stay visible, as buttons with `aria-pressed` or as labels around radio inputs.
 - `checklist`: requirements that turn valid or invalid as the user types, with `data-touched` and `data-valid`.
 
@@ -421,7 +421,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `lib/shared/ItemTile.svelte`, with `tile`, `tile-image`, and `tile-zoom`: item tiles in a grid. The button carries `group/tile` and `tile`, its image well `tile-image`, and the image inside the well `tile-zoom`.
 - `list-row`: a row in a selectable list, with `data-selected` and `data-open`. Show a drop position while dragging with `shadow-drop-before` or `shadow-drop-after`.
 - `list-toolbar`: the row of filters and counts above a list or grid in a pane.
-- `facts`: a list of labels and values, written as a `<dl>`. Set `data-tone` on a row for a success, warning, or muted value.
+- `facts`: a list of labels and values, written as a `<dl>`. Set `data-tone` on a row for a success, warning, danger, or muted value.
 - `detail-grid`: compact label and value pairs in columns.
 - `timeline`: a two-column timeline of markers and cards.
 - `server-table`, `server-columns`, `server-row`, and `server-tag`: the game server tables. Set `data-tone` on a `server-tag` for a success, warning, or danger status.

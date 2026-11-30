@@ -96,7 +96,7 @@ export class AccountDetailsState {
 			new SectionLoad(
 				accountDetailsSections,
 				() => emptyInfo(accountId),
-				"Could not load account info. Refresh to try again.",
+				"Could not load the account details. Refresh to try again.",
 			)
 	}
 

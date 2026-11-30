@@ -37,7 +37,7 @@
 					location = nextLocation
 				}
 			} catch {
-				if (!disposed) error = "Could not load the build and launch details."
+				if (!disposed) error = "Could not load the build and launch details. Try again."
 			}
 		})()
 		return () => {

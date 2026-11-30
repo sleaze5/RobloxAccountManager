@@ -35,7 +35,7 @@
 				case "still-reported":
 					return "Voice chat suspension ended, but Roblox still reports it"
 				case "failed":
-					return "Voice chat suspension ended, could not check Roblox"
+					return "Voice chat suspension ended. Could not check Roblox"
 			}
 		})
 

@@ -111,7 +111,7 @@
 		} catch (error) {
 			if (request !== lookupRequest) return
 			lookupStatus = "failed"
-			lookupError = errorMessage(error, "Could not look up this username.")
+			lookupError = errorMessage(error, "Could not look up this username. Try again.")
 		}
 	}
 

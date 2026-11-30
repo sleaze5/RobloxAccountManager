@@ -38,7 +38,7 @@ class UpdateStore {
 		} catch {
 			this.#setError(
 				"Update status not loaded",
-				"Could not load the update status.",
+				"Could not load the update status. Try again.",
 			)
 		}
 	})
@@ -107,7 +107,7 @@ class UpdateStore {
 		await this.#run(
 			() => accountBackend.CancelUpdateDownload(),
 			"Download not canceled",
-			"Could not cancel the download.",
+			"Could not cancel the download. Try again.",
 		)
 	}
 

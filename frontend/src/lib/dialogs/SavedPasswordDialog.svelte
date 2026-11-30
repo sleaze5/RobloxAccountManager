@@ -63,7 +63,7 @@
 			password = savedPassword
 		} catch (cause) {
 			if (!active) return
-			error = errorMessage(cause, "Could not load the saved password.")
+			error = errorMessage(cause, "Could not load the saved password. Try again.")
 		} finally {
 			request = null
 			loading = false
