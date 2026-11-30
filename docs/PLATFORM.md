@@ -1,6 +1,6 @@
 # Platform
 
-This file says which platforms the app supports, how to isolate OS-specific code, and where the app keeps its data. The rules in [ARCHITECTURE.md](./ARCHITECTURE.md) and [CODE.md](./CODE.md) also apply to platform code. [RELEASE.md](./RELEASE.md) covers builds in CI.
+This file says which platforms the app supports, how to isolate OS-specific code, and where the app keeps its data. The rules in [ARCHITECTURE.md](./ARCHITECTURE.md) and [CODE.md](./CODE.md) also apply to platform code. [CI_CD.md](./CI_CD.md) covers builds in CI.
 
 ## Supported platforms
 

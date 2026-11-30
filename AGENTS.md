@@ -47,22 +47,29 @@ Do not add or remove tasks unless the request requires it. If it does, state the
 Read every document before you make a change. Each document owns one topic and links to the others instead of repeating them.
 
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): layers, errors, concurrency, persisted formats, logging, and the shared helpers
+- [docs/CI_CD.md](./docs/CI_CD.md): versions, workflows, caches, releases, dependencies, update signing, and in-place updates
 - [docs/CODE.md](./docs/CODE.md): self-documenting code, comments, naming, and code rules
 - [docs/DESIGN.md](./docs/DESIGN.md): UI, styling, interaction, accessibility, motion, and the building blocks
 - [docs/GIT.md](./docs/GIT.md): commits, pull requests, issues, and merging
 - [docs/PLATFORM.md](./docs/PLATFORM.md): supported platforms, build targets, OS-specific code, and data storage
-- [docs/RELEASE.md](./docs/RELEASE.md): versions, releases, CI checks, dependencies, update signing, and in-place updates
 - [docs/WRITING.md](./docs/WRITING.md): all text, capitalization, the document format, and the glossary of terms and verbs
 
 The documents give rules and point to the code. The code documents its own details, as [CODE.md](./docs/CODE.md#self-documenting-code) describes.
 
+### Following the documentation
+
+The documents are the law when you make a change, and strong suggestions when the user discusses one.
+
+- When you make a change, follow every rule.
+- When the user brainstorms, suggests an idea, or rethinks a part of the project, treat the rules as the current decisions, not as limits. Judge the idea on its merits. You may say which rule the idea would change, but never use a rule as a reason against the idea.
+- The latest instruction of the user wins over a rule after the user confirms it. If an instruction conflicts with a rule, name the rule, list the benefits and trade-offs, and ask for confirmation before you make the change.
+
 ### Changing the documentation
 
-Each file has a level of protection:
+Treat the documents as read-only. Change them only in these cases:
 
-- `README.md` presents the project to users. Change it only when the user asks for a change to it.
-- `AGENTS.md` is the entry point for agents. Change it only when the user asks for a change to it.
-- The rules in `docs/` change only with the explicit confirmation of the user. If a request conflicts with a rule, list the benefits and trade-offs, and ask for that confirmation before you make the change.
+- Change `README.md` or `AGENTS.md` only when the user asks for a change to that file. `README.md` presents the project to users, and `AGENTS.md` is the entry point for agents.
+- Change a rule in `docs/` only after the user confirms it. When the user confirms an instruction that conflicts with a rule, update the rule in the same change, so that the documents match the code.
 - An editable list in `docs/` starts with the italic line "_Editable list: …_". When your change adds, removes, or renames a part that the list names, or makes an entry wrong, update the entry without confirmation. Change only entries, never a rule, and state each changed entry in the change summary.
 
 ## Priorities
@@ -83,12 +90,12 @@ Before you change anything:
 - [ ] You read every document in `docs/`.
 - [ ] You read the code that you will change, its callers, and the closest existing pattern.
 - [ ] You searched for a helper, a building block, or a task that already does the work.
-- [ ] The request does not conflict with a rule. If it does, you asked for confirmation, as [Changing the documentation](#changing-the-documentation) describes.
+- [ ] The request does not conflict with a rule. If it does, you asked for confirmation, as [Following the documentation](#following-the-documentation) describes.
 
 After you change something:
 
 - [ ] The change does only what the task asks, with no unrelated refactoring.
-- [ ] The change passes the checklist of each document that applies: [Architecture](./docs/ARCHITECTURE.md#architecture-checklist), [Code](./docs/CODE.md#code-checklist), [Design](./docs/DESIGN.md#design-checklist), [Git](./docs/GIT.md#git-checklist), [Platform](./docs/PLATFORM.md#platform-checklist), [Release](./docs/RELEASE.md#release-checklist), and [Writing](./docs/WRITING.md#writing-checklist).
+- [ ] The change passes the checklist of each document that applies: [Architecture](./docs/ARCHITECTURE.md#architecture-checklist), [CI/CD](./docs/CI_CD.md#cicd-checklist), [Code](./docs/CODE.md#code-checklist), [Design](./docs/DESIGN.md#design-checklist), [Git](./docs/GIT.md#git-checklist), [Platform](./docs/PLATFORM.md#platform-checklist), and [Writing](./docs/WRITING.md#writing-checklist).
 - [ ] `go tool -modfile build/tools/go.mod task build`, or at least the `fix` task, passed, and you read the full output. A change with a failed or skipped step is not done.
 - [ ] The change summary states what the documents ask you to state, such as a new dependency, a new design pattern, or a changed entry of an editable list.
 - [ ] The change summary reports what you could not verify, such as code for another OS.

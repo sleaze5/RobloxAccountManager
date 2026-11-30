@@ -1,6 +1,6 @@
 # Git
 
-This file gives the rules for commits, pull requests, issues, and merging. Write every commit message, pull request, and issue as [WRITING.md](./WRITING.md) describes, with the terms of its [glossary](./WRITING.md#glossary). [RELEASE.md](./RELEASE.md) says what a push to `main` starts.
+This file gives the rules for commits, pull requests, issues, and merging. Write every commit message, pull request, and issue as [WRITING.md](./WRITING.md) describes, with the terms of its [glossary](./WRITING.md#glossary). [CI_CD.md](./CI_CD.md) says what a push to `main` starts.
 
 ## Commits
 
