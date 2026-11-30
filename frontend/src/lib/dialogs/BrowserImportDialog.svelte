@@ -205,7 +205,10 @@
 			savedUpdated += updated
 		}
 		if (failed > 0) {
-			browser.error = `Could not save ${failed} ${failed === 1 ? "account" : "accounts"}.`
+			browser.setError(
+				"Accounts not saved",
+				`Could not save ${failed} ${failed === 1 ? "account" : "accounts"}.`,
+			)
 		}
 	}
 
@@ -232,7 +235,10 @@
 		return `Updated ${updated} saved account ${updated === 1 ? "cookie" : "cookies"}.`
 	}
 
-	notifyErrors("Accounts not imported", () => browser.error)
+	notifyErrors(
+		() => browser.errorTitle,
+		() => browser.error,
+	)
 
 	notifyErrors(
 		"Browser sign-in not completed",

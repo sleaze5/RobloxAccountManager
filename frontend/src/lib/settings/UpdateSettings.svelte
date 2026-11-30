@@ -46,7 +46,10 @@
 		}
 	})
 
-	notifyErrors("Update action not completed", () => error)
+	notifyErrors(
+		() => (updateStore.error ? updateStore.errorTitle : "Update not completed"),
+		() => error,
+	)
 </script>
 
 <section class="settings-section" aria-labelledby="about-updates-title">
@@ -64,7 +67,7 @@
 						onclick={() => void Browser.OpenURL(releaseURL)}
 						><Icon
 							svg={arrowSquareOutIcon}
-							size={16}
+							size={14}
 							aria-hidden="true" />What's new</button
 					>{/if}
 				{#if update.status === UpdateStatus.StatusAvailable}<button
@@ -73,7 +76,7 @@
 						onclick={() => void updateStore.install()}
 						><Icon
 							svg={downloadSimpleIcon}
-							size={16}
+							size={14}
 							aria-hidden="true" />Download update</button
 					>{:else if update.status === UpdateStatus.StatusDownloading}<button
 						class="button"
@@ -86,7 +89,7 @@
 						onclick={() => void updateStore.restart()}
 						><Icon
 							svg={arrowCounterClockwiseIcon}
-							size={16}
+							size={14}
 							aria-hidden="true" />Restart to update</button
 					>{:else if update.status === UpdateStatus.StatusRestarting}<button
 						class="button"
@@ -95,7 +98,7 @@
 						><Icon
 							svg={circleNotchIcon}
 							class="spinner"
-							size={16}
+							size={14}
 							aria-hidden="true" />Restarting…</button
 					>{:else if update.status === UpdateStatus.StatusChecking}<button
 						class="button"
@@ -104,7 +107,7 @@
 						><Icon
 							svg={circleNotchIcon}
 							class="spinner"
-							size={16}
+							size={14}
 							aria-hidden="true" />Checking…</button
 					>{:else if update.status !== UpdateStatus.StatusDisabled}<button
 						class="button"
@@ -113,7 +116,7 @@
 						><Icon
 							svg={arrowsClockwiseIcon}
 							data-turn
-							size={16}
+							size={14}
 							aria-hidden="true" />Check for updates</button
 					>{/if}
 			</div>

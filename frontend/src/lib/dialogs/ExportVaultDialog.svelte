@@ -75,8 +75,7 @@
 	class="max-w-lg"
 	aria-labelledby="export-vault-title"
 	aria-busy={exporting}
-	bind:card
-	onBackdropClick={close}>
+	bind:card>
 	<div class="dialog-heading">
 		<div>
 			<h2 id="export-vault-title">
@@ -166,10 +165,9 @@
 			<button
 				class="mt-2 button-text *:animate-pop"
 				type="button"
-				aria-pressed={visible}
 				onclick={() => (visible = !visible)}>
-				{#if visible}<Icon svg={eyeSlashIcon} size={16} aria-hidden="true" /> Hide
-					passwords{:else}<Icon svg={eyeIcon} size={16} aria-hidden="true" /> Show
+				{#if visible}<Icon svg={eyeSlashIcon} size={14} aria-hidden="true" /> Hide
+					passwords{:else}<Icon svg={eyeIcon} size={14} aria-hidden="true" /> Show
 					passwords{/if}
 			</button>
 			<ul class="checklist" data-touched={password !== "" || undefined}>

@@ -230,6 +230,7 @@
 				tabindex={account.id === tabStopAccountId ? 0 : -1}
 				type="button"
 				aria-pressed={store.selectedAccountIds.includes(account.id)}
+				aria-haspopup="menu"
 				aria-keyshortcuts="Control+Shift+ArrowUp Control+Shift+ArrowDown"
 				aria-label={`${account.displayName} (@${account.username}), ${moderated ? moderationLabel(account.moderation) : onlineStatusLabel(account.onlineStatus)}${attention ? `, ${attention}` : ""}${account.favorite ? ", favorite" : ""}${account.voiceSuspension ? ", voice chat suspended" : ""}`}
 				onclick={(event) =>

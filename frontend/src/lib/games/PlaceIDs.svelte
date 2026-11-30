@@ -17,8 +17,7 @@
 	} = $props()
 </script>
 
-<div
-	class="flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted">
+<div class="metadata-line">
 	<span class="select-text">Place ID: {placeId}</span>
 	{#if universeId > 0}
 		<span class="text-fg-faint" aria-hidden="true">·</span>

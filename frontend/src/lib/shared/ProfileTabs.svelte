@@ -12,6 +12,7 @@
 </script>
 
 <script lang="ts">
+	import { moveTabFocus } from "./move-shortcut"
 	import { getProfilePages } from "./profile-pages"
 
 	// ProfileTabs shows the pages of the open profile: Overview, which is the
@@ -31,10 +32,13 @@
 	}
 </script>
 
-<nav class="flex h-full min-w-0 overflow-x-auto" aria-label={pages.label}>
+<nav class="flex h-full min-w-0 overflow-x-auto" aria-label={pages.label} data-tab-row>
 	{#if pages.currentPage}
-		<button class="tab" type="button" onclick={() => onLeave(pages.openOverview)}
-			>Overview</button>
+		<button
+			class="tab"
+			type="button"
+			onkeydown={moveTabFocus}
+			onclick={() => onLeave(pages.openOverview)}>Overview</button>
 	{:else}
 		<span class="tab" aria-current="page">Overview</span>
 	{/if}
@@ -49,6 +53,7 @@
 				aria-disabled={tab.unavailableReason ? true : undefined}
 				data-tooltip={tab.unavailableReason || undefined}
 				data-subpage-button={tab.id}
+				onkeydown={moveTabFocus}
 				onclick={() => {
 					if (!tab.unavailableReason) onLeave(() => pages.openPage(tab.id))
 				}}>

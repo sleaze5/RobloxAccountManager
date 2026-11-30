@@ -104,7 +104,7 @@
 	<div
 		bind:this={panel}
 		{id}
-		class="pointer-events-auto flex max-h-full w-56 animate-enter flex-col gap-1 overflow-y-auto rounded-lg border border-line-strong bg-overlay p-3 shadow-float"
+		class="pointer-events-auto flex max-h-full w-56 animate-enter flex-col gap-1 overflow-y-auto rounded-xl border border-line-strong bg-overlay p-3 shadow-menu"
 		role="group"
 		aria-label="Camera and lighting"
 		data-closes-on-escape>

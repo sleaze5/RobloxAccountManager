@@ -38,8 +38,7 @@
 	<div class="min-w-0 animate-enter">
 		<TileCarousel id={headingId} label="Subplaces">
 			{#snippet heading()}
-				Subplaces<span class="font-mono text-2xs font-normal text-fg-faint"
-					>({subplaces.length})</span>
+				Subplaces<span class="heading-count">{subplaces.length}</span>
 			{/snippet}
 			{#each subplaces as subplace (subplace.placeId)}
 				<li class="w-36 shrink-0">

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getProfilePreviews } from "../shared/profile-preview"
-	import arrowsOutSimpleIcon from "@phosphor-icons/core/regular/arrows-out-simple.svg?raw"
+	import caretRightIcon from "@phosphor-icons/core/regular/caret-right.svg?raw"
 	import bookmarkFillIcon from "@phosphor-icons/core/fill/bookmark-simple-fill.svg?raw"
 	import Icon from "../shared/Icon.svelte"
 	import { OnlineStatusType, UserJoinability } from "../backend/bridge"
@@ -167,7 +167,11 @@
 			aria-label="Show game"
 			data-tooltip="Show game"
 			onclick={() => previews.show({ kind: "Place", placeId: joinPlaceId })}>
-			<Icon svg={arrowsOutSimpleIcon} size={14} aria-hidden="true" />
+			<Icon
+				svg={caretRightIcon}
+				data-nudge="right"
+				size={14}
+				aria-hidden="true" />
 		</button>
 	{/if}
 </div>

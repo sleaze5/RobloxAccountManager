@@ -175,6 +175,22 @@ export function liftToTopLayer(node: HTMLElement): void {
 	node.showPopover()
 }
 
+// A menu closes as soon as one of its items opens a dialog, so the dialog
+// returns the focus to the control that opened the menu instead.
+const triggerByMenu = new WeakMap<Element, HTMLElement>()
+
+export function registerMenuTrigger(menu: Element, trigger: Element | null): void {
+	if (trigger instanceof HTMLElement) triggerByMenu.set(menu, trigger)
+}
+
+function getFocusReturnTarget(focused: HTMLElement | null): HTMLElement | null {
+	let menu = focused?.closest('[role="menu"], .menu')
+	while (menu && !triggerByMenu.has(menu)) {
+		menu = menu.parentElement?.closest('[role="menu"], .menu')
+	}
+	return (menu && triggerByMenu.get(menu)) ?? focused
+}
+
 export function focusMenuItemForKey(event: KeyboardEvent, items: HTMLElement[]): void {
 	const current = items.indexOf(document.activeElement as HTMLElement)
 	let next: number
@@ -205,7 +221,9 @@ export function menuKeyboard(node: HTMLElement): { destroy: () => void } {
 				node.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"),
 			).filter((button) => button.checkVisibility({ visibilityProperty: true })),
 		handleKeydown = (event: KeyboardEvent) => {
-			if (event.key === "Escape") {
+			// Tab also returns the focus, so that the key moves on from the
+			// trigger while the host closes the menu.
+			if (event.key === "Escape" || event.key === "Tab") {
 				if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
 					previousFocus.focus({ preventScroll: true })
 				}
@@ -213,6 +231,7 @@ export function menuKeyboard(node: HTMLElement): { destroy: () => void } {
 			}
 			focusMenuItemForKey(event, items())
 		}
+	registerMenuTrigger(node, previousFocus)
 	// A menu whose items are all disabled while it loads takes focus itself, so
 	// the keyboard still reaches it.
 	const initialFocus = items()[0] ?? node
@@ -221,8 +240,11 @@ export function menuKeyboard(node: HTMLElement): { destroy: () => void } {
 	return {
 		destroy: () => {
 			node.removeEventListener("keydown", handleKeydown)
+			// An item that disables itself while its action runs drops the focus
+			// to the page, so the focus also returns from there.
 			if (
-				node.contains(document.activeElement) &&
+				(node.contains(document.activeElement) ||
+					document.activeElement === document.body) &&
 				previousFocus instanceof HTMLElement &&
 				previousFocus.isConnected
 			) {
@@ -367,11 +389,22 @@ function tokenNumber(node: Element, token: string, fallback: number): number {
 	return Number.isFinite(parsedToken) ? parsedToken : fallback
 }
 
+// The open dialogs, the topmost last, and the control that each returns the
+// focus to when it closes.
+const openModals: HTMLElement[] = []
+const returnTargetByModal = new WeakMap<HTMLElement, HTMLElement | null>()
+
 export function modalFocus(node: HTMLElement): { destroy: () => void } {
-	const previous =
+	const focused =
 			document.activeElement instanceof HTMLElement
 				? document.activeElement
 				: null,
+		previous = getFocusReturnTarget(focused),
+		// A dialog that another dialog opens, such as the lock screen after Lock
+		// vault, returns the focus to that dialog's trigger when the first dialog
+		// is gone.
+		parentModal = openModals.find((modal) => modal.contains(focused)),
+		fallback = parentModal ? (returnTargetByModal.get(parentModal) ?? null) : null,
 		focusableSelector =
 			'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])',
 		fieldSelector =
@@ -408,12 +441,36 @@ export function modalFocus(node: HTMLElement): { destroy: () => void } {
 		}
 	}
 
+	// A control that disables itself while its action runs drops the focus out
+	// of the dialog, so Tab brings it back instead of reaching the page behind.
+	const returnFocusToDialog = (event: KeyboardEvent) => {
+		if (
+			event.key !== "Tab" ||
+			openModals.at(-1) !== node ||
+			node.contains(document.activeElement)
+		) {
+			return
+		}
+		const focusable = Array.from(
+			node.querySelectorAll<HTMLElement>(focusableSelector),
+		).filter((element) => element.getClientRects().length > 0)
+		event.preventDefault()
+		;(event.shiftKey ? focusable.at(-1) : focusable[0])?.focus()
+	}
+
+	openModals.push(node)
+	returnTargetByModal.set(node, previous?.isConnected ? previous : fallback)
 	node.addEventListener("keydown", trapFocus)
+	document.addEventListener("keydown", returnFocusToDialog, true)
 	return {
 		destroy: () => {
 			node.removeEventListener("keydown", trapFocus)
+			document.removeEventListener("keydown", returnFocusToDialog, true)
+			openModals.splice(openModals.indexOf(node), 1)
 			if (previous?.isConnected) {
 				previous.focus()
+			} else if (fallback?.isConnected) {
+				fallback.focus()
 			}
 		},
 	}

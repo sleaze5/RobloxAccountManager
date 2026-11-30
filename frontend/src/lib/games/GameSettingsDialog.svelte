@@ -194,11 +194,7 @@
 		<SettingChangeList {changes} />
 	</ConfirmationDialog>
 {:else}
-	<Dialog
-		class="max-w-md text-left"
-		aria-labelledby={`${dialogId}-title`}
-		bind:card
-		onBackdropClick={close}>
+	<Dialog class="max-w-md text-left" aria-labelledby={`${dialogId}-title`} bind:card>
 		<form
 			novalidate
 			onsubmit={(event) => {

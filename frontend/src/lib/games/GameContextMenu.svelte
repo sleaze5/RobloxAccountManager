@@ -17,16 +17,19 @@
 		openInBrowserUnavailableReason,
 		robloxGameUrl,
 	} from "../shared/roblox-pages"
+	import type { GamePlace } from "../backend/bridge"
 	import type { GameMenu, GamesStore } from "./games-store.svelte"
 
 	let {
 		store,
 		menu,
 		onFillLaunch,
+		onRemoveBookmark,
 	}: {
 		store: GamesStore
 		menu: GameMenu
 		onFillLaunch: (placeId: number) => void
+		onRemoveBookmark: (place: GamePlace) => void
 	} = $props()
 	const robloxPages = getRobloxPageOpener()
 	const place = $derived(menu.place),
@@ -122,6 +125,10 @@
 			icon={bookmarkFillIcon}
 			tone="danger"
 			disabled={bookmarkBusy}
-			onSelect={() => void store.toggleBookmark(place)} />
+			onSelect={() => {
+				const bookmarkPlace = place
+				store.closeMenu()
+				onRemoveBookmark(bookmarkPlace)
+			}} />
 	{/if}
 </PointMenu>

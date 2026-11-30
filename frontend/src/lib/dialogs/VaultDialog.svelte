@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusAfterRender } from "../shared/focus-after-render"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import AutomaticUnlockCheckbox from "./AutomaticUnlockCheckbox.svelte"
 	import { onMount } from "svelte"
@@ -75,6 +76,10 @@
 		if (!(await store.unlockVault(password, automaticUnlock))) {
 			replayValidationNudge(card)
 		}
+		// The lock screen closes with its Unlock button, so the focus moves on
+		// to the list of the open page.
+		if (store.vault.unlocked)
+			void focusAfterRender('[data-list-item][tabindex="0"]')
 	}
 
 	async function restore(): Promise<void> {
@@ -96,8 +101,10 @@
 		selectedBackup = backups[0]?.name ?? ""
 	}
 
-	notifyErrors("Vault not created", () => (creating ? store.error : ""))
-	notifyErrors("Vault not unlocked", () => (creating ? "" : store.error))
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 </script>
 
 <Dialog
@@ -207,10 +214,10 @@
 				class="mt-2 button-text *:animate-pop"
 				type="button"
 				onclick={() => (visible = !visible)}>
-				{#if visible}<Icon svg={eyeSlashIcon} size={16} aria-hidden="true" /> Hide
+				{#if visible}<Icon svg={eyeSlashIcon} size={14} aria-hidden="true" /> Hide
 					{passwordNoun}{:else}<Icon
 						svg={eyeIcon}
-						size={16}
+						size={14}
 						aria-hidden="true" /> Show
 					{passwordNoun}{/if}
 			</button>

@@ -34,6 +34,7 @@ export class BrowserStore {
 	snapshot = $state<BrowserSnapshot>(emptySnapshot)
 	loading = $state(false)
 	error = $state("")
+	errorTitle = $state("")
 	#notifications: NotificationCenter | null = null
 	#cleanupNotified = false
 	#detachmentNotified = new Set<string>()
@@ -41,6 +42,11 @@ export class BrowserStore {
 	#runtimeDownloadPending = false
 	#runtimeDownloadReplacing = false
 	#runtimeViewCount = 0
+
+	setError(title: string, message: string): void {
+		this.errorTitle = title
+		this.error = message
+	}
 
 	get runtimeReady(): boolean {
 		return this.snapshot.runtime.status === RuntimeStatus.RuntimeReady
@@ -107,7 +113,10 @@ export class BrowserStore {
 			this.snapshot = next
 			this.#updateNotifications(next)
 		} catch (error) {
-			this.error = errorMessage(error, browserOperationError)
+			this.setError(
+				"Browser status not loaded",
+				errorMessage(error, browserOperationError),
+			)
 		}
 	})
 
@@ -232,7 +241,10 @@ export class BrowserStore {
 			await this.refresh()
 			return true
 		} catch (error) {
-			this.error = errorMessage(error, browserOperationError)
+			this.setError(
+				"Browser not opened",
+				errorMessage(error, browserOperationError),
+			)
 			return false
 		} finally {
 			this.loading = false
@@ -279,11 +291,15 @@ export class BrowserStore {
 	}
 
 	async close(id: string): Promise<void> {
-		await this.#attempt(() => accountBackend.CloseBrowserSession(id))
+		await this.#attempt("Browser not closed", () =>
+			accountBackend.CloseBrowserSession(id),
+		)
 	}
 
 	async closeAllLogin(): Promise<boolean> {
-		return this.#attempt(() => accountBackend.CloseAllLoginBrowsers())
+		return this.#attempt("Browsers not closed", () =>
+			accountBackend.CloseAllLoginBrowsers(),
+		)
 	}
 
 	async save(selected: string[]): Promise<SaveResult | null> {
@@ -293,7 +309,10 @@ export class BrowserStore {
 			await this.refresh()
 			return saveResult
 		} catch (error) {
-			this.error = errorMessage(error, browserOperationError)
+			this.setError(
+				"Accounts not saved",
+				errorMessage(error, browserOperationError),
+			)
 			return null
 		} finally {
 			this.loading = false
@@ -301,7 +320,9 @@ export class BrowserStore {
 	}
 
 	async discard(): Promise<void> {
-		await this.#attempt(() => accountBackend.DiscardBrowserCandidates())
+		await this.#attempt("Sign-ins not discarded", () =>
+			accountBackend.DiscardBrowserCandidates(),
+		)
 	}
 
 	async download(redownload = false): Promise<void> {
@@ -316,7 +337,10 @@ export class BrowserStore {
 		} catch (error) {
 			this.#runtimeDownloadPending = false
 			this.#runtimeDownloadReplacing = false
-			this.error = errorMessage(error, browserOperationError)
+			this.setError(
+				"Browser not downloaded",
+				errorMessage(error, browserOperationError),
+			)
 		}
 	}
 
@@ -324,12 +348,17 @@ export class BrowserStore {
 		try {
 			await accountBackend.CancelBrowserRuntimeDownload()
 		} catch (error) {
-			this.error = errorMessage(error, browserOperationError)
+			this.setError(
+				"Download not canceled",
+				errorMessage(error, browserOperationError),
+			)
 		}
 	}
 
 	async removeRuntime(): Promise<void> {
-		await this.#attempt(() => accountBackend.RemoveBrowserRuntime())
+		await this.#attempt("Browser not removed", () =>
+			accountBackend.RemoveBrowserRuntime(),
+		)
 	}
 
 	async effects(): Promise<ShutdownEffects> {
@@ -337,16 +366,21 @@ export class BrowserStore {
 	}
 
 	async retryCleanup(): Promise<void> {
-		await this.#attempt(() => accountBackend.RetryBrowserCleanup())
+		await this.#attempt("Browser cleanup not completed", () =>
+			accountBackend.RetryBrowserCleanup(),
+		)
 	}
 
-	async #attempt(action: () => Promise<unknown>): Promise<boolean> {
+	async #attempt(
+		failureTitle: string,
+		action: () => Promise<unknown>,
+	): Promise<boolean> {
 		try {
 			await action()
 			await this.refresh()
 			return true
 		} catch (error) {
-			this.error = errorMessage(error, browserOperationError)
+			this.setError(failureTitle, errorMessage(error, browserOperationError))
 			return false
 		}
 	}

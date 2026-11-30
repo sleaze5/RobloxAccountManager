@@ -26,6 +26,7 @@
 	import { moveListFocus } from "../shared/move-shortcut"
 	import SelectionActionsMenu from "../shared/SelectionActionsMenu.svelte"
 	import SelectionModeButton from "../shared/SelectionModeButton.svelte"
+	import SearchResultsBar from "../shared/SearchResultsBar.svelte"
 	import SelectionToolbar from "../shared/SelectionToolbar.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import { matchesSearch, searchTerms } from "../shared/search"
@@ -67,6 +68,7 @@
 		detailPane = $state<HTMLElement | undefined>(undefined)
 
 	const isSearchMode = $derived(store.mode === "search"),
+		hasSearch = $derived(isSearchMode && !!store.searchedText),
 		account = $derived(accounts.selectedAccount),
 		terms = $derived(isSearchMode ? [] : searchTerms(store.query)),
 		myGroups = $derived(store.myGroups?.groups ?? []),
@@ -287,9 +289,8 @@
 			bind:collapsed={store.sidebarCollapsed}
 			bind:width={store.sidebarWidth}>
 			{#snippet title()}Groups
-				{#if !isSearchMode && store.myGroups}<span
-						class="font-mono text-2xs font-normal text-fg-faint"
-						>({myGroups.length})</span
+				{#if !isSearchMode && store.myGroups}<span class="heading-count"
+						>{myGroups.length}</span
 					>{/if}{/snippet}
 			{#snippet actions()}
 				<SelectionModeButton
@@ -327,7 +328,7 @@
 							svg={magnifyingGlassIcon}
 							size={16}
 							aria-hidden="true" /><input
-							type="text"
+							type="search"
 							placeholder={isSearchMode
 								? "Search Roblox groups"
 								: "Filter my groups"}
@@ -343,7 +344,7 @@
 								type="button"
 								aria-label="Clear search"
 								onclick={() => {
-									store.clearSearch()
+									store.query = ""
 									searchInput?.focus()
 								}}
 								><Icon
@@ -354,7 +355,7 @@
 					</div>
 					{#if isSearchMode}
 						<button
-							class="button-icon shrink-0"
+							class="button-icon size-8 shrink-0"
 							type="submit"
 							aria-label="Search Roblox groups"
 							aria-busy={store.isSearching}
@@ -397,7 +398,7 @@
 				<div
 					class={[
 						"min-h-0 scrollbar-stable overflow-y-auto",
-						selection.isSelecting && "pb-12",
+						(selection.isSelecting || hasSearch) && "pb-12",
 					]}
 					role="group"
 					aria-label={isSearchMode ? "Group search results" : "My groups"}
@@ -411,63 +412,7 @@
 								: "Loading groups…"}>
 							{#snippet row(index)}<SkeletonMediaRow {index} />{/snippet}
 						</SkeletonList>
-					{:else if listError && rows.length === 0}
-						<div class="empty-state px-3 py-8">
-							<Icon svg={warningIcon} size={28} aria-hidden="true" />
-							<h2>Groups unavailable</h2>
-							<button
-								class="button"
-								type="button"
-								onclick={() =>
-									void (isSearchMode
-										? store.search()
-										: store.refreshMyGroups())}>Try again</button>
-						</div>
-					{:else if rows.length === 0}
-						<div class="empty-state px-3 py-8" role="status">
-							<Icon
-								svg={isSearchMode
-									? magnifyingGlassIcon
-									: usersThreeIcon}
-								size={28}
-								aria-hidden="true" />
-							{#if isSearchMode}
-								<h2>
-									{store.searchedText
-										? "No matching groups"
-										: "Search Roblox groups"}
-								</h2>
-								<p>
-									{store.searchedText
-										? "No group matches this search. Try another name or ID."
-										: "Enter at least 2 characters of a group name, or a group ID like id:1234."}
-								</p>
-							{:else if terms.length > 0}
-								<h2>No matching groups</h2>
-								<p>Change the search to find a group.</p>
-								<button
-									class="button"
-									type="button"
-									onclick={() => {
-										store.query = ""
-										searchInput?.focus()
-									}}>Clear search</button>
-							{:else}
-								<h2>No groups yet</h2>
-								<p>
-									@{account.username} is not in any group. Search to find
-									one.
-								</p>
-								<button
-									class="button"
-									type="button"
-									onclick={() => {
-										store.show("search")
-										searchInput?.focus()
-									}}>Search groups</button>
-							{/if}
-						</div>
-					{:else}
+					{:else if rows.length > 0}
 						{#each rows as row (row.group.groupId)}
 							{@const isSelected =
 								store.selectedGroupId === row.group.groupId}
@@ -554,6 +499,14 @@
 							selectedCount={selection.selectedCount}
 							actions={selectionActions} />
 					</SelectionToolbar>
+				{:else if hasSearch}
+					<SearchResultsBar
+						count={rows.length}
+						hasMore={!!store.searchCursor}
+						onClear={() => {
+							store.clearSearch()
+							searchInput?.focus()
+						}} />
 				{/if}
 			</div>
 		</WorkbenchSidebar>
@@ -563,7 +516,62 @@
 				store.subpage ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto",
 			]}
 			bind:this={detailPane}>
-			{#if !store.selectedGroupId}
+			{#if !store.selectedGroupId && !isListLoading && rows.length === 0}
+				{#if listError}
+					<div class="empty-state h-full">
+						<Icon svg={warningIcon} size={28} aria-hidden="true" />
+						<h2>Groups unavailable</h2>
+						<button
+							class="button"
+							type="button"
+							onclick={() =>
+								void (isSearchMode
+									? store.search()
+									: store.refreshMyGroups())}>Try again</button>
+					</div>
+				{:else}
+					<div class="empty-state h-full" role="status">
+						<Icon
+							svg={isSearchMode ? magnifyingGlassIcon : usersThreeIcon}
+							size={28}
+							aria-hidden="true" />
+						{#if isSearchMode}
+							<h2>
+								{store.searchedText
+									? "No matching groups"
+									: "Search Roblox groups"}
+							</h2>
+							<p>
+								{store.searchedText
+									? "No group matches this search. Try another name or ID."
+									: "Enter at least 2 characters of a group name, or a group ID like id:1234."}
+							</p>
+						{:else if terms.length > 0}
+							<h2>No matching groups</h2>
+							<p>Change the search to find a group.</p>
+							<button
+								class="button"
+								type="button"
+								onclick={() => {
+									store.query = ""
+									searchInput?.focus()
+								}}>Clear search</button>
+						{:else}
+							<h2>No groups yet</h2>
+							<p>
+								@{account.username} is not in any group. Search to find one.
+							</p>
+							<button
+								class="button"
+								type="button"
+								onclick={() => {
+									store.show("search")
+									searchInput?.focus()
+								}}>Search groups</button>
+						{/if}
+					</div>
+				{/if}
+			{:else if !store.selectedGroupId}
 				<div class="empty-state h-full" role="status">
 					<Icon svg={usersThreeIcon} size={28} aria-hidden="true" />
 					<h2>Select a group</h2>
@@ -605,9 +613,7 @@
 			{/if}
 		</div>
 	</div>
-	<footer
-		class="flex h-6 shrink-0 items-center justify-between border-t border-line-subtle bg-surface pl-3 text-2xs text-fg-faint"
-		aria-label="Group list">
+	<footer class="status-strip justify-between" aria-label="Group list">
 		<div class="flex min-w-0 items-center gap-1">
 			<AccountSwitcher store={accounts} />
 			<StatusTrail
@@ -618,10 +624,6 @@
 						].filter(Boolean)
 					: []} />
 		</div>
-		{#if store.selectedGroupId}
-			<span class="shrink-0 pr-3"
-				>Group ID: <span class="font-mono">{store.selectedGroupId}</span></span>
-		{/if}
 	</footer>
 </main>
 

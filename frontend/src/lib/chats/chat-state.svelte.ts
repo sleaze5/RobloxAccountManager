@@ -39,6 +39,7 @@ export class ChatState {
 	loadingMore = $state(false)
 	loadMoreFailed = $state(false)
 	error = $state("")
+	errorTitle = $state("")
 	listError = $state("")
 	openId = $state("")
 	messages = $state<ChatMessageView[]>([])
@@ -67,6 +68,11 @@ export class ChatState {
 	#friendsFetchedAt = 0
 	readonly #scope: AccountScope
 	readonly selfUserId: number
+
+	setError(title: string, message: string): void {
+		this.errorTitle = title
+		this.error = message
+	}
 
 	constructor(accountId: number, selfUserId: number, store: AccountStore) {
 		this.selfUserId = selfUserId
@@ -157,9 +163,9 @@ export class ChatState {
 			this.conversationsCursor = page.nextCursor
 		} catch (error) {
 			if (this.#scope.isCurrent && generation === this.#listGeneration) {
-				this.error = errorMessage(
-					error,
-					"Could not load more chats. Try again.",
+				this.setError(
+					"Chats not loaded",
+					errorMessage(error, "Could not load more chats. Try again."),
 				)
 				this.loadMoreFailed = true
 			}
@@ -294,9 +300,9 @@ export class ChatState {
 			this.#clearUnread(null)
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.error = errorMessage(
-					error,
-					"Could not mark chats as read. Try again.",
+				this.setError(
+					"Chats not marked as read",
+					errorMessage(error, "Could not mark chats as read. Try again."),
 				)
 			}
 		} finally {

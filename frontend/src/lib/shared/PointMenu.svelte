@@ -20,7 +20,7 @@
 		children: Snippet
 	} = $props()
 
-	function closeOutside(event: MouseEvent): void {
+	function closeOutside(event: Event): void {
 		if (event.target instanceof Element && event.target.closest(`[${owner}]`)) {
 			return
 		}
@@ -30,6 +30,7 @@
 
 <svelte:window
 	onclick={closeOutside}
+	onscrollcapture={closeOutside}
 	onkeydown={(event) => {
 		if (event.key === "Escape") onClose()
 	}} />

@@ -265,8 +265,7 @@
 	class="max-w-lg"
 	aria-labelledby="import-vault-title"
 	aria-busy={busy}
-	bind:card
-	onBackdropClick={close}>
+	bind:card>
 	<div class="dialog-heading">
 		<div>
 			<h2 id="import-vault-title">
@@ -372,8 +371,7 @@
 							onToggleAll={toggleAllAccounts} />
 					{/if}
 					<fieldset class="mt-3 flex flex-col gap-1.5">
-						<legend class="mb-1 text-xs font-semibold text-fg-muted"
-							>Games</legend>
+						<legend class="mb-1 section-heading">Games</legend>
 						<label class="check-option">
 							<span class="checkbox">
 								<input
@@ -407,8 +405,7 @@
 						</label>
 					</fieldset>
 					<fieldset class="mt-3 flex flex-col gap-1.5">
-						<legend class="mb-1 text-xs font-semibold text-fg-muted"
-							>Settings</legend>
+						<legend class="mb-1 section-heading">Settings</legend>
 						<p class="text-2xs text-fg-muted">
 							Selected settings replace your current ones.
 						</p>
@@ -536,11 +533,10 @@
 			<button
 				class="mt-2 button-text *:animate-pop"
 				type="button"
-				aria-pressed={visible}
 				disabled={!readable}
 				onclick={() => (visible = !visible)}>
-				{#if visible}<Icon svg={eyeSlashIcon} size={16} aria-hidden="true" /> Hide
-					password{:else}<Icon svg={eyeIcon} size={16} aria-hidden="true" /> Show
+				{#if visible}<Icon svg={eyeSlashIcon} size={14} aria-hidden="true" /> Hide
+					password{:else}<Icon svg={eyeIcon} size={14} aria-hidden="true" /> Show
 					password{/if}
 			</button>
 			{#if details?.hint}

@@ -45,7 +45,7 @@
 						type="button"
 						disabled={store.busy || !store.vault.unlocked}
 						onclick={() => (exporting = true)}>
-						<Icon svg={fileArrowUpIcon} size={16} aria-hidden="true" />
+						<Icon svg={fileArrowUpIcon} size={14} aria-hidden="true" />
 						Export data
 					</button>
 				</div>
@@ -63,7 +63,7 @@
 						type="button"
 						disabled={store.busy || !store.vault.unlocked}
 						onclick={() => void chooseImport()}>
-						<Icon svg={fileArrowDownIcon} size={16} aria-hidden="true" />
+						<Icon svg={fileArrowDownIcon} size={14} aria-hidden="true" />
 						Import data
 					</button>
 				</div>

@@ -14,7 +14,13 @@ class UpdateStore {
 		totalBytes: 0,
 	})
 	error = $state("")
+	errorTitle = $state("")
 	#notifications: NotificationCenter | null = null
+
+	#setError(title: string, message: string): void {
+		this.errorTitle = title
+		this.error = message
+	}
 
 	mount(notifications: NotificationCenter): () => void {
 		this.#notifications = notifications
@@ -30,7 +36,10 @@ class UpdateStore {
 			this.state = next
 			this.#notify(previous, next)
 		} catch {
-			this.error = "Could not load the update status."
+			this.#setError(
+				"Update status not loaded",
+				"Could not load the update status.",
+			)
 		}
 	})
 
@@ -81,6 +90,7 @@ class UpdateStore {
 	async check(): Promise<void> {
 		await this.#run(
 			() => accountBackend.CheckForUpdate(),
+			"Updates not checked",
 			"Could not check the updates. Try again.",
 		)
 	}
@@ -88,6 +98,7 @@ class UpdateStore {
 	async install(): Promise<void> {
 		await this.#run(
 			() => accountBackend.InstallUpdate(),
+			"Update not downloaded",
 			"Could not download the update. Try again.",
 		)
 	}
@@ -95,6 +106,7 @@ class UpdateStore {
 	async cancelDownload(): Promise<void> {
 		await this.#run(
 			() => accountBackend.CancelUpdateDownload(),
+			"Download not canceled",
 			"Could not cancel the download.",
 		)
 	}
@@ -102,16 +114,21 @@ class UpdateStore {
 	async restart(): Promise<void> {
 		await this.#run(
 			() => accountBackend.RestartToUpdate(),
+			"Update not installed",
 			"Could not restart the app to install the update. Try again.",
 		)
 	}
 
-	async #run(action: () => Promise<void>, failure: string): Promise<void> {
+	async #run(
+		action: () => Promise<void>,
+		failureTitle: string,
+		failure: string,
+	): Promise<void> {
 		this.error = ""
 		try {
 			await action()
 		} catch {
-			this.error = failure
+			this.#setError(failureTitle, failure)
 		}
 		await this.refresh()
 	}

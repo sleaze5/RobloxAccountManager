@@ -19,6 +19,7 @@
 	import type { MenuAction } from "../shared/AnchoredActionMenu.svelte"
 	import SelectionActionsMenu from "../shared/SelectionActionsMenu.svelte"
 	import SelectionModeButton from "../shared/SelectionModeButton.svelte"
+	import SearchResultsBar from "../shared/SearchResultsBar.svelte"
 	import SelectionToolbar from "../shared/SelectionToolbar.svelte"
 	import prohibitIcon from "@phosphor-icons/core/regular/prohibit.svg?raw"
 	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
@@ -45,7 +46,6 @@
 	import Select from "../shared/Select.svelte"
 	import { moveListFocus } from "../shared/move-shortcut"
 	import { isMultiSelectGesture } from "../shared/list-selection.svelte"
-	import { menuIn, menuOut } from "../shared/transitions"
 	import SocialAvatar from "./SocialAvatar.svelte"
 	import SocialMenu from "./SocialMenu.svelte"
 	import SocialProfile from "./SocialProfile.svelte"
@@ -127,6 +127,7 @@
 		subject = $derived(store.subject),
 		owner = $derived(subject ? personName(subject) : `@${account.username}`),
 		players = $derived(store.list === playersView),
+		hasPlayerSearch = $derived(players && !!store.playerQuery),
 		requestsOpen = $derived(store.list === SocialList.SocialRequests),
 		current = $derived(views[store.list]),
 		viewOptions = $derived([
@@ -341,7 +342,10 @@
 		return `${total}${more} ${current.noun}${online}`
 	}
 
-	notifyErrors("Action not completed", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 	notifyErrors("List not loaded", () => store.loadError)
 </script>
 
@@ -458,39 +462,6 @@
 							>{personName(subject)}</span>
 					</nav>
 				{/if}
-				<Select
-					label="List"
-					value={store.list}
-					options={viewOptions}
-					disabled={account.id === 0 || accountModerated}
-					className="w-full"
-					onChange={(view) => {
-						if (view !== store.list) {
-							unsavedChangesGuard.leave(() => void changeView(view))
-						}
-					}} />
-				{#if store.showsTrustedFilter && store.page && !accountModerated}
-					<div
-						class="segmented animate-enter"
-						role="group"
-						aria-label="Show friends">
-						<button
-							type="button"
-							aria-pressed={!store.trustedOnly}
-							onclick={() => store.setTrustedOnly(false)}>
-							All <span>{total}</span>
-						</button>
-						<button
-							type="button"
-							aria-pressed={store.trustedOnly}
-							disabled={!store.page.people?.length ||
-								store.page.unavailable?.includes("trusted")}
-							onclick={() => store.setTrustedOnly(true)}>
-							<Icon svg={shieldCheckIcon} size={14} aria-hidden="true" />
-							Trusted friends <span>{store.trustedCount}</span>
-						</button>
-					</div>
-				{/if}
 				<form
 					novalidate
 					role="search"
@@ -503,7 +474,7 @@
 							svg={magnifyingGlassIcon}
 							size={16}
 							aria-hidden="true" /><input
-							type="text"
+							type="search"
 							placeholder={players
 								? "Search users or id:123"
 								: `Filter ${current.noun}`}
@@ -536,13 +507,45 @@
 						</p>
 					{/if}
 				</form>
+				<Select
+					label="List"
+					value={store.list}
+					options={viewOptions}
+					disabled={account.id === 0 || accountModerated}
+					className="w-full"
+					onChange={(view) => {
+						if (view !== store.list) {
+							unsavedChangesGuard.leave(() => void changeView(view))
+						}
+					}} />
+				{#if store.showsTrustedFilter && store.page && !accountModerated}
+					<div
+						class="segmented animate-enter auto-cols-auto"
+						role="group"
+						aria-label="Show friends">
+						<button
+							type="button"
+							aria-pressed={!store.trustedOnly}
+							onclick={() => store.setTrustedOnly(false)}>
+							All <span>{total}</span>
+						</button>
+						<button
+							type="button"
+							aria-pressed={store.trustedOnly}
+							disabled={!store.page.people?.length ||
+								store.page.unavailable?.includes("trusted")}
+							onclick={() => store.setTrustedOnly(true)}>
+							<Icon svg={shieldCheckIcon} size={14} aria-hidden="true" />
+							Trusted friends <span>{store.trustedCount}</span>
+						</button>
+					</div>
+				{/if}
 			{/snippet}
 			<div class="relative grid min-h-0 flex-1 grid-rows-1">
 				<div
 					class={[
 						"min-h-0 scrollbar-stable overflow-y-auto",
-						((players && store.playerQuery) || selection.isSelecting) &&
-							"pb-12",
+						(hasPlayerSearch || selection.isSelecting) && "pb-12",
 					]}
 					data-load-more-root
 					role="group"
@@ -677,24 +680,16 @@
 							isBusy={store.removingSelected} />
 					</SelectionToolbar>
 				{/if}
-				{#if players && store.playerQuery && !selection.isSelecting}
-					<div
-						class="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
-						<button
-							class="pointer-events-auto button bg-raised shadow-float hover:bg-raised-hover"
-							type="button"
-							in:menuIn
-							out:menuOut
-							onclick={() =>
-								unsavedChangesGuard.leave(() => {
-									store.clearPlayers()
-									searchError = ""
-									searchInput?.focus()
-								})}>
-							<Icon svg={xIcon} size={14} aria-hidden="true" />
-							<span>Clear search</span>
-						</button>
-					</div>
+				{#if hasPlayerSearch && !selection.isSelecting}
+					<SearchResultsBar
+						count={total}
+						hasMore={!!store.page?.nextCursor}
+						onClear={() =>
+							unsavedChangesGuard.leave(() => {
+								store.clearPlayers()
+								searchError = ""
+								searchInput?.focus()
+							})} />
 				{/if}
 			</div>
 		</WorkbenchSidebar>
@@ -828,9 +823,7 @@
 			{/if}
 		</div>
 	</div>
-	<footer
-		class="flex h-6 shrink-0 items-center justify-between border-t border-line-subtle bg-surface pl-3 text-2xs text-fg-faint"
-		aria-label="Social status">
+	<footer class="status-strip justify-between" aria-label="Social status">
 		<div class="flex min-w-0 items-center gap-1">
 			<AccountSwitcher store={accounts} />
 			<StatusTrail
@@ -840,7 +833,7 @@
 						)
 					: []} />
 		</div>
-		{#if store.page}
+		{#if store.page && !hasPlayerSearch}
 			<span class="ml-auto truncate pr-3" aria-live="polite"
 				>{statusSummary()}</span>
 		{/if}

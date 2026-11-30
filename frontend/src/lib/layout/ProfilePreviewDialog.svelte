@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { AccountStore } from "../accounts/account-store.svelte"
-	import arrowsOutSimpleIcon from "@phosphor-icons/core/regular/arrows-out-simple.svg?raw"
+	import caretRightIcon from "@phosphor-icons/core/regular/caret-right.svg?raw"
 	import atIcon from "@phosphor-icons/core/regular/at.svg?raw"
 	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
@@ -211,8 +211,12 @@ as a confirmation, and an open menu handle their own Escape. -->
 			type="button"
 			data-open-full-profile
 			onclick={() => onOpenFull(subject)}>
-			<Icon svg={arrowsOutSimpleIcon} size={16} aria-hidden="true" />
 			Open in {pageNameByKind[subject.kind]}
+			<Icon
+				svg={caretRightIcon}
+				data-nudge="right"
+				size={14}
+				aria-hidden="true" />
 		</button>
 		<MoreActionsMenu
 			label={`${actionNounByKind[subject.kind]} actions`}
