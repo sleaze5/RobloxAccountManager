@@ -2,6 +2,8 @@ package browser
 
 import "path/filepath"
 
+// Chrome for Testing has no Windows ARM64 build. Windows on ARM64 runs the
+// x64 build through emulation.
 const (
 	runtimeDownloadKey    = "win64"
 	runtimeArchiveRoot    = "chrome-win64"

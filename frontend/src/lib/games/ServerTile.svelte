@@ -200,7 +200,7 @@
 						<span
 							class="truncate server-tag"
 							data-tone="danger"
-							data-tooltip={restriction}>Can't join</span>
+							data-tooltip={restriction}>Cannot join</span>
 					{:else if details && details.queuePosition > 0}
 						<span class="server-tag">Queue {details.queuePosition}</span>
 					{:else if !server && details?.hasJoinScript}

@@ -114,7 +114,7 @@ func (service *Service) Shutdown() {
 	}
 	if directory := filepath.Dir(staged); staged != "" && strings.HasPrefix(filepath.Base(directory), wailsUpdatePrefix) {
 		if err := os.RemoveAll(directory); err != nil {
-			service.logger.Warn("could not remove the downloaded update", "operation", "update-cleanup", "path", directory, "error", err)
+			service.logger.Warn("could not remove the downloaded update", "operation", "update-cleanup", "file", filepath.Base(directory), "error", err)
 		}
 	}
 }
