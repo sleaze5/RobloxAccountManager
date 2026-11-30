@@ -35,7 +35,7 @@ func (protocolLauncher) CommandLine(ctx context.Context, ticket, browserTrackerI
 		return "", err
 	}
 	if request.DirectLaunch {
-		return "", &ClientError{Message: "direct launch is only available on Windows"}
+		return "", &ClientError{Message: "Direct launch is only available on Windows. Turn it off."}
 	}
 	return buildProtocolURL(ticket, browserTrackerID, request, time.Now())
 }
@@ -44,7 +44,7 @@ func (launcher protocolLauncher) openChecked(ctx context.Context, protocolURL st
 	if strings.IndexFunc(protocolURL, func(character rune) bool {
 		return character <= ' ' || character == '"' || character == '\\'
 	}) >= 0 {
-		return &ClientError{Message: "the Roblox launch URL is invalid"}
+		return &ClientError{Message: "Could not open the Roblox launch URL. Try again."}
 	}
 	return launcher.open(ctx, protocolURL)
 }

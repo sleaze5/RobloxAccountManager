@@ -189,7 +189,7 @@ func (service *Chat) get(ctx context.Context, accountID, version int64, endpoint
 func (service *Chat) post(ctx context.Context, accountID, version int64, endpoint, path string, idempotent bool, payload, target any) error {
 	body, err := json.Marshal(payload)
 	if err != nil {
-		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not encode the chat request.", Cause: err}
+		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not send the message. Try again.", Cause: err}
 	}
 	endpointURL, _ := url.Parse(chatBaseURL + path)
 	var retry roblox.RetryPolicy
@@ -209,7 +209,7 @@ func (service *Chat) post(ctx context.Context, accountID, version int64, endpoin
 
 func decodeChat(endpoint string, response *roblox.Response, target any) error {
 	if err := json.Unmarshal(response.Body, target); err != nil {
-		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Status: response.Status, Message: "Roblox returned invalid chat data.", Cause: err}
+		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Status: response.Status, Message: "Could not load the chat. Try again later.", Cause: err}
 	}
 	return nil
 }

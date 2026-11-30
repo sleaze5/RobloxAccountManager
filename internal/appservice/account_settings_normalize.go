@@ -77,19 +77,19 @@ func settingValueView(definition accountSettingDefinition, raw json.RawMessage) 
 		return view
 	}
 	if definition.boolean {
-		var value bool
-		if json.Unmarshal(raw, &value) == nil {
-			view.ValueState, view.BoolValue, view.ValueLabel = "known", &value, "Off"
-			if value {
+		var isOn bool
+		if json.Unmarshal(raw, &isOn) == nil {
+			view.ValueState, view.BoolValue, view.ValueLabel = "known", &isOn, "Off"
+			if isOn {
 				view.ValueLabel = "On"
 			}
 		}
 		return view
 	}
-	var value string
-	if json.Unmarshal(raw, &value) == nil && len(value) <= 128 && !strings.ContainsAny(value, "\r\n\x00") {
-		view.ValueState, view.StringValue = "known", &value
-		view.ValueLabel, _ = settingValueLabel(definition.key, value)
+	var token string
+	if json.Unmarshal(raw, &token) == nil && len(token) <= 128 && !strings.ContainsAny(token, "\r\n\x00") {
+		view.ValueState, view.StringValue = "known", &token
+		view.ValueLabel, _ = settingValueLabel(definition.key, token)
 	}
 	return view
 }
@@ -183,7 +183,7 @@ func settingReadOnlyReason(view AccountSettingView) string {
 	return ""
 }
 
-func settingOptionReason(definition accountSettingDefinition, value AccountSettingView, requirement *string) string {
+func settingOptionReason(definition accountSettingDefinition, optionView AccountSettingView, requirement *string) string {
 	if requirement != nil {
 		switch *requirement {
 		case "Inherited":
@@ -194,7 +194,7 @@ func settingOptionReason(definition accountSettingDefinition, value AccountSetti
 			return "Complete age verification on Roblox to change this setting."
 		}
 	}
-	if !settingKnownValue(value) {
+	if !settingKnownValue(optionView) {
 		return "This app cannot select this option."
 	}
 	if requirement != nil && *requirement != "None" && *requirement != "SelfUpdateSetting" {
@@ -211,19 +211,19 @@ func settingOptionOrder(key AccountSettingKey, option AccountSettingOption) int 
 	if rank := settingAudienceRank(option.StringValue); rank >= 0 {
 		return 5 - rank
 	}
-	values := []string{"None", "Low", "Medium", "High"}
+	orderedTokens := []string{"None", "Low", "Medium", "High"}
 	if key == SettingContentMaturity {
-		values = []string{"AllAges", "NinePlus", "ThirteenPlus", "SeventeenPlus", "EighteenPlus"}
+		orderedTokens = []string{"AllAges", "NinePlus", "ThirteenPlus", "SeventeenPlus", "EighteenPlus"}
 	}
-	for index, value := range values {
-		if *option.StringValue == value {
+	for index, token := range orderedTokens {
+		if *option.StringValue == token {
 			return index
 		}
 	}
 	return 10
 }
 
-func settingRequiredActionsReason(definition accountSettingDefinition, value AccountSettingView, raw json.RawMessage) string {
+func settingRequiredActionsReason(definition accountSettingDefinition, optionView AccountSettingView, raw json.RawMessage) string {
 	var actions []string
 	if len(raw) == 0 || isNullSetting(raw) || json.Unmarshal(raw, &actions) != nil {
 		return "Roblox did not provide change permissions for this option."
@@ -241,7 +241,7 @@ func settingRequiredActionsReason(definition accountSettingDefinition, value Acc
 		}
 	}
 	requirement := "None"
-	return settingOptionReason(definition, value, &requirement)
+	return settingOptionReason(definition, optionView, &requirement)
 }
 
 func inheritedSettingReason(key AccountSettingKey) string {
@@ -294,13 +294,13 @@ func completeSettingOptions(definition accountSettingDefinition, reads accountSe
 	}
 	if definition.key == SettingVoiceOptIn || definition.key == SettingCamera {
 		view.Options = nil
-		for _, value := range []bool{true, false} {
-			reason := voiceOptionReason(definition.key, value, reads.voice)
+		for _, isOn := range []bool{true, false} {
+			reason := voiceOptionReason(definition.key, isOn, reads.voice)
 			label := "Off"
-			if value {
+			if isOn {
 				label = "On"
 			}
-			view.Options = append(view.Options, AccountSettingOption{BoolValue: &value, Label: label, Enabled: reason == "", Reason: reason})
+			view.Options = append(view.Options, AccountSettingOption{BoolValue: &isOn, Label: label, Enabled: reason == "", Reason: reason})
 		}
 		return
 	}
@@ -314,9 +314,9 @@ func completeSettingOptions(definition accountSettingDefinition, reads accountSe
 		}
 		return
 	}
-	for _, value := range []string{"Enabled", "Disabled"} {
-		label, _ := settingValueLabel(definition.key, value)
-		view.Options = append(view.Options, AccountSettingOption{StringValue: &value, Label: label, Enabled: true})
+	for _, token := range []string{"Enabled", "Disabled"} {
+		label, _ := settingValueLabel(definition.key, token)
+		view.Options = append(view.Options, AccountSettingOption{StringValue: &token, Label: label, Enabled: true})
 	}
 }
 
@@ -341,15 +341,15 @@ func voiceOptionReason(key AccountSettingKey, desired bool, voice robloxservices
 }
 
 func settingBool(raw json.RawMessage) bool {
-	var value bool
-	return json.Unmarshal(raw, &value) == nil && value
+	var isTrue bool
+	return json.Unmarshal(raw, &isTrue) == nil && isTrue
 }
 
 func finishSettingCapability(view *AccountSettingView) {
 	currentReturned, alternative := false, false
 	for _, option := range view.Options {
-		value := AccountSettingView{ValueState: "known", StringValue: option.StringValue, BoolValue: option.BoolValue}
-		if sameSettingValue(*view, value) {
+		optionView := AccountSettingView{ValueState: "known", StringValue: option.StringValue, BoolValue: option.BoolValue}
+		if sameSettingValue(*view, optionView) {
 			currentReturned = true
 		} else if option.Enabled {
 			alternative = true
@@ -361,8 +361,8 @@ func finishSettingCapability(view *AccountSettingView) {
 	if view.UnavailableReason == "" && !alternative {
 		view.UnavailableReason = "Roblox has not provided an alternative that can be selected here."
 		for _, option := range view.Options {
-			value := AccountSettingView{ValueState: "known", StringValue: option.StringValue, BoolValue: option.BoolValue}
-			if !sameSettingValue(*view, value) && option.Reason != "" {
+			optionView := AccountSettingView{ValueState: "known", StringValue: option.StringValue, BoolValue: option.BoolValue}
+			if !sameSettingValue(*view, optionView) && option.Reason != "" {
 				view.UnavailableReason = option.Reason
 				break
 			}
@@ -381,13 +381,13 @@ func finishSettingCapability(view *AccountSettingView) {
 
 func appendSettingOptions(definition accountSettingDefinition, metadata robloxservices.SettingOptions, view *AccountSettingView) {
 	for _, choice := range metadata.Options {
-		value := settingValueView(definition, choice.Option.Value)
-		reason := settingOptionReason(definition, value, choice.Requirement)
+		optionView := settingValueView(definition, choice.Option.Value)
+		reason := settingOptionReason(definition, optionView, choice.Requirement)
 		if definition.optionsV2 {
-			reason = settingRequiredActionsReason(definition, value, choice.RequiredActions)
+			reason = settingRequiredActionsReason(definition, optionView, choice.RequiredActions)
 		}
 		view.Options = append(view.Options, AccountSettingOption{
-			StringValue: value.StringValue, BoolValue: value.BoolValue, Label: value.ValueLabel,
+			StringValue: optionView.StringValue, BoolValue: optionView.BoolValue, Label: optionView.ValueLabel,
 			Enabled: reason == "", Reason: reason,
 		})
 	}

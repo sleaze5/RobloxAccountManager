@@ -528,6 +528,7 @@ func PrivateServerLaunchLink(placeID int64, accessCode, linkCode string) string 
 		link.RawQuery = url.Values{"privateServerLinkCode": {linkCode}}.Encode()
 		return link.String()
 	}
+	// Roblox calls a game an experience.
 	return "roblox://experiences/start?placeId=" + strconv.FormatInt(placeID, 10) + "&accessCode=" + url.QueryEscape(accessCode)
 }
 

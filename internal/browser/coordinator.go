@@ -904,7 +904,7 @@ func (coordinator *Coordinator) failSession(browserSessionID string, cause error
 	if cause == nil {
 		coordinator.logger.Warn("browser exited unexpectedly", "operation", "browser-session-failure", "session_id", current.state.ID, "session_mode", current.state.Mode, "account_id", current.state.AccountID)
 	} else {
-		coordinator.logger.Warn("browser stopped with an error", "operation", "browser-session-failure", "session_id", current.state.ID, "session_mode", current.state.Mode, "account_id", current.state.AccountID, "error", cause)
+		coordinator.logger.Warn("browser stopped unexpectedly", "operation", "browser-session-failure", "session_id", current.state.ID, "session_mode", current.state.Mode, "account_id", current.state.AccountID, "error", cause)
 	}
 }
 
@@ -1152,9 +1152,7 @@ func (coordinator *Coordinator) RetryCleanup() { coordinator.cleanup.retry() }
 func (coordinator *Coordinator) bumpLocked() {
 	coordinator.revision++
 	revision := coordinator.revision
-	if coordinator.changed != nil {
-		go coordinator.changed(revision)
-	}
+	go coordinator.changed(revision)
 }
 func (coordinator *Coordinator) bump() {
 	coordinator.mutex.Lock()
@@ -1270,9 +1268,7 @@ func (queue *cleanupQueue) process() {
 	if err != nil {
 		queue.logger.Warn("could not clean up the browser temporary folder", "operation", "browser-cleanup", "error", err)
 	}
-	if queue.changed != nil {
-		queue.changed()
-	}
+	queue.changed()
 }
 func (queue *cleanupQueue) close() {
 	close(queue.done)

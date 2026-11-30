@@ -47,7 +47,7 @@ func (service *Games) DeveloperProducts(ctx context.Context, universeID int64) (
 			return "", err
 		}
 		if payload.DeveloperProducts == nil || len(*payload.DeveloperProducts) > universeDeveloperProductsPageSize {
-			return "", gameDataError("Roblox returned invalid developer product data.")
+			return "", gameDataError("Could not load the developer products. Try again later.")
 		}
 		for _, listedProduct := range *payload.DeveloperProducts {
 			if !games.ValidID(listedProduct.DeveloperProductID) {

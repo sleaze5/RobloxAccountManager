@@ -471,44 +471,46 @@ func viewFrom(identity accountdomain.Identity, accountID int64, session accountd
 	return accountdomain.AccountView{ID: accountID, RobloxUserID: identity.RobloxUserID, Username: identity.Username, DisplayName: identity.DisplayName, Tags: []accountdomain.TagView{}, State: session.State, SecretVersion: session.SecretVersion, CookieExpiresAtMs: unixMillisecondsPointer(session.CookieExpiresAt), CreatedAtMs: identity.CreatedAt.UTC().UnixMilli(), ImportedAtMs: session.ImportedAt.UnixMilli(), LastValidatedAtMs: unixMillisecondsPointer(session.LastValidatedAt), UpdatedAtMs: updated.UnixMilli()}
 }
 
-func nullableUnixMilliseconds(value *time.Time) any {
-	if value == nil {
+func nullableUnixMilliseconds(timestamp *time.Time) any {
+	if timestamp == nil {
 		return nil
 	}
-	return value.UTC().UnixMilli()
+	return timestamp.UTC().UnixMilli()
 }
 
-func int64PointerFromNull(value sql.NullInt64) *int64 {
-	if !value.Valid {
+func int64PointerFromNull(nullableInteger sql.NullInt64) *int64 {
+	if !nullableInteger.Valid {
 		return nil
 	}
-	milliseconds := value.Int64
+	milliseconds := nullableInteger.Int64
 	return &milliseconds
 }
 
-func truncateToMilliseconds(value *time.Time) *time.Time {
-	if value == nil {
+func truncateToMilliseconds(timestamp *time.Time) *time.Time {
+	if timestamp == nil {
 		return nil
 	}
-	truncated := value.UTC().Truncate(time.Millisecond)
+	truncated := timestamp.UTC().Truncate(time.Millisecond)
 	return &truncated
 }
 
-func timeFromUnixMilliseconds(value int64) time.Time { return time.UnixMilli(value).UTC() }
+func timeFromUnixMilliseconds(milliseconds int64) time.Time {
+	return time.UnixMilli(milliseconds).UTC()
+}
 
-func timePointerFromNull(value sql.NullInt64) *time.Time {
-	if !value.Valid {
+func timePointerFromNull(nullableMilliseconds sql.NullInt64) *time.Time {
+	if !nullableMilliseconds.Valid {
 		return nil
 	}
-	timestamp := timeFromUnixMilliseconds(value.Int64)
+	timestamp := timeFromUnixMilliseconds(nullableMilliseconds.Int64)
 	return &timestamp
 }
 
-func unixMillisecondsPointer(value *time.Time) *int64 {
-	if value == nil {
+func unixMillisecondsPointer(timestamp *time.Time) *int64 {
+	if timestamp == nil {
 		return nil
 	}
-	milliseconds := value.UTC().UnixMilli()
+	milliseconds := timestamp.UTC().UnixMilli()
 	return &milliseconds
 }
 

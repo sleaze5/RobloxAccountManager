@@ -78,7 +78,7 @@ func (service *Users) Authenticated(ctx context.Context, accountID int64) (accou
 	}
 	identity, ok := roblox.DecodeAuthenticatedUser(response.Body)
 	if !ok {
-		return accounts.Identity{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "authenticated-user", Status: response.Status, Message: "Roblox returned an invalid account identity.", Cause: errors.New("invalid authenticated-user response")}
+		return accounts.Identity{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "authenticated-user", Status: response.Status, Message: "Could not load the account details. Try again later.", Cause: errors.New("invalid authenticated-user response")}
 	}
 	profile, err := service.Profile(ctx, identity.RobloxUserID)
 	if err != nil {
@@ -114,11 +114,11 @@ func (service *Users) Profile(ctx context.Context, userID int64) (accounts.Ident
 		Created     string `json:"created"`
 	}
 	if err := json.Unmarshal(response.Body, &profile); err != nil {
-		return accounts.Identity{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "user-profile", Status: response.Status, Message: "Roblox returned invalid account details.", Cause: err}
+		return accounts.Identity{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "user-profile", Status: response.Status, Message: "Could not load the account details. Try again later.", Cause: err}
 	}
 	createdAt, parseError := time.Parse(time.RFC3339, strings.TrimSpace(profile.Created))
 	if parseError != nil || profile.ID != userID || strings.TrimSpace(profile.Name) == "" {
-		return accounts.Identity{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "user-profile", Status: response.Status, Message: "Roblox returned invalid account details.", Cause: parseError}
+		return accounts.Identity{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "user-profile", Status: response.Status, Message: "Could not load the account details. Try again later.", Cause: parseError}
 	}
 	return accounts.Identity{RobloxUserID: profile.ID, Username: profile.Name, DisplayName: profile.DisplayName, CreatedAt: createdAt.UTC()}, nil
 }
@@ -149,7 +149,7 @@ func (service *Users) UserIDFromUsername(ctx context.Context, username string, i
 		} `json:"data"`
 	}
 	if err := json.Unmarshal(response.Body, &payload); err != nil {
-		return 0, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "username-lookup", Message: "Roblox returned invalid username details.", Cause: err}
+		return 0, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "username-lookup", Message: "Could not find the user. Try again later.", Cause: err}
 	}
 	if len(payload.Data) != 1 || payload.Data[0].ID <= 0 || !strings.EqualFold(payload.Data[0].RequestedUsername, username) {
 		return 0, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "username-lookup", Message: "No user has this username. Enter a username, not a display name.", Cause: ErrUsernameNotFound}

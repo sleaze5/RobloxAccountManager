@@ -326,8 +326,8 @@ func decodeKeyFileFields(encoded []byte) (keyFile, error) {
 	key.Nonce = make([]byte, nonceLength)
 	key.WrappedVaultKey = make([]byte, wrappedLength)
 	hint := make([]byte, hintLength)
-	for _, value := range [][]byte{key.Salt, key.Nonce, key.WrappedVaultKey, hint} {
-		if _, err := io.ReadFull(reader, value); err != nil {
+	for _, field := range [][]byte{key.Salt, key.Nonce, key.WrappedVaultKey, hint} {
+		if _, err := io.ReadFull(reader, field); err != nil {
 			return keyFile{}, errors.New("vault key file is truncated")
 		}
 	}

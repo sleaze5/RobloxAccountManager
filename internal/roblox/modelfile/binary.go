@@ -110,11 +110,11 @@ func readSharedStringLengths(reader *byteReader) []int {
 	var lengths []int
 	for range count {
 		reader.bytes(16)
-		value := reader.lengthPrefixed()
+		sharedString := reader.lengthPrefixed()
 		if reader.failed {
 			return lengths
 		}
-		lengths = append(lengths, len(value))
+		lengths = append(lengths, len(sharedString))
 	}
 	return lengths
 }
@@ -187,13 +187,13 @@ type propertyColumn struct {
 // holds, and marks the reader failed, when the data is damaged.
 var columnReaders = map[byte]func(column propertyColumn) []Property{
 	0x02: func(column propertyColumn) []Property {
-		return mapValues(column.reader.bytes(column.count), func(value byte) Property { return booleanProperty(column.name, value != 0) })
+		return mapValues(column.reader.bytes(column.count), func(storedBoolean byte) Property { return booleanProperty(column.name, storedBoolean != 0) })
 	},
 	0x03: func(column propertyColumn) []Property {
-		return mapValues(column.reader.int32s(column.count), func(value int32) Property { return integerProperty(column.name, int64(value)) })
+		return mapValues(column.reader.int32s(column.count), func(storedInteger int32) Property { return integerProperty(column.name, int64(storedInteger)) })
 	},
 	0x04: func(column propertyColumn) []Property {
-		return mapValues(column.reader.floats(column.count), func(value float64) Property { return numberProperty(column.name, value) })
+		return mapValues(column.reader.floats(column.count), func(storedNumber float64) Property { return numberProperty(column.name, storedNumber) })
 	},
 	0x05: func(column propertyColumn) []Property {
 		return repeatValues(column.count, func() Property {
@@ -209,26 +209,26 @@ var columnReaders = map[byte]func(column propertyColumn) []Property{
 		})
 	},
 	0x09: func(column propertyColumn) []Property {
-		return mapValues(column.reader.bytes(column.count), func(value byte) Property { return structuredProperty(column.name, flagNames(value, faceNames)) })
+		return mapValues(column.reader.bytes(column.count), func(flags byte) Property { return structuredProperty(column.name, flagNames(flags, faceNames)) })
 	},
 	0x0a: func(column propertyColumn) []Property {
-		return mapValues(column.reader.bytes(column.count), func(value byte) Property { return structuredProperty(column.name, flagNames(value, axisNames)) })
+		return mapValues(column.reader.bytes(column.count), func(flags byte) Property { return structuredProperty(column.name, flagNames(flags, axisNames)) })
 	},
 	0x0b: func(column propertyColumn) []Property {
-		return mapValues(column.reader.uint32s(column.count), func(value uint32) Property { return brickColorProperty(column.name, int64(value)) })
+		return mapValues(column.reader.uint32s(column.count), func(colorNumber uint32) Property { return brickColorProperty(column.name, int64(colorNumber)) })
 	},
 	0x0c: readColor3s,
 	0x0d: readVector2s,
 	0x0e: readVector3s,
 	0x10: readCFrames,
 	0x12: func(column propertyColumn) []Property {
-		return mapValues(column.reader.uint32s(column.count), func(value uint32) Property { return enumProperty(column.name, value) })
+		return mapValues(column.reader.uint32s(column.count), func(enumNumber uint32) Property { return enumProperty(column.name, enumNumber) })
 	},
 	0x13: func(column propertyColumn) []Property {
-		return mapValues(column.reader.referents(column.count), func(value int32) Property {
+		return mapValues(column.reader.referents(column.count), func(referentNumber int32) Property {
 			referent := ""
-			if value != -1 {
-				referent = strconv.Itoa(int(value))
+			if referentNumber != -1 {
+				referent = strconv.Itoa(int(referentNumber))
 			}
 			return referenceProperty(column.name, referent)
 		})
@@ -250,7 +250,7 @@ var columnReaders = map[byte]func(column propertyColumn) []Property{
 	0x19: readPhysicalProperties,
 	0x1a: readColor3uint8s,
 	0x1b: func(column propertyColumn) []Property {
-		return mapValues(column.reader.int64s(column.count), func(value int64) Property { return integerProperty(column.name, value) })
+		return mapValues(column.reader.int64s(column.count), func(storedInteger int64) Property { return integerProperty(column.name, storedInteger) })
 	},
 	0x1c: func(column propertyColumn) []Property {
 		return mapValues(column.reader.uint32s(column.count), func(sharedStringIndex uint32) Property {
@@ -263,7 +263,9 @@ var columnReaders = map[byte]func(column propertyColumn) []Property{
 	},
 	0x1e: readOptionalCFrames,
 	0x1f: func(column propertyColumn) []Property {
-		return mapValues(column.reader.interleaved(column.count, 16), func(value []byte) Property { return structuredProperty(column.name, hex.EncodeToString(value)) })
+		return mapValues(column.reader.interleaved(column.count, 16), func(storedBytes []byte) Property {
+			return structuredProperty(column.name, hex.EncodeToString(storedBytes))
+		})
 	},
 	0x20: func(column propertyColumn) []Property {
 		return repeatValues(column.count, func() Property {
@@ -275,7 +277,7 @@ var columnReaders = map[byte]func(column propertyColumn) []Property{
 		})
 	},
 	0x21: func(column propertyColumn) []Property {
-		return mapValues(column.reader.int64s(column.count), func(value int64) Property { return integerProperty(column.name, value) })
+		return mapValues(column.reader.int64s(column.count), func(storedInteger int64) Property { return integerProperty(column.name, storedInteger) })
 	},
 	0x22: readContents,
 }
@@ -542,41 +544,41 @@ func (reader *byteReader) bytes(count int) []byte {
 		reader.failed = true
 		return nil
 	}
-	value := reader.data[reader.offset : reader.offset+count]
+	bytesRead := reader.data[reader.offset : reader.offset+count]
 	reader.offset += count
-	return value
+	return bytesRead
 }
 
 func (reader *byteReader) byte() byte {
-	value := reader.bytes(1)
-	if value == nil {
+	singleByte := reader.bytes(1)
+	if singleByte == nil {
 		return 0
 	}
-	return value[0]
+	return singleByte[0]
 }
 
 func (reader *byteReader) uint16() uint16 {
-	value := reader.bytes(2)
-	if value == nil {
+	twoBytes := reader.bytes(2)
+	if twoBytes == nil {
 		return 0
 	}
-	return binary.LittleEndian.Uint16(value)
+	return binary.LittleEndian.Uint16(twoBytes)
 }
 
 func (reader *byteReader) uint32() uint32 {
-	value := reader.bytes(4)
-	if value == nil {
+	fourBytes := reader.bytes(4)
+	if fourBytes == nil {
 		return 0
 	}
-	return binary.LittleEndian.Uint32(value)
+	return binary.LittleEndian.Uint32(fourBytes)
 }
 
 func (reader *byteReader) uint64() uint64 {
-	value := reader.bytes(8)
-	if value == nil {
+	eightBytes := reader.bytes(8)
+	if eightBytes == nil {
 		return 0
 	}
-	return binary.LittleEndian.Uint64(value)
+	return binary.LittleEndian.Uint64(eightBytes)
 }
 
 func (reader *byteReader) lengthPrefixed() []byte {
@@ -605,19 +607,19 @@ func (reader *byteReader) interleaved(count, width int) [][]byte {
 	}
 	values := make([][]byte, count)
 	for index := range values {
-		value := make([]byte, width)
+		valueBytes := make([]byte, width)
 		for byteIndex := range width {
-			value[byteIndex] = stored[byteIndex*count+index]
+			valueBytes[byteIndex] = stored[byteIndex*count+index]
 		}
-		values[index] = value
+		values[index] = valueBytes
 	}
 	return values
 }
 
 func (reader *byteReader) uint32s(count int) []uint32 {
 	values := make([]uint32, 0, count)
-	for _, value := range reader.interleaved(count, 4) {
-		values = append(values, binary.BigEndian.Uint32(value))
+	for _, valueBytes := range reader.interleaved(count, 4) {
+		values = append(values, binary.BigEndian.Uint32(valueBytes))
 	}
 	return values
 }
@@ -627,16 +629,16 @@ func (reader *byteReader) uint32s(count int) []uint32 {
 func (reader *byteReader) int32s(count int) []int32 {
 	stored := reader.uint32s(count)
 	values := make([]int32, len(stored))
-	for index, value := range stored {
-		values[index] = int32(value>>1) ^ -int32(value&1)
+	for index, storedInteger := range stored {
+		values[index] = int32(storedInteger>>1) ^ -int32(storedInteger&1)
 	}
 	return values
 }
 
 func (reader *byteReader) int64s(count int) []int64 {
 	values := make([]int64, 0, count)
-	for _, value := range reader.interleaved(count, 8) {
-		stored := binary.BigEndian.Uint64(value)
+	for _, valueBytes := range reader.interleaved(count, 8) {
+		stored := binary.BigEndian.Uint64(valueBytes)
 		values = append(values, int64(stored>>1)^-int64(stored&1))
 	}
 	return values
@@ -647,8 +649,8 @@ func (reader *byteReader) int64s(count int) []int64 {
 func (reader *byteReader) floats(count int) []float64 {
 	stored := reader.uint32s(count)
 	values := make([]float64, len(stored))
-	for index, value := range stored {
-		values[index] = float64(math.Float32frombits(value>>1 | value<<31))
+	for index, storedBits := range stored {
+		values[index] = float64(math.Float32frombits(storedBits>>1 | storedBits<<31))
 	}
 	return values
 }
@@ -658,8 +660,8 @@ func (reader *byteReader) floats(count int) []float64 {
 func (reader *byteReader) referents(count int) []int32 {
 	values := reader.int32s(count)
 	var previous int32
-	for index, value := range values {
-		previous += value
+	for index, delta := range values {
+		previous += delta
 		values[index] = previous
 	}
 	return values

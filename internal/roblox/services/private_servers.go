@@ -34,7 +34,7 @@ type privateServerUser struct {
 	DisplayName string `json:"displayName"`
 }
 
-// Set one group of fields: Name, Active, and NewJoinCode; FriendsAllowed and users; or Renews.
+// Set one group of fields. The groups are Name, Active, and NewJoinCode, then FriendsAllowed and users, then Renews.
 type PrivateServerUpdate struct {
 	Name           *string
 	Active         *bool
@@ -260,7 +260,7 @@ func (service *PrivateServers) Update(ctx context.Context, accountID, version, p
 	}
 	encoded, err := json.Marshal(body)
 	if err != nil {
-		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "private-server-update", Message: "Could not encode the request.", Cause: err}
+		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "private-server-update", Message: "Could not change the private server. Try again.", Cause: err}
 	}
 	endpoint := &url.URL{Scheme: "https", Host: "games.roblox.com", Path: privateServerPath(privateServerID, path)}
 	_, err = service.client.Do(ctx, roblox.Request{
@@ -282,7 +282,7 @@ func (service *PrivateServers) read(ctx context.Context, accountID, version int6
 		return err
 	}
 	if err := json.Unmarshal(response.Body, target); err != nil {
-		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Status: response.Status, Message: "Roblox returned invalid private server data.", Cause: err}
+		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Status: response.Status, Message: "Could not load the private servers. Try again later.", Cause: err}
 	}
 	return nil
 }
@@ -296,5 +296,5 @@ func privateServerPath(privateServerID int64, suffix string) string {
 }
 
 func privateServerDataError(endpoint string) error {
-	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Roblox returned invalid private server data."}
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not load the private servers. Try again later."}
 }

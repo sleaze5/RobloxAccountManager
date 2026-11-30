@@ -126,7 +126,7 @@ func (service *Users) buyCollectibleItem(ctx context.Context, accountID, version
 func (service *Users) readCollectibleSale(ctx context.Context, accountID, version int64, collectibleItemID string) (collectibleSale, error) {
 	body, err := json.Marshal(map[string][]string{"itemIds": {collectibleItemID}})
 	if err != nil {
-		return collectibleSale{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "inventory-item-sale", Message: "Could not create the sale request.", Cause: err}
+		return collectibleSale{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "inventory-item-sale", Message: "Could not load the sale details. Try again.", Cause: err}
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
@@ -141,7 +141,7 @@ func (service *Users) readCollectibleSale(ctx context.Context, accountID, versio
 	}
 	var payload []collectibleSale
 	if err := json.Unmarshal(response.Body, &payload); err != nil {
-		return collectibleSale{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "inventory-item-sale", Status: response.Status, Message: "Roblox returned invalid sale data.", Cause: err}
+		return collectibleSale{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "inventory-item-sale", Status: response.Status, Message: "Could not load the sale details. Try again later.", Cause: err}
 	}
 	for _, sale := range payload {
 		if sale.CollectibleItemID == collectibleItemID {
@@ -179,7 +179,7 @@ func readPurchaseOutcome(response *roblox.Response, endpoint string) (bool, erro
 		ExpirationTimeInMinutes int64  `json:"expirationTimeInMinutes"`
 	}
 	if err := json.Unmarshal(response.Body, &payload); err != nil {
-		return false, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Status: response.Status, Message: "Roblox returned an invalid purchase result.", Cause: err}
+		return false, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Status: response.Status, Message: "Could not confirm the purchase. Refresh to check.", Cause: err}
 	}
 	if payload.FailureReason != "" {
 		if payload.ExpirationTimeInMinutes > 0 {

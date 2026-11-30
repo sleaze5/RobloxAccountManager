@@ -30,7 +30,7 @@ type Manager struct {
 }
 
 func New(logger *slog.Logger) *Manager {
-	return &Manager{logger: logger}
+	return &Manager{logger: logger.With("operation", "multi-client")}
 }
 
 func (manager *Manager) SetEnabled(enabled bool) {

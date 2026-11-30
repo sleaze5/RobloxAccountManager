@@ -61,7 +61,7 @@ func (service *Users) UserJoinability(ctx context.Context, accountID, version, u
 		} `json:"profiles"`
 	}
 	if err := json.Unmarshal(response.Body, &payload); err != nil {
-		return games.UserJoinabilityUnknown, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: userJoinabilityEndpoint, Status: response.Status, Message: "Roblox returned invalid profile details.", Cause: err}
+		return games.UserJoinabilityUnknown, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: userJoinabilityEndpoint, Status: response.Status, Message: "Could not check if the user can be joined. Try again later.", Cause: err}
 	}
 	joinability := games.UserJoinabilityUnknown
 	if components := payload.Profiles[userIDText].Components.JoinUserActions; components != nil {

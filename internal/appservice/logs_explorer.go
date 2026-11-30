@@ -56,7 +56,7 @@ func (service *Service) FindGameServerVisit(ctx context.Context, placeID int64, 
 	if err != nil {
 		return logsexplorer.ServerVisit{}, &roblox.Error{
 			Kind: roblox.KindProtocol, Endpoint: "logs-explorer", Cause: err,
-			Message: "Could not read Roblox logs.",
+			Message: "Could not read Roblox logs. Try again.",
 		}
 	}
 	return visit, nil

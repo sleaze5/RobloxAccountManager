@@ -234,8 +234,8 @@ func (service *Service) confirmAccountSetting(ctx context.Context, accountID, ve
 	if !service.vault.Unlocked() || !service.sessions.VersionCurrent(accountID, version) {
 		before = AccountSettingsSnapshot{AccountID: accountID, Settings: []AccountSettingView{}, SectionErrors: []AccountSettingsSectionError{}}
 	}
-	// Preserve the last confirmed baseline; never present a draft as applied or
-	// automatically repeat a POST whose result might have been lost.
+	// Preserve the last confirmed baseline, and never present a draft as applied.
+	// Do not repeat a POST automatically, because its result might have been lost.
 	return AccountSettingUpdateResult{Snapshot: before, Outcome: "unconfirmed", Message: "Roblox did not confirm the change. Refresh to check."}, nil
 }
 

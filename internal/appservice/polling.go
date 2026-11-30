@@ -9,7 +9,7 @@ import (
 
 // pollUntilReady runs readOnce until it reports ready, at most maxAttempts
 // times and retryDelay apart, and reports whether a read was ready. A read
-// error ends the poll. Cancelling ctx between reads returns a cancellation
+// error ends the poll. Canceling ctx between reads returns a cancellation
 // error with cancelledMessage.
 func pollUntilReady(ctx context.Context, operation, cancelledMessage string, maxAttempts int, retryDelay time.Duration, readOnce func() (bool, error)) (bool, error) {
 	for attempt := range maxAttempts {

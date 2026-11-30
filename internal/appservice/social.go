@@ -652,7 +652,7 @@ func (service *Service) friendConnections(ctx context.Context, logger *slog.Logg
 		logger.DebugContext(ctx, "friend connections incomplete", "accounts", len(candidates), "failed", failed)
 	}
 	if failed > 0 && failed == len(candidates) {
-		return savedID, nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "friend-connections", Message: "Could not check your other accounts.", Cause: failures[0]}
+		return savedID, nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "friend-connections", Message: "Could not check your other accounts. Try again.", Cause: failures[0]}
 	}
 	return savedID, connections, nil
 }
@@ -785,7 +785,7 @@ func ignoreTerminatedUser(err error) error {
 }
 
 func socialFailure(logger *slog.Logger, err error) error {
-	return operationFailure(context.Background(), logger, err, "social", "The request failed. Try again.")
+	return operationFailure(context.Background(), logger, err, "social", "Could not reach Roblox. Try again.")
 }
 
 func socialInputError(message string) error {
@@ -830,7 +830,10 @@ func (service *Service) RemoveSocialConnections(ctx context.Context, accountID i
 		if err := remove(ctx, userID); err != nil {
 			removal.FailedCount++
 			if removal.FailureMessage == "" {
-				removal.FailureMessage = err.Error()
+				removal.FailureMessage = "Could not remove the connection. Try again."
+				if remote, ok := errors.AsType[*roblox.Error](err); ok {
+					removal.FailureMessage = remote.Message
+				}
 			}
 			continue
 		}

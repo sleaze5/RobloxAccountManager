@@ -61,7 +61,7 @@ func (service *AccountSettings) read(ctx context.Context, accountID, version int
 	}
 	var document SettingsDocument
 	if err := json.Unmarshal(response.Body, &document); err != nil || document == nil {
-		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Status: response.Status, Message: "Roblox returned invalid account settings."}
+		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Status: response.Status, Message: "Could not load the account settings. Try again later."}
 	}
 	return document, nil
 }
@@ -70,7 +70,7 @@ func (service *AccountSettings) read(ctx context.Context, accountID, version int
 // https://js.rbxcdn.com/3ac8cea8a8e2d8962708ae4664947dbaa7350737d3b6bab03f88c294e057a9df-UserSettings.js
 // updateUserSettingValue posts one string field to v1, including maturity.
 // Game chat and quick words require v2 option requiredActions checks,
-// but still use this v1 POST. No response fields are used; require GET read-back.
+// but still use this v1 POST. No response fields are used. Require GET read-back.
 func (service *AccountSettings) Update(ctx context.Context, accountID, version int64, key, value string) error {
 	switch key {
 	case "contentAgeRestriction", "allowSensitiveIssues", "whoCanSeeMyInventory",
@@ -86,7 +86,7 @@ func (service *AccountSettings) Update(ctx context.Context, accountID, version i
 	}
 	body, err := json.Marshal(map[string]string{key: value})
 	if err != nil {
-		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "account-settings-update", Message: "Could not encode the setting."}
+		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "account-settings-update", Message: "Could not change the setting. Try again."}
 	}
 	return service.update(ctx, accountID, version, userSettingsURL, body)
 }
@@ -104,7 +104,7 @@ func (service *AccountSettings) UpdateBool(ctx context.Context, accountID, versi
 	}
 	body, err := json.Marshal(map[string]bool{payloadKey: value})
 	if err != nil {
-		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "account-settings-update", Message: "Could not encode the setting."}
+		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "account-settings-update", Message: "Could not change the setting. Try again."}
 	}
 	return service.update(ctx, accountID, version, address, body)
 }

@@ -379,7 +379,7 @@ func (service *Service) recordModeration(ctx context.Context, current accounts.A
 	}
 	service.sessions.UpdateState(current.ID, snapshot.SecretVersion, accounts.StateModerated)
 	if _, err := service.users.Moderation(ctx, current.ID, snapshot.SecretVersion, current.RobloxUserID); err != nil && ctx.Err() == nil {
-		service.logger.Warn("account moderation details unavailable; keeping the cached details", "operation", "account-validation", "account_id", current.ID, "error", err)
+		service.logger.Warn("could not read the account moderation details", "operation", "account-validation", "account_id", current.ID, "error", err)
 	}
 	view, err := service.accountRepository.GetView(ctx, current.ID)
 	if err != nil {

@@ -11,9 +11,9 @@ import (
 )
 
 func secureUint64() uint64 {
-	var value [8]byte
-	_, _ = rand.Read(value[:])
-	return binary.LittleEndian.Uint64(value[:])
+	var randomBytes [8]byte
+	_, _ = rand.Read(randomBytes[:])
+	return binary.LittleEndian.Uint64(randomBytes[:])
 }
 
 const (

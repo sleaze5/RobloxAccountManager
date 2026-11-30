@@ -61,7 +61,7 @@ func (adjustment AvatarAccessoryAdjustment) isFinite() bool {
 }
 
 // AvatarClothingLayer is how Roblox stacks a layered clothing item. Puffiness
-// is nil when Roblox lists none; the avatar editor no longer offers it.
+// is nil when Roblox lists none. The avatar editor no longer offers it.
 type AvatarClothingLayer struct {
 	Order     int      `json:"order"`
 	Puffiness *float64 `json:"puffiness"`

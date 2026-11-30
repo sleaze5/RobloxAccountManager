@@ -47,7 +47,7 @@ func (service *Games) favoriteUniverseIDs(ctx context.Context, userID int64) ([]
 		return nil, err
 	}
 	if payload.Data == nil || len(*payload.Data) > maxProfileGames {
-		return nil, gameDataError("Roblox returned invalid favorite games.")
+		return nil, gameDataError("Could not load the favorite games. Try again later.")
 	}
 	universeIDs := make([]int64, 0, len(*payload.Data))
 	for _, favorite := range *payload.Data {

@@ -119,6 +119,7 @@ func NewRuntimeManager(paths appdata.Paths, logger *slog.Logger) (*RuntimeManage
 	if manager.state.Status == RuntimeDamaged {
 		manager.logger.Warn(
 			"invalid Chrome for Testing install found",
+			"operation", "browser-runtime-load",
 			"required_version", manager.state.RequiredVersion,
 			"installed_version", manager.state.InstalledVersion,
 		)
@@ -132,7 +133,7 @@ func (manager *RuntimeManager) markDamaged() {
 	manager.state.Status = RuntimeDamaged
 	manager.state.Error = invalidRuntimeError
 	manager.mutex.Unlock()
-	manager.logger.Warn("Chrome for Testing marked damaged", "version", manager.manifest.Version)
+	manager.logger.Warn("Chrome for Testing marked damaged", "operation", "browser-runtime-damage", "version", manager.manifest.Version)
 	manager.notify()
 }
 func (manager *RuntimeManager) setChanged(changed func()) {
@@ -180,7 +181,7 @@ func (manager *RuntimeManager) Download(parent context.Context, replace bool) er
 	manager.state.DownloadTotalBytes = 0
 	manager.state.CanCancel = true
 	manager.mutex.Unlock()
-	manager.logger.Info("Chrome for Testing download started", "version", manager.manifest.Version, "replacement", replace)
+	manager.logger.Info("Chrome for Testing download started", "operation", "browser-runtime-download", "version", manager.manifest.Version, "replacement", replace)
 	manager.notify()
 	go manager.download(ctx)
 	return nil
@@ -191,7 +192,7 @@ func (manager *RuntimeManager) CancelDownload() {
 	cancel := manager.cancel
 	manager.mutex.Unlock()
 	if cancel != nil {
-		manager.logger.Info("Chrome for Testing download cancel requested", "version", manager.manifest.Version)
+		manager.logger.Info("Chrome for Testing download cancel requested", "operation", "browser-runtime-download", "version", manager.manifest.Version)
 		cancel()
 	}
 }
@@ -275,7 +276,7 @@ func (manager *RuntimeManager) Remove() error {
 		}
 	}
 	manager.refreshLocked()
-	manager.logger.Info("Chrome for Testing removed", "version", manager.manifest.Version)
+	manager.logger.Info("Chrome for Testing removed", "operation", "browser-runtime-remove", "version", manager.manifest.Version)
 	manager.notifyAsync()
 	return nil
 }
@@ -355,14 +356,14 @@ func (manager *RuntimeManager) finishDownload(downloadError error) {
 		manager.refreshLocked()
 		if errors.Is(downloadError, context.Canceled) {
 			manager.state.Error = ""
-			manager.logger.Info("Chrome for Testing download canceled", "version", manager.manifest.Version)
+			manager.logger.Info("Chrome for Testing download canceled", "operation", "browser-runtime-download", "version", manager.manifest.Version)
 		} else {
 			manager.state.Error = "Could not install the browser. Try again."
-			manager.logger.Error("could not install Chrome for Testing", "error", downloadError)
+			manager.logger.Error("could not install Chrome for Testing", "operation", "browser-runtime-download", "error", downloadError)
 		}
 	} else {
 		manager.refreshLocked()
-		manager.logger.Info("Chrome for Testing installed", "version", manager.manifest.Version)
+		manager.logger.Info("Chrome for Testing installed", "operation", "browser-runtime-download", "version", manager.manifest.Version)
 	}
 	manager.mutex.Unlock()
 	if done != nil {
@@ -716,18 +717,18 @@ func (manager *RuntimeManager) cleanupStaging() {
 		return
 	}
 	if err != nil {
-		manager.logger.Warn("could not clean up Chrome for Testing staging files", "error", err)
+		manager.logger.Warn("could not clean up Chrome for Testing staging files", "operation", "browser-runtime-cleanup", "error", err)
 		return
 	}
 	for _, entry := range entries {
 		if entry.IsDir() && validRandomID(entry.Name(), 18) {
 			if err := removeManagedDirectory(manager.paths.CfTInstallRoot, filepath.Join(manager.paths.CfTInstallRoot, entry.Name())); err != nil {
-				manager.logger.Warn("could not clean up old Chrome for Testing staging files", "error", err)
+				manager.logger.Warn("could not clean up old Chrome for Testing staging files", "operation", "browser-runtime-cleanup", "error", err)
 			}
 		}
 	}
 	if err := removeEmptyDirectory(manager.paths.CfTInstallRoot); err != nil {
-		manager.logger.Warn("could not clean up the Chrome for Testing staging folder", "error", err)
+		manager.logger.Warn("could not clean up the Chrome for Testing staging folder", "operation", "browser-runtime-cleanup", "error", err)
 	}
 }
 

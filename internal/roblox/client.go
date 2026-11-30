@@ -124,11 +124,8 @@ func (client *Client) Do(ctx context.Context, request Request) (*Response, error
 }
 
 func (client *Client) prepareRequest(request *Request) error {
-	if client.sessions == nil {
-		return &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "The session manager is unavailable."}
-	}
 	if err := request.validate(IsRobloxURL); err != nil {
-		return &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "The request contract is invalid.", Cause: err}
+		return &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "Could not send the request to Roblox. Try again.", Cause: err}
 	}
 	request.Method = strings.ToUpper(request.Method)
 	request.Body = append([]byte(nil), request.Body...)
@@ -142,10 +139,10 @@ func (client *Client) prepareRequest(request *Request) error {
 		request.MaxResponseSize = defaultResponseLimit
 	}
 	if request.MaxResponseSize > maxResponseLimit {
-		return &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "The response limit is too large."}
+		return &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "Could not load the response from Roblox. Try again."}
 	}
 	if request.RequiresCSRF && !requiresCSRF(request.Method) {
-		return &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "CSRF was requested for a safe HTTP method."}
+		return &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "Could not send the request to Roblox. Try again."}
 	}
 	return nil
 }
@@ -162,7 +159,7 @@ func (client *Client) requestSnapshot(ctx context.Context, request Request) (Ses
 			return SessionSnapshot{}, &Error{Kind: KindCancelled, Endpoint: request.Endpoint, Message: "The cookie of this account changed. Refresh to continue."}
 		}
 		if snapshot.State == accounts.StateDisabled {
-			return SessionSnapshot{}, &Error{Kind: KindForbidden, Endpoint: request.Endpoint, Message: "Network use is disabled for this account."}
+			return SessionSnapshot{}, &Error{Kind: KindForbidden, Endpoint: request.Endpoint, Message: "Network use is turned off for this account."}
 		}
 		if snapshot.State == accounts.StateModerated && !request.CanUseModeratedSession {
 			return SessionSnapshot{}, moderatedError(request.Endpoint, 0)
@@ -220,7 +217,7 @@ func (client *Client) sendSessionAttempt(ctx context.Context, request Request, s
 
 func (client *Client) rotateResponseCookie(ctx context.Context, request *Request, snapshot *SessionSnapshot, response *Response) error {
 	// A server-issued replacement must be saved even if reading the body
-	// failed or the caller cancelled after the headers arrived.
+	// failed or the caller canceled after the headers arrived.
 	rotationContext, finishRotation := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	version, deleted, rotationError := client.processSetCookie(rotationContext, *request, *snapshot, response.Header)
 	finishRotation()
@@ -277,7 +274,7 @@ func (client *Client) handleSendError(ctx context.Context, execution *requestExe
 	if errors.As(sendError, &netError) && netError.Timeout() {
 		kind = KindTimeout
 	}
-	return response, false, &Error{Kind: kind, Endpoint: request.Endpoint, Message: "The Roblox request failed.", Cause: sendError}
+	return response, false, &Error{Kind: kind, Endpoint: request.Endpoint, Message: "Could not reach Roblox. Try again.", Cause: sendError}
 }
 
 func (client *Client) handleStaleResponse(execution *requestExecution, response *Response) (*Response, bool, error) {
@@ -410,9 +407,7 @@ func (client *Client) rateLimitedResponse(ctx context.Context, execution *reques
 	request := execution.request
 	delay := retryDelay(response.Header, execution.serverAttempt)
 	client.limits.deferRequestsUntil(requestLimitKey{host: request.URL.Hostname(), accountID: request.AccountID, endpoint: request.Endpoint}, time.Now().Add(delay))
-	if client.observer != nil {
-		client.observer.RateLimited(time.Now().Add(delay))
-	}
+	client.observer.RateLimited(time.Now().Add(delay))
 	if request.Retry.RetryRateLimit && execution.serverAttempt < execution.maxAttempts && canWaitBeforeDeadline(ctx, delay) {
 		if err := waitForRetry(ctx, delay); err != nil {
 			return nil, false, contextError(request.Endpoint, err)
@@ -529,7 +524,7 @@ func (client *Client) sendAttempt(ctx context.Context, contract Request, snapsho
 	body, err := readLimited(response.Body, contract.MaxResponseSize)
 	if err != nil {
 		if errors.Is(err, errResponseTooLarge) {
-			return parsedResponse, &Error{Kind: KindResponseTooLarge, Endpoint: contract.Endpoint, Status: response.StatusCode, Message: "The Roblox response was too large.", Cause: err}
+			return parsedResponse, &Error{Kind: KindResponseTooLarge, Endpoint: contract.Endpoint, Status: response.StatusCode, Message: "Could not load the response from Roblox. Try again later.", Cause: err}
 		}
 		return parsedResponse, err
 	}
@@ -578,7 +573,7 @@ func (client *Client) processSetCookie(ctx context.Context, request Request, sna
 	case !found:
 		return 0, false, nil
 	case err != nil:
-		return 0, false, &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "Roblox returned an invalid new cookie.", Cause: err}
+		return 0, false, &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "Could not renew the cookie. Try again later.", Cause: err}
 	case replacement.deleted:
 		client.setState(ctx, snapshot, accounts.StateReauthRequired, "Roblox deleted the session cookie.")
 		return 0, true, nil
@@ -593,7 +588,7 @@ func (client *Client) processSetCookie(ctx context.Context, request Request, sna
 }
 
 func (client *Client) confirmSessionInvalid(ctx context.Context, snapshot SessionSnapshot) bool {
-	value, err := client.sessions.Validate(ctx, snapshot.AccountID, func(probeContext context.Context, current SessionSnapshot) (any, error) {
+	probeOutcome, err := client.sessions.Validate(ctx, snapshot.AccountID, func(probeContext context.Context, current SessionSnapshot) (any, error) {
 		status, err := client.probeAuthenticated(probeContext, current)
 		if err != nil {
 			return false, err
@@ -603,7 +598,7 @@ func (client *Client) confirmSessionInvalid(ctx context.Context, snapshot Sessio
 	if err != nil {
 		return false
 	}
-	invalid, _ := value.(bool)
+	invalid, _ := probeOutcome.(bool)
 	if invalid {
 		current, err := client.sessions.Snapshot(snapshot.AccountID)
 		if err == nil {
@@ -644,24 +639,19 @@ func (client *Client) probeAuthenticated(ctx context.Context, snapshot SessionSn
 }
 
 func (client *Client) setState(ctx context.Context, snapshot SessionSnapshot, state accounts.SessionState, reason string) {
-	if client.store == nil {
-		return
-	}
 	if err := client.store.MarkState(ctx, snapshot.AccountID, snapshot.SecretVersion, state, reason); err != nil {
 		client.logStoreFailure(ctx, "Roblox session state could not be saved", snapshot, err)
 		return
 	}
 	client.sessions.UpdateState(snapshot.AccountID, snapshot.SecretVersion, state)
 	client.logger.WarnContext(ctx, "account state changed", "operation", "session-state", "account_id", snapshot.AccountID, "state", state)
-	if client.observer != nil {
-		client.observer.SessionChanged(snapshot.AccountID)
-	}
+	client.observer.SessionChanged(snapshot.AccountID)
 }
 
 func (client *Client) recordSuccess(ctx context.Context, snapshot SessionSnapshot) {
 	// The requests that a moderated session may send succeed while the account
 	// stays moderated. Only a validation ends the moderated state.
-	if client.store == nil || snapshot.State == accounts.StateModerated {
+	if snapshot.State == accounts.StateModerated {
 		return
 	}
 	if err := client.store.RecordSuccess(ctx, snapshot.AccountID, snapshot.SecretVersion); err != nil {
@@ -802,10 +792,10 @@ func mergeContext(primary, cancellation context.Context) (context.Context, func(
 }
 
 func secureSample() int {
-	var value [8]byte
+	var randomBytes [8]byte
 	// crypto/rand.Read never returns an error.
-	_, _ = rand.Read(value[:])
-	return int(binary.LittleEndian.Uint64(value[:]) & math.MaxInt32)
+	_, _ = rand.Read(randomBytes[:])
+	return int(binary.LittleEndian.Uint64(randomBytes[:]) & math.MaxInt32)
 }
 
 func sameTime(left, right *time.Time) bool {
@@ -851,22 +841,17 @@ func (client *Client) prepareAttemptHeaders(request *http.Request, contract Requ
 }
 
 func (client *Client) storeRotatedCookie(ctx context.Context, request Request, snapshot SessionSnapshot, rotatedCookie string, expires *time.Time) (int64, error) {
-	if client.store == nil {
-		return 0, &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "Session rotation storage is unavailable."}
-	}
 	record, err := client.store.RotateCookie(ctx, snapshot.AccountID, snapshot.SecretVersion, rotatedCookie, expires)
 	if err != nil {
 		if errors.Is(err, accounts.ErrStaleSecret) {
 			return 0, &Error{Kind: KindCancelled, Endpoint: request.Endpoint, Message: "The saved cookie changed. The app kept the newer cookie.", Cause: err}
 		}
-		return 0, &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "Could not save the new cookie from Roblox. Sign in again.", Cause: err}
+		return 0, &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Message: "Could not save the new cookie from Roblox. Update the cookie.", Cause: err}
 	}
 	if err := client.sessions.ApplyRotation(record); err != nil {
 		return 0, err
 	}
-	if client.observer != nil {
-		client.observer.SessionChanged(snapshot.AccountID)
-	}
+	client.observer.SessionChanged(snapshot.AccountID)
 	client.logger.InfoContext(ctx, "cookie rotated by Roblox", "operation", "cookie-rotation", "account_id", snapshot.AccountID)
 	return record.SecretVersion, nil
 }

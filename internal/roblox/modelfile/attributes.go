@@ -74,8 +74,8 @@ var attributeReaders = map[byte]func(reader *byteReader, name string) (Property,
 	},
 	0x15: func(reader *byteReader, name string) (Property, bool) {
 		enumName := string(reader.lengthPrefixed())
-		value := reader.uint32()
-		return structuredProperty(name, "Enum."+enumName+" "+strconv.FormatUint(uint64(value), 10)), true
+		enumNumber := reader.uint32()
+		return structuredProperty(name, "Enum."+enumName+" "+strconv.FormatUint(uint64(enumNumber), 10)), true
 	},
 	0x17: func(reader *byteReader, name string) (Property, bool) {
 		count := int(reader.uint32())

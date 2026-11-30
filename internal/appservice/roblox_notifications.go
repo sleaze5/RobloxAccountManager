@@ -165,7 +165,7 @@ func (service *Service) DismissAllRobloxNotifications(ctx context.Context, accou
 	}
 	for index, pending := range dismissals {
 		if err := service.notificationStream.RunAction(ctx, accountID, version, pending.notificationID, pending.action); err != nil {
-			logger.WarnContext(ctx, "Roblox notification dismissal stopped", "dismissed", index, "total", len(dismissals), "error", err)
+			logger.WarnContext(ctx, "could not dismiss the Roblox notifications", "dismissed", index, "total", len(dismissals), "error", err)
 			return index, robloxNotificationInputError(fmt.Sprintf("Dismissed %d of %d notifications. Try again to dismiss the rest.", index, len(dismissals)))
 		}
 	}
@@ -288,8 +288,10 @@ func robloxNotificationCategory(notificationType string) RobloxNotificationCateg
 		return RobloxNotificationInvites
 	case contains("friend", "connection", "follow"):
 		return RobloxNotificationFriends
+	// Roblox calls a group a community.
 	case contains("group", "community", "shout"):
 		return RobloxNotificationGroups
+	// Roblox calls a game an experience.
 	case contains("game", "experience", "universe", "place", "badge", "event"):
 		return RobloxNotificationGames
 	default:
@@ -406,6 +408,7 @@ func robloxNotificationDeeplink(path string, universeID int64) *RobloxNotificati
 		return nil
 	}
 	switch route {
+	// Roblox calls a game an experience.
 	case "", "experiences/start":
 		if placeID := positiveQueryID(query, "placeId"); placeID > 0 {
 			return &RobloxNotificationAction{Join: &RobloxNotificationJoin{PlaceID: placeID, UniverseID: universeID}}
@@ -469,7 +472,7 @@ func isRobloxNotificationToken(token string, maxLength int) bool {
 }
 
 func robloxNotificationFailure(ctx context.Context, logger *slog.Logger, err error) error {
-	return operationFailure(ctx, logger, err, "roblox-notifications", "The notifications request failed. Try again.")
+	return operationFailure(ctx, logger, err, "roblox-notifications", "Could not reach Roblox. Try again.")
 }
 
 func robloxNotificationInputError(message string) error {

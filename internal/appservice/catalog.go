@@ -18,7 +18,7 @@ func (service *Service) SearchCatalog(ctx context.Context, accountID int64, sear
 	logger := service.logs.Module("application.catalog").With("operation", "catalog-search", "account_id", accountID, "category", search.Category)
 	page, err := service.users.SearchCatalog(ctx, accountID, version, search, cursor)
 	if err != nil {
-		logger.WarnContext(ctx, "catalog search failed", "error", err)
+		logger.WarnContext(ctx, "could not search the catalog", "error", err)
 		return robloxservices.CatalogPage{}, err
 	}
 	items := make([]robloxservices.InventoryItem, len(page.Items))

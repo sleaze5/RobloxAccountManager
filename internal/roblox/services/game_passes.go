@@ -74,10 +74,10 @@ func (service *Games) readGamePassPages(ctx context.Context, universeID, account
 			NextPageToken string `json:"nextPageToken"`
 		}
 		if err := json.Unmarshal(response.Body, &payload); err != nil {
-			return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-passes", Status: response.Status, Message: "Roblox returned invalid game pass data.", Cause: err}
+			return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-passes", Status: response.Status, Message: "Could not load the game passes. Try again later.", Cause: err}
 		}
 		if payload.GamePasses == nil || len(*payload.GamePasses) > universeGamePassesPageSize {
-			return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-passes", Status: response.Status, Message: "Roblox returned invalid game pass data."}
+			return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-passes", Status: response.Status, Message: "Could not load the game passes. Try again later."}
 		}
 		page := make([]games.GamePass, 0, len(*payload.GamePasses))
 		for _, listedGamePass := range *payload.GamePasses {
@@ -108,7 +108,7 @@ func (service *Games) readGamePassPages(ctx context.Context, universeID, account
 }
 
 // universeSellsGamePass stops paging at the pass, so a later page's failure
-// can't hide it.
+// cannot hide it.
 func (service *Games) universeSellsGamePass(ctx context.Context, universeID, gamePassID int64) (bool, error) {
 	isSold := false
 	err := service.readGamePassPages(ctx, universeID, 0, func(page []games.GamePass) bool {
@@ -125,7 +125,7 @@ type creatorGame struct {
 }
 
 // GamePassRootPlaceID finds the root place of the game selling the pass.
-// Roblox doesn't expose it, so this searches the creator's public games, most
+// Roblox does not expose it, so this searches the creator's public games, most
 // visited first. Verified on 2026-11-16.
 func (service *Games) GamePassRootPlaceID(ctx context.Context, gamePassID int64) (int64, bool, error) {
 	var productPayload struct {

@@ -43,7 +43,7 @@ func playerExecutable(path string) (string, error) {
 		return "", err
 	}
 	if !found {
-		return "", &ClientError{Message: "Roblox Player is not at the selected path"}
+		return "", &ClientError{Message: "Could not find Roblox Player at the custom path. Check the path."}
 	}
 	return parsed, nil
 }
@@ -66,14 +66,14 @@ func parsePlayerPath(path string) (string, error) {
 	}
 	expanded, err := expandEnvironment(path)
 	if err != nil {
-		return "", &ClientError{Message: "the custom path has characters that are not allowed"}
+		return "", &ClientError{Message: "Enter a path without invalid characters."}
 	}
 	path = filepath.Clean(expanded)
 	if !filepath.IsAbs(path) {
-		return "", &ClientError{Message: "enter the full path to Roblox Player or its folder"}
+		return "", &ClientError{Message: "Enter the full path to Roblox Player or its folder."}
 	}
 	if strings.ContainsAny(path[len(filepath.VolumeName(path)):], `<>:"|?*`) {
-		return "", &ClientError{Message: "the custom path has characters that are not allowed"}
+		return "", &ClientError{Message: "Enter a path without invalid characters."}
 	}
 	if strings.EqualFold(filepath.Ext(path), ".exe") {
 		return path, nil
@@ -100,7 +100,7 @@ func expandEnvironment(path string) (string, error) {
 func findRobloxPlayer() (string, error) {
 	versions := PlayerVersions()
 	if len(versions) == 0 {
-		return "", &ClientError{Message: "could not find Roblox Player. Use Set location in Additional launch options"}
+		return "", &ClientError{Message: "Could not find Roblox Player. Use Set location in Additional launch options."}
 	}
 	return versions[0].Path, nil
 }

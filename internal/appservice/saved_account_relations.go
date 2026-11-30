@@ -53,7 +53,7 @@ func otherSavedAccountRelations[Relation any](ctx context.Context, service *Serv
 	if firstFailure != nil {
 		service.logs.Module("application.saved-accounts").WarnContext(ctx, "saved account relations incomplete", "operation", operation, "account_id", viewerAccountID, "accounts", len(candidates), "failed", failedAccountCount, "error", firstFailure)
 		if failedAccountCount == len(candidates) {
-			return nil, 0, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: operation, Message: "Could not check your other accounts.", Cause: firstFailure}
+			return nil, 0, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: operation, Message: "Could not check your other accounts. Try again.", Cause: firstFailure}
 		}
 	}
 	return relations, failedAccountCount, nil

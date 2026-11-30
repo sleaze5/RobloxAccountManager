@@ -22,11 +22,11 @@ func New(func() string) Launcher {
 
 func openRoblox(ctx context.Context, protocolURL string) error {
 	if !strings.HasPrefix(strings.ToLower(protocolURL), "roblox-player:") {
-		return &ClientError{Message: "the Roblox launch URL is invalid"}
+		return &ClientError{Message: "Could not open the Roblox launch URL. Try again."}
 	}
 	home, _ := os.UserHomeDir()
 	if err := removeStoredLogin(home); err != nil {
-		return &ClientError{Message: "could not clear the saved Roblox sign-in"}
+		return &ClientError{Message: "Could not clear the saved Roblox sign-in. Try again."}
 	}
 	arguments := []string{protocolURL}
 	// A bootstrapper that registered roblox-player: must not receive the ticket.
@@ -43,7 +43,7 @@ func openRoblox(ctx context.Context, protocolURL string) error {
 		if _, ok := errors.AsType[*exec.ExitError](err); ok {
 			return &ClientError{Message: protocolUnavailable}
 		}
-		return &ClientError{Message: "Roblox could not start"}
+		return &ClientError{Message: "Could not start Roblox. Try again."}
 	}
 	return nil
 }

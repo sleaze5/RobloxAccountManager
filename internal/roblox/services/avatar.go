@@ -681,7 +681,7 @@ func (service *Users) avatarUpdateAssetsOf(ctx context.Context, accountID, versi
 		}
 		meta, err := metaWithAdjustment(wornAsset.Meta, *changeAsset.Adjustment)
 		if err != nil {
-			return nil, nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Roblox returned invalid avatar data.", Cause: err}
+			return nil, nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not load the avatar. Try again later.", Cause: err}
 		}
 		assets[index].Meta = meta
 		changedAdjustments = append(changedAdjustments, changedAccessoryAdjustment{
@@ -750,7 +750,7 @@ func (service *Users) RenderAvatarPreview(ctx context.Context, accountID, versio
 		ImageURL string `json:"imageUrl"`
 	}
 	if err := json.Unmarshal(response.Body, &payload); err != nil {
-		return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Status: response.Status, Message: "Roblox returned an invalid avatar preview.", Cause: err}
+		return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Status: response.Status, Message: "Could not load the avatar preview. Try again later.", Cause: err}
 	}
 	switch {
 	case strings.EqualFold(payload.State, "Pending"):
@@ -812,7 +812,7 @@ func (service *Users) AvatarOutfitDetails(ctx context.Context, accountID, versio
 // WearAvatarOutfit puts the outfit on the avatar of the account. It returns
 // the assets of the outfit with the placements that the outfit stores, so that
 // a read afterwards can find what Roblox changed, and the assets that Roblox
-// lists as invalid. It keeps the equipped emotes, because outfits have none.
+// lists as invalid. It keeps the worn emotes, because outfits have none.
 func (service *Users) WearAvatarOutfit(ctx context.Context, accountID, version, outfitID int64) (outfitAssets []AvatarChangeAsset, rejectedAssetIDs []int64, err error) {
 	outfit, err := service.readOutfit(ctx, accountID, version, "avatar-outfit-wear", outfitID)
 	if err != nil {
@@ -850,7 +850,7 @@ type avatarUpdateEmote struct {
 }
 
 // avatarUpdate is the avatar that an update writes. Emotes is nil when the
-// update keeps the equipped emotes.
+// update keeps the worn emotes.
 type avatarUpdate struct {
 	AvatarType AvatarType
 	Scales     AvatarScales
@@ -1127,9 +1127,9 @@ func avatarColorOf(rawColor string) string {
 
 func (service *Users) readAvatarDetails(ctx context.Context, accountID, version int64, endpoint, address string, target any) error {
 	endpointURL, _ := url.Parse(address)
-	return service.readLargeAccountDetails(ctx, accountID, version, endpoint, endpointURL, target, "Roblox returned invalid avatar data.")
+	return service.readLargeAccountDetails(ctx, accountID, version, endpoint, endpointURL, target, "Could not load the avatar. Try again later.")
 }
 
 func invalidAvatar(endpoint string) error {
-	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Roblox returned invalid avatar data."}
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not load the avatar. Try again later."}
 }

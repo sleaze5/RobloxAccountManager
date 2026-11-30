@@ -93,17 +93,17 @@ func desktopShell() (*ole.IDispatch, windows.HWND, error) {
 }
 
 func shellDispatchProperty(object *ole.IDispatch, name string) (*ole.IDispatch, error) {
-	value, err := object.GetProperty(name)
-	if value != nil {
-		defer value.Clear()
+	property, err := object.GetProperty(name)
+	if property != nil {
+		defer property.Clear()
 	}
 	if err != nil {
 		return nil, fmt.Errorf("read desktop %s: %w", name, err)
 	}
-	if value == nil || value.ToIDispatch() == nil {
+	if property == nil || property.ToIDispatch() == nil {
 		return nil, fmt.Errorf("desktop %s is unavailable", name)
 	}
-	dispatch := value.ToIDispatch()
+	dispatch := property.ToIDispatch()
 	dispatch.AddRef()
 	return dispatch, nil
 }

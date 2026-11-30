@@ -134,8 +134,8 @@ var xmlValueReaders = map[string]func(node xmlNode, name string) Property{
 	"float":                readXMLNumber,
 	"double":               readXMLNumber,
 	"token": func(node xmlNode, name string) Property {
-		value, _ := strconv.ParseUint(node.trimmedText(), 10, 32)
-		return enumProperty(name, uint32(value))
+		enumNumber, _ := strconv.ParseUint(node.trimmedText(), 10, 32)
+		return enumProperty(name, uint32(enumNumber))
 	},
 	"vector3":      readXMLVector3,
 	"vector3int16": readXMLVector3,

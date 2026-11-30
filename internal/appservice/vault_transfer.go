@@ -129,16 +129,16 @@ func (service *Service) exportData(ctx context.Context, operation string) ([]byt
 			return nil, mapRepositoryError(err)
 		}
 		service.logger.Error("could not read the vault data", "operation", operation, "error", err)
-		return nil, transferError("Could not read the vault data.", err)
+		return nil, transferError("Could not read the vault data. Try again.", err)
 	}
 	if payload.Settings, err = service.settings.Export(); err != nil {
 		service.logger.Error("could not read settings", "operation", operation, "error", err)
-		return nil, transferError("Could not read the settings.", err)
+		return nil, transferError("Could not read the settings. Try again.", err)
 	}
 	payloadJSON, err := transferstore.Encode(payload)
 	if err != nil {
 		service.logger.Error("could not encode the vault data", "operation", operation, "error", err)
-		return nil, transferError("Could not encode the vault data.", err)
+		return nil, transferError("Could not encode the vault data. Try again.", err)
 	}
 	service.logger.Info("vault data read", "operation", operation, "accounts", len(payload.Accounts), "tags", len(payload.Tags), "bookmarks", len(payload.Bookmarks), "saved_private_servers", len(payload.SavedPrivateServers))
 	return payloadJSON, nil
@@ -176,7 +176,7 @@ func (service *Service) OpenVaultExport(ctx context.Context, path, password stri
 	}
 	preview.ID, err = newImportBatchID()
 	if err != nil {
-		return TransferPreview{}, transferError("Could not open the export.", err)
+		return TransferPreview{}, transferError("Could not open the export. Try again.", err)
 	}
 	service.storePendingTransfer(&pendingTransfer{id: preview.ID, payload: payload})
 	service.logger.Info("export opened for import", "operation", "vault-import", "accounts", len(payload.Accounts))
@@ -193,7 +193,7 @@ func (service *Service) exportReadError(err error) error {
 		return transferError("This file is not a valid export.", err)
 	}
 	service.logger.Warn("could not read the export file", "operation", "vault-import", "error", err)
-	return transferError("Could not read the export file.", err)
+	return transferError("Could not read the export file. Try again.", err)
 }
 
 func (service *Service) transferPreview(ctx context.Context, payload transferstore.Payload, exportedAtMs int64) (TransferPreview, error) {
@@ -279,7 +279,7 @@ func (service *Service) overwriteVaultData(ctx context.Context, pending *pending
 	removed, err := service.transfers.Replace(ctx, pending.payload, pendingSettings(pending, appsettings.Sections))
 	if err != nil {
 		logger.Error("could not replace the vault data", "error", err)
-		return TransferResult{}, transferError("Could not import the export. Nothing changed.", err)
+		return TransferResult{}, transferError("Could not import the export. Nothing changed. Try again.", err)
 	}
 	service.clearPendingImports()
 	for _, accountID := range removed {
@@ -317,7 +317,7 @@ func (service *Service) mergeVaultData(ctx context.Context, pending *pendingTran
 	merged, err := service.transfers.Merge(ctx, input)
 	if err != nil {
 		logger.Error("could not merge the vault data", "error", err)
-		return TransferResult{}, transferError("Could not import the export. Nothing changed.", err)
+		return TransferResult{}, transferError("Could not import the export. Nothing changed. Try again.", err)
 	}
 	for _, record := range merged.Replaced {
 		if err := service.sessions.ApplyRotation(record); err != nil {

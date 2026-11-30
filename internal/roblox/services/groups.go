@@ -236,7 +236,7 @@ func groupPath(groupID int64, suffix string) string {
 }
 
 func invalidGroupData(endpoint string) error {
-	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Roblox returned invalid group data."}
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not load the group. Try again later."}
 }
 
 // readGroupData reads a group response, which can be larger than a profile
@@ -244,7 +244,7 @@ func invalidGroupData(endpoint string) error {
 func (service *Users) readGroupData(ctx context.Context, accountID, version int64, endpoint string, address *url.URL, target any) error {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	return service.readLargeAccountDetails(ctx, accountID, version, endpoint, address, target, "Roblox returned invalid group data.")
+	return service.readLargeAccountDetails(ctx, accountID, version, endpoint, address, target, "Could not load the group. Try again later.")
 }
 
 func validateGroupCursor(cursor, endpoint string) error {
@@ -804,7 +804,8 @@ type GroupSettings struct {
 	// IsRoleAssignedOnJoin tells whether a new member gets the lowest role at
 	// once. Roblox sends the opposite as isAutoAssignRoleDisabled.
 	IsRoleAssignedOnJoin *bool `json:"isRoleAssignedOnJoin"`
-	// CommunityTier is the tier that Roblox gives the group, or nil.
+	// CommunityTier is the tier that Roblox gives the group, or nil. Roblox
+	// calls the group a community.
 	CommunityTier          *int  `json:"communityTier"`
 	CommunityTierUpdatedMs int64 `json:"communityTierUpdatedMs"`
 }
@@ -866,7 +867,7 @@ func (service *Users) GroupSettings(ctx context.Context, accountID, version, gro
 		CommunityTier            *struct {
 			CurrentTier     *int   `json:"currentTier"`
 			TierUpdatedTime string `json:"tierUpdatedTime"`
-		} `json:"communityTier"`
+		} `json:"communityTier"` // Roblox calls the group a community.
 	}
 	if err := service.readGroupData(ctx, accountID, version, endpoint, groupsAddress(groupPath(groupID, "/settings"), nil), &payload); err != nil {
 		return GroupSettings{}, err

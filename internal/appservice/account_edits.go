@@ -211,10 +211,10 @@ func (service *Service) editAccount(ctx context.Context, accountID int64, operat
 	}
 	var remote *roblox.Error
 	if !errors.As(err, &remote) {
-		logger.WarnContext(ctx, "account edit failed", "error", err)
+		logger.WarnContext(ctx, "could not edit the account", "error", err)
 		return fmt.Errorf("%s: %w", operation, err)
 	}
-	logger.WarnContext(ctx, "account edit failed", "error_kind", remote.Kind, "status", remote.Status, "roblox_code", remote.RobloxCode)
+	logger.WarnContext(ctx, "could not edit the account", "error_kind", remote.Kind, "status", remote.Status, "roblox_code", remote.RobloxCode)
 	switch {
 	case remote.Kind == roblox.KindChallengeRequired:
 		return &roblox.Error{Kind: remote.Kind, Endpoint: operation, Status: remote.Status, Message: "Roblox needs a security check for this change. Make it on the Roblox website.", Cause: err}

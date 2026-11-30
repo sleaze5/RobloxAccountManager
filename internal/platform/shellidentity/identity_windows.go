@@ -90,17 +90,17 @@ func setProperties(hwnd uintptr, values *[4]string) error {
 	var clearError error
 	for index := range 4 {
 		key := propertyKey{format: appUserModelID, id: uint32(index + 2)}
-		value := propertyValue{}
+		variant := propertyValue{}
 		if values != nil {
 			text, err := windows.UTF16PtrFromString(values[index])
 			if err != nil {
 				return fmt.Errorf("encode shell property %d: %w", key.id, err)
 			}
-			value.kind = vtLPWStr
-			value.text = text
+			variant.kind = vtLPWStr
+			variant.text = text
 		}
-		// IPropertyStore::SetValue copies the string; this variant borrows Go memory.
-		callStatus, _, _ = syscall.SyscallN(store.vtable[6], uintptr(unsafe.Pointer(store)), uintptr(unsafe.Pointer(&key)), uintptr(unsafe.Pointer(&value)))
+		// IPropertyStore::SetValue copies the string. This variant borrows Go memory.
+		callStatus, _, _ = syscall.SyscallN(store.vtable[6], uintptr(unsafe.Pointer(store)), uintptr(unsafe.Pointer(&key)), uintptr(unsafe.Pointer(&variant)))
 		if int32(callStatus) < 0 {
 			err := fmt.Errorf("set shell property %d: HRESULT %#x", key.id, uint32(callStatus))
 			if values != nil {

@@ -73,7 +73,7 @@ func (service *Service) serializeLaunch(ctx context.Context, action func() error
 	service.launchMutex.Lock()
 	defer service.launchMutex.Unlock()
 	if ctx.Err() != nil || !service.vault.Unlocked() {
-		return launchError(roblox.KindCancelled, "The launch was canceled, or the vault is locked.")
+		return launchError(roblox.KindCancelled, "The launch was canceled or the vault is locked. Unlock the vault and try again.")
 	}
 	return action()
 }
@@ -94,10 +94,10 @@ func (service *Service) executeLaunch(ctx context.Context, shouldClean bool, con
 		}
 	}
 	if err := service.elevatedHelper.WaitForStoppedTask(ctx); err != nil {
-		return launchError(roblox.KindCancelled, "Roblox is still being cleaned. Try again in a minute.")
+		return launchError(roblox.KindCancelled, "Roblox is still being cleaned. Try again later.")
 	}
 	if ctx.Err() != nil || !service.vault.Unlocked() {
-		return launchError(roblox.KindCancelled, "The launch was canceled, or the vault is locked.")
+		return launchError(roblox.KindCancelled, "The launch was canceled or the vault is locked. Unlock the vault and try again.")
 	}
 	if err := action(); err != nil {
 		return err
@@ -168,7 +168,7 @@ func (service *Service) CopyLaunchOptions(ctx context.Context, accountIDs []int6
 		}
 	}
 	if !copyText(strings.Join(commands, "\n")) {
-		service.logger.Warn("launch options clipboard write failed", "operation", "copy-launch-options", "account_count", len(accountIDs))
+		service.logger.Warn("could not copy the launch options", "operation", "copy-launch-options", "account_count", len(accountIDs))
 		return clipboardError("Could not copy the launch options. Try again.")
 	}
 	return nil
@@ -293,9 +293,8 @@ func (service *Service) resolveLaunchUser(ctx context.Context, accountID int64, 
 
 func userLaunchMessage(err error, fallback string) string {
 	var clientError *gamelaunch.ClientError
-	if errors.As(err, &clientError) && strings.TrimSpace(clientError.Message) != "" {
-		message := strings.TrimSpace(clientError.Message)
-		return strings.ToUpper(message[:1]) + message[1:] + "."
+	if errors.As(err, &clientError) && clientError.Message != "" {
+		return clientError.Message
 	}
 	if errors.Is(err, gamelaunch.ErrDesktopUnavailable) {
 		return "Could not launch Roblox without administrator permissions. Restart Windows Explorer normally and try again."
@@ -311,8 +310,7 @@ func launchPreparationError(err error) *roblox.Error {
 	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 		return &roblox.Error{Kind: roblox.KindCancelled, Endpoint: "game-launch", Message: "The launch was canceled or timed out. Try again."}
 	}
-	message := err.Error()
-	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-launch", Message: strings.ToUpper(message[:1]) + message[1:] + "."}
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-launch", Message: userLaunchMessage(err, "Could not read the launch details. Try again."), Cause: err}
 }
 
 func logLaunchResult(ctx context.Context, logger *slog.Logger, operation, stage string, launchError error) {
@@ -331,5 +329,5 @@ func logLaunchResult(ctx context.Context, logger *slog.Logger, operation, stage 
 		endpoint, message = remote.Endpoint, remote.Message
 	}
 	// Do not log Cause: transport and process errors can include secret URLs.
-	logger.WarnContext(ctx, "Roblox launch operation failed", "stage", stage, "endpoint", endpoint, "error_kind", kind, "status", status, "roblox_code", code, "error_message", message)
+	logger.WarnContext(ctx, "could not launch Roblox", "stage", stage, "endpoint", endpoint, "error_kind", kind, "status", status, "roblox_code", code, "error_message", message)
 }

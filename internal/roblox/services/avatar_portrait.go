@@ -6,12 +6,13 @@ import (
 )
 
 // avatarBackgroundSelectionType is the selection type with which the avatar
-// API lists only the background that a user equipped. Verified on 2026-11-24.
+// API lists only the background that a user selected. Roblox calls a
+// selected background equipped. Verified on 2026-11-24.
 const avatarBackgroundSelectionType = "5"
 
 const maxAvatarBackgroundNameLength = 200
 
-// AvatarBackground is the Marketplace background that a user equipped, which
+// AvatarBackground is the Marketplace background that a user selected, which
 // Roblox shows behind the avatar on the profile. ImageURL is 16:9, and is
 // empty when Roblox has not rendered it.
 type AvatarBackground struct {
@@ -21,8 +22,8 @@ type AvatarBackground struct {
 }
 
 // AvatarPortrait is how a profile shows a user: the full-body avatar image in
-// front of the background that the user equipped. FullBodyImageURL is empty
-// when Roblox has not rendered it. Background is nil when the user equipped
+// front of the background that the user selected. FullBodyImageURL is empty
+// when Roblox has not rendered it. Background is nil when the user selected
 // none, or when IsBackgroundUnavailable reports that it could not be read.
 type AvatarPortrait struct {
 	FullBodyImageURL        string            `json:"fullBodyImageUrl"`
@@ -37,7 +38,7 @@ func (background AvatarBackground) ThumbnailTarget() ThumbnailTarget {
 	return ThumbnailTarget{Type: "Asset", TargetID: background.AssetID}
 }
 
-// EquippedAvatarBackground reads the background that the user equipped, or nil
+// EquippedAvatarBackground reads the background that the user selected, or nil
 // when the user has none.
 func (service *Users) EquippedAvatarBackground(ctx context.Context, accountID, version, userID int64) (*AvatarBackground, error) {
 	const endpoint = "avatar-background"

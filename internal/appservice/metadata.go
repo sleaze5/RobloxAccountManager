@@ -52,7 +52,7 @@ func (service *Service) refreshBookmarkMetadata(places []games.Place) {
 			updated, found, err := service.games.PlaceByID(ctx, place.PlaceID)
 			if err != nil {
 				if ctx.Err() == nil {
-					service.logs.Module("application.games").WarnContext(ctx, "bookmark metadata refresh unavailable; keeping cached details", "operation", "bookmark-metadata-refresh", "place_id", place.PlaceID)
+					service.logs.Module("application.games").WarnContext(ctx, "could not refresh the bookmark details", "operation", "bookmark-metadata-refresh", "place_id", place.PlaceID)
 				}
 				continue
 			}
@@ -68,7 +68,7 @@ func (service *Service) refreshAccountMetadata(accountID, userID int64) {
 		identity, err := service.users.Profile(ctx, userID)
 		if err != nil {
 			if ctx.Err() == nil {
-				service.logger.WarnContext(ctx, "saved account names unavailable; the account list tries again later", "operation", "account-name-recovery", "account_id", accountID)
+				service.logger.WarnContext(ctx, "could not read the saved account names", "operation", "account-name-recovery", "account_id", accountID)
 			}
 			return
 		}
@@ -87,7 +87,7 @@ func (service *Service) refreshAccountMetadata(accountID, userID int64) {
 func (service *Service) refreshAccountModeration(accountID, userID int64) {
 	service.refreshMetadata(fmt.Sprintf("moderation-%d", userID), func(ctx context.Context) {
 		if _, err := service.CheckAccount(ctx, accountID); err != nil && ctx.Err() == nil {
-			service.logger.WarnContext(ctx, "could not refresh account moderation; the account list tries again later", "operation", "account-moderation-refresh", "account_id", accountID, "error", err)
+			service.logger.WarnContext(ctx, "could not refresh the account moderation", "operation", "account-moderation-refresh", "account_id", accountID, "error", err)
 		}
 	})
 }

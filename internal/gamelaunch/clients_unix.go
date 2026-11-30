@@ -7,5 +7,5 @@ func PlayerVersions() []PlayerVersion {
 }
 
 func CheckPlayerPath(string) (string, bool, error) {
-	return "", false, &ClientError{Message: "custom Roblox Player paths are only available on Windows"}
+	return "", false, &ClientError{Message: "Custom Roblox Player paths are only available on Windows."}
 }

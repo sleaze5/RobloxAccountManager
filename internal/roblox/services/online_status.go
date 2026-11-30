@@ -105,7 +105,7 @@ func normalizeOnlineStatusTargets(targets []OnlineStatusTarget) ([]OnlineStatusT
 			return nil, &roblox.Error{
 				Kind:     roblox.KindProtocol,
 				Endpoint: "user-online-statuses",
-				Message:  "The online status request is invalid.",
+				Message:  "Could not load the online status. Try again.",
 			}
 		}
 		if _, exists := seen[target.RobloxUserID]; exists {
@@ -151,7 +151,7 @@ func (service *OnlineStatuses) request(ctx context.Context, accountID, version i
 		return nil, &roblox.Error{
 			Kind:     roblox.KindProtocol,
 			Endpoint: "user-online-statuses",
-			Message:  "Could not create the online status request.",
+			Message:  "Could not load the online status. Try again.",
 			Cause:    err,
 		}
 	}
@@ -212,7 +212,7 @@ func invalidOnlineStatus(status int, cause error) error {
 		Kind:     roblox.KindProtocol,
 		Endpoint: "user-online-statuses",
 		Status:   status,
-		Message:  "Roblox returned an invalid online status.",
+		Message:  "Could not load the online status. Try again later.",
 		Cause:    cause,
 	}
 }

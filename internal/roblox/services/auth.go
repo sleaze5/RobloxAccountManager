@@ -88,10 +88,10 @@ func (service *Authentication) AuthenticationTicket(ctx context.Context, account
 	}
 	ticket := strings.TrimSpace(response.Header.Get("Rbx-Authentication-Ticket"))
 	if ticket == "" {
-		return AuthenticationTicket{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "authentication-ticket", Status: response.Status, Message: "Roblox did not return an authentication ticket."}
+		return AuthenticationTicket{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "authentication-ticket", Status: response.Status, Message: "Could not sign in to Roblox. Try again later."}
 	}
 	if strings.ContainsAny(ticket, "\r\n\x00+") {
-		return AuthenticationTicket{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "authentication-ticket", Status: response.Status, Message: "Roblox returned an invalid authentication ticket."}
+		return AuthenticationTicket{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "authentication-ticket", Status: response.Status, Message: "Could not sign in to Roblox. Try again later."}
 	}
 	return AuthenticationTicket{value: ticket}, nil
 }
@@ -114,10 +114,10 @@ func (service *Authentication) clientAssertion(ctx context.Context, accountID in
 		ClientAssertion string `json:"clientAssertion"`
 	}
 	if err := json.Unmarshal(response.Body, &payload); err != nil {
-		return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "client-assertion", Status: response.Status, Message: "Roblox returned an invalid client assertion.", Cause: err}
+		return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "client-assertion", Status: response.Status, Message: "Could not sign in to Roblox. Try again later.", Cause: err}
 	}
 	if strings.TrimSpace(payload.ClientAssertion) == "" {
-		return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "client-assertion", Status: response.Status, Message: "Roblox did not return a client assertion.", Cause: errors.New("empty client assertion")}
+		return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "client-assertion", Status: response.Status, Message: "Could not sign in to Roblox. Try again later.", Cause: errors.New("empty client assertion")}
 	}
 	return payload.ClientAssertion, nil
 }

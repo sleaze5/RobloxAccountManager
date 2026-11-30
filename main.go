@@ -54,7 +54,7 @@ func main() {
 	}
 	if monitor, err := logging.RunCrashMonitor(); monitor {
 		if err != nil {
-			logging.NewConsole().Error("crash monitor failed", "module", "logging", "error", err)
+			logging.NewConsole().Error("could not run the crash monitor", "module", "logging", "error", err)
 			os.Exit(1)
 		}
 		return
@@ -69,8 +69,8 @@ func run() (runError error) {
 	var instance *singleinstance.Instance
 	defer func() {
 		var attributes []any
-		if value := recover(); value != nil {
-			runError = errors.New(logging.PanicReason(value))
+		if recoveredPanic := recover(); recoveredPanic != nil {
+			runError = errors.New(logging.PanicReason(recoveredPanic))
 			attributes = []any{"stack", logging.PanicStack()}
 		}
 		launch.Finish(runError, attributes...)
@@ -195,7 +195,7 @@ func run() (runError error) {
 		Logger:       logSystem.Module("wails"),
 		ErrorHandler: runtimeErrorHandler(launch),
 		PanicHandler: func(details *application.PanicDetails) {
-			launch.Error("desktop runtime panic", errors.New(logging.PanicReason(details.Error)), "stack", details.StackTrace)
+			launch.Error("desktop runtime panicked", errors.New(logging.PanicReason(details.Error)), "stack", details.StackTrace)
 			os.Exit(2)
 		},
 		Assets: application.AssetOptions{
@@ -280,8 +280,8 @@ func loadSettings(logSystem *logging.System, path string, location appdata.Locat
 	}
 	logging.Diagnostic(logger, "application settings loaded and normalized", "operation", "settings-load", "format_version", appsettings.FormatVersion, "source_format_version", settingsStore.SourceVersion(), "origin", settingsStore.Origin())
 	if err := settingsStore.RecoveryError(); err != nil {
-		logger.Warn("settings could not be loaded; preserved backup and created defaults",
-			"operation", "settings-recovery", "backup", "./storage/settings.json.bak", "error", err)
+		logger.Warn("could not load the settings",
+			"operation", "settings-recovery", "backup", "./storage/settings.json.bak", "recovery", "backed up the file and created defaults", "error", err)
 	}
 	if fields := settingsStore.ReplacedFields(); len(fields) > 0 {
 		logger.Warn("invalid settings replaced with defaults", "operation", "settings-load", "fields", fields)
@@ -317,10 +317,10 @@ func gameVideoMiddleware(coreService *appservice.Service) application.Middleware
 func runtimeErrorHandler(launch *logging.Launch) func(error) {
 	return func(err error) {
 		if fatal, ok := errors.AsType[*application.FatalError](err); ok {
-			launch.Error("desktop runtime fatal error", fatal.Unwrap())
+			launch.Error("could not run the desktop runtime", fatal.Unwrap())
 			return
 		}
-		launch.Error("desktop runtime error", err)
+		launch.Error("desktop runtime reported an error", err)
 	}
 }
 
@@ -340,7 +340,7 @@ func logLocation(logger *slog.Logger, location appdata.Location, requested, move
 	switch {
 	case moveTarget == "":
 	case moveError != nil:
-		logger.Error("data move failed", "operation", "data-move", "target", moveTarget, "moved", location.Moved, "error", moveError)
+		logger.Error("could not move the data", "operation", "data-move", "target", moveTarget, "moved", location.Moved, "error", moveError)
 	default:
 		logger.Info("data moved", "operation", "data-move", "target", moveTarget)
 	}

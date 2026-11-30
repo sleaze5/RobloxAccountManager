@@ -54,11 +54,11 @@ func resolveLinuxClient(preferred string) (knownClient, string, error) {
 			}
 			match, ok := byID[client.id]
 			if !ok {
-				return knownClient{}, "", &ClientError{Message: strings.ToLower(client.name) + " is selected, but it is not installed"}
+				return knownClient{}, "", &ClientError{Message: client.name + " is not installed. Select another client in Settings under Roblox."}
 			}
 			return match.client, match.path, nil
 		}
-		return knownClient{}, "", &ClientError{Message: "the selected Roblox client is not supported"}
+		return knownClient{}, "", &ClientError{Message: "The selected client is not supported. Select another client in Settings under Roblox."}
 	}
 	switch len(installed) {
 	case 0:
@@ -72,7 +72,7 @@ func resolveLinuxClient(preferred string) (knownClient, string, error) {
 			return match.client, match.path, nil
 		}
 	}
-	return knownClient{}, "", &ClientError{Message: "Sober and Mocktail are both installed. Select one in Settings under Roblox"}
+	return knownClient{}, "", &ClientError{Message: "Sober and Mocktail are both installed. Select one in Settings under Roblox."}
 }
 
 func findDesktop(name string) (string, bool) {
