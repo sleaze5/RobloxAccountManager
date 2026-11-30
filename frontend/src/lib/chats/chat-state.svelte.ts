@@ -434,7 +434,10 @@ export class ChatState {
 			this.#friendsFetchedAt = Date.now()
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.friendsError = errorMessage(error, "Could not load friends. Try again.")
+				this.friendsError = errorMessage(
+					error,
+					"Could not load friends. Try again.",
+				)
 			}
 		} finally {
 			this.friendsLoading = false

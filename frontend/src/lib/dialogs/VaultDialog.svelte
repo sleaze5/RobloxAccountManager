@@ -105,6 +105,7 @@
 		() => store.errorTitle,
 		() => store.error,
 	)
+	notifyErrors("Vault not unlocked", () => store.vault.startupError ?? "")
 </script>
 
 <Dialog
@@ -137,9 +138,6 @@
 					: "Enter the master password to unlock the vault."}
 		</p>
 
-		{#if store.vault.startupError}
-			<div class="mt-3 notice-warning">{store.vault.startupError}</div>
-		{/if}
 		{#if (store.vault.startupError || store.error) && !creating && !recoveryMode}
 			<button
 				class="mt-2 button-text *:animate-pop"

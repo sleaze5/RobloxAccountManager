@@ -626,10 +626,10 @@
 			ready = activePageLoad?.isReady ?? false,
 			scrollTop = untrack(() => workspace.accountSettingsScrollTop),
 			anchor = untrack(() => workspace.accountSettingsScrollAnchor)
-		let cancelled = false
+		let canceled = false
 		restoringScroll = true
 		void tick().then(() => {
-			if (cancelled || !element || !ready) return undefined
+			if (canceled || !element || !ready) return undefined
 			element.scrollTop = scrollTop
 			const row =
 				anchor &&
@@ -646,7 +646,7 @@
 			return undefined
 		})
 		return () => {
-			cancelled = true
+			canceled = true
 		}
 	})
 

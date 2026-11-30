@@ -4,7 +4,6 @@
 	import funnelSimpleIcon from "@phosphor-icons/core/regular/funnel-simple.svg?raw"
 	import packageIcon from "@phosphor-icons/core/regular/package.svg?raw"
 	import tagIcon from "@phosphor-icons/core/regular/tag.svg?raw"
-	import warningCircleIcon from "@phosphor-icons/core/regular/warning-circle.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import { tick } from "svelte"
 	import { ModelPropertyKind } from "../backend/bridge"
@@ -133,14 +132,7 @@ Screen readers hear the name of the vector before each axis. -->
 			</div>
 		</header>
 		{#if model.unavailableMessage}
-			<p class="flex items-center gap-2 notice-warning" role="alert">
-				<Icon
-					svg={warningCircleIcon}
-					size={14}
-					class="shrink-0"
-					aria-hidden="true" />
-				{model.unavailableMessage}
-			</p>
+			<p class="text-xs text-fg-muted">File details unavailable</p>
 		{:else}
 			<dl class="facts">
 				<div>
@@ -261,7 +253,7 @@ Screen readers hear the name of the vector before each axis. -->
 											<Icon
 												svg={circleNotchIcon}
 												class="spinner"
-												size={20}
+												size={16}
 												aria-hidden="true" />
 										</span>
 									{/if}

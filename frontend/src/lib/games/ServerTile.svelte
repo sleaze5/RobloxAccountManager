@@ -217,8 +217,8 @@
 				{#if metaParts.length}
 					<span class="truncate">{metaParts.join(" · ")}</span>
 				{:else if isDetailsLoading}
-					<span class="skeleton-line w-40" aria-label="Loading server details"
-					></span>
+					<span class="skeleton-line w-40"
+						><span class="sr-only">Loading server details…</span></span>
 				{:else if hasDetailsFailed}
 					<span class="font-sans">Server details unavailable</span>
 				{/if}
@@ -270,6 +270,7 @@
 				<dd>
 					<div class="flex w-full flex-col gap-1">
 						<span
+							role="img"
 							aria-label={`${server.playing} of ${server.maxPlayers} players, ${openSlots} open`}>
 							<strong class="font-semibold text-fg-bright"
 								>{server.playing}</strong
@@ -300,6 +301,7 @@
 						{#if signalIcons[server.pingSignal]}
 							<span
 								class="text-fg-muted"
+								role="img"
 								aria-label={`Roblox rates this ping ${server.pingSignal.toLowerCase()}`}
 								data-tooltip={`Roblox rates this ping ${server.pingSignal.toLowerCase()}`}
 								><Icon
@@ -330,15 +332,18 @@
 				{#if details?.startedMs}
 					<span
 						data-tooltip="Since Roblox started the server"
+						role="img"
 						aria-label={`Up ${formatUptime(details.startedMs)}`}
 						>{formatUptime(details.startedMs)}</span>
 				{:else if record?.firstSeenMs}
 					<span
 						data-tooltip="Estimated from when RoValra first saw the server"
+						role="img"
 						aria-label={`Up about ${formatUptime(record.firstSeenMs)}`}
 						>~{formatUptime(record.firstSeenMs)}</span>
 				{:else if isDetailsLoading}
-					<span class="skeleton-line w-12" aria-label="Loading uptime"></span>
+					<span class="skeleton-line w-12"
+						><span class="sr-only">Loading uptime…</span></span>
 				{:else}
 					<span class="text-fg-muted">Unknown</span>
 				{/if}
@@ -350,8 +355,8 @@
 				{#if version}
 					<span>{version}</span>
 				{:else if isDetailsLoading}
-					<span class="skeleton-line w-10" aria-label="Loading place version"
-					></span>
+					<span class="skeleton-line w-10"
+						><span class="sr-only">Loading place version…</span></span>
 				{:else}
 					<span class="text-fg-muted">Unknown</span>
 				{/if}
@@ -365,6 +370,7 @@
 						<span class="text-fg-muted">Unknown</span>
 					{:else}
 						<span
+							role="img"
 							aria-label={`${server.languageMatches} ${server.languageMatches === 1 ? "player speaks" : "players speak"} your language`}
 							data-tooltip="Players who speak your language">
 							{server.languageMatches}<span class="text-fg-muted"
@@ -410,6 +416,7 @@
 			class="flex min-h-6 min-w-0 items-center gap-3 border-t border-line-subtle pt-2">
 			<div
 				class="flex shrink-0 items-center"
+				role="img"
 				aria-label={images.length
 					? `${images.length} player avatars shown`
 					: "Player avatars unavailable"}>
@@ -519,9 +526,8 @@
 					</dl>
 				{:else if isDetailsLoading}
 					<span class="text-xs"
-						><span
-							class="skeleton-line w-40"
-							aria-label="Loading server details"></span
+						><span class="skeleton-line w-40"
+							><span class="sr-only">Loading server details…</span></span
 						></span>
 				{:else}
 					<p class="text-xs text-fg-muted">Server details unavailable</p>

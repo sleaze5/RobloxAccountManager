@@ -502,7 +502,7 @@ export class InventoryState {
 	}
 
 	// findGamePassPlace returns the pass's game, or null when it fails or is
-	// cancelled.
+	// canceled.
 	async findGamePassPlace(gamePassId: number): Promise<GamePlace | null> {
 		if (this.#gamePassPlaceRequest) return null
 		const scope = this.#scope,

@@ -144,6 +144,7 @@
 				[listedGame.genre, listedGame.subgenre].filter(Boolean).join("; "),
 		)
 
+	notifyErrors("Game not loaded", () => loadError)
 	notifyErrors(
 		() => games.errorTitle,
 		() => games.error,
@@ -230,7 +231,7 @@
 	{#if loadError}
 		<div class="empty-state py-6">
 			<Icon svg={warningIcon} size={28} aria-hidden="true" />
-			<p>{loadError}</p>
+			<h3>Game unavailable</h3>
 			<button class="button" type="button" onclick={() => loadCount++}
 				>Try again</button>
 		</div>
