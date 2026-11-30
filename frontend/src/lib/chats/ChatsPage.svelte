@@ -36,7 +36,7 @@
 	async function loadChats(userIdToOpen: number): Promise<void> {
 		if (!chat.isFresh) await chat.refresh()
 		if (userIdToOpen && !(await chat.create([userIdToOpen], ""))) {
-			chat.error = chat.createError
+			chat.setError("Chat not created", chat.createError)
 			chat.createError = ""
 		}
 	}

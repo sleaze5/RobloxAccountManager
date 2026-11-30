@@ -220,9 +220,9 @@
 			const link = await listedServers.launchLink(serverId)
 			if (link) await use(link)
 		} catch (error) {
-			store.error = errorMessage(
-				error,
-				"Could not load the launch link. Try again.",
+			store.setError(
+				"Launch link not loaded",
+				errorMessage(error, "Could not load the launch link. Try again."),
 			)
 		}
 	}

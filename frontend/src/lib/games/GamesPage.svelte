@@ -340,8 +340,7 @@
 			bind:collapsed={store.sidebarCollapsed}
 			bind:width={store.sidebarWidth}>
 			{#snippet title()}Games
-				{#if bookmarksMode}<span
-						class="font-mono text-2xs font-normal text-fg-faint"
+				{#if bookmarksMode}<span class="heading-count"
 						>{store.bookmarks.length}</span
 					>{/if}{/snippet}
 			{#snippet actions()}
@@ -361,7 +360,7 @@
 						if (!bookmarksMode && store.query.trim()) void store.search()
 						else searchInput?.focus()
 					}}>
-					<div class="search-field" data-search-field>
+					<div class="search-field">
 						<Icon
 							svg={magnifyingGlassIcon}
 							size={16}

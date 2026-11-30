@@ -86,8 +86,7 @@
 {#if media?.length}
 	<TileCarousel id={headingId} label="Media">
 		{#snippet heading()}
-			Media<span class="font-mono text-2xs font-normal text-fg-faint"
-				>{media?.length}</span>
+			Media<span class="heading-count">{media?.length}</span>
 		{/snippet}
 		{#each media as entry, index (index)}
 			<li class={["shrink-0", tileWidthClass]}>

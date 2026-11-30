@@ -225,7 +225,7 @@
 	</div>
 	{#if hasStarted && phases.length > 0}
 		<div
-			class="-mx-4 mt-2 flex min-h-0 animate-enter flex-col gap-3 overflow-y-auto px-4">
+			class="-mx-3 mt-2 flex min-h-0 animate-enter flex-col gap-3 overflow-y-auto px-3">
 			<p class="sr-only" role="status">{statusText}</p>
 			<ol
 				class="flex flex-col"

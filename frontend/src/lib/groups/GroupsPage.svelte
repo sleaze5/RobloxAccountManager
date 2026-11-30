@@ -289,8 +289,7 @@
 			bind:collapsed={store.sidebarCollapsed}
 			bind:width={store.sidebarWidth}>
 			{#snippet title()}Groups
-				{#if !isSearchMode && store.myGroups}<span
-						class="font-mono text-2xs font-normal text-fg-faint"
+				{#if !isSearchMode && store.myGroups}<span class="heading-count"
 						>{myGroups.length}</span
 					>{/if}{/snippet}
 			{#snippet actions()}
@@ -324,7 +323,7 @@
 						event.preventDefault()
 						if (isSearchMode) submitSearch()
 					}}>
-					<div class="search-field" data-search-field>
+					<div class="search-field">
 						<Icon
 							svg={magnifyingGlassIcon}
 							size={16}
@@ -517,59 +516,61 @@
 				store.subpage ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto",
 			]}
 			bind:this={detailPane}>
-			{#if !store.selectedGroupId && !isListLoading && listError && rows.length === 0}
-				<div class="empty-state h-full">
-					<Icon svg={warningIcon} size={28} aria-hidden="true" />
-					<h2>Groups unavailable</h2>
-					<button
-						class="button"
-						type="button"
-						onclick={() =>
-							void (isSearchMode
-								? store.search()
-								: store.refreshMyGroups())}>Try again</button>
-				</div>
-			{:else if !store.selectedGroupId && !isListLoading && rows.length === 0}
-				<div class="empty-state h-full" role="status">
-					<Icon
-						svg={isSearchMode ? magnifyingGlassIcon : usersThreeIcon}
-						size={28}
-						aria-hidden="true" />
-					{#if isSearchMode}
-						<h2>
-							{store.searchedText
-								? "No matching groups"
-								: "Search Roblox groups"}
-						</h2>
-						<p>
-							{store.searchedText
-								? "No group matches this search. Try another name or ID."
-								: "Enter at least 2 characters of a group name, or a group ID like id:1234."}
-						</p>
-					{:else if terms.length > 0}
-						<h2>No matching groups</h2>
-						<p>Change the search to find a group.</p>
+			{#if !store.selectedGroupId && !isListLoading && rows.length === 0}
+				{#if listError}
+					<div class="empty-state h-full">
+						<Icon svg={warningIcon} size={28} aria-hidden="true" />
+						<h2>Groups unavailable</h2>
 						<button
 							class="button"
 							type="button"
-							onclick={() => {
-								store.query = ""
-								searchInput?.focus()
-							}}>Clear search</button>
-					{:else}
-						<h2>No groups yet</h2>
-						<p>
-							@{account.username} is not in any group. Search to find one.
-						</p>
-						<button
-							class="button"
-							type="button"
-							onclick={() => {
-								store.show("search")
-								searchInput?.focus()
-							}}>Search groups</button>
-					{/if}
-				</div>
+							onclick={() =>
+								void (isSearchMode
+									? store.search()
+									: store.refreshMyGroups())}>Try again</button>
+					</div>
+				{:else}
+					<div class="empty-state h-full" role="status">
+						<Icon
+							svg={isSearchMode ? magnifyingGlassIcon : usersThreeIcon}
+							size={28}
+							aria-hidden="true" />
+						{#if isSearchMode}
+							<h2>
+								{store.searchedText
+									? "No matching groups"
+									: "Search Roblox groups"}
+							</h2>
+							<p>
+								{store.searchedText
+									? "No group matches this search. Try another name or ID."
+									: "Enter at least 2 characters of a group name, or a group ID like id:1234."}
+							</p>
+						{:else if terms.length > 0}
+							<h2>No matching groups</h2>
+							<p>Change the search to find a group.</p>
+							<button
+								class="button"
+								type="button"
+								onclick={() => {
+									store.query = ""
+									searchInput?.focus()
+								}}>Clear search</button>
+						{:else}
+							<h2>No groups yet</h2>
+							<p>
+								@{account.username} is not in any group. Search to find one.
+							</p>
+							<button
+								class="button"
+								type="button"
+								onclick={() => {
+									store.show("search")
+									searchInput?.focus()
+								}}>Search groups</button>
+						{/if}
+					</div>
+				{/if}
 			{:else if !store.selectedGroupId}
 				<div class="empty-state h-full" role="status">
 					<Icon svg={usersThreeIcon} size={28} aria-hidden="true" />

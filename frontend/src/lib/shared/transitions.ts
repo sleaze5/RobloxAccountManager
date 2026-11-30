@@ -177,18 +177,18 @@ export function liftToTopLayer(node: HTMLElement): void {
 
 // A menu closes as soon as one of its items opens a dialog, so the dialog
 // returns the focus to the control that opened the menu instead.
-const menuTriggers = new WeakMap<Element, HTMLElement>()
+const triggerByMenu = new WeakMap<Element, HTMLElement>()
 
 export function registerMenuTrigger(menu: Element, trigger: Element | null): void {
-	if (trigger instanceof HTMLElement) menuTriggers.set(menu, trigger)
+	if (trigger instanceof HTMLElement) triggerByMenu.set(menu, trigger)
 }
 
-function focusReturnTarget(focused: HTMLElement | null): HTMLElement | null {
+function getFocusReturnTarget(focused: HTMLElement | null): HTMLElement | null {
 	let menu = focused?.closest('[role="menu"], .menu')
-	while (menu && !menuTriggers.has(menu)) {
+	while (menu && !triggerByMenu.has(menu)) {
 		menu = menu.parentElement?.closest('[role="menu"], .menu')
 	}
-	return (menu && menuTriggers.get(menu)) ?? focused
+	return (menu && triggerByMenu.get(menu)) ?? focused
 }
 
 export function focusMenuItemForKey(event: KeyboardEvent, items: HTMLElement[]): void {
@@ -392,19 +392,19 @@ function tokenNumber(node: Element, token: string, fallback: number): number {
 // The open dialogs, the topmost last, and the control that each returns the
 // focus to when it closes.
 const openModals: HTMLElement[] = []
-const modalReturnTargets = new WeakMap<HTMLElement, HTMLElement | null>()
+const returnTargetByModal = new WeakMap<HTMLElement, HTMLElement | null>()
 
 export function modalFocus(node: HTMLElement): { destroy: () => void } {
 	const focused =
 			document.activeElement instanceof HTMLElement
 				? document.activeElement
 				: null,
-		previous = focusReturnTarget(focused),
+		previous = getFocusReturnTarget(focused),
 		// A dialog that another dialog opens, such as the lock screen after Lock
 		// vault, returns the focus to that dialog's trigger when the first dialog
 		// is gone.
 		parentModal = openModals.find((modal) => modal.contains(focused)),
-		fallback = parentModal ? (modalReturnTargets.get(parentModal) ?? null) : null,
+		fallback = parentModal ? (returnTargetByModal.get(parentModal) ?? null) : null,
 		focusableSelector =
 			'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])',
 		fieldSelector =
@@ -459,7 +459,7 @@ export function modalFocus(node: HTMLElement): { destroy: () => void } {
 	}
 
 	openModals.push(node)
-	modalReturnTargets.set(node, previous?.isConnected ? previous : fallback)
+	returnTargetByModal.set(node, previous?.isConnected ? previous : fallback)
 	node.addEventListener("keydown", trapFocus)
 	document.addEventListener("keydown", returnFocusToDialog, true)
 	return {

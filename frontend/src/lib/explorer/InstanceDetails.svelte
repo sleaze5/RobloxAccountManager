@@ -182,7 +182,7 @@ Screen readers hear the name of the vector before each axis. -->
 						>{instancePath(node)}</span>
 				</p>
 			</div>
-			<div class="search-field h-7 w-44 flex-none lg:w-56" data-search-field>
+			<div class="search-field h-7 w-44 flex-none lg:w-56">
 				<Icon svg={funnelSimpleIcon} size={14} aria-hidden="true" />
 				<input
 					bind:this={searchInput}

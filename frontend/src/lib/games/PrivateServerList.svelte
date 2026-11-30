@@ -175,8 +175,7 @@
 				<div class="flex min-w-0 flex-1 flex-col gap-0.5">
 					<h3 id={`${menuID}-saved`} class="section-heading">
 						Saved links
-						{#if savedShown.length}<span
-								class="font-mono text-2xs font-normal text-fg-faint"
+						{#if savedShown.length}<span class="heading-count"
 								>{savedShown.length}</span
 							>{/if}
 					</h3>

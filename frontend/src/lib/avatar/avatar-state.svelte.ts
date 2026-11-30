@@ -89,8 +89,6 @@ export class AvatarState {
 	wearingOutfitId = $state(0)
 	isChangingOutfit = $state(false)
 	outfitActionError = $state("")
-	// outfitActionErrorTitle names the outfit action that failed, as the title of
-	// its notification.
 	outfitActionErrorTitle = $state("")
 	// How each opened outfit looks, by outfit ID. null means that the request
 	// failed.
@@ -124,7 +122,7 @@ export class AvatarState {
 		this.isEditable = Number(store.selectedAccount.userId) === userId
 	}
 
-	#failOutfitAction(title: string, message: string): void {
+	#setOutfitActionError(title: string, message: string): void {
 		this.outfitActionErrorTitle = title
 		this.outfitActionError = message
 	}
@@ -446,7 +444,7 @@ export class AvatarState {
 			return true
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.#failOutfitAction(
+				this.#setOutfitActionError(
 					"Outfit not put on",
 					errorMessage(error, "Could not put on the outfit. Try again."),
 				)
@@ -753,7 +751,7 @@ export class AvatarState {
 			return true
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.#failOutfitAction(failureTitle, errorMessage(error, fallback))
+				this.#setOutfitActionError(failureTitle, errorMessage(error, fallback))
 			}
 			return false
 		} finally {

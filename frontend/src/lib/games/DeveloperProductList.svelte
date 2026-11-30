@@ -90,7 +90,7 @@
 			</label>
 		{/each}
 	</div>
-	<div class="search-field h-7 w-56 flex-none" data-search-field>
+	<div class="search-field h-7 w-56 flex-none">
 		<Icon svg={magnifyingGlassIcon} size={14} aria-hidden="true" />
 		<input
 			bind:this={searchInput}

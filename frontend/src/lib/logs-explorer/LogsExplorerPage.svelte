@@ -65,8 +65,7 @@
 			count={store.sessions.length}
 			bind:collapsed={store.sidebarCollapsed}
 			bind:width={store.sidebarWidth}>
-			{#snippet title()}Logs <span
-					class="font-mono text-2xs font-normal text-fg-faint"
+			{#snippet title()}Logs <span class="heading-count"
 					>{store.sessions.length}</span
 				>{/snippet}
 			{#snippet actions()}
@@ -86,7 +85,7 @@
 			{/snippet}
 			{#snippet tools()}
 				<div class="flex items-center gap-1">
-					<div class="search-field" data-search-field>
+					<div class="search-field">
 						<Icon
 							svg={magnifyingGlassIcon}
 							size={16}

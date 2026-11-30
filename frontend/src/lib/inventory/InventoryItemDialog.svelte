@@ -1364,8 +1364,7 @@
 						class="section-heading">
 						{isBundle ? "Includes" : "Dependencies"}
 						{#if relatedItems?.length}
-							<span class="font-mono text-2xs font-normal text-fg-faint"
-								>{relatedItems.length}</span>
+							<span class="heading-count">{relatedItems.length}</span>
 						{/if}
 					</h3>
 					{#if relatedItems === undefined}

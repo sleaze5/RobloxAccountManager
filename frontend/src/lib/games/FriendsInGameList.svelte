@@ -96,8 +96,7 @@
 		<Icon svg={usersIcon} class="text-fg-faint" size={14} aria-hidden="true" />
 		Friends in this game
 		{#if friendCount > 0}
-			<span class="font-mono text-2xs font-normal text-fg-faint"
-				>{friendCountLabel(friendCount)}</span>
+			<span class="heading-count">{friendCountLabel(friendCount)}</span>
 		{/if}
 	</h2>
 	{#if !friends}

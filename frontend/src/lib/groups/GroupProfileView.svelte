@@ -173,8 +173,7 @@
 		<section class="flex flex-col gap-1" aria-label={title}>
 			<h3 class="section-heading">
 				{title}
-				{#if summaries.length > 0}<span
-						class="font-mono text-2xs font-normal text-fg-faint"
+				{#if summaries.length > 0}<span class="heading-count"
 						>{summaries.length}</span
 					>{/if}
 			</h3>

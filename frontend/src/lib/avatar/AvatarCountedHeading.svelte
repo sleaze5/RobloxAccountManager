@@ -19,5 +19,5 @@
 		<Icon svg={icon} class="text-fg-faint" size={14} aria-hidden="true" />
 	{/if}
 	{label}
-	<span class="font-mono text-2xs font-normal text-fg-faint">{count}</span>
+	<span class="heading-count">{count}</span>
 </h3>

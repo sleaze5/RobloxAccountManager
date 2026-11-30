@@ -181,7 +181,7 @@
 </script>
 
 <div class="flex shrink-0 items-center gap-2 border-b border-line-subtle p-2">
-	<div class="search-field" data-search-field>
+	<div class="search-field">
 		<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" />
 		<input
 			bind:this={searchInput}

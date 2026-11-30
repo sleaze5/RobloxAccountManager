@@ -10,8 +10,8 @@ import {
 // shows one snackbar. A message that clears, because the action runs again or
 // the user fixes the input, takes its snackbar away, so that an old failure
 // never shows next to the result that replaced it.
-// A store that runs several kinds of action passes readTitle, so that the
-// title names the action that failed.
+// For a store that runs several kinds of action, title is a function that
+// reads the title of the action that failed.
 export function notifyErrors(
 	title: string | (() => string),
 	readMessage: () => string,

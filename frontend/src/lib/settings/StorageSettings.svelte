@@ -37,6 +37,11 @@
 		currentLabel = $derived(modeLabel(location?.mode)),
 		otherLabel = $derived(modeLabel(other?.mode))
 
+	function setError(title: string, message: string): void {
+		errorTitle = title
+		error = message
+	}
+
 	function modeLabel(mode: StorageMode | undefined): string {
 		return mode === StorageMode.ModePortable ? "Portable" : "Standard"
 	}
@@ -49,8 +54,10 @@
 				if (!disposed) location = next
 			} catch {
 				if (!disposed) {
-					errorTitle = "Storage location not loaded"
-					error = "Could not load the storage location."
+					setError(
+						"Storage location not loaded",
+						"Could not load the storage location.",
+					)
 				}
 			}
 		})()
@@ -68,8 +75,7 @@
 				"Data folder path copied to clipboard.",
 			))
 		) {
-			errorTitle = "Not copied"
-			error = "Could not copy the data folder path. Try again."
+			setError("Not copied", "Could not copy the data folder path. Try again.")
 		}
 	}
 
