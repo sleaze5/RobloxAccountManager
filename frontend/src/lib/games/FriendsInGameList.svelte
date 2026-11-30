@@ -89,17 +89,14 @@
 {/snippet}
 
 <section
-	class="flex flex-col gap-2 border-b border-line-subtle p-3"
+	class="flex flex-col gap-1 border-b border-line-subtle p-3"
 	aria-labelledby={headingID}
 	aria-busy={friendsInGame.loading}>
-	<h2
-		id={headingID}
-		class="flex items-center gap-1.5 text-xs font-semibold text-fg-muted">
-		<Icon svg={usersIcon} size={14} aria-hidden="true" />
+	<h2 id={headingID} class="section-heading">
+		<Icon svg={usersIcon} class="text-fg-faint" size={14} aria-hidden="true" />
 		Friends in this game
 		{#if friendCount > 0}
-			<span class="font-mono text-2xs font-normal text-fg-faint"
-				>({friendCountLabel(friendCount)})</span>
+			<span class="heading-count">{friendCountLabel(friendCount)}</span>
 		{/if}
 	</h2>
 	{#if !friends}

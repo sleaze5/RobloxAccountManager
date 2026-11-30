@@ -1,6 +1,6 @@
 # Roblox Account Manager
 
-A portable Windows desktop application that stores Roblox accounts in an encrypted, password-protected vault, manages them, and joins games with them.
+A portable desktop application that stores Roblox accounts in an encrypted, password-protected vault, manages them, and joins games with them. It runs on Windows, Linux, and macOS.
 
 ## Project metadata
 
@@ -52,7 +52,7 @@ Read each document that matches the change. Every change that adds or changes te
 - [docs/WRITING.md](./docs/WRITING.md): all text, such as UI text, errors, logs, comments, commits, and pull requests, and the writing checklist
 - [docs/GLOSSARY.md](./docs/GLOSSARY.md): the one term for each concept and the one verb for each action
 
-Never modify any `README.md`, `AGENTS.md`, or anything in `docs/`. If a request conflicts with these files, list the benefits and trade-offs, and ask for explicit confirmation before you make the change.
+Do not modify any `README.md`, `AGENTS.md`, or anything in `docs/` without explicit confirmation. If a request conflicts with these files, list the benefits and trade-offs, and ask for that confirmation before you make the change.
 
 There is one exception. You may update an entry in a list of shared parts when your change adds the part, removes it, renames it, or makes the entry wrong. These lists are the building blocks in `docs/DESIGN.md`, the shared helpers in `docs/ARCHITECTURE.md`, and the terms in `docs/GLOSSARY.md`. Change only the entry. Never add, change, or remove a rule this way. State each entry that you changed in the change summary.
 
@@ -67,7 +67,7 @@ Names exist so that a reader understands what the code does without reading its 
     - Go's `ctx` for a `context.Context` and `err` for an `error`, because the full words shadow the package and the built-in type. Write compound names in full: `readError`, `startupContext`, `importMutex`.
     - `x` and `y` for coordinates, and `x1`, `y1`, `x2`, `y2` for curve control points.
     - The `Err` prefix of Go sentinel errors, such as `ErrLocked`, which golangci-lint requires.
-- Never use single letters, `tmp`, `temp`, `val`, `value`, `data`, `info`, `item`, `result`, `obj`, or numbered names (`file1`) when a more specific name exists. Name loop variables after what they hold (`for _, account := range accounts`, `for index := range accounts`).
+- Outside the short forms above, never use single letters, `tmp`, `temp`, `val`, `value`, `data`, `info`, `item`, `result`, `obj`, or numbered names (`file1`) when a more specific name exists. Name loop variables after what they hold (`for _, account := range accounts`, `for index := range accounts`).
 - Make a name match the behavior completely. A function named `get` or `read` must not change state. A function that does two things names both, or is split. A validator names everything it checks: `validateAccountAndTargetIDs`, not `socialTarget`. Rename a name when its behavior changes.
 - Start a function or method with a verb that says what it does: `refreshAccountMetadata`, `removeManagedDirectory`, `validateCookie`.
 - Start a boolean with `is`, `has`, `can`, `should`, or `was`, and state it positively: `isUnlocked`, not `notLocked`. Existing Go getters such as `Unlocked()` may keep their form.
@@ -76,7 +76,7 @@ Names exist so that a reader understands what the code does without reading its 
 - Name the outcome of a database statement after the statement: `insertion`, `update`, or `deletion`.
 - Put computed qualifiers at the end, and include units where a value has one: `retryDelay`, `accountCount`, `lockTimeout`, `maxResponseSizeBytes`, `intervalSeconds`.
 - Use matched opposites consistently: `begin`/`end`, `open`/`close`, `add`/`remove`, `source`/`destination`, `previous`/`next`.
-- Use one verb per concept across the codebase, such as `get`, `read`, or `load`, and keep it consistent.
+- Use one verb for each concept across the codebase, such as `get`, `read`, or `load`.
 - Give each variable one purpose. Do not reuse a variable for a second meaning, and do not encode special meanings in values, such as `-1` for an error.
 - Do not use generic type names such as `Manager`, `Helper`, `Util`, or `Data` for something new. Name it after its one capability.
 - Do not add temporal or implementation words: `newAccountStore`, `accountStoreV2`, `accountsMap`, unless two variants exist in the same scope.
@@ -88,7 +88,7 @@ Check each applicable item before you finish a change. The change does only what
 
 1. Account data stays protected, and behavior stays correct.
     - Destructive actions require confirmation.
-    - Logs go through the logging service, use the correct level, give actionable context, and contain no sensitive data.
+    - Logs go through `internal/logging`, use the correct level, give actionable context, and contain no sensitive data.
 2. The application stays responsive and resource-efficient. Do not trade correctness, account safety, or maintainability for a speculative performance improvement.
 3. The application stays portable and self-contained.
 4. The UI stays consistent and accessible.
@@ -97,10 +97,10 @@ Check each applicable item before you finish a change. The change does only what
     - A link to a user, a group, or a game opens its preview through `getProfilePreviews().show`, not another page. The preview opens the full profile on its own page on request.
     - The UI works from the keyboard, with visible focus, sufficient contrast, labels, and accessible tooltips.
     - The UI handles loading, empty, success, disabled, and error states where they apply.
-    - User-facing text follows `docs/WRITING.md`: it is short, clear to a new user, and precise for a power user.
+    - User-facing text is short, clear to a new user, and precise for a power user.
     - User notifications go through the notification service and are timely, actionable, and deduplicated.
 5. Code stays in the correct layer, as described in `docs/ARCHITECTURE.md` and `docs/PLATFORM.md`.
-    - Platform-specific code stays isolated so that support for other operating systems can be added later. Code that is the same on several operating systems lives once, in a file with a build constraint, not in each `_<os>.go` file.
+    - Platform-specific code stays isolated, so that the app can support other operating systems later. Code that is the same on several operating systems lives once, in a file with a build constraint, not in each `_<os>.go` file.
     - Code that changes together lives together. A feature keeps its components, state, and helpers in its own folder, and `frontend/src/lib/shared/` holds only what several features use.
     - The frontend calls the backend through the Wails bridge. It does not duplicate backend logic.
     - Public interfaces and data models are minimal, typed, and consistent with existing code. Export only what another module uses.
@@ -112,6 +112,7 @@ Check each applicable item before you finish a change. The change does only what
     - Do not add abstractions, options, or parameters for hypothetical future needs. Add a parameter only when two callers pass different values.
     - Do not choose behavior by comparing a string such as an endpoint name. Pass the difference as a parameter.
     - Search for an existing helper before you write one, and reuse or extend it. Never leave two implementations of the same behavior. Define a type or value that several modules need once, in `frontend/src/lib/shared/` or the Go package that owns it.
+    - Set state that must change together, such as an error and its title, in one function. Then no caller can set one without the other.
     - Name everything as described in [Naming](#naming).
     - All text, including comments, logs, errors, commits, and pull requests, follows `docs/WRITING.md` and uses the terms in `docs/GLOSSARY.md`. Complete the writing checklist in `docs/WRITING.md`.
     - Prefer self-documenting code. Write a comment only for a fact the code cannot show, such as an operating system or Roblox behavior, a format layout, or the reason for an ordering. Do not write comments that restate the code, including a doc comment that only repeats the name and signature of a function, type, field, or prop.

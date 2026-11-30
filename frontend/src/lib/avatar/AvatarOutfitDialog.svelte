@@ -47,10 +47,7 @@
 			style: "percent",
 			maximumFractionDigits: 0,
 		}),
-		exactNumbers = new Intl.NumberFormat("en-US"),
-		metaClass =
-			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted",
-		sectionHeadingClass = "text-xs font-semibold text-fg-muted"
+		exactNumbers = new Intl.NumberFormat("en-US")
 
 	let view = $state<ImageView>("2D"),
 		playback = $state<AnimationPlayback>()
@@ -79,7 +76,10 @@
 		void avatar.loadOutfitDetails(outfit)
 	})
 
-	notifyErrors("Outfit action not completed", () => avatar.outfitActionError)
+	notifyErrors(
+		() => avatar.outfitActionErrorTitle,
+		() => avatar.outfitActionError,
+	)
 </script>
 
 <svelte:window
@@ -145,7 +145,7 @@
 								onclick={() => void wear()}>
 								<Icon
 									svg={personArmsSpreadIcon}
-									size={16}
+									size={14}
 									aria-hidden="true" />
 								{isWearing ? "Putting on…" : "Put on outfit"}
 							</button>
@@ -160,7 +160,7 @@
 						</button>
 					</div>
 				</div>
-				<div class={metaClass}>
+				<div class="metadata-line">
 					<span class="select-text">ID: {outfit.outfitId}</span>
 					{#if details}
 						<span class="text-fg-faint" aria-hidden="true">·</span>
@@ -218,11 +218,11 @@
 				headingIdPrefix={`${elementIdPrefix}-avatar-outfit-adjust`} />
 
 			<section
-				class="flex flex-col gap-3"
+				class="flex flex-col gap-1"
 				aria-labelledby={`${elementIdPrefix}-avatar-outfit-body`}>
 				<h3
 					id={`${elementIdPrefix}-avatar-outfit-body`}
-					class={sectionHeadingClass}>
+					class="section-heading">
 					Body
 				</h3>
 				<div class="flex flex-wrap items-start gap-6 @max-md:flex-col">

@@ -48,7 +48,7 @@
 				type="button"
 				disabled={avatar.isDraftLocked}
 				onclick={onAddItems}>
-				<Icon svg={plusIcon} size={16} aria-hidden="true" />
+				<Icon svg={plusIcon} size={14} aria-hidden="true" />
 				Add items
 			</button>
 		{/if}

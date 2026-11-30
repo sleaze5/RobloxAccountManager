@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from "svelte"
-	import arrowsClockwiseIcon from "@phosphor-icons/core/regular/arrows-clockwise.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import fileMagnifyingGlassIcon from "@phosphor-icons/core/regular/file-magnifying-glass.svg?raw"
 	import fileTextIcon from "@phosphor-icons/core/regular/file-text.svg?raw"
@@ -49,7 +48,10 @@
 
 	onMount(() => store.initialize())
 
-	notifyErrors("Action not completed", () => store.error)
+	notifyErrors(
+		() => store.errorTitle,
+		() => store.error,
+	)
 </script>
 
 <main class="flex min-h-0 flex-1 flex-col bg-canvas" aria-label="Logs Explorer">
@@ -63,9 +65,8 @@
 			count={store.sessions.length}
 			bind:collapsed={store.sidebarCollapsed}
 			bind:width={store.sidebarWidth}>
-			{#snippet title()}Logs <span
-					class="font-mono text-2xs font-normal text-fg-faint"
-					>({store.sessions.length})</span
+			{#snippet title()}Logs <span class="heading-count"
+					>{store.sessions.length}</span
 				>{/snippet}
 			{#snippet actions()}
 				<button
@@ -89,7 +90,7 @@
 							svg={magnifyingGlassIcon}
 							size={16}
 							aria-hidden="true" /><input
-							type="text"
+							type="search"
 							placeholder="Search logs or IDs"
 							aria-label="Search logs, user IDs, place IDs, or server IDs"
 							bind:this={searchInput}
@@ -204,12 +205,9 @@
 						<button
 							class="button"
 							type="button"
+							aria-busy={store.refreshing}
 							onclick={() => void store.refreshAll()}
-							><Icon
-								svg={arrowsClockwiseIcon}
-								data-turn
-								size={16}
-								aria-hidden="true" />Refresh logs</button>
+							><RefreshIcon isRefreshing={store.refreshing} />Refresh logs</button>
 					{:else if !store.sessions.length}<Icon
 							svg={fileMagnifyingGlassIcon}
 							size={28}
@@ -219,12 +217,9 @@
 						<button
 							class="button"
 							type="button"
+							aria-busy={store.refreshing}
 							onclick={() => void store.refreshAll()}
-							><Icon
-								svg={arrowsClockwiseIcon}
-								data-turn
-								size={16}
-								aria-hidden="true" />Refresh logs</button>
+							><RefreshIcon isRefreshing={store.refreshing} />Refresh logs</button>
 					{:else if !sessions.length}<Icon
 							svg={magnifyingGlassIcon}
 							size={28}
@@ -243,9 +238,7 @@
 			{/if}
 		</div>
 	</div>
-	<footer
-		class="flex h-6 shrink-0 items-center justify-between border-t border-line-subtle bg-surface pl-3 text-2xs text-fg-faint"
-		aria-label="Log details">
+	<footer class="status-strip justify-between" aria-label="Log details">
 		<div class="flex min-w-0 items-center gap-1">
 			<AccountSwitcher store={accounts} />
 			<StatusTrail parts={selected ? [selected.fileName] : []} />

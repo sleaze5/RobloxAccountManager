@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { getProfilePreviews } from "../shared/profile-preview"
 	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import bellIcon from "@phosphor-icons/core/regular/bell.svg?raw"
 	import chatsIcon from "@phosphor-icons/core/regular/chats.svg?raw"
@@ -11,12 +10,10 @@
 	import ProfileImage from "../shared/ProfileImage.svelte"
 	import { RobloxNotificationImageKind } from "../backend/bridge"
 	import type {
-		GamePlace,
 		RobloxNotificationUser,
 		RobloxNotificationView,
 	} from "../backend/bridge"
-	import { loadGamePlace } from "../games/game-place-cache"
-	import { creatorByline, getGamesStore } from "../games/games-store.svelte"
+	import GameCard from "../games/GameCard.svelte"
 	import { relativeTime } from "../shared/timestamp"
 
 	let {
@@ -36,10 +33,8 @@
 		onOpenLink: (url: string) => void
 		onFollowUser: (user: RobloxNotificationUser) => void
 	} = $props()
-	const previews = getProfilePreviews()
 
-	const games = getGamesStore(),
-		fallbackIcons: Record<RobloxNotificationImageKind, string> = {
+	const fallbackIcons: Record<RobloxNotificationImageKind, string> = {
 			[RobloxNotificationImageKind.$zero]: bellIcon,
 			[RobloxNotificationImageKind.RobloxNotificationImageUser]: userIcon,
 			[RobloxNotificationImageKind.RobloxNotificationImageGroup]: usersThreeIcon,
@@ -53,22 +48,6 @@
 			user ? user.displayName || user.username || `User ${user.userId}` : "",
 		),
 		canDismiss = $derived(!!notification.dismissAction)
-
-	let place = $state<GamePlace | null>(null)
-
-	$effect(() => {
-		const join = action?.join
-		place = null
-		if (!join || join.universeId <= 0) return
-		let isCurrent = true
-		void loadGamePlace(join.universeId, join.placeId).then((loaded) => {
-			if (isCurrent) place = loaded?.place ?? null
-			return loaded
-		})
-		return () => {
-			isCurrent = false
-		}
-	})
 </script>
 
 <li
@@ -110,29 +89,12 @@
 					>{relativeTime(notification.createdAtMs)}</time>
 			{/if}
 		</div>
-		{#if action?.join && place}
-			{@const placeId = action.join.placeId}
-			<button
-				class="flex max-w-full min-w-0 animate-enter items-center gap-2 self-start rounded-lg border border-line-subtle p-1.5 pr-3 text-left transition-colors duration-100 ease-in-out hover:bg-hover"
-				type="button"
-				aria-label={`Show ${games.displayName(place)}`}
-				data-tooltip="Show game"
-				onclick={() => previews.show({ kind: "Place", placeId })}>
-				<span
-					class="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-					aria-hidden="true">
-					<ProfileImage
-						url={place.iconUrl}
-						fallbackIcon={gameControllerIcon} />
-				</span>
-				<span class="flex min-w-0 flex-col">
-					<strong class="truncate text-sm font-medium text-fg"
-						>{games.displayName(place)}</strong>
-					{#if place.creatorName}<small class="truncate text-xs text-fg-muted"
-							>{creatorByline(place)}</small
-						>{/if}
-				</span>
-			</button>
+		{#if action?.join && action.join.universeId > 0}
+			<div class="w-72 max-w-full animate-enter">
+				<GameCard
+					universeId={action.join.universeId}
+					placeId={action.join.placeId} />
+			</div>
 		{/if}
 		{#if canDismiss || action}
 			<div class="flex flex-wrap items-center gap-2">

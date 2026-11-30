@@ -219,10 +219,10 @@
 					{#if pending === "check"}<Icon
 							svg={circleNotchIcon}
 							class="spinner"
-							size={16}
+							size={14}
 							aria-hidden="true" /> Checking…{:else}<Icon
 							svg={shieldCheckIcon}
-							size={16}
+							size={14}
 							aria-hidden="true" /> Check with Roblox{/if}
 				</button>
 				<button

@@ -25,6 +25,7 @@
 		} = $props(),
 		location = $state<AppLocation | null>(null),
 		error = $state(""),
+		errorTitle = $state(""),
 		moving = $state(false),
 		terms = $derived(searchTerms(query))
 
@@ -35,6 +36,11 @@
 		),
 		currentLabel = $derived(modeLabel(location?.mode)),
 		otherLabel = $derived(modeLabel(other?.mode))
+
+	function setError(title: string, message: string): void {
+		errorTitle = title
+		error = message
+	}
 
 	function modeLabel(mode: StorageMode | undefined): string {
 		return mode === StorageMode.ModePortable ? "Portable" : "Standard"
@@ -47,7 +53,12 @@
 				const next = await accountBackend.GetAppLocation()
 				if (!disposed) location = next
 			} catch {
-				if (!disposed) error = "Could not load the storage location."
+				if (!disposed) {
+					setError(
+						"Storage location not loaded",
+						"Could not load the storage location.",
+					)
+				}
 			}
 		})()
 		return () => {
@@ -64,11 +75,14 @@
 				"Data folder path copied to clipboard.",
 			))
 		) {
-			error = "Could not copy the data folder path. Try again."
+			setError("Not copied", "Could not copy the data folder path. Try again.")
 		}
 	}
 
-	notifyErrors("Storage action not completed", () => error)
+	notifyErrors(
+		() => errorTitle,
+		() => error,
+	)
 </script>
 
 {#if (location || error) && (matchesSetting(terms, "storageLocation") || (other && matchesSetting(terms, "moveStorage")))}
@@ -91,7 +105,7 @@
 							class="button"
 							type="button"
 							onclick={() => void copyPath()}>
-							<Icon svg={copyIcon} size={16} aria-hidden="true" />
+							<Icon svg={copyIcon} size={14} aria-hidden="true" />
 							Copy path
 						</button>
 					</div>
@@ -115,7 +129,7 @@
 							onclick={() => (moving = true)}>
 							<Icon
 								svg={arrowsLeftRightIcon}
-								size={16}
+								size={14}
 								aria-hidden="true" />
 							Move data
 						</button>

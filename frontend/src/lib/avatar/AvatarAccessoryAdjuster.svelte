@@ -331,9 +331,7 @@
 			{@const headingId = `avatar-adjust-${assetId}-${kind}`}
 			<section class="flex min-w-0 flex-col gap-1" aria-labelledby={headingId}>
 				<div class="flex min-h-6 items-center gap-2">
-					<h4
-						id={headingId}
-						class="flex-1 text-xs font-semibold text-fg-muted">
+					<h4 id={headingId} class="section-heading flex-1">
 						{label}
 						<span class="font-normal text-fg-faint">{unitLabel}</span>
 					</h4>
@@ -402,10 +400,10 @@
 					<Icon
 						svg={checkIcon}
 						class="animate-bloom"
-						size={16}
+						size={14}
 						aria-hidden="true" />
 				{:else}
-					<Icon svg={copyIcon} size={16} aria-hidden="true" />
+					<Icon svg={copyIcon} size={14} aria-hidden="true" />
 				{/if}
 				{isCopiedFromHere ? "Copied" : "Copy placement"}
 			</button>
@@ -414,7 +412,7 @@
 				type="button"
 				disabled={avatar.isDraftLocked || !canPaste}
 				onclick={() => avatar.pasteAdjustment(assetId, limits, false)}>
-				<Icon svg={clipboardTextIcon} size={16} aria-hidden="true" />
+				<Icon svg={clipboardTextIcon} size={14} aria-hidden="true" />
 				Paste
 			</button>
 			<button
@@ -423,7 +421,7 @@
 				data-tooltip="Paste for the other side of the avatar"
 				disabled={avatar.isDraftLocked || !canPaste}
 				onclick={() => avatar.pasteAdjustment(assetId, limits, true)}>
-				<Icon svg={flipHorizontalIcon} size={16} aria-hidden="true" />
+				<Icon svg={flipHorizontalIcon} size={14} aria-hidden="true" />
 				Paste mirrored
 			</button>
 			<button
@@ -431,7 +429,7 @@
 				type="button"
 				disabled={avatar.isDraftLocked || isDefaultAdjustment(asset.adjustment)}
 				onclick={(event) => resetAll(event.currentTarget)}>
-				<Icon svg={arrowCounterClockwiseIcon} size={16} aria-hidden="true" />
+				<Icon svg={arrowCounterClockwiseIcon} size={14} aria-hidden="true" />
 				Reset all
 			</button>
 		</div>

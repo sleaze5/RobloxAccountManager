@@ -43,9 +43,6 @@
 	let { store }: { store: GroupsStore } = $props()
 
 	const exactNumbers = new Intl.NumberFormat("en-US"),
-		sectionHeadingClass = "text-xs font-semibold text-fg-muted",
-		metaClass =
-			"flex min-w-0 flex-wrap items-center gap-1 font-mono text-2xs wrap-anywhere text-fg-muted",
 		maxShoutLength = 255,
 		maxDescriptionLength = 1000
 
@@ -161,7 +158,7 @@
 	}
 
 	notifyErrors("Group not loaded", () => store.profileError)
-	notifyErrors("Group action not completed", () => store.actionError)
+	notifyErrors("Group not changed", () => store.actionError)
 
 	notifyErrors("Link not opened", () => linkError)
 </script>
@@ -173,11 +170,10 @@
 	source: GroupSource,
 )}
 	{#if summaries.length > 0 || unavailable.has(source)}
-		<section class="flex flex-col gap-3" aria-label={title}>
-			<h3 class={["flex items-center gap-2", sectionHeadingClass]}>
+		<section class="flex flex-col gap-1" aria-label={title}>
+			<h3 class="section-heading">
 				{title}
-				{#if summaries.length > 0}<span
-						class="font-mono text-2xs font-normal text-fg-faint"
+				{#if summaries.length > 0}<span class="heading-count"
 						>{summaries.length}</span
 					>{/if}
 			</h3>
@@ -210,7 +206,7 @@
 			>Try again</button>
 	</div>
 {:else if !profile || !details || !group || !membership || !permissions}
-	<div class="flex flex-col gap-5 p-4" role="status" aria-busy="true">
+	<div class="flex flex-col gap-4 p-3" role="status" aria-busy="true">
 		<span class="sr-only">Loading group…</span>
 		<div class="flex items-start gap-4">
 			<span class="size-24 shrink-0 skeleton rounded-md"></span>
@@ -224,7 +220,7 @@
 		<span class="h-20 w-full skeleton rounded-lg"></span>
 	</div>
 {:else}
-	<section class="flex flex-col gap-5 p-4 pb-5" aria-labelledby="group-name">
+	<section class="flex flex-col gap-4 p-3" aria-labelledby="group-name">
 		<div class="flex items-start gap-4">
 			<GroupIcon url={group.iconUrl} size="xl" />
 			<div class="flex min-w-0 flex-1 flex-col gap-1 pt-1">
@@ -238,7 +234,7 @@
 							size={16}
 							aria-label="Verified group" />{/if}
 				</h2>
-				<div class={metaClass}>
+				<div class="metadata-line">
 					<span class="select-text">ID: {group.groupId}</span>
 				</div>
 				{#if details.owner}
@@ -351,16 +347,16 @@
 			</div>
 		</div>
 
-		<div class="-mx-4 h-8 border-b border-line-subtle">
+		<div class="-mx-3 tab-bar">
 			<ProfileTabs />
 		</div>
 
 		<!-- A section with nothing to show is left out, unless the account can
 		fill it. -->
 		{#if details.shout || permissions.canPostShout}
-			<section class="flex flex-col gap-2" aria-labelledby="group-shout-heading">
-				<div class="flex min-h-6 items-center gap-2">
-					<h3 id="group-shout-heading" class={sectionHeadingClass}>Shout</h3>
+			<section class="flex flex-col gap-1" aria-labelledby="group-shout-heading">
+				<div class="flex min-h-6 items-center gap-1">
+					<h3 id="group-shout-heading" class="section-heading">Shout</h3>
 					{#if permissions.canPostShout && !isEditingShout}
 						<button
 							class="ml-auto button-ghost-sm"
@@ -451,10 +447,10 @@
 
 		{#if group.description || permissions.canConfigure}
 			<section
-				class="flex flex-col gap-2"
+				class="flex flex-col gap-1"
 				aria-labelledby="group-description-heading">
-				<div class="flex min-h-6 items-center gap-2">
-					<h3 id="group-description-heading" class={sectionHeadingClass}>
+				<div class="flex min-h-6 items-center gap-1">
+					<h3 id="group-description-heading" class="section-heading">
 						Description
 					</h3>
 					{#if permissions.canConfigure && !isEditingDescription}
@@ -505,7 +501,7 @@
 					</form>
 				{:else}
 					<p
-						class="max-h-60 text-block overflow-y-auto select-text"
+						class="max-h-60 overflow-y-auto text-block select-text"
 						data-variant="prose">
 						{group.description || "No description."}
 					</p>
@@ -513,12 +509,8 @@
 			</section>
 		{/if}
 
-		<section
-			class="flex flex-col gap-3"
-			aria-labelledby="group-information-heading">
-			<h3 id="group-information-heading" class={sectionHeadingClass}>
-				Information
-			</h3>
+		<section class="flex flex-col gap-1" aria-labelledby="group-details-heading">
+			<h3 id="group-details-heading" class="section-heading">Details</h3>
 			<dl class="facts">
 				<GroupMembershipFacts
 					{membership}
@@ -640,7 +632,7 @@
 									onclick={() => void openLink(link.url)}>
 									<Icon
 										svg={arrowSquareOutIcon}
-										size={16}
+										size={14}
 										aria-hidden="true" />
 									{link.title || link.type}
 								</button>

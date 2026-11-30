@@ -77,6 +77,7 @@ export class InventoryState {
 	// undefined while it loads, and null when it failed.
 	robuxBalance = $state<number | null | undefined>(undefined)
 	itemActionError = $state("")
+	itemActionErrorTitle = $state("")
 	wornAssetIds = $state.raw(new Set<number>())
 	// The details and the ownership by the account of each opened item, by
 	// categoryItemKey. null means that the request failed.
@@ -132,6 +133,11 @@ export class InventoryState {
 		this.tryOnAvatar = new KeyedLoad(this.#scope)
 		this.instanceTree = new KeyedLoad(this.#scope)
 		this.userId = userId
+	}
+
+	#setItemActionError(title: string, message: string): void {
+		this.itemActionErrorTitle = title
+		this.itemActionError = message
 	}
 
 	get accountId(): number {
@@ -480,11 +486,14 @@ export class InventoryState {
 			})
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.itemActionError = errorMessage(
-					error,
-					downloadKind === "model"
-						? "Could not download the 3D model. Try again."
-						: "Could not download the item. Try again.",
+				this.#setItemActionError(
+					"Item not downloaded",
+					errorMessage(
+						error,
+						downloadKind === "model"
+							? "Could not download the 3D model. Try again."
+							: "Could not download the item. Try again.",
+					),
 				)
 			}
 		} finally {
@@ -508,9 +517,9 @@ export class InventoryState {
 				: null
 		} catch (error) {
 			if (this.#gamePassPlaceRequest === request && scope.isCurrent) {
-				this.itemActionError = errorMessage(
-					error,
-					"Could not find this pass's game. Try again.",
+				this.#setItemActionError(
+					"Game not found",
+					errorMessage(error, "Could not find this pass's game. Try again."),
 				)
 			}
 			return null
@@ -554,9 +563,12 @@ export class InventoryState {
 			)
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.itemActionError = errorMessage(
-					error,
-					"Could not check whether this item is a favorite.",
+				this.#setItemActionError(
+					"Favorite not checked",
+					errorMessage(
+						error,
+						"Could not check whether this item is a favorite.",
+					),
 				)
 			}
 		} finally {
@@ -607,11 +619,14 @@ export class InventoryState {
 			return true
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.itemActionError = errorMessage(
-					error,
-					isFavorite
-						? "Could not add the item to favorites. Try again."
-						: "Could not remove the item from favorites. Try again.",
+				this.#setItemActionError(
+					"Favorites not changed",
+					errorMessage(
+						error,
+						isFavorite
+							? "Could not add the item to favorites. Try again."
+							: "Could not remove the item from favorites. Try again.",
+					),
 				)
 			}
 			return false
@@ -656,9 +671,9 @@ export class InventoryState {
 			return true
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.itemActionError = errorMessage(
-					error,
-					"Could not buy the item. Try again.",
+				this.#setItemActionError(
+					"Item not bought",
+					errorMessage(error, "Could not buy the item. Try again."),
 				)
 			}
 			return false
@@ -684,9 +699,9 @@ export class InventoryState {
 			return true
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.itemActionError = errorMessage(
-					error,
-					"Could not delete the item. Try again.",
+				this.#setItemActionError(
+					"Item not deleted",
+					errorMessage(error, "Could not delete the item. Try again."),
 				)
 			}
 			return false

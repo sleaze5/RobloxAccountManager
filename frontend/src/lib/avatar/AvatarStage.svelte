@@ -216,7 +216,7 @@
 			disabled={!canRedraw}
 			data-tooltip="Ask Roblox to render the avatar images again"
 			onclick={() => void avatar.redrawImage()}>
-			<Icon svg={paintBrushIcon} size={16} aria-hidden="true" />
+			<Icon svg={paintBrushIcon} size={14} aria-hidden="true" />
 			{avatar.isRedrawingImage ? "Redrawing…" : "Redraw"}
 		</button>
 	{/if}
@@ -228,7 +228,7 @@
 {/snippet}
 
 <section
-	class="flex w-1/3 max-w-lg min-w-80 shrink-0 flex-col gap-3 overflow-y-auto border-r border-line-subtle bg-surface p-4"
+	class="flex w-1/3 max-w-lg min-w-80 shrink-0 flex-col gap-3 overflow-y-auto border-r border-line-subtle bg-surface p-3"
 	aria-label="Avatar image">
 	<figure
 		class="relative grid aspect-square w-full place-items-center overflow-hidden rounded-lg border border-line-subtle bg-canvas">
