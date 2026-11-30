@@ -26,7 +26,7 @@
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import videoCameraIcon from "@phosphor-icons/core/regular/video-camera.svg?raw"
 	import { accountBackend, GameSection } from "../backend/bridge"
-	import type { GameSocialLinks, Playability } from "../backend/bridge"
+	import type { GamePlace, GameSocialLinks, Playability } from "../backend/bridge"
 	import { AccountScope } from "../accounts/account-scope"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import Icon from "../shared/Icon.svelte"
@@ -39,6 +39,7 @@
 	import CreatorByline from "../shared/CreatorByline.svelte"
 	import ProfileStats from "../shared/ProfileStats.svelte"
 	import ProfileTabs from "../shared/ProfileTabs.svelte"
+	import BookmarkRemovalDialog from "./BookmarkRemovalDialog.svelte"
 	import GameMedia from "./GameMedia.svelte"
 	import GameSavedAccounts from "./GameSavedAccounts.svelte"
 	import GameSubplaces from "./GameSubplaces.svelte"
@@ -68,6 +69,7 @@
 	let playability = $state.raw<Playability | null>(null),
 		robloxActions = $state.raw<GameRobloxActionsState | null>(null),
 		isManaging = $state(false),
+		bookmarkRemovalPlace = $state.raw<GamePlace | null>(null),
 		socialLinks = $state.raw<GameSocialLinks | null>(null),
 		socialLinksFailed = $state(false),
 		detailsRefreshCount = $state(0)
@@ -547,7 +549,10 @@
 						disabled={store.savingBookmark ||
 							store.savingNickname ||
 							!store.bookmarksLoaded}
-						onclick={() => void store.toggleBookmark(place)}>
+						onclick={() => {
+							if (isBookmarked) bookmarkRemovalPlace = place
+							else void store.toggleBookmark(place)
+						}}>
 						{#if isBookmarked}
 							<Icon
 								svg={bookmarkFillIcon}
@@ -783,4 +788,11 @@
 		{notifications}
 		onSaved={refreshGameDetails}
 		onClose={() => (isManaging = false)} />
+{/if}
+
+{#if bookmarkRemovalPlace}
+	<BookmarkRemovalDialog
+		{store}
+		place={bookmarkRemovalPlace}
+		onClose={() => (bookmarkRemovalPlace = null)} />
 {/if}

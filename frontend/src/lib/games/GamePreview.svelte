@@ -7,7 +7,7 @@
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
 	import { accountBackend, GameSection } from "../backend/bridge"
-	import type { Game } from "../backend/bridge"
+	import type { Game, GamePlace } from "../backend/bridge"
 	import CreatorByline from "../shared/CreatorByline.svelte"
 	import { errorMessage } from "../shared/errors"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
@@ -21,6 +21,7 @@
 	import { AccountScope } from "../accounts/account-scope"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import { getNotificationCenter } from "../notifications/notification-center.svelte"
+	import BookmarkRemovalDialog from "./BookmarkRemovalDialog.svelte"
 	import GameIcon from "./GameIcon.svelte"
 	import GameRobloxActions from "./GameRobloxActions.svelte"
 	import {
@@ -51,7 +52,8 @@
 		isLoadingVotes = $state(true),
 		hasVotes = $state(false),
 		loadCount = $state(0),
-		robloxActions = $state.raw<GameRobloxActionsState | null>(null)
+		robloxActions = $state.raw<GameRobloxActionsState | null>(null),
+		bookmarkRemovalPlace = $state.raw<GamePlace | null>(null)
 
 	// Bookmarks load with Games, which may not have opened yet.
 	$effect(() => {
@@ -159,7 +161,10 @@
 			aria-busy={games.savingBookmark}
 			data-tooltip={isBookmarked ? "Remove bookmark" : "Bookmark in the app"}
 			disabled={games.savingBookmark || !games.bookmarksLoaded}
-			onclick={() => void games.toggleBookmark(bookmarkPlace)}>
+			onclick={() => {
+				if (isBookmarked) bookmarkRemovalPlace = bookmarkPlace
+				else void games.toggleBookmark(bookmarkPlace)
+			}}>
 			{#if isBookmarked}
 				<Icon
 					svg={bookmarkFillIcon}
@@ -283,3 +288,10 @@
 			><span class="sr-only">Loading game…</span></span>
 	{/if}
 </ProfilePreviewLayout>
+
+{#if bookmarkRemovalPlace}
+	<BookmarkRemovalDialog
+		store={games}
+		place={bookmarkRemovalPlace}
+		onClose={() => (bookmarkRemovalPlace = null)} />
+{/if}

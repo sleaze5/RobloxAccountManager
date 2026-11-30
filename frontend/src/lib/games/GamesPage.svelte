@@ -33,6 +33,7 @@
 	import { isMoveShortcut, moveListFocus } from "../shared/move-shortcut"
 	import { isMultiSelectGesture } from "../shared/list-selection.svelte"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
+	import BookmarkRemovalDialog from "./BookmarkRemovalDialog.svelte"
 	import GameContextMenu from "./GameContextMenu.svelte"
 	import GameBadgesPage from "./GameBadgesPage.svelte"
 	import GameDetails from "./GameDetails.svelte"
@@ -127,7 +128,8 @@
 		draggedPlaceId = $state<number | null>(null),
 		dropTarget = $state<{ placeId: number; after: boolean } | null>(null),
 		moveAnnouncement = $state(""),
-		isConfirmingBookmarkRemoval = $state(false)
+		isConfirmingBookmarkRemoval = $state(false),
+		bookmarkRemovalPlace = $state.raw<GamePlace | null>(null)
 
 	// A selected place that the list no longer has, such as after a new
 	// search, leaves the selection.
@@ -705,7 +707,11 @@
 </main>
 
 {#if store.menu}
-	<GameContextMenu {store} menu={store.menu} {onFillLaunch} />
+	<GameContextMenu
+		{store}
+		menu={store.menu}
+		{onFillLaunch}
+		onRemoveBookmark={(place) => (bookmarkRemovalPlace = place)} />
 {/if}
 
 {#if isConfirmingBookmarkRemoval}
@@ -717,4 +723,11 @@
 		isWorking={store.savingBookmark}
 		onConfirm={() => void removeSelectedBookmarks()}
 		onCancel={() => (isConfirmingBookmarkRemoval = false)} />
+{/if}
+
+{#if bookmarkRemovalPlace}
+	<BookmarkRemovalDialog
+		{store}
+		place={bookmarkRemovalPlace}
+		onClose={() => (bookmarkRemovalPlace = null)} />
 {/if}
