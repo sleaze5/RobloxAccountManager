@@ -33,9 +33,8 @@ Worked on by: `{model_slug}` (`{harness}`), `{model_slug}` (`{harness}`)
 - Replace `{model_slug}` with the slug of the model and `{harness}` with the harness that runs it. If you may not name the exact slug or harness, write the most exact name that you may give, such as `Claude`.
 - When you open a pull request or issue, write the line with your model and harness.
 - When you edit one, add your model and harness to the end of the line. If the line already names the same model and harness, such as from another thread, do not add it again.
-- Add AI attribution only with this line. Never add it to commits, code comments, documents, or the comments of a pull request or issue. The one exception is a footer that your harness requires on a comment, when you may not remove it afterward.
+- Add AI attribution only with this line. Never add it to commits, code comments, documents, or the comments of a pull request or issue, unless your harness requires it, such as a footer.
 - Never add chat session links, such as `claude.ai/code/session_...` or `chatgpt.com/c/...`, to titles, descriptions, or comments.
-- After you open or edit a pull request or issue, read it again. Remove what a tool added that these rules do not allow, such as an AI footer, a "Generated with" line, or a session or website link.
 
 ## Merging
 
@@ -49,6 +48,6 @@ Worked on by: `{model_slug}` (`{harness}`), `{model_slug}` (`{harness}`)
 - [ ] The user confirmed the first push of the branch and its first pull request. Every later commit is pushed.
 - [ ] The title and description match the latest commits, and the description says shortly and directly what changed and why.
 - [ ] The description ends with one "Worked on by" line that names each model and harness once.
-- [ ] No title, description, or comment has a chat session link, or AI attribution or a link that these rules do not allow.
+- [ ] You added no chat session link, and no AI attribution other than the "Worked on by" line or a footer that your harness requires.
 - [ ] The branch is up to date with `main` before Squash and merge.
 - [ ] Each text passes the [Writing checklist](./WRITING.md#writing-checklist).
