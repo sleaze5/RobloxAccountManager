@@ -69,7 +69,7 @@ The documents are the law when you make a change, and strong suggestions when th
 Treat the documents as read-only. Change them only in these cases:
 
 - Change `README.md` or `AGENTS.md` only when the user asks for a change to that file. `README.md` presents the project to users, and `AGENTS.md` is the entry point for agents.
-- Change a rule in `docs/` only after the user confirms it. When the user confirms an instruction that conflicts with a rule, update the rule in the same change, so that the documents match the code.
+- Change a rule in `docs/` only after the user confirms it. When the user confirms an instruction that conflicts with a rule, update the rule in the same change, so that the documents match the code. Tell the user which rule you will update before you change it.
 - An editable list in `docs/` starts with the italic line "_Editable list: …_". When your change adds, removes, or renames a part that the list names, or makes an entry wrong, update the entry without confirmation. Change only entries, never a rule, and state each changed entry in the change summary.
 
 ## Priorities
