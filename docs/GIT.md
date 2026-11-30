@@ -1,6 +1,6 @@
 # Git
 
-This file gives the rules for commits, pull requests, issues, and merging. Write every commit message, pull request, and issue as [WRITING.md](./WRITING.md) describes, with the terms of its [glossary](./WRITING.md#glossary). [CI_CD.md](./CI_CD.md) says what a push to `main` starts.
+This file gives the rules for commits, branches, pull requests, issues, and merging. Write every commit message, pull request, and issue as [WRITING.md](./WRITING.md) describes, with the terms of its [glossary](./WRITING.md#glossary). [CI_CD.md](./CI_CD.md) says what a push to `main` starts.
 
 ## Commits
 
@@ -9,9 +9,13 @@ This file gives the rules for commits, pull requests, issues, and merging. Write
 - Write the message as one short sentence in [sentence case](./WRITING.md#capitalization), without a final period. Start it with a verb in the imperative, such as "Rename groups in the UI". Match the style of earlier commits.
 - Name what changed for the user, not the files that changed.
 
+## Branches
+
+- Keep a branch with your changes local. Ask the user before you push it.
+
 ## Pull requests and issues
 
-- Do not open a pull request for a branch until the user asks for one.
+- Do not open a pull request until the user confirms it. When the changes take shape and look ready, ask the user once whether they want one.
 - Write the title like a commit message.
 - Write the description as a short, direct summary of what changed and why. Do not list every change.
 - After each commit or series of commits that you push, check whether the title and description still match the pull request. If they do not, update them, and keep them short. Do this every time.
@@ -41,7 +45,7 @@ Worked on by: `{model_slug}` (`{harness}`), `{model_slug}` (`{harness}`)
 
 - [ ] Each commit uses the configured identity of the author and has no AI attribution.
 - [ ] Each commit message and title is one line in sentence case that starts with an imperative verb and names what changed for the user.
-- [ ] No pull request exists that the user did not ask for.
+- [ ] The user confirmed each push and each pull request.
 - [ ] The title and description match the latest commits, and the description says shortly and directly what changed and why.
 - [ ] The description ends with one "Worked on by" line that names each model and harness once.
 - [ ] No title, description, or comment has a chat session link, or AI attribution or a link that a tool added.

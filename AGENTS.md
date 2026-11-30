@@ -50,7 +50,7 @@ Read every document before you make a change. Each document owns one topic and l
 - [docs/CI_CD.md](./docs/CI_CD.md): versions, workflows, caches, releases, dependencies, update signing, and in-place updates
 - [docs/CODE.md](./docs/CODE.md): self-documenting code, comments, naming, and code rules
 - [docs/DESIGN.md](./docs/DESIGN.md): UI, styling, interaction, accessibility, motion, and the building blocks
-- [docs/GIT.md](./docs/GIT.md): commits, pull requests, issues, and merging
+- [docs/GIT.md](./docs/GIT.md): commits, branches, pull requests, issues, and merging
 - [docs/PLATFORM.md](./docs/PLATFORM.md): supported platforms, build targets, OS-specific code, and data storage
 - [docs/WRITING.md](./docs/WRITING.md): all text, capitalization, the document format, and the glossary of terms and verbs
 
