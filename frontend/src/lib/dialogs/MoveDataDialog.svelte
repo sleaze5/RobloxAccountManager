@@ -22,7 +22,7 @@
 		try {
 			await accountBackend.MoveAppData(target.mode)
 		} catch (cause) {
-			error = errorMessage(cause, "Could not move the data.")
+			error = errorMessage(cause, "Could not move the data. Try again.")
 			busy = false
 		}
 	}

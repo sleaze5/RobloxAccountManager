@@ -103,6 +103,8 @@ func copyStorage(source, destination Paths) error {
 			return moveError(notMoved, err)
 		}
 	}
+	// The vault goes into place last. Until then, the target has no vault files,
+	// so a crash leaves the vault in use in the source root.
 	if err := commitBackups(stagedBackups, destination.BackupsRoot); err != nil {
 		return moveError(notMoved, err)
 	}

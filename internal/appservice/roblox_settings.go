@@ -44,7 +44,7 @@ type RobloxPlayerPathCheck struct {
 func (service *Service) CheckRobloxPlayerPath(path string) RobloxPlayerPathCheck {
 	parsed, found, err := gamelaunch.CheckPlayerPath(path)
 	if err != nil {
-		return RobloxPlayerPathCheck{Problem: userLaunchMessage(err, "Could not read the custom path.")}
+		return RobloxPlayerPathCheck{Problem: userLaunchMessage(err, "Could not read the custom path. Try again.")}
 	}
 	return RobloxPlayerPathCheck{Path: parsed, Found: found}
 }
@@ -53,7 +53,7 @@ func (service *Service) SetRobloxPlayerPath(path string) error {
 	path = strings.TrimSpace(path)
 	if path != "" {
 		if _, _, err := gamelaunch.CheckPlayerPath(path); err != nil {
-			return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "roblox-player-path", Message: userLaunchMessage(err, "Could not read the custom path."), Cause: err}
+			return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "roblox-player-path", Message: userLaunchMessage(err, "Could not read the custom path. Try again."), Cause: err}
 		}
 	}
 	if err := service.settings.SetPlayerPath(path); err != nil {

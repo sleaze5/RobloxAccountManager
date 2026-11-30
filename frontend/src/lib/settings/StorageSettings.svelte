@@ -56,7 +56,7 @@
 				if (!disposed) {
 					setError(
 						"Storage location not loaded",
-						"Could not load the storage location.",
+						"Could not load the storage location. Try again.",
 					)
 				}
 			}

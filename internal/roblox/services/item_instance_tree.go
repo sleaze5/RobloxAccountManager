@@ -143,7 +143,7 @@ func unavailableAssetMessage(err error) string {
 	if remote, ok := errors.AsType[*roblox.Error](err); ok && remote.Message != "" {
 		return remote.Message
 	}
-	return "Could not read the file of this asset."
+	return "Could not read the file of this asset. Try again later."
 }
 
 func countInstances(instances []modelfile.Instance) int {

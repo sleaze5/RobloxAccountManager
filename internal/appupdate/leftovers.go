@@ -53,7 +53,7 @@ func (service *Service) removeStaging(directory string) {
 			continue
 		}
 		if err := os.RemoveAll(path); err != nil {
-			service.logger.Warn("could not remove the update staging files", "operation", "update-cleanup", "path", path, "error", err)
+			service.logger.Warn("could not remove the update staging files", "operation", "update-cleanup", "file", filepath.Base(path), "error", err)
 		}
 	}
 }
@@ -70,9 +70,9 @@ func (service *Service) removeAll(paths []string, last bool) []string {
 		err := os.Remove(path)
 		switch {
 		case err == nil || os.IsNotExist(err):
-			service.logger.Debug("update leftover removed", "operation", "update-cleanup", "path", path)
+			service.logger.Debug("update leftover removed", "operation", "update-cleanup", "file", filepath.Base(path))
 		case last:
-			service.logger.Warn("could not remove the update leftover", "operation", "update-cleanup", "path", path, "error", err)
+			service.logger.Warn("could not remove the update leftover", "operation", "update-cleanup", "file", filepath.Base(path), "error", err)
 		default:
 			remaining = append(remaining, path)
 		}

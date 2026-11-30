@@ -14,7 +14,7 @@ import type { AccountStore } from "../accounts/account-store.svelte"
 import { AccountScope } from "../accounts/account-scope"
 import { readRobuxBalance } from "../accounts/robux-balance"
 import type { NotificationCenter } from "../notifications/notification-center.svelte"
-import type { CancellableRequest } from "../shared/cancellable-request"
+import type { CancelableRequest } from "../shared/cancelable-request"
 import { copyFailureMessage, copyText } from "../shared/clipboard"
 import { errorMessage } from "../shared/errors"
 import { isFresh } from "../shared/freshness"
@@ -502,7 +502,7 @@ export class InventoryState {
 	}
 
 	// findGamePassPlace returns the pass's game, or null when it fails or is
-	// cancelled.
+	// canceled.
 	async findGamePassPlace(gamePassId: number): Promise<GamePlace | null> {
 		if (this.#gamePassPlaceRequest) return null
 		const scope = this.#scope,
@@ -567,7 +567,7 @@ export class InventoryState {
 					"Favorite not checked",
 					errorMessage(
 						error,
-						"Could not check whether this item is a favorite.",
+						"Could not check whether this item is a favorite. Try again.",
 					),
 				)
 			}
@@ -730,7 +730,7 @@ export class InventoryState {
 	// #loadItemFact stores null when the request fails, so that the dialog
 	// shows the fact as unavailable. The backend logs the failure.
 	async #loadItemFact<Fact>(
-		request: CancellableRequest<Fact>,
+		request: CancelableRequest<Fact>,
 		store: (fact: Fact | null) => void,
 	): Promise<void> {
 		let fact: Fact | null

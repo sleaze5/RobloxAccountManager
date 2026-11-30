@@ -90,7 +90,7 @@ func (service *Games) ServerDetails(ctx context.Context, accountID, placeID int6
 }
 
 func invalidServerDetails(status int, err error) error {
-	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: gameJoinCheckEndpoint, Status: status, Message: "Roblox returned invalid server details.", Cause: err}
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: gameJoinCheckEndpoint, Status: status, Message: "Could not load the server details. Try again later.", Cause: err}
 }
 
 // serverConnection reads how the client would reach the server and the

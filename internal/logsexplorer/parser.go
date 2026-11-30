@@ -92,16 +92,16 @@ func (state *parseState) parseLine(line string, session *Session) {
 	visit := &session.Visits[len(session.Visits)-1]
 	state.ending.record(line, state.timestamp, visit.StartedAtMs)
 	if strings.Contains(line, "[FLog::GameJoinLoadTime]") {
-		if value := capture(universePattern, line); value != "" {
-			visit.UniverseID = value
+		if universeID := capture(universePattern, line); universeID != "" {
+			visit.UniverseID = universeID
 		}
-		if value := capture(referralPattern, line); value != "" {
-			visit.ReferralPage = value
+		if referralPage := capture(referralPattern, line); referralPage != "" {
+			visit.ReferralPage = referralPage
 		}
 	}
 	if strings.Contains(line, "[DFLog::NetworkClient]") || strings.Contains(line, "[FLog::NetworkClient]") {
-		if value := capture(datacenterPattern, line); value != "" {
-			visit.DatacenterID = value
+		if datacenterID := capture(datacenterPattern, line); datacenterID != "" {
+			visit.DatacenterID = datacenterID
 		}
 	}
 	if strings.Contains(line, "[FLog::Network]") {
@@ -132,13 +132,13 @@ func (state *parseState) appendVisit(session *Session, serverID, placeID string)
 
 func parseMetadata(line string, session *Session) {
 	if strings.Contains(line, "The channel is ") || strings.Contains(line, "RobloxChannel has been set to ") {
-		if value := capture(channelPattern, line); value != "" {
-			session.Channel = value
+		if channel := capture(channelPattern, line); channel != "" {
+			session.Channel = channel
 		}
 	}
 	if session.Version == "" && strings.Contains(line, `"version"`) {
-		if value := capture(versionPattern, line); value != "" {
-			session.Version = value
+		if version := capture(versionPattern, line); version != "" {
+			session.Version = version
 		}
 	}
 	if session.VersionHash == "" && strings.Contains(line, `"clientVersionUpload"`) {

@@ -177,7 +177,7 @@ func (reflection *ClassReflection) readIndex(ctx context.Context) (*classIndex, 
 	}
 	version := strings.TrimSpace(string(versionBody))
 	if !studioVersionPattern.MatchString(version) {
-		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "studio-version", Message: "Roblox returned an invalid Studio version."}
+		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "studio-version", Message: "Could not load the Studio version. Try again later."}
 	}
 	dump, err := reflection.download(ctx, "studio-api-dump", "https://setup.rbxcdn.com/"+version+"-Full-API-Dump.json", maxStudioAPIDumpBytes)
 	if err != nil {
@@ -185,7 +185,7 @@ func (reflection *ClassReflection) readIndex(ctx context.Context) (*classIndex, 
 	}
 	index, err := decodeAPIDump(dump)
 	if err != nil {
-		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "studio-api-dump", Message: "Roblox returned an invalid list of classes.", Cause: err}
+		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "studio-api-dump", Message: "Could not load the list of classes. Try again later.", Cause: err}
 	}
 	return index, nil
 }

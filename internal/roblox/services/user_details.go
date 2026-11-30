@@ -636,7 +636,7 @@ func (service *Users) readAccountDetailsWithHeaders(ctx context.Context, account
 }
 
 func invalidProfileDetails(endpoint string) error {
-	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Roblox returned invalid profile details."}
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not load the profile details. Try again later."}
 }
 
 func profileIdentityError() error {

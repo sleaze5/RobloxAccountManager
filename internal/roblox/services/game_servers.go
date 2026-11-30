@@ -57,7 +57,7 @@ func (service *Games) Servers(ctx context.Context, query games.ServerQuery, acco
 		return games.ServerPage{}, err
 	}
 	if err := json.Unmarshal(response.Body, &payload); err != nil {
-		return games.ServerPage{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-servers", Message: "Roblox returned invalid server data.", Cause: err}
+		return games.ServerPage{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-servers", Message: "Could not load the servers. Try again later.", Cause: err}
 	}
 	if len(payload.Data) > 100 || len(payload.NextPageCursor) > maxServerCursorLength || len(payload.PreviousPageCursor) > maxServerCursorLength {
 		return games.ServerPage{}, gameDataError("Roblox returned too many servers.")

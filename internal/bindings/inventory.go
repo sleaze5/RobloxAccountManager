@@ -65,7 +65,7 @@ func (service *Service) GetInventoryAssetItem(ctx context.Context, accountID, as
 }
 
 // DownloadInventoryItem downloads the file of the item, then asks where to save
-// it. An empty path without an error means the user cancelled the dialog.
+// it. An empty path without an error means the user canceled the dialog.
 func (service *Service) DownloadInventoryItem(ctx context.Context, accountID int64, category robloxservices.InventoryCategory, itemID int64, itemName string) (string, error) {
 	const operation = "asset-download"
 	if err := validateAccountAndTargetIDs(accountID, itemID, operation); err != nil {
@@ -80,7 +80,7 @@ func (service *Service) DownloadInventoryItem(ctx context.Context, accountID int
 
 // DownloadInventoryItemModel packs the 3D model of the item with its
 // textures, then asks where to save it. An empty path without an error means
-// the user cancelled the dialog.
+// the user canceled the dialog.
 func (service *Service) DownloadInventoryItemModel(ctx context.Context, accountID int64, category robloxservices.InventoryCategory, itemID int64, itemName string) (string, error) {
 	const operation = "model-download"
 	if err := validateAccountAndTargetIDs(accountID, itemID, operation); err != nil {
@@ -99,7 +99,7 @@ func (service *Service) saveDownload(ctx context.Context, operation string, item
 	}
 	path, err := chooseSaveFile(service.core.DefaultDownloadDirectory(), service.core.DownloadFileName(itemName, itemID, file.Extension), file.FormatName, "*."+file.Extension)
 	if err != nil {
-		return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: operation, Message: "Could not open the save dialog.", Cause: err}
+		return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: operation, Message: "Could not open the save dialog. Try again.", Cause: err}
 	}
 	if err := ctx.Err(); err != nil {
 		return "", downloadCanceled(operation, err)
@@ -111,7 +111,7 @@ func (service *Service) saveDownload(ctx context.Context, operation string, item
 }
 
 func downloadCanceled(operation string, cause error) error {
-	return &roblox.Error{Kind: roblox.KindCancelled, Endpoint: operation, Message: "The download was canceled.", Cause: cause}
+	return &roblox.Error{Kind: roblox.KindCanceled, Endpoint: operation, Message: "The download was canceled.", Cause: cause}
 }
 
 func (service *Service) IsInventoryItemOwned(ctx context.Context, accountID int64, category robloxservices.InventoryCategory, itemID int64) (bool, error) {

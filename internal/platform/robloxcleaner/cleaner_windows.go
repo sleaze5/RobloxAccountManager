@@ -323,9 +323,9 @@ func registryKeyTargets(keys []registryKey) []cleanupTarget {
 
 func registryValueTargets(values []registryValue) []cleanupTarget {
 	targets := make([]cleanupTarget, 0, len(values))
-	for _, value := range values {
-		label := registryLabel(value.key) + ` (value ` + value.name + `)`
-		targets = append(targets, cleanupTarget{label, label, func() (bool, error) { return deleteRegistryValueIfPresent(value) }})
+	for _, registryEntry := range values {
+		label := registryLabel(registryEntry.key) + ` (value ` + registryEntry.name + `)`
+		targets = append(targets, cleanupTarget{label, label, func() (bool, error) { return deleteRegistryValueIfPresent(registryEntry) }})
 	}
 	return targets
 }
@@ -552,31 +552,31 @@ func deleteRegistryTree(key registryKey) error {
 	return nil
 }
 
-func deleteRegistryValueIfPresent(value registryValue) (bool, error) {
-	reader, err := registry.OpenKey(value.key.root, value.key.path, registry.QUERY_VALUE)
+func deleteRegistryValueIfPresent(registryEntry registryValue) (bool, error) {
+	reader, err := registry.OpenKey(registryEntry.key.root, registryEntry.key.path, registry.QUERY_VALUE)
 	if errors.Is(err, registry.ErrNotExist) {
 		return false, nil
 	}
 	if err != nil {
 		return false, fmt.Errorf("open registry key: %w", err)
 	}
-	_, _, readError := reader.GetValue(value.name, nil)
+	_, _, readError := reader.GetValue(registryEntry.name, nil)
 	_ = reader.Close()
 	if errors.Is(readError, registry.ErrNotExist) {
 		return false, nil
 	}
-	if err := deleteRegistryValue(value); err != nil {
+	if err := deleteRegistryValue(registryEntry); err != nil {
 		return false, err
 	}
 	return true, nil
 }
 
-func deleteRegistryValue(value registryValue) error {
-	writer, err := registry.OpenKey(value.key.root, value.key.path, registry.SET_VALUE)
+func deleteRegistryValue(registryEntry registryValue) error {
+	writer, err := registry.OpenKey(registryEntry.key.root, registryEntry.key.path, registry.SET_VALUE)
 	if err != nil {
 		return fmt.Errorf("open registry key for writing: %w", err)
 	}
-	deleteError := writer.DeleteValue(value.name)
+	deleteError := writer.DeleteValue(registryEntry.name)
 	if errors.Is(deleteError, registry.ErrNotExist) {
 		deleteError = nil
 	}

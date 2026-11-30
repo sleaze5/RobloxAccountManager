@@ -124,11 +124,14 @@
 									{/if}
 								</span>
 							{:else}
-								<span class="text-fg-faint" aria-label="Unknown owner"
-									>-</span>
+								<span
+									class="text-fg-faint"
+									role="img"
+									aria-label="Unknown owner">-</span>
 							{/if}
 							<span
 								class="justify-self-end font-mono text-2xs whitespace-nowrap text-fg-muted"
+								role="img"
 								aria-label={`${server.playing} of ${server.maxPlayers} players`}
 								><strong class="font-semibold text-fg"
 									>{server.playing}</strong

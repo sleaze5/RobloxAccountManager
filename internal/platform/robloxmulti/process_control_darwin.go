@@ -87,7 +87,7 @@ func killProcess(ctx context.Context, process Process, logger *slog.Logger) erro
 		case <-ticker.C:
 		}
 		if signal == syscall.SIGTERM && time.Now().After(forceAt) {
-			logger.Warn("Roblox process did not quit; closing it by force", "operation", "roblox-process-kill", "pid", process.PID, "name", process.Name)
+			logger.Warn("Roblox process did not quit, so the app closed it by force", "operation", "roblox-process-kill", "pid", process.PID, "name", process.Name)
 			signal = syscall.SIGKILL
 		}
 	}

@@ -80,7 +80,7 @@ func (service *Service) CheckAccountPassword(ctx context.Context, accountID int6
 			message = "Could not check the password. The Roblox session expired. Sign in again first."
 		case roblox.KindVaultLocked:
 			message = "Could not check the password. Unlock the vault first."
-		case roblox.KindCancelled:
+		case roblox.KindCanceled:
 			message = "The password check was canceled because the account session changed."
 		case roblox.KindTransport, roblox.KindTimeout, roblox.KindServer:
 			message = "Could not reach Roblox to check the password. Try again later."

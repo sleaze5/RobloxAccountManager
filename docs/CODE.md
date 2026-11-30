@@ -24,6 +24,7 @@ A name tells the reader what the code does without its implementation. A name th
 
 - Name a thing by what it represents or does in the problem domain, not by its type or how it works: `accountCookie`, not `str` or `data`.
 - Name a concept of the app with its [glossary](./WRITING.md#glossary) term, such as `group`, not `community`, and `serverID`, not `jobID`, also when a Roblox API uses another name. Where the code reads or writes the Roblox name, such as in a JSON tag, a URL parameter, or a switch, add a comment that names both: "Roblox calls the server ID jobId."
+- Use US spelling, as [WRITING.md](./WRITING.md#sentences) describes, such as `canceled` and `color`. Keep the spelling of a name that another API defines, such as `ERROR_CANCELLED` or `BorderColour`.
 - Write full words, such as `account`, `configuration`, `password`, and `message`, not `acct`, `cfg`, `pw`, or `msg`. Only these short forms are allowed:
     - Acronyms that are words of their own: `ID`, `URL`, `API`, `HTTP`, `JSON`, `UI`, `CDP`, `DPAPI`, and file format names. In Go, write an acronym in one case (`accountID`, `HTTPClient`). In TypeScript, follow the generated bindings (`accountId`).
     - Go's `ctx` for a `context.Context` and `err` for an `error`, because the full words shadow the package and the built-in type. Write compound names in full: `readError`, `startupContext`, and `importMutex`.

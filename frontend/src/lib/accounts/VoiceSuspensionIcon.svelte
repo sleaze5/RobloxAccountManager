@@ -35,7 +35,7 @@
 				case "still-reported":
 					return "Voice chat suspension ended, but Roblox still reports it"
 				case "failed":
-					return "Voice chat suspension ended, could not check Roblox"
+					return "Voice chat suspension ended. Could not check Roblox"
 			}
 		})
 
@@ -43,14 +43,14 @@
 
 	$effect(() => {
 		if (!hasEnded) return
-		let isCancelled = false,
+		let isCanceled = false,
 			attemptCount = 0,
 			retryTimer = 0
 		const verify = async (): Promise<void> => {
 			attemptCount++
 			verification = "checking"
 			const hasAnswered = await untrack(onVerify)
-			if (isCancelled) return
+			if (isCanceled) return
 			verification = hasAnswered ? "still-reported" : "failed"
 			if (attemptCount < verificationAttemptLimit) {
 				retryTimer = window.setTimeout(verify, verificationRetryDelayMs)
@@ -58,7 +58,7 @@
 		}
 		void verify()
 		return () => {
-			isCancelled = true
+			isCanceled = true
 			window.clearTimeout(retryTimer)
 		}
 	})

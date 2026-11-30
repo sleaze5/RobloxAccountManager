@@ -5,7 +5,7 @@
 	import GameIcon from "../games/GameIcon.svelte"
 	import { getGamesStore } from "../games/games-store.svelte"
 	import { indexPlaces, matchPlaces } from "../games/place-match"
-	import { menuIn, menuOut } from "../shared/transitions"
+	import { liftToTopLayer, menuIn, menuOut } from "../shared/transitions"
 
 	const maxMenuHeight = 238
 
@@ -160,7 +160,8 @@
 </label>
 {#if shown}
 	<div
-		class="fixed z-10 flex max-h-(--place-menu-space) flex-col overflow-hidden rounded-xl border border-line-strong bg-overlay shadow-menu"
+		class="flex max-h-(--place-menu-space) flex-col overflow-hidden rounded-xl border border-line-strong bg-overlay shadow-menu"
+		use:liftToTopLayer
 		id={listID}
 		role="listbox"
 		aria-label="Bookmarks"

@@ -67,10 +67,10 @@ func (service *Badges) ForUniverse(ctx context.Context, universeID int64) ([]gam
 			return nil, err
 		}
 		if err := json.Unmarshal(response.Body, &payload); err != nil {
-			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-badges", Status: response.Status, Message: "Roblox returned invalid badge data.", Cause: err}
+			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-badges", Status: response.Status, Message: "Could not load the badges. Try again later.", Cause: err}
 		}
 		if len(payload.Data) > universeBadgesPageSize || len(payload.NextPageCursor) > maxServerCursorLength {
-			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-badges", Status: response.Status, Message: "Roblox returned invalid badge data."}
+			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-badges", Status: response.Status, Message: "Could not load the badges. Try again later."}
 		}
 		for _, listedBadge := range payload.Data {
 			if !games.ValidID(listedBadge.ID) {
@@ -121,7 +121,7 @@ func (service *Badges) Awards(ctx context.Context, accountID, version, robloxUse
 			} `json:"data"`
 		}
 		if err := json.Unmarshal(response.Body, &payload); err != nil {
-			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "badge-awards", Status: response.Status, Message: "Roblox returned invalid badge data.", Cause: err}
+			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "badge-awards", Status: response.Status, Message: "Could not load the badges. Try again later.", Cause: err}
 		}
 		for _, listedAward := range payload.Data {
 			if requested[listedAward.BadgeID] {

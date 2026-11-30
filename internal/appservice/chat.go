@@ -503,7 +503,7 @@ func validateChatConversationID(conversationID string) error {
 }
 
 func chatFailure(ctx context.Context, logger *slog.Logger, err error) error {
-	return operationFailure(ctx, logger, err, "chat", "The chat request failed. Try again.")
+	return operationFailure(ctx, logger, err, "chat", "Could not reach Roblox. Try again.")
 }
 
 func chatInputError(message string) error {

@@ -130,6 +130,7 @@
 		})
 	}
 
+	notifyErrors("Group not loaded", () => loadError)
 	notifyErrors("Group not changed", () => actionError)
 </script>
 
@@ -208,7 +209,7 @@
 	{#if loadError}
 		<div class="empty-state py-6">
 			<Icon svg={warningIcon} size={28} aria-hidden="true" />
-			<p>{loadError}</p>
+			<h3>Group unavailable</h3>
 			<button class="button" type="button" onclick={() => loadCount++}
 				>Try again</button>
 		</div>

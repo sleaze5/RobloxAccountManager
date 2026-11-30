@@ -29,7 +29,7 @@ func (service *Service) beginAccountSession(parent context.Context, accountID in
 		return nil, 0, nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Select an account first."}
 	}
 	if !service.vault.Unlocked() {
-		return nil, 0, nil, &roblox.Error{Kind: roblox.KindVaultLocked, Endpoint: endpoint, Message: "The account vault is locked."}
+		return nil, 0, nil, &roblox.Error{Kind: roblox.KindVaultLocked, Endpoint: endpoint, Message: "The vault is locked. Unlock it first."}
 	}
 	snapshot, err := service.sessions.Snapshot(accountID)
 	if err != nil {
@@ -57,7 +57,7 @@ func (service *Service) runAccountReads(ctx context.Context, accountID, version 
 	}
 	group.Wait()
 	if ctx.Err() != nil || !service.vault.Unlocked() || !service.sessions.VersionCurrent(accountID, version) {
-		return nil, &roblox.Error{Kind: roblox.KindCancelled, Endpoint: endpoint, Message: "The request ended or the account changed. Refresh to try again."}
+		return nil, &roblox.Error{Kind: roblox.KindCanceled, Endpoint: endpoint, Message: "The request ended or the account changed. Refresh to try again."}
 	}
 	unavailable := []string{}
 	for index, failure := range failures {

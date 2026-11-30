@@ -98,7 +98,7 @@ func contextError(endpoint string, err error) error {
 	if err == nil {
 		return nil
 	}
-	kind := KindCancelled
+	kind := KindCanceled
 	message := "The request was canceled."
 	if errors.Is(err, context.DeadlineExceeded) {
 		kind = KindTimeout

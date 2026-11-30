@@ -3,7 +3,6 @@ package appservice
 import (
 	"context"
 	"encoding/json"
-	"errors"
 
 	"github.com/sleaze5/RobloxAccountManager/internal/platform/robloxmulti"
 )
@@ -12,7 +11,7 @@ func (service *Service) GetRobloxProcesses() (robloxmulti.ProcessSnapshot, error
 	state, err := robloxmulti.ListProcesses()
 	if err != nil {
 		service.logger.Warn("could not list Roblox processes", "operation", "roblox-processes", "error", err)
-		return state, errors.New("could not list Roblox processes; try again")
+		return state, robloxClientError("roblox-processes", "Could not list the Roblox processes. Try again.", err)
 	}
 	return state, nil
 }

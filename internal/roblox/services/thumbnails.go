@@ -84,14 +84,14 @@ func (service *Thumbnails) AvatarHeadshots(ctx context.Context, userIDs []int64)
 			} `json:"data"`
 		}
 		if err := json.Unmarshal(response.Body, &payload); err != nil {
-			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "avatar-headshots", Status: response.Status, Message: "Roblox returned invalid avatar headshot data.", Cause: err}
+			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "avatar-headshots", Status: response.Status, Message: "Could not load the avatar headshots. Try again later.", Cause: err}
 		}
 		for _, thumbnail := range payload.Data {
 			if _, requested := seen[thumbnail.TargetID]; !requested || !strings.EqualFold(thumbnail.State, "Completed") || thumbnail.ImageURL == "" {
 				continue
 			}
 			if !isRobloxCDNURL(thumbnail.ImageURL) {
-				return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "avatar-headshots", Status: response.Status, Message: "Roblox returned an unsafe avatar headshot URL."}
+				return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "avatar-headshots", Status: response.Status, Message: "Could not load the avatar headshots. Try again later."}
 			}
 			headshots = append(headshots, AvatarHeadshotView{RobloxUserID: thumbnail.TargetID, ImageURL: thumbnail.ImageURL})
 		}
@@ -169,7 +169,7 @@ func (service *Thumbnails) Thumbnails(ctx context.Context, targets []ThumbnailTa
 	for batch := range slices.Chunk(requests, headshotBatchSize) {
 		body, err := json.Marshal(batch)
 		if err != nil {
-			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "thumbnails-batch", Message: "Could not encode the image request.", Cause: err}
+			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "thumbnails-batch", Message: "Could not load the images. Try again.", Cause: err}
 		}
 		response, err := service.client.Do(ctx, roblox.Request{
 			Endpoint: "thumbnails-batch", Method: http.MethodPost, URL: endpoint, Body: body,
@@ -187,7 +187,7 @@ func (service *Thumbnails) Thumbnails(ctx context.Context, targets []ThumbnailTa
 			} `json:"data"`
 		}
 		if err := json.Unmarshal(response.Body, &payload); err != nil {
-			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "thumbnails-batch", Status: response.Status, Message: "Roblox returned invalid image data.", Cause: err}
+			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "thumbnails-batch", Status: response.Status, Message: "Could not load the images. Try again later.", Cause: err}
 		}
 		for _, image := range payload.Data {
 			target, requested := targetByRequestID[image.RequestID]

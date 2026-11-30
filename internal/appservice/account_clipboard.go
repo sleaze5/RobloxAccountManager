@@ -58,26 +58,26 @@ func (service *Service) accountFieldValue(ctx context.Context, accountID int64, 
 	if err != nil {
 		return "", mapRepositoryError(err)
 	}
-	var value string
+	var fieldText string
 	switch field {
 	case CopyDisplayName:
-		value = view.DisplayName
-		if value == "" {
-			value = view.Username
+		fieldText = view.DisplayName
+		if fieldText == "" {
+			fieldText = view.Username
 		}
 	case CopyUsername:
-		value = view.Username
+		fieldText = view.Username
 	case CopyUserID:
-		value = strconv.FormatInt(view.RobloxUserID, 10)
+		fieldText = strconv.FormatInt(view.RobloxUserID, 10)
 	default:
 		return "", clipboardError("The requested account field is invalid.")
 	}
-	return value, nil
+	return fieldText, nil
 }
 
 func (service *Service) checkClipboardAccount(ctx context.Context, accountID int64) error {
 	if ctx.Err() != nil || !service.vault.Unlocked() {
-		return clipboardError("The copy was canceled, or the vault is locked.")
+		return clipboardError("The copy was canceled or the vault is locked. Unlock the vault and try again.")
 	}
 	_, err := service.accountRepository.GetView(ctx, accountID)
 	return mapRepositoryError(err)

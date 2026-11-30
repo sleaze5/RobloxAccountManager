@@ -158,7 +158,7 @@ func (service *Service) CheckCookies(ctx context.Context, input string) (ImportP
 	batchID, err := newImportBatchID()
 	if err != nil {
 		clearPendingImportBatch(&pending)
-		return ImportPreview{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "cookie-import", Message: "Could not prepare the checked cookies.", Cause: err}
+		return ImportPreview{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "cookie-import", Message: "Could not prepare the checked cookies. Try again.", Cause: err}
 	}
 	service.importMutex.Lock()
 	now := time.Now().UTC()
@@ -190,7 +190,7 @@ func (service *Service) SaveValidatedCookies(ctx context.Context, batchID string
 			view, err := service.replaceValidatedCookie(ctx, batchItem.existingAccountID, batchItem.validation)
 			if err != nil {
 				service.logger.Error("could not update the checked account", "cookie_index", batchItem.index, "roblox_user_id", batchItem.validation.Identity.RobloxUserID, "error", err)
-				batchResult.Items = append(batchResult.Items, failedImportBatchItem(batchItem.index, "update error", "Could not update the cookie."))
+				batchResult.Items = append(batchResult.Items, failedImportBatchItem(batchItem.index, "update error", "Could not update the cookie. Try again."))
 				continue
 			}
 			batchResult.Items = append(batchResult.Items, ImportBatchItem{Index: batchItem.index, Status: ImportUpdated, Account: view})
@@ -207,7 +207,7 @@ func (service *Service) SaveValidatedCookies(ctx context.Context, batchID string
 				}
 			}
 			service.logger.Error("could not import the checked account", "cookie_index", batchItem.index, "roblox_user_id", batchItem.validation.Identity.RobloxUserID, "error", err)
-			batchResult.Items = append(batchResult.Items, failedImportBatchItem(batchItem.index, "storage error", "Could not add the account."))
+			batchResult.Items = append(batchResult.Items, failedImportBatchItem(batchItem.index, "storage error", "Could not add the account. Try again."))
 			continue
 		}
 		if err := service.sessions.Put(session, batchItem.validation.BrowserID); err != nil {
@@ -356,13 +356,12 @@ func importErrorDetails(err error) (string, string) {
 			status = fmt.Sprintf("%d %s", robloxError.Status, http.StatusText(robloxError.Status))
 		}
 		message := strings.TrimSpace(robloxError.Message)
-		message = strings.TrimPrefix(message, accounts.ErrInvalidCookieInput.Error()+": ")
 		if message == "" {
-			message = "Could not check the cookie."
+			message = "Could not check the cookie. Try again."
 		}
 		return status, message
 	}
-	return "validation error", "Could not check the cookie."
+	return "validation error", "Could not check the cookie. Try again."
 }
 
 func failedImportBatchItem(index int, status, message string) ImportBatchItem {
@@ -374,7 +373,7 @@ func (service *Service) validateImportInputs(ctx context.Context, inputs []strin
 	forEachIndexConcurrently(len(inputs), importValidationWorkers, func(index int) {
 		cookie, err := accounts.NormalizeCookie(inputs[index])
 		if err != nil {
-			outcomes[index].err = &roblox.Error{Kind: roblox.KindInvalidCookieInput, Endpoint: "cookie-import", Message: err.Error()}
+			outcomes[index].err = &roblox.Error{Kind: roblox.KindInvalidCookieInput, Endpoint: "cookie-import", Message: "Could not check the cookie. Paste one .ROBLOSECURITY cookie without quotes or line breaks.", Cause: err}
 			return
 		}
 		outcomes[index].validation, outcomes[index].err = service.users.ValidateCookie(ctx, cookie, "")

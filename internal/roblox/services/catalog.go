@@ -256,11 +256,11 @@ func (service *Users) SearchCatalog(ctx context.Context, accountID, version int6
 		Data           *[]catalogSearchEntry `json:"data"`
 	}
 	address := &url.URL{Scheme: "https", Host: "catalog.roblox.com", Path: "/v2/search/items/details", RawQuery: catalogSearchQuery(search, cursor).Encode()}
-	if err := service.readLargeAccountDetails(ctx, accountID, version, catalogSearchEndpoint, address, &payload, "Roblox returned invalid Marketplace data."); err != nil {
+	if err := service.readLargeAccountDetails(ctx, accountID, version, catalogSearchEndpoint, address, &payload, "Could not load the Marketplace. Try again later."); err != nil {
 		return CatalogPage{}, err
 	}
 	if payload.Data == nil || len(*payload.Data) > catalogPageSize || (payload.NextPageCursor != nil && len(*payload.NextPageCursor) > maxCursorLength) {
-		return CatalogPage{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: catalogSearchEndpoint, Message: "Roblox returned invalid Marketplace data."}
+		return CatalogPage{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: catalogSearchEndpoint, Message: "Could not load the Marketplace. Try again later."}
 	}
 	page := CatalogPage{Items: make([]CategorizedInventoryItem, 0, len(*payload.Data))}
 	for _, listedEntry := range *payload.Data {
@@ -317,21 +317,21 @@ func catalogItemOf(listedEntry catalogSearchEntry) (CategorizedInventoryItem, bo
 	if listedEntry.ID <= 0 {
 		return CategorizedInventoryItem{}, false
 	}
-	item := InventoryItem{
+	catalogItem := InventoryItem{
 		ItemID: listedEntry.ID, Name: boundedText(listedEntry.Name, maxInventoryItemNameLength),
 		Description:             boundedText(listedEntry.Description, maxInventoryDescriptionLength),
 		CreatorName:             boundedText(listedEntry.CreatorName, maxInventoryItemNameLength),
 		CreatorHasVerifiedBadge: listedEntry.CreatorHasVerifiedBadge,
 		CatalogItemType:         listedEntry.ItemType,
 	}
-	item.setCreator(listedEntry.CreatorTargetID, listedEntry.CreatorType)
+	catalogItem.setCreator(listedEntry.CreatorTargetID, listedEntry.CreatorType)
 	var category InventoryCategory
 	switch listedEntry.ItemType {
 	case CatalogAsset:
-		item.TypeName, item.thumbnailType = assetTypeNameByID[listedEntry.AssetType], "Asset"
-		category = inventoryCategoryOfAssetTypeOrOtherAssets(item.TypeName)
+		catalogItem.TypeName, catalogItem.thumbnailType = assetTypeNameByID[listedEntry.AssetType], "Asset"
+		category = inventoryCategoryOfAssetTypeOrOtherAssets(catalogItem.TypeName)
 	case CatalogBundle:
-		item.TypeName, item.thumbnailType = bundleTypeNameByID[listedEntry.BundleType], "BundleThumbnail"
+		catalogItem.TypeName, catalogItem.thumbnailType = bundleTypeNameByID[listedEntry.BundleType], "BundleThumbnail"
 		category = InventoryBundles
 	default:
 		return CategorizedInventoryItem{}, false
@@ -339,6 +339,6 @@ func catalogItemOf(listedEntry catalogSearchEntry) (CategorizedInventoryItem, bo
 	if listedEntry.PriceStatus == "Off Sale" || listedEntry.PriceStatus == "No Resellers" {
 		listedEntry.IsOffSale = true
 	}
-	item.Market = catalogMarket(listedEntry.catalogItemDetails)
-	return CategorizedInventoryItem{Category: category, Item: item}, true
+	catalogItem.Market = catalogMarket(listedEntry.catalogItemDetails)
+	return CategorizedInventoryItem{Category: category, Item: catalogItem}, true
 }

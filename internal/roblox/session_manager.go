@@ -66,7 +66,7 @@ func (manager *SessionManager) Put(record accounts.SessionRecord, browserID stri
 	manager.mutex.Lock()
 	if manager.locked {
 		manager.mutex.Unlock()
-		return &Error{Kind: KindVaultLocked, Message: "The account vault is locked."}
+		return &Error{Kind: KindVaultLocked, Message: "The vault is locked. Unlock it first."}
 	}
 	old := manager.sessions[record.AccountID]
 	manager.sessions[record.AccountID] = newRuntimeSession(record, manager.browserIDLocked(record.AccountID, browserID))
@@ -107,14 +107,14 @@ func (manager *SessionManager) Snapshot(accountID int64) (SessionSnapshot, error
 	locked := manager.locked
 	manager.mutex.RUnlock()
 	if locked {
-		return SessionSnapshot{}, &Error{Kind: KindVaultLocked, Message: "The account vault is locked."}
+		return SessionSnapshot{}, &Error{Kind: KindVaultLocked, Message: "The vault is locked. Unlock it first."}
 	}
 	if loader == nil {
-		return SessionSnapshot{}, &Error{Kind: KindProtocol, Message: "Account credential storage is unavailable."}
+		return SessionSnapshot{}, &Error{Kind: KindProtocol, Message: "Could not read the account cookie. Try again."}
 	}
 	record, err := loader(context.Background(), accountID)
 	if err != nil {
-		return SessionSnapshot{}, &Error{Kind: KindAccountNotFound, Message: "Could not find the account.", Cause: err}
+		return SessionSnapshot{}, &Error{Kind: KindAccountNotFound, Message: "Could not find the account. Refresh to try again.", Cause: err}
 	}
 	session, err := manager.runtime(accountID, record)
 	if err != nil {
@@ -177,7 +177,7 @@ func (manager *SessionManager) Validate(ctx context.Context, accountID int64, va
 	}
 	session := manager.get(accountID)
 	if session == nil {
-		return nil, &Error{Kind: KindAccountNotFound, Message: "Could not find the account."}
+		return nil, &Error{Kind: KindAccountNotFound, Message: "Could not find the account. Refresh to try again."}
 	}
 	value, err, _ := session.validationGroup.Do("validation", func() (any, error) {
 		return validate(ctx, snapshot)
@@ -223,7 +223,7 @@ func (manager *SessionManager) runtime(accountID int64, record accounts.SessionR
 	manager.mutex.Lock()
 	defer manager.mutex.Unlock()
 	if manager.locked {
-		return nil, &Error{Kind: KindVaultLocked, Message: "The account vault is locked."}
+		return nil, &Error{Kind: KindVaultLocked, Message: "The vault is locked. Unlock it first."}
 	}
 	if session := manager.sessions[accountID]; session != nil {
 		return session, nil

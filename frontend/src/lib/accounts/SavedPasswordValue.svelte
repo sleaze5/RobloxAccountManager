@@ -33,7 +33,7 @@
 			if (request === current) password = savedPassword
 		} catch (cause) {
 			if (request === current) {
-				error = errorMessage(cause, "Could not show the password.")
+				error = errorMessage(cause, "Could not show the password. Try again.")
 			}
 		} finally {
 			if (request === current) {

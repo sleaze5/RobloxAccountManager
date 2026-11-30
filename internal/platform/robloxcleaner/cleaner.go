@@ -204,7 +204,7 @@ func Clean(ctx context.Context, request CleanRequest, reportProgress func(Progre
 	for _, phase := range deletionPhases {
 		tracker.beginPhase(phase)
 		deleteTargets(ctx, targetsByPhase[phase], tracker)
-		// A cancelled phase stays running in the last report, so that it does
+		// A canceled phase stays running in the last report, so that it does
 		// not look finished.
 		if err := ctx.Err(); err != nil {
 			return Outcome{}, fmt.Errorf("clean Roblox: %w", err)

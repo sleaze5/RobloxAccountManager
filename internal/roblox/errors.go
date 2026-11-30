@@ -20,7 +20,7 @@ const (
 	KindServer             ErrorKind = "server"
 	KindProtocol           ErrorKind = "protocol"
 	KindResponseTooLarge   ErrorKind = "response_too_large"
-	KindCancelled          ErrorKind = "cancelled"
+	KindCanceled           ErrorKind = "canceled"
 )
 
 // CaptchaRequiredMessage tells the user to finish an action that Roblox

@@ -21,11 +21,11 @@ func checkKeyring() error {
 	if err != nil {
 		return fmt.Errorf("connect to the session bus: %w", err)
 	}
-	value, err := connection.Object(secretsService, dbus.ObjectPath(secretsAlias)).GetProperty(collectionInterface + ".Locked")
+	lockedProperty, err := connection.Object(secretsService, dbus.ObjectPath(secretsAlias)).GetProperty(collectionInterface + ".Locked")
 	if err != nil {
 		return fmt.Errorf("read the Secret Service collection: %w", err)
 	}
-	locked, ok := value.Value().(bool)
+	locked, ok := lockedProperty.Value().(bool)
 	if !ok {
 		return errors.New("read the Secret Service collection lock state")
 	}

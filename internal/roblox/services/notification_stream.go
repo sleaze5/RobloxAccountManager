@@ -100,7 +100,7 @@ func (service *NotificationStream) Recent(ctx context.Context, accountID, versio
 	}
 	var entries []NotificationStreamEntry
 	if err := json.Unmarshal(response.Body, &entries); err != nil {
-		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "notification-stream", Status: response.Status, Message: "Roblox returned invalid notification data.", Cause: err}
+		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "notification-stream", Status: response.Status, Message: "Could not load the notifications. Try again later.", Cause: err}
 	}
 	return entries, nil
 }

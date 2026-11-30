@@ -7,7 +7,7 @@
 	import type { GameSettings, GameSettingsChange } from "../backend/bridge"
 	import type { Account } from "../accounts/account-model"
 	import type { NotificationCenter } from "../notifications/notification-center.svelte"
-	import type { CancellableRequest } from "../shared/cancellable-request"
+	import type { CancelableRequest } from "../shared/cancelable-request"
 	import ConfirmationDialog from "../shared/ConfirmationDialog.svelte"
 	import Dialog from "../shared/Dialog.svelte"
 	import { errorMessage } from "../shared/errors"
@@ -52,7 +52,7 @@
 		isNameTouched = $state(false),
 		nameInput = $state<HTMLInputElement>(),
 		card = $state<HTMLDivElement>()
-	let request: CancellableRequest<GameSettings> | null = null
+	let request: CancelableRequest<GameSettings> | null = null
 
 	const onOff = (value: boolean) => (value ? "On" : "Off"),
 		changedOrNull = <Value>(next: Value, previous: Value): Value | null =>

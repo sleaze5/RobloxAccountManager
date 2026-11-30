@@ -7,8 +7,9 @@ import (
 
 var ErrDesktopUnavailable = errors.New("a non-admin Windows desktop is unavailable")
 
-const protocolUnavailable = "the roblox:// launch protocol is not registered. Check that Roblox is installed"
+const protocolUnavailable = "Could not find Roblox. Install Roblox and try again."
 
+// ClientError is a launch failure whose Message is a complete sentence for the user.
 type ClientError struct {
 	Message string
 }

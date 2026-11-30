@@ -36,8 +36,8 @@ func (ending *visitEndState) record(line string, timestamp, startedAt int64) {
 }
 
 func (ending *visitEndState) readReason(line, marker string) {
-	_, value, _ := strings.Cut(line, marker)
-	if match := disconnectPattern.FindStringSubmatch(value); match != nil {
+	_, reasonText, _ := strings.Cut(line, marker)
+	if match := disconnectPattern.FindStringSubmatch(reasonText); match != nil {
 		ending.code = match[1]
 		ending.reason = match[2]
 		ending.clientInitiated = match[2] == "DisconnectClientInitiated"

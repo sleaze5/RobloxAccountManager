@@ -95,7 +95,7 @@ func (service *Service) GetAccountProfile(ctx context.Context, accountID int64, 
 		return AccountProfileSnapshot{}, profileError(roblox.KindProtocol, "Select an account first.")
 	}
 	if !service.vault.Unlocked() {
-		return AccountProfileSnapshot{}, profileError(roblox.KindVaultLocked, "The account vault is locked.")
+		return AccountProfileSnapshot{}, profileError(roblox.KindVaultLocked, "The vault is locked. Unlock it first.")
 	}
 	account, err := service.accountRepository.GetView(ctx, accountID)
 	if err != nil {

@@ -1,4 +1,4 @@
-import type { CancellableRequest } from "./cancellable-request"
+import type { CancelableRequest } from "./cancelable-request"
 import { errorMessage } from "./errors"
 
 export interface SectionFields<Snapshot, Section> {
@@ -22,7 +22,7 @@ export class SectionLoad<Snapshot extends object, Section> {
 	failedSections = $state<Section[]>([])
 	error = $state("")
 	#loadCount = 0
-	readonly #requests = new Set<CancellableRequest<unknown>>()
+	readonly #requests = new Set<CancelableRequest<unknown>>()
 	readonly #sections: SectionFields<Snapshot, Section>[]
 	readonly #createEmptySnapshot: () => Snapshot
 	readonly #errorFallback: string
@@ -72,7 +72,7 @@ export class SectionLoad<Snapshot extends object, Section> {
 	async load(
 		readSection: (
 			section: Section,
-		) => CancellableRequest<Snapshot & SectionResponse<Section>>,
+		) => CancelableRequest<Snapshot & SectionResponse<Section>>,
 		isCurrent: () => boolean,
 	): Promise<boolean> {
 		this.#cancelRequests()
@@ -94,7 +94,7 @@ export class SectionLoad<Snapshot extends object, Section> {
 		fields: (keyof Snapshot)[],
 		readSection: (
 			section: Section,
-		) => CancellableRequest<Snapshot & SectionResponse<Section>>,
+		) => CancelableRequest<Snapshot & SectionResponse<Section>>,
 		isCurrentLoad: () => boolean,
 	): Promise<void> {
 		const request = readSection(section)

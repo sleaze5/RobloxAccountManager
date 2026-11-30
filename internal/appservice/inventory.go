@@ -39,8 +39,8 @@ func (service *Service) addCatalogDetailsAndImages(ctx context.Context, accountI
 // item without it.
 func (service *Service) addItemImages(ctx context.Context, items []robloxservices.InventoryItem, logger *slog.Logger) {
 	targets := make([]robloxservices.ThumbnailTarget, len(items))
-	for index, item := range items {
-		targets[index] = item.ThumbnailTarget()
+	for index, inventoryItem := range items {
+		targets[index] = inventoryItem.ThumbnailTarget()
 	}
 	images, err := service.thumbnails.Images(ctx, targets, robloxservices.SmallThumbnailSize)
 	if err != nil {

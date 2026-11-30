@@ -354,7 +354,7 @@ func (service *Service) ReactivateAccount(ctx context.Context, accountID int64) 
 	defer timer.Stop()
 	select {
 	case <-ctx.Done():
-		return accounts.AccountView{}, &roblox.Error{Kind: roblox.KindCancelled, Endpoint: "account-reactivate", Message: "Roblox reactivated the account. Refresh to see its status.", Cause: ctx.Err()}
+		return accounts.AccountView{}, &roblox.Error{Kind: roblox.KindCanceled, Endpoint: "account-reactivate", Message: "Roblox reactivated the account. Refresh to see its status.", Cause: ctx.Err()}
 	case <-timer.C:
 	}
 	view, err := service.CheckAccount(ctx, accountID)
@@ -379,7 +379,7 @@ func (service *Service) recordModeration(ctx context.Context, current accounts.A
 	}
 	service.sessions.UpdateState(current.ID, snapshot.SecretVersion, accounts.StateModerated)
 	if _, err := service.users.Moderation(ctx, current.ID, snapshot.SecretVersion, current.RobloxUserID); err != nil && ctx.Err() == nil {
-		service.logger.Warn("account moderation details unavailable; keeping the cached details", "operation", "account-validation", "account_id", current.ID, "error", err)
+		service.logger.Warn("could not read the account moderation details", "operation", "account-validation", "account_id", current.ID, "error", err)
 	}
 	view, err := service.accountRepository.GetView(ctx, current.ID)
 	if err != nil {

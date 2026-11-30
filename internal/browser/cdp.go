@@ -186,14 +186,14 @@ type cdpTarget struct {
 }
 
 func (client *cdpClient) verifyVersion(ctx context.Context, expected string) error {
-	var result struct {
+	var payload struct {
 		Product string `json:"product"`
 	}
-	if err := client.call(ctx, "Browser.getVersion", nil, "", &result); err != nil {
+	if err := client.call(ctx, "Browser.getVersion", nil, "", &payload); err != nil {
 		return err
 	}
-	if result.Product != "Chrome/"+expected {
-		return fmt.Errorf("%w: got %q, want %q", errBrowserVersionMismatch, result.Product, expected)
+	if payload.Product != "Chrome/"+expected {
+		return fmt.Errorf("%w: got %q, want %q", errBrowserVersionMismatch, payload.Product, expected)
 	}
 	return nil
 }
@@ -207,13 +207,13 @@ func (client *cdpClient) enableDownloadEvents(ctx context.Context) error {
 }
 
 func (client *cdpClient) targets(ctx context.Context) ([]cdpTarget, error) {
-	var result struct {
+	var payload struct {
 		TargetInfos []cdpTarget `json:"targetInfos"`
 	}
-	if err := client.call(ctx, "Target.getTargets", nil, "", &result); err != nil {
+	if err := client.call(ctx, "Target.getTargets", nil, "", &payload); err != nil {
 		return nil, err
 	}
-	return result.TargetInfos, nil
+	return payload.TargetInfos, nil
 }
 
 func (client *cdpClient) attach(ctx context.Context, targetID string) (string, error) {
@@ -223,11 +223,11 @@ func (client *cdpClient) attach(ctx context.Context, targetID string) (string, e
 	if bridge != nil {
 		return bridge.session(ctx, targetID)
 	}
-	var result struct {
+	var payload struct {
 		SessionID string `json:"sessionId"`
 	}
-	err := client.call(ctx, "Target.attachToTarget", map[string]any{"targetId": targetID, "flatten": true}, "", &result)
-	return result.SessionID, err
+	err := client.call(ctx, "Target.attachToTarget", map[string]any{"targetId": targetID, "flatten": true}, "", &payload)
+	return payload.SessionID, err
 }
 
 func (client *cdpClient) enablePage(ctx context.Context, sessionID string) error {
@@ -242,11 +242,11 @@ func (client *cdpClient) activate(ctx context.Context, targetID string) error {
 	return client.call(ctx, "Target.activateTarget", map[string]string{"targetId": targetID}, "", nil)
 }
 func (client *cdpClient) createTarget(ctx context.Context, url string) (string, error) {
-	var result struct {
+	var payload struct {
 		TargetID string `json:"targetId"`
 	}
-	err := client.call(ctx, "Target.createTarget", map[string]string{"url": url}, "", &result)
-	return result.TargetID, err
+	err := client.call(ctx, "Target.createTarget", map[string]string{"url": url}, "", &payload)
+	return payload.TargetID, err
 }
 func (client *cdpClient) navigate(ctx context.Context, sessionID, url string) error {
 	return client.call(ctx, "Page.navigate", map[string]string{"url": url}, sessionID, nil)
@@ -263,14 +263,14 @@ type cdpCookie struct {
 }
 
 func (client *cdpClient) cookies(ctx context.Context, sessionID string) ([]cdpCookie, error) {
-	var result struct {
+	var payload struct {
 		Cookies []cdpCookie `json:"cookies"`
 	}
-	if err := client.call(ctx, "Network.getCookies", map[string]any{"urls": []string{"https://www.roblox.com/"}}, sessionID, &result); err != nil {
+	if err := client.call(ctx, "Network.getCookies", map[string]any{"urls": []string{"https://www.roblox.com/"}}, sessionID, &payload); err != nil {
 		return nil, err
 	}
-	filtered := result.Cookies[:0]
-	for _, cookie := range result.Cookies {
+	filtered := payload.Cookies[:0]
+	for _, cookie := range payload.Cookies {
 		domain := strings.TrimPrefix(strings.ToLower(cookie.Domain), ".")
 		if cookie.Name == accounts.RoblosecurityCookieName && cookie.Secure && (domain == "roblox.com" || strings.HasSuffix(domain, ".roblox.com")) {
 			filtered = append(filtered, cookie)
@@ -290,13 +290,13 @@ func (client *cdpClient) setBrowserID(ctx context.Context, sessionID, browserID 
 func (client *cdpClient) setCookie(ctx context.Context, sessionID string, fields map[string]any, rejected string) error {
 	cookie := map[string]any{"url": "https://www.roblox.com/", "domain": ".roblox.com", "path": "/", "secure": true, "sameSite": "Lax"}
 	maps.Copy(cookie, fields)
-	var result struct {
+	var payload struct {
 		Success bool `json:"success"`
 	}
-	if err := client.call(ctx, "Network.setCookie", cookie, sessionID, &result); err != nil {
+	if err := client.call(ctx, "Network.setCookie", cookie, sessionID, &payload); err != nil {
 		return err
 	}
-	if !result.Success {
+	if !payload.Success {
 		return errors.New(rejected)
 	}
 	return nil

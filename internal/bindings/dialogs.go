@@ -14,21 +14,21 @@ const (
 
 var errDialogsUnavailable = errors.New("file dialogs are unavailable")
 
-// On Windows, Wails reports a dialog that the user cancelled as an error with
+// On Windows, Wails reports a dialog that the user canceled as an error with
 // this message, from an internal package that does not export the error. On
-// other systems a cancelled dialog returns an empty path.
-const windowsDialogCancelledMessage = "cancelled by user"
+// other systems a canceled dialog returns an empty path.
+const windowsDialogCanceledMessage = "cancelled by user"
 
-func isDialogCancelled(err error) bool {
+func isDialogCanceled(err error) bool {
 	for ; err != nil; err = errors.Unwrap(err) {
-		if err.Error() == windowsDialogCancelledMessage {
+		if err.Error() == windowsDialogCanceledMessage {
 			return true
 		}
 	}
 	return false
 }
 
-// An empty path without an error means the user cancelled the dialog.
+// An empty path without an error means the user canceled the dialog.
 func chooseSaveFile(directory, name, filterName, filterPattern string) (string, error) {
 	app := application.Get()
 	if app == nil {
@@ -43,7 +43,7 @@ func chooseSaveFile(directory, name, filterName, filterPattern string) (string, 
 		dialog.AttachToWindow(window)
 	}
 	path, err := dialog.PromptForSingleSelection()
-	if isDialogCancelled(err) {
+	if isDialogCanceled(err) {
 		return "", nil
 	}
 	if err != nil {
@@ -52,7 +52,7 @@ func chooseSaveFile(directory, name, filterName, filterPattern string) (string, 
 	return path, nil
 }
 
-// An empty path without an error means the user cancelled the dialog.
+// An empty path without an error means the user canceled the dialog.
 func chooseOpenFile(directory string) (string, error) {
 	app := application.Get()
 	if app == nil {
@@ -66,7 +66,7 @@ func chooseOpenFile(directory string) (string, error) {
 		dialog.AttachToWindow(window)
 	}
 	path, err := dialog.PromptForSingleSelection()
-	if isDialogCancelled(err) {
+	if isDialogCanceled(err) {
 		return "", nil
 	}
 	if err != nil {

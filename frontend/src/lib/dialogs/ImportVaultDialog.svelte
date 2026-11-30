@@ -160,7 +160,10 @@
 			if (file === target) details = exportDetails
 		} catch (cause) {
 			if (file === target)
-				error = errorMessage(cause, "Could not read the export file.")
+				error = errorMessage(
+					cause,
+					"Could not read the export file. Try again.",
+				)
 		}
 	}
 

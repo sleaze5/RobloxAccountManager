@@ -148,6 +148,7 @@
 				]}>
 				<span
 					class="relative z-10 grid min-h-6 place-items-center rounded-md border border-line-strong bg-surface px-1 font-mono text-2xs whitespace-nowrap text-fg-muted"
+					role="group"
 					aria-label="Time from log start">
 					{#if logStartedAtMs && visit.startedAtMs}
 						+{formatClock((visit.startedAtMs - logStartedAtMs) / 1000)}

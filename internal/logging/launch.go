@@ -66,7 +66,7 @@ func (launch *Launch) Open(root string, hold bool) (*System, error) {
 		"started_at", launch.started.UTC(), "elapsed_ms", milliseconds(time.Since(launch.started)), "stages", launch.stages)
 	launch.mutex.Unlock()
 	if settingsError != nil {
-		launch.logger.Warn("could not load logging settings; using defaults", "error", settingsError)
+		launch.logger.Warn("could not load the logging settings", "recovery", "using defaults", "error", settingsError)
 	}
 	logFile := "created"
 	if len(levels) == 0 {
@@ -205,7 +205,7 @@ func (launch *Launch) Finish(err error, attributes ...any) {
 		}
 	}
 	if err != nil {
-		launch.Error("app failed", err, attributes...)
+		launch.Error("could not run the app", err, attributes...)
 	}
 	launch.mutex.Lock()
 	defer launch.mutex.Unlock()

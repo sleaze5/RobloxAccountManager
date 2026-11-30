@@ -90,11 +90,11 @@ func (service *Service) LaunchBrowserGame(ctx context.Context, sessionID, protoc
 	})
 	if err != nil {
 		var failure *roblox.Error
-		if errors.Is(err, robloxmulti.ErrLaunchCancelled) || ctx.Err() != nil || errors.As(err, &failure) && failure.Kind == roblox.KindCancelled {
+		if errors.Is(err, robloxmulti.ErrLaunchCanceled) || ctx.Err() != nil || errors.As(err, &failure) && failure.Kind == roblox.KindCanceled {
 			logger.InfoContext(ctx, "browser game launch canceled")
 			return
 		}
-		message := "Could not start Roblox. Try joining again."
+		message := "Could not start Roblox. Try again."
 		if errors.As(err, &failure) {
 			message = failure.Message
 		}

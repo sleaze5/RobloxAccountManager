@@ -42,7 +42,10 @@
 </script>
 
 {#if badges.length || profile.premium || profile.banned}
-	<div class="flex flex-wrap items-center gap-1" aria-label="Relationship">
+	<div
+		class="flex flex-wrap items-center gap-1"
+		role="group"
+		aria-label="Relationship">
 		<LabeledBadges {badges} />
 		<AccountMembershipBadges snapshot={{ premium: profile.premium, plus: null }} />
 		{#if profile.banned}

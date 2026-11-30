@@ -25,7 +25,7 @@ type CookieValidation struct {
 func (client *Client) ValidateCookie(ctx context.Context, cookie, browserID string) (CookieValidation, error) {
 	normalized, err := accounts.NormalizeCookie(cookie)
 	if err != nil {
-		return CookieValidation{}, &Error{Kind: KindInvalidCookieInput, Endpoint: "cookie-import", Message: err.Error()}
+		return CookieValidation{}, &Error{Kind: KindInvalidCookieInput, Endpoint: "cookie-import", Message: "Could not check the cookie. Paste one .ROBLOSECURITY cookie without quotes or line breaks.", Cause: err}
 	}
 	cookie = normalized
 	if browserID == "" {
@@ -51,13 +51,13 @@ func (client *Client) ValidateCookie(ctx context.Context, cookie, browserID stri
 		}
 		return cookieValidation, err
 	}
-	return CookieValidation{}, &Error{Kind: KindProtocol, Endpoint: "cookie-import", Message: "The cookie check stopped unexpectedly.", Cause: io.EOF}
+	return CookieValidation{}, &Error{Kind: KindProtocol, Endpoint: "cookie-import", Message: "Could not check the cookie. Try again.", Cause: io.EOF}
 }
 
 func (client *Client) sendCookieValidation(ctx context.Context, validation CookieValidation, address string, attempt int) (*Response, bool, error) {
 	request, err := newCookieRequest(ctx, address, validation.Cookie, validation.BrowserID)
 	if err != nil {
-		return nil, false, &Error{Kind: KindProtocol, Endpoint: "cookie-import", Message: "The cookie check request is invalid.", Cause: err}
+		return nil, false, &Error{Kind: KindProtocol, Endpoint: "cookie-import", Message: "Could not check the cookie. Try again.", Cause: err}
 	}
 	release, err := client.limits.acquire(ctx, request.URL.Hostname(), 0)
 	if err != nil {
@@ -75,7 +75,7 @@ func (client *Client) sendCookieValidation(ctx context.Context, validation Cooki
 			}
 			return nil, true, nil
 		}
-		return nil, false, &Error{Kind: KindTransport, Endpoint: "cookie-import", Message: "Could not reach Roblox. The cookie was not saved.", Cause: err}
+		return nil, false, &Error{Kind: KindTransport, Endpoint: "cookie-import", Message: "Could not reach Roblox. The cookie was not saved. Try again.", Cause: err}
 	}
 	body, readError := readLimited(response.Body, defaultResponseLimit)
 	response.Body.Close()
@@ -85,9 +85,9 @@ func (client *Client) sendCookieValidation(ctx context.Context, validation Cooki
 			return nil, false, contextError("cookie-import", ctx.Err())
 		}
 		if errors.Is(readError, errResponseTooLarge) {
-			return nil, false, &Error{Kind: KindResponseTooLarge, Endpoint: "cookie-import", Status: response.StatusCode, Message: "The cookie check response was too large.", Cause: readError}
+			return nil, false, &Error{Kind: KindResponseTooLarge, Endpoint: "cookie-import", Status: response.StatusCode, Message: "Could not check the cookie. Try again later.", Cause: readError}
 		}
-		return nil, false, &Error{Kind: KindTransport, Endpoint: "cookie-import", Status: response.StatusCode, Message: "Could not read the cookie check response. The cookie was not saved.", Cause: readError}
+		return nil, false, &Error{Kind: KindTransport, Endpoint: "cookie-import", Status: response.StatusCode, Message: "Could not check the cookie. The cookie was not saved. Try again.", Cause: readError}
 	}
 	return &Response{Status: response.StatusCode, Header: response.Header, Body: body}, false, nil
 }
@@ -98,7 +98,7 @@ func applyValidationCookies(response *Response, validation *CookieValidation) er
 	case !found:
 		return nil
 	case err != nil:
-		return &Error{Kind: KindProtocol, Endpoint: "cookie-import", Message: "Roblox returned an invalid new cookie.", Cause: err}
+		return &Error{Kind: KindProtocol, Endpoint: "cookie-import", Message: "Could not check the cookie. Try again later.", Cause: err}
 	case replacement.deleted:
 		return &Error{Kind: KindInvalidSession, Endpoint: "cookie-import", Status: response.Status, Message: "Roblox rejected this cookie."}
 	case replacement.expired:
@@ -139,7 +139,7 @@ func (client *Client) cookieValidationResponse(ctx context.Context, response *Re
 		}
 		return CookieValidation{}, false, &Error{Kind: KindServer, Endpoint: "cookie-import", Status: response.Status, Message: "Roblox is unavailable. The cookie was not saved. Try again later."}
 	default:
-		return CookieValidation{}, false, &Error{Kind: KindProtocol, Endpoint: "cookie-import", Status: response.Status, Message: fmt.Sprintf("Roblox returned error %d. The cookie was not saved.", response.Status)}
+		return CookieValidation{}, false, &Error{Kind: KindProtocol, Endpoint: "cookie-import", Status: response.Status, Message: fmt.Sprintf("Could not check the cookie. Roblox returned error %d. Try again later.", response.Status)}
 	}
 }
 
@@ -157,7 +157,7 @@ func waitForCookieValidationRetry(ctx context.Context, response *Response, attem
 func cookieValidationIdentity(response *Response, validation CookieValidation) (CookieValidation, error) {
 	identity, ok := DecodeAuthenticatedUser(response.Body)
 	if !ok {
-		return CookieValidation{}, &Error{Kind: KindProtocol, Endpoint: "cookie-import", Status: response.Status, Message: "Roblox returned an invalid account identity."}
+		return CookieValidation{}, &Error{Kind: KindProtocol, Endpoint: "cookie-import", Status: response.Status, Message: "Could not check the cookie. Try again later."}
 	}
 	validation.Identity = identity
 	return validation, nil

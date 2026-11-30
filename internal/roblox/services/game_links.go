@@ -116,7 +116,7 @@ func (service *GameLinks) resolveShare(ctx context.Context, accountID, version i
 		GameInviteData *gameInvite `json:"experienceInviteData"`
 	}
 	if err := json.Unmarshal(response.Body, &payload); err != nil {
-		return gamelaunch.Request{}, gameLinkError("share-link", response.Status, "Roblox returned invalid share-link details.")
+		return gamelaunch.Request{}, gameLinkError("share-link", response.Status, "Could not open the link. Try again later.")
 	}
 	if shareType == gamelaunch.ShareGameInvite {
 		return gameInviteRequest(payload.GameInviteData, response.Status)
@@ -146,7 +146,7 @@ func (service *GameLinks) resolvePrivateInvite(ctx context.Context, invite *priv
 	link.RawQuery = url.Values{"privateServerLinkCode": {strings.TrimSpace(invite.LinkCode)}}.Encode()
 	target, err := gamelaunch.Parse(gamelaunch.Input{Method: gamelaunch.MethodLink, Link: link.String()})
 	if err != nil {
-		return gamelaunch.Request{}, gameLinkError("share-link", status, "Roblox returned an invalid private-server destination.")
+		return gamelaunch.Request{}, gameLinkError("share-link", status, "Could not open the link. Try again later.")
 	}
 	return target, nil
 }
@@ -169,7 +169,7 @@ func gameInviteRequest(invite *gameInvite, status int) (gamelaunch.Request, erro
 	}
 	target, err := gamelaunch.Parse(gamelaunch.Input{Method: gamelaunch.MethodPlace, PlaceID: strconv.FormatInt(invite.PlaceID, 10), ServerID: invite.ServerID})
 	if err != nil {
-		return gamelaunch.Request{}, gameLinkError("game-invite", status, "Roblox returned an invalid server for this game invite.")
+		return gamelaunch.Request{}, gameLinkError("game-invite", status, "Could not open the invite. Try again later.")
 	}
 	target.LaunchData = invite.LaunchData
 	return target, nil
@@ -192,7 +192,7 @@ func (service *GameLinks) rootPlace(ctx context.Context, universeID int64) (int6
 		} `json:"data"`
 	}
 	if err := json.Unmarshal(response.Body, &payload); err != nil {
-		return 0, gameLinkError("server-share-game", response.Status, "Roblox returned invalid game details for this server-share link.")
+		return 0, gameLinkError("server-share-game", response.Status, "Could not open the link. Try again later.")
 	}
 	if len(payload.Data) != 1 || payload.Data[0].ID != universeID || payload.Data[0].RootPlaceID <= 0 {
 		return 0, gameLinkError("server-share-game", response.Status, "The game for this server-share link is unavailable.")

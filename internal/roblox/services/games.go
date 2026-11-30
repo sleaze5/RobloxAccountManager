@@ -138,11 +138,11 @@ func (service *Games) PlaceByID(ctx context.Context, placeID int64) (games.Place
 func (service *Games) subplace(ctx context.Context, root games.Place, placeID int64) (games.Place, string, bool, error) {
 	var place games.Place
 	description, found := "", false
-	err := service.subplaces(ctx, root, func(item games.Place, text string) bool {
-		if item.PlaceID != placeID {
+	err := service.subplaces(ctx, root, func(listedPlace games.Place, text string) bool {
+		if listedPlace.PlaceID != placeID {
 			return true
 		}
-		place, description, found = item, text, true
+		place, description, found = listedPlace, text, true
 		return false
 	})
 	if err != nil || !found {
@@ -425,7 +425,7 @@ func (service *Games) languages(ctx context.Context, game *games.Game) error {
 		return err
 	}
 	if payload.Data == nil || len(*payload.Data) > maxGameLanguages {
-		return gameDataError("Roblox returned invalid language data.")
+		return gameDataError("Could not load the languages. Try again later.")
 	}
 	game.Languages = []string{}
 	for _, language := range *payload.Data {
@@ -462,7 +462,7 @@ func (service *Games) SocialLinks(ctx context.Context, accountID, universeID int
 		return GameSocialLinks{}, err
 	}
 	if payload.Data == nil {
-		return GameSocialLinks{}, gameDataError("Roblox returned invalid social link data.")
+		return GameSocialLinks{}, gameDataError("Could not load the social links. Try again later.")
 	}
 	return GameSocialLinks{Links: socialLinksFromListed(*payload.Data)}, nil
 }
@@ -640,7 +640,7 @@ func (service *Games) details(ctx context.Context, universeIDs []int64) (map[int
 // addUnlistedGames reads the requested games that the games API left out,
 // such as a banned game, from the develop API, which still lists them, as
 // RoSeal and RoValra read them. A failed read leaves the games out, and only
-// a cancelled context returns an error.
+// a canceled context returns an error.
 func (service *Games) addUnlistedGames(ctx context.Context, universeIDs []int64, gamesByUniverseID map[int64]games.Game) error {
 	parameters := url.Values{}
 	requested := make(map[int64]bool, len(universeIDs))
@@ -736,7 +736,7 @@ func (service *Games) do(ctx context.Context, operation, method string, endpoint
 		return err
 	}
 	if err := json.Unmarshal(response.Body, target); err != nil {
-		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: operation, Message: "Roblox returned invalid game data.", Cause: err}
+		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: operation, Message: "Could not load the game. Try again later.", Cause: err}
 	}
 	return nil
 }
@@ -755,7 +755,7 @@ func (service *Games) account(ctx context.Context, operation string, accountID i
 		return err
 	}
 	if err := json.Unmarshal(response.Body, target); err != nil {
-		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: operation, Message: "Roblox returned invalid game data.", Cause: err}
+		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: operation, Message: "Could not load the game. Try again later.", Cause: err}
 	}
 	return nil
 }

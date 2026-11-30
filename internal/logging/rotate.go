@@ -64,24 +64,24 @@ func (writer *rotatingWriter) release(directory string, open bool) error {
 	return nil
 }
 
-func (writer *rotatingWriter) Write(data []byte) (int, error) {
+func (writer *rotatingWriter) Write(entry []byte) (int, error) {
 	writer.mutex.Lock()
 	defer writer.mutex.Unlock()
 	if writer.held && !writer.closed {
-		if len(writer.pending)+len(data) <= maxHeldBytes {
-			writer.pending = append(writer.pending, data...)
+		if len(writer.pending)+len(entry) <= maxHeldBytes {
+			writer.pending = append(writer.pending, entry...)
 		}
-		return len(data), nil
+		return len(entry), nil
 	}
 	if writer.file == nil {
 		return 0, os.ErrClosed
 	}
-	if writer.size > int64(len(writer.header)) && writer.size+int64(len(data)) > maxLogBytes {
+	if writer.size > int64(len(writer.header)) && writer.size+int64(len(entry)) > maxLogBytes {
 		if err := writer.rotate(); err != nil {
 			return 0, err
 		}
 	}
-	written, err := writer.file.Write(data)
+	written, err := writer.file.Write(entry)
 	writer.size += int64(written)
 	if err != nil {
 		return written, fmt.Errorf("write log file: %w", err)

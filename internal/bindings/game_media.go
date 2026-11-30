@@ -11,7 +11,7 @@ func (service *Service) ListGameMedia(ctx context.Context, universeID int64) ([]
 }
 
 // DownloadGameImage downloads the original of a game media image, then asks
-// where to save it. An empty path without an error means the user cancelled
+// where to save it. An empty path without an error means the user canceled
 // the dialog. fileName names the file without its extension.
 func (service *Service) DownloadGameImage(ctx context.Context, accountID, imageAssetID int64, fileName string) (string, error) {
 	const operation = "game-image-download"
@@ -26,7 +26,7 @@ func (service *Service) DownloadGameImage(ctx context.Context, accountID, imageA
 }
 
 // DownloadGameVideo downloads the file of a game preview video, then asks
-// where to save it. An empty path without an error means the user cancelled
+// where to save it. An empty path without an error means the user canceled
 // the dialog. fileName names the file without its extension.
 func (service *Service) DownloadGameVideo(ctx context.Context, videoAssetID int64, fileName string) (string, error) {
 	const operation = "game-video-download"

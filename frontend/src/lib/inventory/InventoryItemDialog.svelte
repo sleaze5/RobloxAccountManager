@@ -701,7 +701,7 @@
 			<button
 				type="button"
 				aria-pressed={isRigShown}
-				data-tooltip="Play on a plain R15 rig. Roblox plays animations and emotes only on R15."
+				data-tooltip="Play on a plain R15 rig. Roblox plays animations and emotes only on R15"
 				onclick={() => (isRigShown = true)}>R15 rig</button>
 		</div>
 	{/if}

@@ -58,7 +58,7 @@ func universeAddress(version string, universeID int64, suffix string) string {
 }
 
 func invalidGameAction(endpoint string) error {
-	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Roblox returned invalid game data."}
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not load the game. Try again later."}
 }
 
 // SetGameFavorite adds the game to the favorites of the account, or removes

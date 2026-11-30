@@ -114,7 +114,7 @@ func (request *Request) followRedirect(response *Response) error {
 	location := response.Header.Get("Location")
 	target, err := request.URL.Parse(location)
 	if err != nil || location == "" || target.User != nil || target.Scheme != "https" || !strings.EqualFold(target.Host, request.URL.Host) {
-		return &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Status: response.Status, Message: "Roblox returned an unsafe or invalid redirect."}
+		return &Error{Kind: KindProtocol, Endpoint: request.Endpoint, Status: response.Status, Message: "Could not reach Roblox. Try again later."}
 	}
 	target.Fragment = ""
 	request.URL = target

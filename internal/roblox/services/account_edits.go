@@ -74,7 +74,7 @@ func (service *Users) FilterText(ctx context.Context, accountID, version int64, 
 	err = json.Unmarshal(response.Body, &payload)
 	moderation, known := levels[payload.ModerationLevel]
 	if err != nil || !known || payload.FilteredText == nil {
-		return TextFilter{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "description-validate", Status: response.Status, Message: "Roblox returned an invalid filter result. Check the description again.", Cause: err}
+		return TextFilter{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "description-validate", Status: response.Status, Message: "Could not check the description. Try again.", Cause: err}
 	}
 	return TextFilter{Moderation: moderation, FilteredText: *payload.FilteredText}, nil
 }
@@ -200,7 +200,7 @@ func (service *Users) Names(ctx context.Context, userIDs []int64) ([]UserView, e
 			ExcludeBannedUsers bool    `json:"excludeBannedUsers"`
 		}{UserIDs: batch})
 		if err != nil {
-			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "user-names", Message: "Could not encode the request.", Cause: err}
+			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "user-names", Message: "Could not load the user details. Try again.", Cause: err}
 		}
 		response, err := service.client.Do(ctx, roblox.Request{
 			Endpoint: "user-names", Method: http.MethodPost, URL: endpoint,
@@ -219,7 +219,7 @@ func (service *Users) Names(ctx context.Context, userIDs []int64) ([]UserView, e
 			} `json:"data"`
 		}
 		if err := json.Unmarshal(response.Body, &payload); err != nil {
-			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "user-names", Status: response.Status, Message: "Roblox returned invalid user details.", Cause: err}
+			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "user-names", Status: response.Status, Message: "Could not load the user details. Try again later.", Cause: err}
 		}
 		found := make(map[int64]UserView, len(payload.Data))
 		for _, user := range payload.Data {
@@ -245,7 +245,7 @@ func (service *Users) writeAccount(ctx context.Context, accountID, version int64
 	} else if payload != nil {
 		var err error
 		if body, err = json.Marshal(payload); err != nil {
-			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not encode the request.", Cause: err}
+			return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not send the request to Roblox. Try again.", Cause: err}
 		}
 	}
 	endpointURL, _ := url.Parse(address)

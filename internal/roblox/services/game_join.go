@@ -168,7 +168,7 @@ func (service *Games) CheckJoin(ctx context.Context, accountID, version int64, t
 	}
 	var payload joinResponse
 	if err := json.Unmarshal(body, &payload); err != nil {
-		return games.JoinCheck{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: gameJoinCheckEndpoint, Status: status, Message: "Roblox returned invalid join details.", Cause: err}
+		return games.JoinCheck{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: gameJoinCheckEndpoint, Status: status, Message: "Could not check the join. Try again later.", Cause: err}
 	}
 	return classifyJoin(payload, target, time.Now()), nil
 }

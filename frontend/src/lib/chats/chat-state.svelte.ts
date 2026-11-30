@@ -259,7 +259,7 @@ export class ChatState {
 			if (this.#scope.isCurrent && generation === this.#messagesGeneration) {
 				this.messagesError = errorMessage(
 					error,
-					"Could not load older messages.",
+					"Could not load older messages. Try again.",
 				)
 			}
 		} finally {
@@ -282,7 +282,7 @@ export class ChatState {
 			if (this.#scope.isCurrent) {
 				this.actionError = errorMessage(
 					error,
-					"Could not mark this chat as read.",
+					"Could not mark this chat as read. Try again.",
 				)
 			}
 		} finally {
@@ -434,7 +434,10 @@ export class ChatState {
 			this.#friendsFetchedAt = Date.now()
 		} catch (error) {
 			if (this.#scope.isCurrent) {
-				this.friendsError = errorMessage(error, "Could not load friends.")
+				this.friendsError = errorMessage(
+					error,
+					"Could not load friends. Try again.",
+				)
 			}
 		} finally {
 			this.friendsLoading = false

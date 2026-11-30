@@ -111,7 +111,10 @@
 		} catch (error) {
 			if (request !== lookupRequest) return
 			lookupStatus = "failed"
-			lookupError = errorMessage(error, "Could not look up this username.")
+			lookupError = errorMessage(
+				error,
+				"Could not look up this username. Try again.",
+			)
 		}
 	}
 
@@ -327,12 +330,14 @@
 							onclick={() => void chat.loadFriends()}>Try again</button>
 					</p>
 				{:else if matches.length === 0 && lookupStatus === "idle"}
-					<div
-						class="flex h-24 flex-col items-center justify-center gap-1 px-3 text-center text-xs text-fg-faint">
-						<Icon svg={usersIcon} size={20} aria-hidden="true" />
-						{term
-							? "No friends match. Type a full username to look it up."
-							: "No friends to show. Type a username to find someone."}
+					<div class="empty-state min-h-24">
+						<Icon svg={usersIcon} size={28} aria-hidden="true" />
+						<h3>{term ? "No matching friends" : "No friends to show"}</h3>
+						<p>
+							{term
+								? "Type a full username to find the user."
+								: "Type a username to find someone."}
+						</p>
 					</div>
 				{:else if matches.length > 0}
 					<div role="group" aria-label="Friends">

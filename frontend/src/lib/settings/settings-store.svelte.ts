@@ -72,7 +72,7 @@ export class SettingsStore {
 				})
 			}
 		} catch (error) {
-			this.error = errorMessage(error, "Could not load the settings.")
+			this.error = errorMessage(error, "Could not load the settings. Try again.")
 		} finally {
 			this.initialized = true
 		}
@@ -144,7 +144,7 @@ export class SettingsStore {
 		} catch (error) {
 			this.error = errorMessage(
 				error,
-				"Could not save the online status settings.",
+				"Could not save the online status settings. Try again.",
 			)
 		} finally {
 			this.busyOnlineStatus = false
@@ -160,7 +160,10 @@ export class SettingsStore {
 			this.roValraEnabled = enabled
 			if (enabled) void this.loadServerRegions()
 		} catch (error) {
-			this.error = errorMessage(error, "Could not save the RoValra setting.")
+			this.error = errorMessage(
+				error,
+				"Could not save the RoValra setting. Try again.",
+			)
 		} finally {
 			this.busyRoValra = false
 		}
@@ -174,7 +177,10 @@ export class SettingsStore {
 			await accountBackend.SetRBXServersEnabled(enabled)
 			this.rbxServersEnabled = enabled
 		} catch (error) {
-			this.error = errorMessage(error, "Could not save the RBXServers setting.")
+			this.error = errorMessage(
+				error,
+				"Could not save the RBXServers setting. Try again.",
+			)
 		} finally {
 			this.busyRBXServers = false
 		}
@@ -189,7 +195,10 @@ export class SettingsStore {
 			this.roValraRegion = code
 			this.#notifications?.dismiss("rovalra-region-missing")
 		} catch (error) {
-			this.error = errorMessage(error, "Could not save the preferred region.")
+			this.error = errorMessage(
+				error,
+				"Could not save the preferred region. Try again.",
+			)
 		} finally {
 			this.busyRoValraRegion = false
 		}
@@ -215,7 +224,10 @@ export class SettingsStore {
 			await accountBackend.SetLoggingLevelEnabled(level, enabled)
 		} catch (error) {
 			this.enabledLoggingLevels = previous
-			this.error = errorMessage(error, "Could not save the logging setting.")
+			this.error = errorMessage(
+				error,
+				"Could not save the logging setting. Try again.",
+			)
 		} finally {
 			this.busyLevel = null
 		}
@@ -235,7 +247,10 @@ export class SettingsStore {
 			await accountBackend.SetAllLoggingLevelsEnabled(enabled)
 		} catch (error) {
 			this.enabledLoggingLevels = previous
-			this.error = errorMessage(error, "Could not save the logging settings.")
+			this.error = errorMessage(
+				error,
+				"Could not save the logging settings. Try again.",
+			)
 		} finally {
 			this.busyLevel = null
 		}
@@ -250,7 +265,10 @@ export class SettingsStore {
 			this.motion = motion
 			setMotionPreference(motion)
 		} catch (error) {
-			this.error = errorMessage(error, "Could not save the motion setting.")
+			this.error = errorMessage(
+				error,
+				"Could not save the motion setting. Try again.",
+			)
 		} finally {
 			this.busyMotion = false
 		}
@@ -274,7 +292,10 @@ export class SettingsStore {
 			this.timestampHoverFormat = formats.hover
 			return true
 		} catch (error) {
-			this.error = errorMessage(error, "Could not save the timestamp formats.")
+			this.error = errorMessage(
+				error,
+				"Could not save the timestamp formats. Try again.",
+			)
 			return false
 		} finally {
 			this.busyTimestampFormats = false

@@ -144,15 +144,15 @@ type InventoryBadgeDetails struct {
 }
 
 // setCreator keeps only a creator that Roblox lists as a user or a group.
-func (item *InventoryItem) setCreator(creatorID int64, creatorType string) {
+func (inventoryItem *InventoryItem) setCreator(creatorID int64, creatorType string) {
 	if validGameCreator(creatorID, creatorType) {
-		item.CreatorID, item.CreatorType = creatorID, creatorType
+		inventoryItem.CreatorID, inventoryItem.CreatorType = creatorID, creatorType
 	}
 }
 
 // ThumbnailTarget names the image of the item for the thumbnails batch API.
-func (item InventoryItem) ThumbnailTarget() ThumbnailTarget {
-	return ThumbnailTarget{Type: item.thumbnailType, TargetID: item.ItemID}
+func (inventoryItem InventoryItem) ThumbnailTarget() ThumbnailTarget {
+	return ThumbnailTarget{Type: inventoryItem.thumbnailType, TargetID: inventoryItem.ItemID}
 }
 
 // CategorizedInventoryItem is an item with the inventory category that lists
@@ -249,17 +249,17 @@ func (service *Users) collectiblesPage(ctx context.Context, accountID, version i
 	}
 	items := make([]InventoryItem, 0, len(*payload.Data))
 	for _, listedCollectible := range *payload.Data {
-		item := InventoryItem{
+		inventoryItem := InventoryItem{
 			ItemID: listedCollectible.AssetID, Name: boundedText(listedCollectible.Name, maxInventoryItemNameLength),
 			thumbnailType: "Asset", CatalogItemType: CatalogAsset,
 		}
 		if listedCollectible.SerialNumber != nil && *listedCollectible.SerialNumber > 0 {
-			item.SerialNumber = listedCollectible.SerialNumber
+			inventoryItem.SerialNumber = listedCollectible.SerialNumber
 		}
 		if listedCollectible.RecentAveragePrice != nil && *listedCollectible.RecentAveragePrice > 0 {
-			item.RecentAveragePrice = listedCollectible.RecentAveragePrice
+			inventoryItem.RecentAveragePrice = listedCollectible.RecentAveragePrice
 		}
-		items = append(items, item)
+		items = append(items, inventoryItem)
 	}
 	return inventoryPageOf(items, payload.NextPageCursor, "inventory-collectibles")
 }
@@ -302,14 +302,14 @@ func (service *Users) badgesPage(ctx context.Context, accountID, version int64, 
 		if listedBadge.Awarder.Type == "Place" && listedBadge.Awarder.ID > 0 {
 			badge.AwardingPlaceID = listedBadge.Awarder.ID
 		}
-		item := InventoryItem{
+		inventoryItem := InventoryItem{
 			ItemID: listedBadge.ID, Name: boundedText(listedBadge.Name, maxInventoryItemNameLength),
 			Description: boundedText(listedBadge.Description, maxInventoryDescriptionLength),
 			CreatorName: boundedText(listedBadge.Creator.Name, maxInventoryItemNameLength),
 			Badge:       badge, thumbnailType: "BadgeIcon",
 		}
-		item.setCreator(listedBadge.Creator.ID, listedBadge.Creator.Type)
-		items = append(items, item)
+		inventoryItem.setCreator(listedBadge.Creator.ID, listedBadge.Creator.Type)
+		items = append(items, inventoryItem)
 	}
 	return inventoryPageOf(items, payload.NextPageCursor, "inventory-badges")
 }
@@ -377,14 +377,14 @@ func (service *Users) gamePassesPage(ctx context.Context, accountID, version int
 		if listedGamePass.IsForSale && listedGamePass.Price != nil && *listedGamePass.Price >= 0 {
 			market.IsForSale, market.PriceInRobux = true, *listedGamePass.Price
 		}
-		item := InventoryItem{
+		inventoryItem := InventoryItem{
 			ItemID: listedGamePass.GamePassID, Name: boundedText(listedGamePass.Name, maxInventoryItemNameLength),
 			Description: boundedText(listedGamePass.Description, maxInventoryDescriptionLength),
 			CreatorName: boundedText(listedGamePass.Creator.Name, maxInventoryItemNameLength),
 			Market:      market, thumbnailType: "GamePass",
 		}
-		item.setCreator(listedGamePass.Creator.CreatorID, listedGamePass.Creator.CreatorType)
-		items = append(items, item)
+		inventoryItem.setCreator(listedGamePass.Creator.CreatorID, listedGamePass.Creator.CreatorType)
+		items = append(items, inventoryItem)
 	}
 	var nextCursor *string
 	if len(items) == inventoryPageSize {
@@ -426,9 +426,9 @@ type catalogItemDetails struct {
 // does not sell.
 func (service *Users) AddCatalogDetails(ctx context.Context, accountID, version int64, items []InventoryItem) error {
 	requestedItems := make([]catalogItemKey, 0, len(items))
-	for _, item := range items {
-		if item.CatalogItemType != "" {
-			requestedItems = append(requestedItems, catalogItemKey{ItemType: item.CatalogItemType, ID: item.ItemID})
+	for _, inventoryItem := range items {
+		if inventoryItem.CatalogItemType != "" {
+			requestedItems = append(requestedItems, catalogItemKey{ItemType: inventoryItem.CatalogItemType, ID: inventoryItem.ItemID})
 		}
 	}
 	if len(requestedItems) == 0 {
@@ -461,7 +461,7 @@ func (service *Users) AddCatalogDetails(ctx context.Context, accountID, version 
 func (service *Users) readCatalogDetails(ctx context.Context, accountID, version int64, requestedItems []catalogItemKey) ([]catalogItemDetails, error) {
 	body, err := json.Marshal(map[string]any{"items": requestedItems})
 	if err != nil {
-		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "inventory-catalog-details", Message: "Could not create the catalog request.", Cause: err}
+		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "inventory-catalog-details", Message: "Could not load the item details. Try again.", Cause: err}
 	}
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
@@ -478,7 +478,7 @@ func (service *Users) readCatalogDetails(ctx context.Context, accountID, version
 		Data *[]catalogItemDetails `json:"data"`
 	}
 	if err := json.Unmarshal(response.Body, &payload); err != nil || payload.Data == nil {
-		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "inventory-catalog-details", Status: response.Status, Message: "Roblox returned invalid catalog data.", Cause: err}
+		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "inventory-catalog-details", Status: response.Status, Message: "Could not load the item details. Try again later.", Cause: err}
 	}
 	return *payload.Data, nil
 }
@@ -543,7 +543,7 @@ func inventoryPageOf(listedItems []InventoryItem, nextCursor *string, endpoint s
 // readInventory reports a private inventory with its own message, because
 // Roblox answers 403 for an inventory that the account may not view.
 func (service *Users) readInventory(ctx context.Context, accountID, version int64, endpoint string, address *url.URL, target any) error {
-	err := service.readLargeAccountDetails(ctx, accountID, version, endpoint, address, target, "Roblox returned invalid inventory data.")
+	err := service.readLargeAccountDetails(ctx, accountID, version, endpoint, address, target, "Could not load the inventory. Try again later.")
 	if remote, ok := errors.AsType[*roblox.Error](err); ok && remote.Kind == roblox.KindForbidden && remote.Status == http.StatusForbidden {
 		return &roblox.Error{Kind: roblox.KindForbidden, Endpoint: endpoint, Status: remote.Status, RobloxCode: remote.RobloxCode, Message: "This inventory is private.", Cause: err}
 	}
@@ -568,7 +568,7 @@ func (service *Users) readLargeAccountDetails(ctx context.Context, accountID, ve
 }
 
 func invalidInventory(endpoint string) error {
-	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Roblox returned invalid inventory data."}
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not load the inventory. Try again later."}
 }
 
 // WornAssetIDs lists the assets that the user wears now, including the parts

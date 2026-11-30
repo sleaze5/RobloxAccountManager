@@ -48,8 +48,8 @@ func (windowsProtector) Unprotect(ciphertext []byte) ([]byte, error) {
 	return copyBlob(outputBlob), nil
 }
 
-func dataBlob(data []byte) windows.DataBlob {
-	return windows.DataBlob{Size: uint32(len(data)), Data: &data[0]}
+func dataBlob(buffer []byte) windows.DataBlob {
+	return windows.DataBlob{Size: uint32(len(buffer)), Data: &buffer[0]}
 }
 
 func copyBlob(blob windows.DataBlob) []byte {

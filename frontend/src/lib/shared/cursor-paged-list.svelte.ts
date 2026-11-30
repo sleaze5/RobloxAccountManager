@@ -1,5 +1,5 @@
 import type { AccountScope } from "../accounts/account-scope"
-import type { CancellableRequest } from "./cancellable-request"
+import type { CancelableRequest } from "./cancelable-request"
 import { errorMessage } from "./errors"
 
 // CursorPagedList reads a list that Roblox serves in pages, such as the
@@ -15,14 +15,14 @@ export class CursorPagedList<Page extends { nextCursor: string }, Item> {
 	isLoadingMore = $state(false)
 	error = $state("")
 	readonly #scope: AccountScope
-	readonly #readPage: (cursor: string) => CancellableRequest<Page>
+	readonly #readPage: (cursor: string) => CancelableRequest<Page>
 	readonly #itemsOf: (page: Page) => Item[] | null
 	readonly #loadError: string
-	#request: CancellableRequest<Page> | null = null
+	#request: CancelableRequest<Page> | null = null
 
 	constructor(
 		scope: AccountScope,
-		readPage: (cursor: string) => CancellableRequest<Page>,
+		readPage: (cursor: string) => CancelableRequest<Page>,
 		itemsOf: (page: Page) => Item[] | null,
 		loadError: string,
 	) {

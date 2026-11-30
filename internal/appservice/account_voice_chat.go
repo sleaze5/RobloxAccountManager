@@ -76,7 +76,7 @@ func (service *Service) refreshAccountVoiceSuspension(accountID, userID int64) {
 		}
 		defer done()
 		if _, err := service.readVoiceChat(ctx, accountID, version, userID); err != nil && ctx.Err() == nil {
-			service.logger.WarnContext(ctx, "could not refresh the voice chat suspension; trying again with the next online status update", "operation", "voice-suspension-refresh", "account_id", accountID, "error", err)
+			service.logger.WarnContext(ctx, "could not refresh the voice chat suspension", "operation", "voice-suspension-refresh", "account_id", accountID, "error", err)
 		}
 	})
 }

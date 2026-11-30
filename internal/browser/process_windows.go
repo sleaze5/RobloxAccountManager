@@ -203,8 +203,8 @@ func browserCommand(options browserProcessOptions, launchToken windows.Token, pi
 		"--disable-infobars", "--window-size=1080,600", "--incognito", "about:blank"}
 	if launchToken != 0 {
 		// The restricted, medium-integrity token retains its original elevation
-		// type. Prevent Chrome from relaunching and losing the inherited CDP pipes;
-		// privileges have already been reduced before process creation.
+		// type. Prevent Chrome from relaunching and losing the inherited CDP pipes.
+		// The privileges have already been reduced before process creation.
 		arguments = append(arguments, "--do-not-de-elevate")
 	}
 	commandLine, err := windows.UTF16PtrFromString(windows.ComposeCommandLine(arguments))
@@ -459,13 +459,13 @@ func processIDsInJob(job windows.Handle) (map[uint32]struct{}, error) {
 	offset := 8
 	size := int(unsafe.Sizeof(uintptr(0)))
 	for range listed {
-		var value uint64
+		var rawProcessID uint64
 		if size == 8 {
-			value = binary.LittleEndian.Uint64(buffer[offset:])
+			rawProcessID = binary.LittleEndian.Uint64(buffer[offset:])
 		} else {
-			value = uint64(binary.LittleEndian.Uint32(buffer[offset:]))
+			rawProcessID = uint64(binary.LittleEndian.Uint32(buffer[offset:]))
 		}
-		processIDs[uint32(value)] = struct{}{}
+		processIDs[uint32(rawProcessID)] = struct{}{}
 		offset += size
 	}
 	return processIDs, nil

@@ -13,9 +13,9 @@ import (
 func mapRepositoryError(err error) error {
 	switch {
 	case errors.Is(err, vault.ErrLocked):
-		return &roblox.Error{Kind: roblox.KindVaultLocked, Message: "The account vault is locked."}
+		return &roblox.Error{Kind: roblox.KindVaultLocked, Message: "The vault is locked. Unlock it first."}
 	case errors.Is(err, accounts.ErrNotFound):
-		return &roblox.Error{Kind: roblox.KindAccountNotFound, Message: "Could not find the account."}
+		return &roblox.Error{Kind: roblox.KindAccountNotFound, Message: "Could not find the account. Refresh to try again."}
 	case errors.Is(err, accounts.ErrDuplicateAccount):
 		return &roblox.Error{
 			Kind:     roblox.KindProtocol,
@@ -26,7 +26,7 @@ func mapRepositoryError(err error) error {
 		return &roblox.Error{
 			Kind:     roblox.KindProtocol,
 			Endpoint: "account-tag",
-			Message:  "Could not find the tag.",
+			Message:  "Could not find the tag. Refresh to try again.",
 		}
 	case errors.Is(err, accounts.ErrDuplicateTag):
 		return &roblox.Error{
@@ -38,7 +38,8 @@ func mapRepositoryError(err error) error {
 		return &roblox.Error{
 			Kind:     roblox.KindProtocol,
 			Endpoint: "account-tag",
-			Message:  err.Error(),
+			Message:  "The tag name is not valid. Enter another name.",
+			Cause:    err,
 		}
 	case errors.Is(err, accounts.ErrInvalidOrder):
 		return &roblox.Error{
@@ -62,13 +63,13 @@ func safeVaultError(err error) error {
 		return &roblox.Error{
 			Kind:     roblox.KindForbidden,
 			Endpoint: "vault-unlock",
-			Message:  "The master password is incorrect.",
+			Message:  "The master password is incorrect. Enter it again.",
 		}
 	}
 	return &roblox.Error{
 		Kind:     roblox.KindProtocol,
 		Endpoint: "vault-unlock",
-		Message:  vaultFailureMessage(err, "Could not unlock the vault."),
+		Message:  vaultFailureMessage(err, "Could not unlock the vault. Try again."),
 		Cause:    err,
 	}
 }
@@ -96,7 +97,7 @@ func vaultFailureMessage(err error, fallback string) string {
 // *roblox.Error becomes one with the fallback message, so the UI never shows
 // internal details.
 func operationFailure(ctx context.Context, logger *slog.Logger, err error, endpoint, fallback string) error {
-	logger.WarnContext(ctx, endpoint+" operation failed", "error", err)
+	logger.WarnContext(ctx, "could not complete the Roblox request", "endpoint", endpoint, "error", err)
 	if _, ok := errors.AsType[*roblox.Error](err); ok {
 		return err
 	}

@@ -15,11 +15,11 @@ const maxRowTextLength = 120
 
 // stringProperty shows a string as text, a document, an asset, or binary
 // data, depending on what it holds.
-func stringProperty(name string, value []byte) Property {
-	if !utf8.Valid(value) || bytes.IndexByte(value, 0) >= 0 {
-		return binaryProperty(name, len(value))
+func stringProperty(name string, stringBytes []byte) Property {
+	if !utf8.Valid(stringBytes) || bytes.IndexByte(stringBytes, 0) >= 0 {
+		return binaryProperty(name, len(stringBytes))
 	}
-	text := string(value)
+	text := string(stringBytes)
 	if strings.ContainsAny(text, "\r\n") || len(text) > maxRowTextLength {
 		return Property{Name: name, Kind: PropertyDocument, Text: text}
 	}
@@ -43,12 +43,12 @@ func booleanProperty(name string, value bool) Property {
 	return Property{Name: name, Kind: PropertyBoolean, Text: strconv.FormatBool(value)}
 }
 
-func numberProperty(name string, value float64) Property {
-	return Property{Name: name, Kind: PropertyNumber, Text: formatNumber(value)}
+func numberProperty(name string, number float64) Property {
+	return Property{Name: name, Kind: PropertyNumber, Text: formatNumber(number)}
 }
 
-func integerProperty(name string, value int64) Property {
-	return Property{Name: name, Kind: PropertyNumber, Text: strconv.FormatInt(value, 10)}
+func integerProperty(name string, integer int64) Property {
+	return Property{Name: name, Kind: PropertyNumber, Text: strconv.FormatInt(integer, 10)}
 }
 
 func enumProperty(name string, value uint32) Property {
@@ -114,11 +114,11 @@ func colorChannelByte(channel float64) uint8 {
 
 // formatNumber rounds a number to 3 decimals, as Roblox Studio shows it, so
 // that a 32-bit float such as 0.300000012 shows as 0.3.
-func formatNumber(value float64) string {
-	if math.IsNaN(value) || math.IsInf(value, 0) {
-		return strconv.FormatFloat(value, 'f', -1, 64)
+func formatNumber(number float64) string {
+	if math.IsNaN(number) || math.IsInf(number, 0) {
+		return strconv.FormatFloat(number, 'f', -1, 64)
 	}
-	rounded := math.Round(value*1000) / 1000
+	rounded := math.Round(number*1000) / 1000
 	if rounded == 0 {
 		rounded = 0
 	}
@@ -131,8 +131,8 @@ func formatNumbers(values ...float64) string {
 
 func formatComponents(values []float64) []string {
 	texts := make([]string, len(values))
-	for index, value := range values {
-		texts[index] = formatNumber(value)
+	for index, component := range values {
+		texts[index] = formatNumber(component)
 	}
 	return texts
 }

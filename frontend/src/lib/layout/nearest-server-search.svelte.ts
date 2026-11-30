@@ -1,6 +1,6 @@
 import { accountBackend } from "../backend/bridge"
 import type { GameServerVisit, NearbyServerRegion } from "../backend/bridge"
-import type { CancellableRequest } from "../shared/cancellable-request"
+import type { CancelableRequest } from "../shared/cancelable-request"
 import { errorMessage } from "../shared/errors"
 
 type RegionCheckStatus =
@@ -43,8 +43,8 @@ export class NearestServerSearch {
 	foundServerVisit = $state<GameServerVisit | null>(null)
 	error = $state("")
 
-	#requests: CancellableRequest<unknown>[] = []
-	#visitRequest: CancellableRequest<unknown> | null = null
+	#requests: CancelableRequest<unknown>[] = []
+	#visitRequest: CancelableRequest<unknown> | null = null
 	#version = 0
 	#hasLoadedRegions = false
 

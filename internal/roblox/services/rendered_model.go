@@ -204,7 +204,7 @@ func (model RenderedModel) hasFiniteGeometry() bool {
 func downloadCDNFile(ctx context.Context, client *roblox.Client, address string, maxResponseSizeBytes int64) ([]byte, error) {
 	fileURL, err := url.Parse(address)
 	if err != nil || (!isRobloxCDNURL(address) && !roblox.IsRobloxURL(fileURL)) {
-		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "cdn-file", Message: "Roblox returned an invalid download address."}
+		return nil, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "cdn-file", Message: "Could not download the file. Try again later."}
 	}
 	response, err := client.Do(ctx, roblox.Request{
 		Endpoint: "cdn-file", Method: http.MethodGet, URL: fileURL, MaxResponseSize: maxResponseSizeBytes,
@@ -243,5 +243,5 @@ func isValidRenderedModelFileHash(fileHash string) bool {
 }
 
 func invalidRenderedModel() error {
-	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "rendered-model", Message: "Roblox returned an invalid 3D model. Try again later."}
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "rendered-model", Message: "Could not load the 3D model. Try again later."}
 }

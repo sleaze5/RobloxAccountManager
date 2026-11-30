@@ -323,14 +323,14 @@ export function relationshipBadges(relationship: RelationshipState): LabeledBadg
 			label: "Friend request outgoing",
 			icon: paperPlaneTiltIcon,
 			tooltip:
-				"This account sent them a friend request. They have not answered it yet.",
+				"This account sent them a friend request. They have not answered it yet",
 			isStrong: false,
 		})
 	} else if (relationship.friend === FriendStatus.FriendStatusRequestReceived) {
 		badges.push({
 			label: "Friend request incoming",
 			icon: userPlusIcon,
-			tooltip: "They sent this account a friend request. Accept or decline it.",
+			tooltip: "They sent this account a friend request. Accept or decline it",
 			isStrong: false,
 		})
 	}
@@ -339,7 +339,7 @@ export function relationshipBadges(relationship: RelationshipState): LabeledBadg
 			label: "Trusted friend request outgoing",
 			icon: paperPlaneTiltIcon,
 			tooltip:
-				"This account sent them a trusted friend request. They have not answered it yet.",
+				"This account sent them a trusted friend request. They have not answered it yet",
 			isStrong: false,
 		})
 	} else if (relationship.trusted === TrustedStatus.TrustedStatusRequestReceived) {
@@ -347,7 +347,7 @@ export function relationshipBadges(relationship: RelationshipState): LabeledBadg
 			label: "Trusted friend request incoming",
 			icon: shieldCheckIcon,
 			tooltip:
-				"They sent this account a trusted friend request. Accept or decline it.",
+				"They sent this account a trusted friend request. Accept or decline it",
 			isStrong: false,
 		})
 	}

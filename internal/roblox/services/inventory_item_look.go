@@ -6,7 +6,7 @@ import (
 	"strconv"
 )
 
-// plainAvatarBodyColor is the grey of the plain avatar that wears an item in
+// plainAvatarBodyColor is the gray of the plain avatar that wears an item in
 // the 3D viewer, the Medium stone grey of Roblox.
 const plainAvatarBodyColor = "A3A2A5"
 
@@ -106,7 +106,7 @@ func (service *Users) bundleLook(ctx context.Context, accountID, version int64, 
 	return avatarLook(service.AvatarOutfitDetails(ctx, accountID, version, outfitID))
 }
 
-// plainAvatarWearing is a grey R15 avatar of the default size that wears only
+// plainAvatarWearing is a gray R15 avatar of the default size that wears only
 // the asset, so that clothing, faces, and body parts show on a body.
 func plainAvatarWearing(assets ...AvatarAsset) Avatar {
 	return Avatar{

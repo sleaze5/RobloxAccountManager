@@ -58,7 +58,7 @@ func (service *Games) Media(ctx context.Context, universeID int64) ([]ListedGame
 		return nil, err
 	}
 	if payload.Data == nil || len(*payload.Data) > maxGameMedia {
-		return nil, gameDataError("Roblox returned invalid media data.")
+		return nil, gameDataError("Could not load the media. Try again later.")
 	}
 	media := []ListedGameMedia{}
 	for _, listedMedia := range *payload.Data {

@@ -10,7 +10,7 @@ import { AccountScope } from "../accounts/account-scope"
 import type { Account } from "../accounts/account-model"
 import type { AccountStore } from "../accounts/account-store.svelte"
 import type { NotificationCenter } from "../notifications/notification-center.svelte"
-import type { CancellableRequest } from "../shared/cancellable-request"
+import type { CancelableRequest } from "../shared/cancelable-request"
 import { copyLines, copyValue, notifyCopyFailure } from "../shared/clipboard"
 import { errorMessage } from "../shared/errors"
 import { ListSelection } from "../shared/list-selection.svelte"
@@ -107,7 +107,7 @@ export class GroupsStore {
 	readonly #accounts: AccountStore
 	readonly #notifications: NotificationCenter
 	#scope: AccountScope | null = null
-	#profileRequest: CancellableRequest<GroupProfile> | null = null
+	#profileRequest: CancelableRequest<GroupProfile> | null = null
 	#searchRequest: ReturnType<typeof accountBackend.SearchGroups> | null = null
 
 	constructor(accounts: AccountStore, notifications: NotificationCenter) {
@@ -495,7 +495,7 @@ export class GroupsStore {
 	async #runAction(
 		action: GroupAction,
 		groupId: number,
-		run: (accountId: number, groupId: number) => CancellableRequest<unknown>,
+		run: (accountId: number, groupId: number) => CancelableRequest<unknown>,
 		fallbackError: string,
 	): Promise<boolean> {
 		const scope = this.#scope

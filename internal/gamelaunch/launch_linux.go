@@ -6,7 +6,6 @@ import (
 	"context"
 	"io"
 	"os/exec"
-	"strings"
 )
 
 func New(preferred func() string) Launcher {
@@ -22,7 +21,7 @@ func openLinuxClient(ctx context.Context, preferred, protocolURL string) error {
 	}
 	gioPath, err := exec.LookPath("gio")
 	if err != nil {
-		return &ClientError{Message: "install gio to open the Roblox client"}
+		return &ClientError{Message: "Could not find gio. Install gio to launch Roblox."}
 	}
 	command := exec.CommandContext(ctx, gioPath, "launch", desktop, protocolURL)
 	command.Stdout = io.Discard
@@ -31,7 +30,7 @@ func openLinuxClient(ctx context.Context, preferred, protocolURL string) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return &ClientError{Message: strings.ToLower(client.name) + " could not start"}
+		return &ClientError{Message: "Could not start " + client.name + ". Try again."}
 	}
 	return nil
 }

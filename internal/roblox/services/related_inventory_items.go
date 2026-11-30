@@ -127,13 +127,13 @@ func (service *Users) AssetItem(ctx context.Context, accountID, version, assetID
 		return nil, err
 	}
 	typeName := assetTypeNameByID[payload.AssetTypeID]
-	item := InventoryItem{
+	assetItem := InventoryItem{
 		ItemID: assetID, Name: boundedText(payload.Name, maxInventoryItemNameLength), TypeName: typeName,
 		Description:             boundedText(payload.Description, maxInventoryDescriptionLength),
 		CreatorName:             boundedText(payload.Creator.Name, maxInventoryItemNameLength),
 		CreatorHasVerifiedBadge: payload.Creator.HasVerifiedBadge,
 		thumbnailType:           "Asset", CatalogItemType: CatalogAsset,
 	}
-	item.setCreator(payload.Creator.CreatorTargetID, payload.Creator.CreatorType)
-	return &CategorizedInventoryItem{Category: inventoryCategoryOfAssetTypeOrOtherAssets(typeName), Item: item}, nil
+	assetItem.setCreator(payload.Creator.CreatorTargetID, payload.Creator.CreatorType)
+	return &CategorizedInventoryItem{Category: inventoryCategoryOfAssetTypeOrOtherAssets(typeName), Item: assetItem}, nil
 }

@@ -24,7 +24,7 @@ func (service *Users) Moderation(ctx context.Context, accountID, version, userID
 	}
 	moderation, _, found := roblox.DecodeModeration(response.Body)
 	if !found {
-		return accounts.Moderation{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "account-moderation", Status: response.Status, Message: "Roblox returned invalid moderation details."}
+		return accounts.Moderation{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "account-moderation", Status: response.Status, Message: "Could not load the moderation details. Try again later."}
 	}
 	service.cache.SaveModeration(ctx, userID, moderation)
 	return moderation, nil

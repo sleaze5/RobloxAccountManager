@@ -60,12 +60,12 @@ func cookieFieldValue(input string) (string, error) {
 	count := 0
 	for part := range strings.SplitSeq(input, ";") {
 		pair := strings.TrimSpace(part)
-		name, value, ok := strings.Cut(pair, "=")
-		if !ok || !strings.EqualFold(strings.TrimSpace(name), RoblosecurityCookieName) {
+		fieldName, fieldValue, ok := strings.Cut(pair, "=")
+		if !ok || !strings.EqualFold(strings.TrimSpace(fieldName), RoblosecurityCookieName) {
 			continue
 		}
 		count++
-		found = value
+		found = fieldValue
 	}
 	if count == 0 {
 		return "", fmt.Errorf("%w: .ROBLOSECURITY field is missing", ErrInvalidCookieInput)

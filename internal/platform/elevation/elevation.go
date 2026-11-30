@@ -251,7 +251,7 @@ func runTask(tasks map[string]Task, request taskRequest, encoder *json.Encoder, 
 	}
 	outcome, err := task(ctx, request.Arguments, reportProgress, logger)
 	if err != nil {
-		logger.Error("elevated task stopped with an error", "error", err)
+		logger.Error("could not complete the elevated task", "error", err)
 		return taskResponse{Status: statusFailed}
 	}
 	response, err := encodeResponse(statusCompleted, outcome)
@@ -262,10 +262,10 @@ func runTask(tasks map[string]Task, request taskRequest, encoder *json.Encoder, 
 	return response
 }
 
-func encodeResponse(status responseStatus, data any) (taskResponse, error) {
-	encoded, err := json.Marshal(data)
+func encodeResponse(status responseStatus, payload any) (taskResponse, error) {
+	encoded, err := json.Marshal(payload)
 	if err != nil {
-		return taskResponse{}, fmt.Errorf("encode elevated task data: %w", err)
+		return taskResponse{}, fmt.Errorf("encode elevated task payload: %w", err)
 	}
 	return taskResponse{Status: status, Data: encoded}, nil
 }

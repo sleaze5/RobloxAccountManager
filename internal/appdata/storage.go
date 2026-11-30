@@ -298,8 +298,8 @@ func RequestedMove(arguments []string) (Mode, error) {
 
 func argumentMode(arguments []string, prefix string) (Mode, error) {
 	for _, argument := range arguments {
-		if value, ok := strings.CutPrefix(argument, prefix); ok {
-			return parseMode(value)
+		if modeName, ok := strings.CutPrefix(argument, prefix); ok {
+			return parseMode(modeName)
 		}
 	}
 	return "", nil

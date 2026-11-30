@@ -102,7 +102,7 @@ func (service *Service) SearchGroups(ctx context.Context, accountID int64, keywo
 	logger := service.groupLogger(operation, accountID)
 	page, err := service.searchGroupsByKeywordOrID(ctx, accountID, version, keyword, cursor)
 	if err != nil {
-		logger.WarnContext(ctx, "group search failed", "error", err)
+		logger.WarnContext(ctx, "could not search the groups", "error", err)
 		return robloxservices.GroupSearchPage{}, err
 	}
 	summaries := make([]*robloxservices.GroupSummary, len(page.Groups))
