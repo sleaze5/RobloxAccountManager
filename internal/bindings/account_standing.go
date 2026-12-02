@@ -19,3 +19,10 @@ func (service *Service) GetAccountViolations(ctx context.Context, accountID int6
 	}
 	return service.core.GetAccountViolations(ctx, accountID, pageToken)
 }
+
+func (service *Service) AppealAccountViolation(ctx context.Context, accountID int64, violationID, message string) error {
+	if err := positiveID(accountID, "violation-appeal"); err != nil {
+		return err
+	}
+	return service.core.AppealAccountViolation(ctx, accountID, violationID, message)
+}

@@ -3,6 +3,9 @@ package appservice
 import (
 	"context"
 	"fmt"
+	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/sleaze5/RobloxAccountManager/internal/accounts"
 	"github.com/sleaze5/RobloxAccountManager/internal/roblox"
@@ -27,12 +30,30 @@ type AccountStanding struct {
 	Restrictions []AccountRestriction   `json:"restrictions"`
 }
 
+type AccountViolationEvidence struct {
+	Label string `json:"label"`
+	Text  string `json:"text"`
+	AtMs  int64  `json:"atMs"`
+}
+
+type AccountViolationAppeal struct {
+	State       robloxservices.AppealState `json:"state"`
+	CreatedAtMs int64                      `json:"createdAtMs"`
+}
+
 type AccountViolation struct {
-	ID          string                          `json:"id"`
-	Subject     robloxservices.ViolationSubject `json:"subject"`
-	State       robloxservices.ViolationState   `json:"state"`
-	CreatedAtMs int64                           `json:"createdAtMs"`
-	AppealByMs  int64                           `json:"appealByMs"`
+	ID                 string                          `json:"id"`
+	Subject            robloxservices.ViolationSubject `json:"subject"`
+	SubjectName        string                          `json:"subjectName"`
+	State              robloxservices.ViolationState   `json:"state"`
+	CreatedAtMs        int64                           `json:"createdAtMs"`
+	Rules              []string                        `json:"rules"`
+	Note               string                          `json:"note"`
+	Evidence           []AccountViolationEvidence      `json:"evidence"`
+	Appeals            []AccountViolationAppeal        `json:"appeals"`
+	AppealByMs         int64                           `json:"appealByMs"`
+	AppealAttemptsLeft int                             `json:"appealAttemptsLeft"`
+	CanAppealInApp     bool                            `json:"canAppealInApp"`
 }
 
 type AccountViolationPage struct {
@@ -85,12 +106,78 @@ func (service *Service) GetAccountViolations(ctx context.Context, accountID int6
 	}
 	page := AccountViolationPage{Violations: make([]AccountViolation, 0, len(listedViolations)), NextPageToken: nextPageToken}
 	for _, listedViolation := range listedViolations {
-		page.Violations = append(page.Violations, AccountViolation{
-			ID: listedViolation.ID, Subject: listedViolation.Subject, State: listedViolation.State,
-			CreatedAtMs: unixMillisecondsOrZero(listedViolation.CreatedAt), AppealByMs: unixMillisecondsOrZero(listedViolation.AppealBy),
-		})
+		page.Violations = append(page.Violations, accountViolation(listedViolation))
 	}
 	return page, nil
+}
+
+func accountViolation(listedViolation robloxservices.Violation) AccountViolation {
+	violation := AccountViolation{
+		ID: listedViolation.ID, Subject: listedViolation.Subject, SubjectName: listedViolation.SubjectName, State: listedViolation.State,
+		CreatedAtMs: unixMillisecondsOrZero(listedViolation.CreatedAt), Rules: listedViolation.Rules, Note: listedViolation.Note,
+		Evidence: make([]AccountViolationEvidence, 0, len(listedViolation.Evidence)), Appeals: make([]AccountViolationAppeal, 0, len(listedViolation.Appeals)),
+		AppealByMs: unixMillisecondsOrZero(listedViolation.AppealBy), AppealAttemptsLeft: listedViolation.AppealAttemptsLeft, CanAppealInApp: listedViolation.CanAppealInApp,
+	}
+	for _, evidence := range listedViolation.Evidence {
+		violation.Evidence = append(violation.Evidence, AccountViolationEvidence{Label: evidence.Label, Text: evidence.Text, AtMs: unixMillisecondsOrZero(evidence.At)})
+	}
+	for _, appeal := range listedViolation.Appeals {
+		violation.Appeals = append(violation.Appeals, AccountViolationAppeal{State: appeal.State, CreatedAtMs: unixMillisecondsOrZero(appeal.CreatedAt)})
+	}
+	return violation
+}
+
+// maxAppealMessageLength is the limit of the appeal form of the Roblox Safety
+// dashboard.
+const maxAppealMessageLength = 1000
+
+// AppealAccountViolation sends an appeal of a violation. Roblox takes an
+// appeal that needs an ID check only on its website.
+func (service *Service) AppealAccountViolation(ctx context.Context, accountID int64, violationID, message string) error {
+	message = strings.TrimSpace(message)
+	if !isRobloxViolationID(violationID) {
+		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "violation-appeal", Message: "Refresh the violations, then try again."}
+	}
+	if utf8.RuneCountInString(message) > maxAppealMessageLength {
+		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "violation-appeal", Message: fmt.Sprintf("Shorten the message to %d characters.", maxAppealMessageLength)}
+	}
+	ctx, version, done, err := service.beginAccountSession(ctx, accountID, "violation-appeal")
+	if err != nil {
+		return err
+	}
+	defer done()
+	account, err := service.accountRepository.GetView(ctx, accountID)
+	if err != nil {
+		return mapRepositoryError(err)
+	}
+	canAppeal, err := service.users.CanAppealWithoutIDCheck(ctx, accountID, version, account.RobloxUserID, violationID)
+	if err != nil {
+		service.logger.WarnContext(ctx, "could not check the appeal eligibility", "operation", "violation-appeal", "account_id", accountID, "error", err)
+		return err
+	}
+	if !canAppeal {
+		return &roblox.Error{Kind: roblox.KindForbidden, Endpoint: "violation-appeal", Message: "Roblox asks for an ID check before this appeal. Appeal on the Roblox Safety dashboard."}
+	}
+	if err := service.users.AppealViolation(ctx, accountID, version, account.RobloxUserID, violationID, message); err != nil {
+		service.logger.WarnContext(ctx, "could not send the violation appeal", "operation", "violation-appeal", "account_id", accountID, "error", err)
+		return err
+	}
+	service.logger.InfoContext(ctx, "violation appeal sent", "operation", "violation-appeal", "account_id", accountID)
+	return nil
+}
+
+// isRobloxViolationID accepts the IDs that Roblox gives violations, so that an
+// ID cannot change the path of the appeal request.
+func isRobloxViolationID(violationID string) bool {
+	if violationID == "" || len(violationID) > 128 {
+		return false
+	}
+	for _, character := range violationID {
+		if !unicode.IsLetter(character) && !unicode.IsDigit(character) && character != '-' && character != '_' {
+			return false
+		}
+	}
+	return true
 }
 
 // readAccountStanding reads the account standing, and refreshes the account
@@ -119,10 +206,10 @@ func (service *Service) readAccountStanding(ctx context.Context, accountID, vers
 }
 
 // attachAccountStanding adds the cached account standing to the view of an
-// account whose cookie works, and refreshes a status that is missing or no
+// active or moderated account, and refreshes a standing that is missing or no
 // longer fresh in the background.
 func (service *Service) attachAccountStanding(ctx context.Context, view *accounts.AccountView) {
-	if view.State != accounts.StateActive {
+	if view.State != accounts.StateActive && view.State != accounts.StateModerated {
 		return
 	}
 	level, fresh := service.users.CachedAccountStanding(ctx, view.RobloxUserID)

@@ -993,7 +993,9 @@
 				{:else if activePage.id === "standing"}
 					<h2>Account standing</h2>
 					{#if standingState}<AccountStandingPanel
-							standing={standingState} />{/if}
+							standing={standingState}
+							account={store.selectedAccount}
+							{notifications} />{/if}
 				{:else if activePage.id === "servers"}
 					<h2>Private servers</h2>
 					{#if ownedState}

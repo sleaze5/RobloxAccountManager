@@ -112,6 +112,7 @@ export {
 	OnlineStatusType,
 	TextModeration,
 	TrustedStatus,
+	AppealState,
 	ViolationState,
 	ViolationSubject,
 } from "../../../bindings/github.com/sleaze5/RobloxAccountManager/internal/roblox/services/models.js"

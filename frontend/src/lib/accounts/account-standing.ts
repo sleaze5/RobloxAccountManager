@@ -1,4 +1,10 @@
-import { StandingLevel, ViolationState, ViolationSubject } from "../backend/bridge"
+import {
+	AppealState,
+	StandingLevel,
+	ViolationState,
+	ViolationSubject,
+} from "../backend/bridge"
+import type { AccountViolation } from "../backend/bridge"
 
 export type StandingTone = "success" | "warning" | "danger"
 
@@ -69,4 +75,18 @@ export const violationStateLabels: Record<ViolationState, string> = {
 	[ViolationState.ViolationAppealAccepted]: "Appeal accepted",
 	[ViolationState.ViolationAppealDenied]: "Appeal denied",
 	[ViolationState.ViolationInactive]: "Inactive",
+}
+
+// violationName names what broke the rules, with the Roblox name of a kind
+// that the app does not know, such as Place ID.
+export function violationName(violation: AccountViolation): string {
+	return violation.subjectName || violationSubjectLabels[violation.subject]
+}
+
+export const appealStateLabels: Record<AppealState, string> = {
+	[AppealState.$zero]: "In review",
+	[AppealState.AppealInReview]: "In review",
+	[AppealState.AppealAccepted]: "Accepted",
+	[AppealState.AppealDenied]: "Denied",
+	[AppealState.AppealClosed]: "Closed",
 }

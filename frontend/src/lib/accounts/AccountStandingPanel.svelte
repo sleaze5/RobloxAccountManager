@@ -8,17 +8,27 @@
 	import Timestamp from "../shared/Timestamp.svelte"
 	import { relativeTime } from "../shared/timestamp"
 	import { StandingLevel } from "../backend/bridge"
-	import type { AccountSuspension } from "../backend/bridge"
+	import type { AccountSuspension, AccountViolation } from "../backend/bridge"
+	import type { NotificationCenter } from "../notifications/notification-center.svelte"
+	import type { Account } from "./account-model"
+	import AppealViolationDialog from "./AppealViolationDialog.svelte"
+	import ViolationRow from "./ViolationRow.svelte"
 	import type { AccountStandingState } from "./account-standing-state.svelte"
-	import {
-		standingLabel,
-		violationStateLabels,
-		violationSubjectLabels,
-	} from "./account-standing"
+	import { standingLabel } from "./account-standing"
 	import StandingMeter from "./StandingMeter.svelte"
 
-	let { standing: standingState }: { standing: AccountStandingState } = $props()
+	let {
+		standing: standingState,
+		account,
+		notifications,
+	}: {
+		standing: AccountStandingState
+		account: Account
+		notifications: NotificationCenter
+	} = $props()
 
+	let expandedViolationId = $state(""),
+		appealingViolation = $state<AccountViolation | null>(null)
 	const dayMs = 86_400_000,
 		standing = $derived(standingState.standing)
 
@@ -110,23 +120,13 @@
 			aria-label="Recent violations"
 			aria-busy={standingState.loading}>
 			{#each standingState.violations as violation, index (`${violation.id}-${index}`)}
-				<li class="settings-row animate-enter justify-start gap-3">
-					<div class="settings-row-copy">
-						<strong>{violationSubjectLabels[violation.subject]}</strong>
-						<span class="truncate"
-							>{[
-								violationStateLabels[violation.state],
-								violation.appealByMs
-									? `Appeal closes ${relativeTime(violation.appealByMs)}`
-									: "",
-							]
-								.filter(Boolean)
-								.join(" · ")}</span>
-					</div>
-					{#if violation.createdAtMs}<span class="ml-auto shrink-0 text-2xs"
-							><Timestamp value={violation.createdAtMs} /></span
-						>{/if}
-				</li>
+				<ViolationRow
+					{violation}
+					isExpanded={expandedViolationId === violation.id}
+					onToggle={() =>
+						(expandedViolationId =
+							expandedViolationId === violation.id ? "" : violation.id)}
+					onAppeal={() => (appealingViolation = violation)} />
 			{/each}
 		</ul>
 		{#if standingState.nextPageToken}
@@ -141,3 +141,12 @@
 		{/if}
 	{/if}
 </section>
+
+{#if appealingViolation}
+	<AppealViolationDialog
+		{account}
+		violation={appealingViolation}
+		{notifications}
+		onSent={() => void standingState.refresh()}
+		onClose={() => (appealingViolation = null)} />
+{/if}

@@ -23,6 +23,7 @@
 	} from "../backend/bridge"
 	import type { GamePlace, RobloxNotificationUser } from "../backend/bridge"
 	import AccountModerationPanel from "./AccountModerationPanel.svelte"
+	import ModeratedAccountStanding from "./ModeratedAccountStanding.svelte"
 	import { banEndsAtMs, canReactivate, hasReactivation } from "./moderation.svelte"
 	import { CountdownClock } from "../shared/countdown-clock.svelte"
 	import type { SocialListKind } from "../social/social-store.svelte"
@@ -530,6 +531,9 @@
 				<AccountModerationPanel
 					moderation={selectedAccount.moderation}
 					onOpenBrowser={() => onOpenBrowser(selectedAccount.id)} />
+				{#if store.vault.unlocked}
+					<ModeratedAccountStanding {store} {notifications} />
+				{/if}
 			{/key}
 		{/if}
 
