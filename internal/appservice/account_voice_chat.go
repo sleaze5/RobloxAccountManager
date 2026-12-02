@@ -98,6 +98,7 @@ func (service *Service) recordVoiceSuspension(ctx context.Context, accountID, us
 	}
 	service.attachModeration(ctx, &view)
 	service.attachVoiceSuspension(ctx, &view)
+	service.attachAccountStanding(ctx, &view)
 	service.events.send("account:updated", view)
 }
 

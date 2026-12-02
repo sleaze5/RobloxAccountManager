@@ -5,6 +5,7 @@
 	import hardDrivesIcon from "@phosphor-icons/core/regular/hard-drives.svg?raw"
 	import lockKeyIcon from "@phosphor-icons/core/regular/lock-key.svg?raw"
 	import magnifyingGlassIcon from "@phosphor-icons/core/regular/magnifying-glass.svg?raw"
+	import gavelIcon from "@phosphor-icons/core/regular/gavel.svg?raw"
 	import userCircleIcon from "@phosphor-icons/core/regular/user-circle.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import Icon from "../shared/Icon.svelte"
@@ -29,6 +30,8 @@
 		accountDetailsFields,
 	} from "./AccountDetailsPanel.svelte"
 	import AccountSessionsList from "./AccountSessionsList.svelte"
+	import AccountStandingPanel from "./AccountStandingPanel.svelte"
+	import { AccountStandingState } from "./account-standing-state.svelte"
 	import RobuxHistoryList from "./RobuxHistoryList.svelte"
 	import { RobuxHistoryState } from "./robux-history-state.svelte"
 	import coinsIcon from "@phosphor-icons/core/regular/coins.svg?raw"
@@ -398,6 +401,12 @@
 				search: "account details info profile",
 			},
 			{
+				id: "standing",
+				label: "Account status",
+				icon: gavelIcon,
+				search: "account status standing safety dashboard violations warnings bans risk restrictions timeouts suspensions moderation appeals rules",
+			},
+			{
 				id: "privacy",
 				label: "Privacy and content",
 				icon: lockKeyIcon,
@@ -450,6 +459,7 @@
 		ownedState = $state<OwnedPrivateServersState | null>(null),
 		sessionsState = $state<AccountSessionsState | null>(null),
 		robuxState = $state<RobuxHistoryState | null>(null),
+		standingState = $state<AccountStandingState | null>(null),
 		signOutOpen = $state(false),
 		managingServer = $state<OwnedPrivateServer | null>(null),
 		editing = $state<AccountEditKind | null>(null),
@@ -520,8 +530,7 @@
 				owned = ownedState,
 				sessions = sessionsState,
 				robux = robuxState,
-				blocked = blockedState,
-				settings = settingsState
+				standing = standingState
 			switch (activePage?.id) {
 				case "details":
 					return (
@@ -531,6 +540,16 @@
 							!!accountDetails.snapshot,
 							accountDetails.isFresh,
 							() => accountDetails.refresh(),
+						)
+					)
+				case "standing":
+					return (
+						standing &&
+						createPageLoadState(
+							standing.loading,
+							!!standing.standing,
+							standing.isFresh,
+							() => standing.refresh(),
 						)
 					)
 				case "servers":
@@ -564,26 +583,7 @@
 						)
 					)
 				default:
-					if (blockedUsersOpen) {
-						return (
-							blocked &&
-							createPageLoadState(
-								blocked.loading,
-								!!blocked.users,
-								blocked.isFresh,
-								() => blocked.refresh(),
-							)
-						)
-					}
-					return (
-						settings &&
-						createPageLoadState(
-							busy,
-							!!settings.snapshot,
-							settings.isFresh,
-							() => settings.refresh(),
-						)
-					)
+					return privacyPageLoad()
 			}
 		}),
 		refreshing = $derived(activePageLoad?.isLoading ?? busy),
@@ -595,6 +595,29 @@
 		activePageKey = $derived(
 			blockedUsersOpen ? blockedUsersPage.id : activePage?.id,
 		)
+
+	// The privacy page shows the blocked users or the settings of a category.
+	function privacyPageLoad(): PageLoadState | null {
+		const blocked = blockedState,
+			settings = settingsState
+		if (blockedUsersOpen) {
+			return (
+				blocked &&
+				createPageLoadState(
+					blocked.loading,
+					!!blocked.users,
+					blocked.isFresh,
+					() => blocked.refresh(),
+				)
+			)
+		}
+		return (
+			settings &&
+			createPageLoadState(busy, !!settings.snapshot, settings.isFresh, () =>
+				settings.refresh(),
+			)
+		)
+	}
 
 	$effect(() => {
 		if (activePage && activePage.id !== workspace.accountSettingsPage) {
@@ -845,6 +868,8 @@
 		sessionsState = sessions
 		const robux = new RobuxHistoryState(store.selectedAccount.id, store)
 		robuxState = robux
+		const standing = new AccountStandingState(store.selectedAccount.id, store)
+		standingState = standing
 		return () => {
 			settings.dispose()
 			accountDetails.dispose()
@@ -852,6 +877,7 @@
 			owned.dispose()
 			sessions.dispose()
 			robux.dispose()
+			standing.dispose()
 		}
 	})
 
@@ -964,6 +990,10 @@
 							onSavedPassword={() => (savedPasswordOpen = true)}
 							onEdit={(kind) => (editing = kind)} />
 					{/if}
+				{:else if activePage.id === "standing"}
+					<h2>Account status</h2>
+					{#if standingState}<AccountStandingPanel
+							standing={standingState} />{/if}
 				{:else if activePage.id === "servers"}
 					<h2>Private servers</h2>
 					{#if ownedState}

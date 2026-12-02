@@ -7,6 +7,8 @@
 	import starFillIcon from "@phosphor-icons/core/fill/star-fill.svg?raw"
 	import tagIcon from "@phosphor-icons/core/regular/tag.svg?raw"
 	import warningCircleIcon from "@phosphor-icons/core/regular/warning-circle.svg?raw"
+	import shieldWarningIcon from "@phosphor-icons/core/regular/shield-warning.svg?raw"
+	import { isStandingAtRisk, standingLabel, standingTone } from "./account-standing"
 	import Icon from "../shared/Icon.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import Skeleton from "../shared/Skeleton.svelte"
@@ -94,6 +96,11 @@
 		robloxUserId = $derived(Number(selectedAccount.userId)),
 		moderated = $derived(selectedAccount.state === SessionState.StateModerated),
 		sessionAttention = $derived(sessionAttentionLabel(selectedAccount.state)),
+		isAtRisk = $derived(
+			!moderated &&
+				!sessionAttention &&
+				isStandingAtRisk(selectedAccount.standing),
+		),
 		profileVisible = $derived(
 			store.vault.unlocked &&
 				hasAccount &&
@@ -326,6 +333,23 @@
 								aria-hidden="true" />
 							<span>{sessionAttention}</span>
 						</div>
+					{:else if isAtRisk}
+						<div
+							class={[
+								"flex items-center gap-2 text-xs",
+								standingTone(selectedAccount.standing) === "danger"
+									? "text-danger-muted"
+									: "text-warning",
+							]}>
+							<Icon
+								svg={shieldWarningIcon}
+								size={14}
+								aria-hidden="true" />
+							<span
+								>Account status: {standingLabel(
+									selectedAccount.standing,
+								)}. More violations can lead to a ban.</span>
+						</div>
 					{/if}
 					{#if store.vault.unlocked && !moderated}
 						<AccountOnlineStatus
@@ -544,7 +568,11 @@
 					account={selectedAccount}
 					snapshot={profile}
 					sections={profileState?.sections ?? null}
-					portraitLoad={avatarPortrait} />
+					portraitLoad={avatarPortrait}
+					onShowStanding={() => {
+						workspace.accountSettingsPage = "standing"
+						openPage("settings")
+					}} />
 			</div>
 			{#if profile && profileState?.sections.hasSection(AccountProfileSection.ProfileSectionConnections) && store.accountTotal > 1}
 				<FriendConnections

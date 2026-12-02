@@ -47,7 +47,7 @@ export class WorkspaceState {
 	// user. ChatsPage reads it once when it opens.
 	chatUserIdToOpen = 0
 	accountSettingsPage = $state<
-		"details" | "privacy" | "servers" | "sessions" | "robux"
+		"details" | "standing" | "privacy" | "servers" | "sessions" | "robux"
 	>("details")
 	accountSettingsCategory = $state<string | null>(null)
 	accountSettingsQuery = $state("")

@@ -18,6 +18,7 @@
 	import userCircleIcon from "@phosphor-icons/core/regular/user-circle.svg?raw"
 	import microphoneSlashIcon from "@phosphor-icons/core/regular/microphone-slash.svg?raw"
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
+	import gavelIcon from "@phosphor-icons/core/regular/gavel.svg?raw"
 	import warningCircleIcon from "@phosphor-icons/core/regular/warning-circle.svg?raw"
 	import AvatarBackgroundFact from "../avatar/AvatarBackgroundFact.svelte"
 	import type { AvatarPortraitLoad } from "../avatar/avatar-portrait.svelte"
@@ -39,6 +40,7 @@
 	import type { Account } from "./account-model"
 	import AccountVoiceChat from "./AccountVoiceChat.svelte"
 	import RobloxBadgeList from "./RobloxBadgeList.svelte"
+	import { standingLabel, standingTone } from "./account-standing"
 
 	// The profile rows stay in place while their sections load, so that the
 	// page does not move when a value arrives. Without sections, such as for a
@@ -50,11 +52,13 @@
 		snapshot,
 		sections,
 		portraitLoad,
+		onShowStanding,
 	}: {
 		account: Account
 		snapshot: AccountProfileSnapshot | null
 		sections: SectionLoad<AccountProfileSnapshot, AccountProfileSection> | null
 		portraitLoad: AvatarPortraitLoad
+		onShowStanding: () => void
 	} = $props()
 
 	function isLoaded(section: AccountProfileSection): boolean {
@@ -183,6 +187,21 @@
 	aria-labelledby="profile-account-heading">
 	<h3 id="profile-account-heading" class="section-heading">Account</h3>
 	<dl class="facts">
+		{#if account.state === SessionState.StateActive}
+			{@const tone = standingTone(account.standing)}
+			<div data-tone={tone === "success" ? undefined : tone}>
+				<dt>
+					<Icon svg={gavelIcon} size={16} aria-hidden="true" />Account status
+				</dt>
+				<dd>
+					<span>{standingLabel(account.standing)}</span>
+					<button
+						class="button-text py-0"
+						type="button"
+						onclick={onShowStanding}>Show violations</button>
+				</dd>
+			</div>
+		{/if}
 		{#if account.createdAtMs}
 			<div>
 				<dt>

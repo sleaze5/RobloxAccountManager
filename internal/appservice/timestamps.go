@@ -9,3 +9,10 @@ func unixMillisecondsFromRFC3339(timestamp string) int64 {
 	}
 	return parsed.UnixMilli()
 }
+
+func unixMillisecondsOrZero(moment time.Time) int64 {
+	if moment.IsZero() {
+		return 0
+	}
+	return moment.UnixMilli()
+}

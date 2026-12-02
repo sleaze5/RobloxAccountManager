@@ -185,6 +185,7 @@ func (service *Service) ListAccounts(ctx context.Context, query accounts.Account
 			service.refreshAccountModeration(account.ID, account.RobloxUserID)
 		}
 		service.attachVoiceSuspension(ctx, account)
+		service.attachAccountStanding(ctx, account)
 	}
 	return page, nil
 }

@@ -218,6 +218,18 @@ func (store *Store) SaveModeration(ctx context.Context, userID int64, moderation
 	store.write(ctx, "moderation", userID, moderation)
 }
 
+// AccountStanding returns the last account status saved for a Roblox user, or
+// an empty level, and whether the saved status is fresh.
+func (store *Store) AccountStanding(ctx context.Context, userID int64) (accounts.StandingLevel, bool) {
+	var level accounts.StandingLevel
+	fresh := store.read(ctx, "account-standing", userID, &level)
+	return level, fresh
+}
+
+func (store *Store) SaveAccountStanding(ctx context.Context, userID int64, level accounts.StandingLevel) {
+	store.write(ctx, "account-standing", userID, level)
+}
+
 // VoiceSuspension returns the last voice chat suspension saved for a Roblox
 // user, or nil.
 func (store *Store) VoiceSuspension(ctx context.Context, userID int64) *accounts.VoiceSuspension {
