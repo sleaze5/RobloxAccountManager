@@ -191,7 +191,8 @@
 			{@const tone = standingTone(account.standing)}
 			<div data-tone={tone === "success" ? undefined : tone}>
 				<dt>
-					<Icon svg={gavelIcon} size={16} aria-hidden="true" />Account status
+					<Icon svg={gavelIcon} size={16} aria-hidden="true" />Account
+					standing
 				</dt>
 				<dd>
 					<span>{standingLabel(account.standing)}</span>

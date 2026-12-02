@@ -31,11 +31,11 @@
 		return `Suspended for ${days} ${days === 1 ? "day" : "days"}`
 	}
 
-	notifyErrors("Account status not loaded", () => standingState.error)
+	notifyErrors("Account standing not loaded", () => standingState.error)
 </script>
 
 <section class="settings-section" aria-labelledby="account-standing-status-title">
-	<h3 id="account-standing-status-title">Status</h3>
+	<h3 id="account-standing-status-title">Standing</h3>
 	<div class="flex flex-col gap-3" aria-busy={standingState.loading}>
 		{#if standing}
 			<strong class="animate-enter text-sm font-semibold text-fg"
@@ -45,10 +45,10 @@
 					{standing.description}
 				</p>{/if}
 		{:else if standingState.loading}
-			<Skeleton className="w-24" label="Loading account status…" />
+			<Skeleton className="w-24" label="Loading account standing…" />
 			<StandingMeter level={StandingLevel.$zero} />
 		{:else}
-			<span class="text-xs text-fg-muted">Account status unavailable</span>
+			<span class="text-xs text-fg-muted">Account standing unavailable</span>
 		{/if}
 	</div>
 </section>

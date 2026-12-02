@@ -65,7 +65,7 @@ export class AccountStandingState {
 			if (!isCurrentRequest()) return
 			this.error = errorMessage(
 				error,
-				"Could not load the account status. Refresh to try again.",
+				"Could not load the account standing. Refresh to try again.",
 			)
 		} finally {
 			if (isCurrentRequest()) this.loading = false

@@ -45,7 +45,7 @@ type Moderation struct {
 	Message    string         `json:"message"`
 }
 
-// StandingLevel is the account status that the Roblox Safety dashboard
+// StandingLevel is the account standing that the Roblox Safety dashboard
 // shows. The levels go from all good to banned.
 type StandingLevel string
 

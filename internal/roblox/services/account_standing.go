@@ -16,7 +16,7 @@ import (
 // response size limit.
 const violationPageSize = 10
 
-// Roblox account status values of the Safety dashboard.
+// Roblox calls the account standing the account status. These are its values.
 var standingLevelByRobloxStatus = map[string]accounts.StandingLevel{
 	"all_good": accounts.StandingAllGood,
 	"fair":     accounts.StandingFair,
@@ -68,7 +68,7 @@ func (intervention robloxIntervention) endsAt() (time.Time, time.Time) {
 	return beginsAt, beginsAt.Add(time.Duration(durationNanoseconds))
 }
 
-// AccountStanding reads the account status that the Roblox Safety dashboard
+// AccountStanding reads the account standing that the Roblox Safety dashboard
 // shows. Shape verified against the dashboard bundle and a signed-in response
 // on 2026-12-02.
 func (service *Users) AccountStanding(ctx context.Context, accountID, version, userID int64) (AccountStanding, error) {
@@ -118,7 +118,7 @@ func (service *Users) AccountStanding(ctx context.Context, accountID, version, u
 	return standing, nil
 }
 
-// CachedAccountStanding returns the last account status read for a user, or
+// CachedAccountStanding returns the last account standing read for a user, or
 // an empty level, and whether it is fresh.
 func (service *Users) CachedAccountStanding(ctx context.Context, userID int64) (accounts.StandingLevel, bool) {
 	return service.cache.AccountStanding(ctx, userID)
@@ -301,5 +301,5 @@ func (service *Users) Violations(ctx context.Context, accountID, version, userID
 }
 
 func invalidAccountStanding(endpoint string) error {
-	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not load the account status. Try again later."}
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: "Could not load the account standing. Try again later."}
 }

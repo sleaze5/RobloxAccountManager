@@ -402,9 +402,9 @@
 			},
 			{
 				id: "standing",
-				label: "Account status",
+				label: "Account standing",
 				icon: gavelIcon,
-				search: "account status standing safety dashboard violations warnings bans risk restrictions timeouts suspensions moderation appeals rules",
+				search: "account standing status safety dashboard violations warnings bans risk restrictions timeouts suspensions moderation appeals rules",
 			},
 			{
 				id: "privacy",
@@ -991,7 +991,7 @@
 							onEdit={(kind) => (editing = kind)} />
 					{/if}
 				{:else if activePage.id === "standing"}
-					<h2>Account status</h2>
+					<h2>Account standing</h2>
 					{#if standingState}<AccountStandingPanel
 							standing={standingState} />{/if}
 				{:else if activePage.id === "servers"}

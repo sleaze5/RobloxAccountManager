@@ -218,7 +218,7 @@ func (store *Store) SaveModeration(ctx context.Context, userID int64, moderation
 	store.write(ctx, "moderation", userID, moderation)
 }
 
-// AccountStanding returns the last account status saved for a Roblox user, or
+// AccountStanding returns the last account standing saved for a Roblox user, or
 // an empty level, and whether the saved status is fresh.
 func (store *Store) AccountStanding(ctx context.Context, userID int64) (accounts.StandingLevel, bool) {
 	var level accounts.StandingLevel

@@ -177,7 +177,7 @@ Each entry gives a term and its meaning. The words after "Not:" must not name th
 - username: The unique name of a user, written after "@". Not: handle, login name.
 - online status: Whether a user is offline, online, in a game, or in Studio. Not: presence.
 - blocked user: A user that the account blocked on Roblox. Not: ignored user.
-- account status: How close Roblox considers an account to a ban, from "All good" to "Banned", as the Roblox Safety dashboard shows it. Roblox API: `account-standing`. Not: standing (in UI text), risk score, safety score.
+- account standing: How close Roblox considers an account to a ban, from "All good" to "Banned", as the Roblox Safety dashboard shows it. Roblox API: `account-standing`, and `status` for its value. Not: account status, risk score, safety score.
 - violation: A rule break that Roblox recorded for an account. Not: strike, infraction, offense.
 - restriction: A Roblox feature that an account cannot use for a time, such as chat in games. Roblox API: `features` and `intervention`. Not: timeout, feature ban.
 - appeal: A request to Roblox to review a violation. Not: dispute, ticket.

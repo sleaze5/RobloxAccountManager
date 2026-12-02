@@ -16,7 +16,7 @@
 	<div
 		class="flex gap-0.5"
 		role="meter"
-		aria-label="Account status"
+		aria-label="Account standing"
 		aria-valuemin={1}
 		aria-valuemax={standingMeterLevels.length}
 		aria-valuenow={levelIndex + 1}

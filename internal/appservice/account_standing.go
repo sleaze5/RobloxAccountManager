@@ -52,7 +52,7 @@ func (service *Service) GetAccountStanding(ctx context.Context, accountID int64)
 	}
 	standing, err := service.readAccountStanding(ctx, accountID, version, account.RobloxUserID)
 	if err != nil {
-		service.logger.WarnContext(ctx, "account status unavailable", "operation", "account-standing", "account_id", accountID, "error", err)
+		service.logger.WarnContext(ctx, "account standing unavailable", "operation", "account-standing", "account_id", accountID, "error", err)
 		return AccountStanding{}, err
 	}
 	view := AccountStanding{Level: standing.Level, Description: standing.Description, Restrictions: make([]AccountRestriction, 0, len(standing.Restrictions))}
@@ -93,7 +93,7 @@ func (service *Service) GetAccountViolations(ctx context.Context, accountID int6
 	return page, nil
 }
 
-// readAccountStanding reads the account status, and refreshes the account
+// readAccountStanding reads the account standing, and refreshes the account
 // list when the level changed, so that the list warns about the account.
 func (service *Service) readAccountStanding(ctx context.Context, accountID, version, userID int64) (robloxservices.AccountStanding, error) {
 	previous, _ := service.users.CachedAccountStanding(ctx, userID)
@@ -107,7 +107,7 @@ func (service *Service) readAccountStanding(ctx context.Context, accountID, vers
 	view, err := service.accountRepository.GetView(ctx, accountID)
 	if err != nil {
 		if ctx.Err() == nil {
-			service.logger.Warn("account status shows in the account list after the next refresh", "operation", "account-standing-record", "account_id", accountID, "error", err)
+			service.logger.Warn("account standing shows in the account list after the next refresh", "operation", "account-standing-record", "account_id", accountID, "error", err)
 		}
 		return standing, nil
 	}
@@ -118,7 +118,7 @@ func (service *Service) readAccountStanding(ctx context.Context, accountID, vers
 	return standing, nil
 }
 
-// attachAccountStanding adds the cached account status to the view of an
+// attachAccountStanding adds the cached account standing to the view of an
 // account whose cookie works, and refreshes a status that is missing or no
 // longer fresh in the background.
 func (service *Service) attachAccountStanding(ctx context.Context, view *accounts.AccountView) {
@@ -140,7 +140,7 @@ func (service *Service) refreshAccountStanding(accountID, userID int64) {
 		}
 		defer done()
 		if _, err := service.readAccountStanding(ctx, accountID, version, userID); err != nil && ctx.Err() == nil {
-			service.logger.WarnContext(ctx, "could not refresh the account status", "operation", "account-standing-refresh", "account_id", accountID, "error", err)
+			service.logger.WarnContext(ctx, "could not refresh the account standing", "operation", "account-standing-refresh", "account_id", accountID, "error", err)
 		}
 	})
 }

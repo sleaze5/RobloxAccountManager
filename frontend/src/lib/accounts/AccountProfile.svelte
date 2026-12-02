@@ -334,21 +334,20 @@
 							<span>{sessionAttention}</span>
 						</div>
 					{:else if isAtRisk}
-						<div
-							class={[
-								"flex items-center gap-2 text-xs",
-								standingTone(selectedAccount.standing) === "danger"
-									? "text-danger-muted"
-									: "text-warning",
-							]}>
-							<Icon
-								svg={shieldWarningIcon}
-								size={14}
-								aria-hidden="true" />
+						<div class="flex min-h-6 items-center gap-1 text-xs">
 							<span
-								>Account status: {standingLabel(
-									selectedAccount.standing,
-								)}. More violations can lead to a ban.</span>
+								class={[
+									"inline-flex shrink-0 items-center gap-1 font-medium",
+									standingTone(selectedAccount.standing) === "danger"
+										? "text-danger-muted"
+										: "text-warning",
+								]}
+								><Icon
+									svg={shieldWarningIcon}
+									size={14}
+									aria-hidden="true" />Account standing:</span>
+							<span class="truncate"
+								>{standingLabel(selectedAccount.standing)}</span>
 						</div>
 					{/if}
 					{#if store.vault.unlocked && !moderated}
