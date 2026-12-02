@@ -25,7 +25,7 @@
 	import OnlineStatusLine from "./OnlineStatusLine.svelte"
 	import VoiceSuspensionIcon from "./VoiceSuspensionIcon.svelte"
 	import StandingLine from "./StandingLine.svelte"
-	import { isStandingAtRisk, standingLabel } from "./account-standing"
+	import { isStandingBelowAllGood, standingLabel } from "./account-standing"
 
 	interface DropTarget {
 		accountId: number
@@ -172,13 +172,13 @@
 	{#each store.accounts as account (account.id)}
 		{@const moderated = account.state === SessionState.StateModerated}
 		{@const attention = moderated ? "" : sessionAttentionLabel(account.state)}
-		{@const isAtRisk =
-			!moderated && !attention && isStandingAtRisk(account.standing)}
+		{@const hasStandingWarning =
+			!moderated && !attention && isStandingBelowAllGood(account.standing)}
 		{@const detail =
-			moderated || attention || isAtRisk
+			moderated || attention || hasStandingWarning
 				? ""
 				: onlineStatusDetail(account.onlineStatus)}
-		{@const tall = moderated || !!attention || isAtRisk || !!detail}
+		{@const tall = moderated || !!attention || hasStandingWarning || !!detail}
 		<div
 			class={[
 				"group/row list-row relative flex w-full items-center gap-2 border-b border-line-subtle text-left",
@@ -238,7 +238,7 @@
 				aria-pressed={store.selectedAccountIds.includes(account.id)}
 				aria-haspopup="menu"
 				aria-keyshortcuts="Control+Shift+ArrowUp Control+Shift+ArrowDown"
-				aria-label={`${account.displayName} (@${account.username}), ${moderated ? moderationLabel(account.moderation) : onlineStatusLabel(account.onlineStatus)}${attention ? `, ${attention}` : ""}${isAtRisk ? `, account standing ${standingLabel(account.standing)}` : ""}${account.favorite ? ", favorite" : ""}${account.voiceSuspension ? ", voice chat suspended" : ""}`}
+				aria-label={`${account.displayName} (@${account.username}), ${moderated ? moderationLabel(account.moderation) : onlineStatusLabel(account.onlineStatus)}${attention ? `, ${attention}` : ""}${hasStandingWarning ? `, account standing ${standingLabel(account.standing)}` : ""}${account.favorite ? ", favorite" : ""}${account.voiceSuspension ? ", voice chat suspended" : ""}`}
 				onclick={(event) =>
 					selectAccount(
 						account.id,
@@ -293,7 +293,7 @@
 									aria-hidden="true" /><span class="truncate"
 									>{attention}</span
 								></small
-							>{:else if isAtRisk}<StandingLine
+							>{:else if hasStandingWarning}<StandingLine
 								level={account.standing} />{:else if detail}<OnlineStatusLine
 								onlineStatus={account.onlineStatus} />{/if}
 					</span>

@@ -8,7 +8,11 @@
 	import tagIcon from "@phosphor-icons/core/regular/tag.svg?raw"
 	import warningCircleIcon from "@phosphor-icons/core/regular/warning-circle.svg?raw"
 	import shieldWarningIcon from "@phosphor-icons/core/regular/shield-warning.svg?raw"
-	import { isStandingAtRisk, standingLabel, standingTone } from "./account-standing"
+	import {
+		isStandingBelowAllGood,
+		standingLabel,
+		standingTone,
+	} from "./account-standing"
 	import Icon from "../shared/Icon.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import Skeleton from "../shared/Skeleton.svelte"
@@ -97,10 +101,10 @@
 		robloxUserId = $derived(Number(selectedAccount.userId)),
 		moderated = $derived(selectedAccount.state === SessionState.StateModerated),
 		sessionAttention = $derived(sessionAttentionLabel(selectedAccount.state)),
-		isAtRisk = $derived(
+		hasStandingWarning = $derived(
 			!moderated &&
 				!sessionAttention &&
-				isStandingAtRisk(selectedAccount.standing),
+				isStandingBelowAllGood(selectedAccount.standing),
 		),
 		profileVisible = $derived(
 			store.vault.unlocked &&
@@ -334,7 +338,7 @@
 								aria-hidden="true" />
 							<span>{sessionAttention}</span>
 						</div>
-					{:else if isAtRisk}
+					{:else if hasStandingWarning}
 						<div class="flex min-h-6 items-center gap-1 text-xs">
 							<span
 								class={[

@@ -39,13 +39,10 @@ export function standingTone(level: StandingLevel): StandingTone | "muted" {
 	)
 }
 
-// isStandingAtRisk is true for the levels where Roblox can soon ban the
-// account, so that the account list warns about it.
-export function isStandingAtRisk(level: StandingLevel): boolean {
-	return (
-		level === StandingLevel.StandingAtRisk ||
-		level === StandingLevel.StandingCritical
-	)
+// isStandingBelowAllGood is true for every known level below all good, so
+// that the account list and the profile warn about it.
+export function isStandingBelowAllGood(level: StandingLevel): boolean {
+	return level !== StandingLevel.$zero && level !== StandingLevel.StandingAllGood
 }
 
 export const violationSubjectLabels: Record<ViolationSubject, string> = {
