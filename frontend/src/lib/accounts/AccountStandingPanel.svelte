@@ -36,9 +36,7 @@
 
 <section class="settings-section" aria-labelledby="account-standing-status-title">
 	<h3 id="account-standing-status-title">Status</h3>
-	<div
-		class="flex flex-col gap-3 rounded-lg border border-line p-3"
-		aria-busy={standingState.loading}>
+	<div class="flex flex-col gap-3" aria-busy={standingState.loading}>
 		{#if standing}
 			<strong class="animate-enter text-sm font-semibold text-fg"
 				>{standingLabel(standing.level)}</strong>
