@@ -7,6 +7,7 @@ import {
 	AgeVerification,
 	OnlineStatusType,
 	SessionState,
+	StandingLevel,
 	TagKind,
 } from "../backend/bridge"
 import type {
@@ -32,6 +33,7 @@ export interface Account {
 	stateReason: string
 	moderation: Moderation | null
 	voiceSuspension: VoiceSuspension | null
+	standing: StandingLevel
 	cookieExpiresAtMs: number | null
 	importedAtMs: number
 	lastValidatedAtMs: number | null
@@ -60,6 +62,7 @@ export const emptyAccount: Account = {
 	stateReason: "",
 	moderation: null,
 	voiceSuspension: null,
+	standing: StandingLevel.$zero,
 	tags: [],
 	userId: "N/A",
 	username: "",
@@ -89,6 +92,7 @@ export function accountFromView(
 		stateReason: record.stateReason ?? "",
 		moderation: record.moderation ?? null,
 		voiceSuspension: record.voiceSuspension ?? null,
+		standing: record.standing ?? StandingLevel.$zero,
 		tags,
 		userId: String(record.robloxUserId),
 		username: record.username,

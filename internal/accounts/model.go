@@ -45,6 +45,18 @@ type Moderation struct {
 	Message    string         `json:"message"`
 }
 
+// StandingLevel is the account standing that the Roblox Safety dashboard
+// shows. The levels go from all good to banned.
+type StandingLevel string
+
+const (
+	StandingAllGood  StandingLevel = "allGood"
+	StandingFair     StandingLevel = "fair"
+	StandingAtRisk   StandingLevel = "atRisk"
+	StandingCritical StandingLevel = "critical"
+	StandingBanned   StandingLevel = "banned"
+)
+
 // VoiceSuspension is a Roblox voice chat suspension of a saved account.
 // EndsAtMs is nil when Roblox did not say when the suspension ends.
 type VoiceSuspension struct {
@@ -92,6 +104,7 @@ type AccountView struct {
 	StateReason       string           `json:"stateReason,omitempty"`
 	Moderation        *Moderation      `json:"moderation,omitempty"`
 	VoiceSuspension   *VoiceSuspension `json:"voiceSuspension,omitempty"`
+	Standing          StandingLevel    `json:"standing,omitempty"`
 	SecretVersion     int64            `json:"secretVersion"`
 	CookieExpiresAtMs *int64           `json:"cookieExpiresAtMs,omitempty"`
 	CreatedAtMs       int64            `json:"createdAtMs"`

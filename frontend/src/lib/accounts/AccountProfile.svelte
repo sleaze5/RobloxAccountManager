@@ -7,6 +7,12 @@
 	import starFillIcon from "@phosphor-icons/core/fill/star-fill.svg?raw"
 	import tagIcon from "@phosphor-icons/core/regular/tag.svg?raw"
 	import warningCircleIcon from "@phosphor-icons/core/regular/warning-circle.svg?raw"
+	import shieldWarningIcon from "@phosphor-icons/core/regular/shield-warning.svg?raw"
+	import {
+		isStandingBelowAllGood,
+		standingLabel,
+		standingTone,
+	} from "./account-standing"
 	import Icon from "../shared/Icon.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import Skeleton from "../shared/Skeleton.svelte"
@@ -21,6 +27,7 @@
 	} from "../backend/bridge"
 	import type { GamePlace, RobloxNotificationUser } from "../backend/bridge"
 	import AccountModerationPanel from "./AccountModerationPanel.svelte"
+	import ModeratedAccountStanding from "./ModeratedAccountStanding.svelte"
 	import { banEndsAtMs, canReactivate, hasReactivation } from "./moderation.svelte"
 	import { CountdownClock } from "../shared/countdown-clock.svelte"
 	import type { SocialListKind } from "../social/social-store.svelte"
@@ -94,6 +101,11 @@
 		robloxUserId = $derived(Number(selectedAccount.userId)),
 		moderated = $derived(selectedAccount.state === SessionState.StateModerated),
 		sessionAttention = $derived(sessionAttentionLabel(selectedAccount.state)),
+		hasStandingWarning = $derived(
+			!moderated &&
+				!sessionAttention &&
+				isStandingBelowAllGood(selectedAccount.standing),
+		),
 		profileVisible = $derived(
 			store.vault.unlocked &&
 				hasAccount &&
@@ -326,6 +338,22 @@
 								aria-hidden="true" />
 							<span>{sessionAttention}</span>
 						</div>
+					{:else if hasStandingWarning}
+						<div class="flex min-h-6 items-center gap-1 text-xs">
+							<span
+								class={[
+									"inline-flex shrink-0 items-center gap-1 font-medium",
+									standingTone(selectedAccount.standing) === "danger"
+										? "text-danger-muted"
+										: "text-warning",
+								]}
+								><Icon
+									svg={shieldWarningIcon}
+									size={14}
+									aria-hidden="true" />Standing:</span>
+							<span class="truncate"
+								>{standingLabel(selectedAccount.standing)}</span>
+						</div>
 					{/if}
 					{#if store.vault.unlocked && !moderated}
 						<AccountOnlineStatus
@@ -507,6 +535,9 @@
 				<AccountModerationPanel
 					moderation={selectedAccount.moderation}
 					onOpenBrowser={() => onOpenBrowser(selectedAccount.id)} />
+				{#if store.vault.unlocked}
+					<ModeratedAccountStanding {store} {notifications} />
+				{/if}
 			{/key}
 		{/if}
 
@@ -544,7 +575,11 @@
 					account={selectedAccount}
 					snapshot={profile}
 					sections={profileState?.sections ?? null}
-					portraitLoad={avatarPortrait} />
+					portraitLoad={avatarPortrait}
+					onShowStanding={() => {
+						workspace.accountSettingsPage = "standing"
+						openPage("settings")
+					}} />
 			</div>
 			{#if profile && profileState?.sections.hasSection(AccountProfileSection.ProfileSectionConnections) && store.accountTotal > 1}
 				<FriendConnections
