@@ -350,7 +350,7 @@
 								><Icon
 									svg={shieldWarningIcon}
 									size={14}
-									aria-hidden="true" />Account standing:</span>
+									aria-hidden="true" />Standing:</span>
 							<span class="truncate"
 								>{standingLabel(selectedAccount.standing)}</span>
 						</div>

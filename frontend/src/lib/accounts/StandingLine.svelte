@@ -22,6 +22,6 @@
 		class={[
 			"shrink-0 font-medium",
 			isDanger ? "text-danger-muted" : "text-warning",
-		]}>Account standing:</span>
+		]}>Standing:</span>
 	<span class="min-w-0 truncate">{standingLabel(level)}</span>
 </small>

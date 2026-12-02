@@ -238,7 +238,7 @@
 				aria-pressed={store.selectedAccountIds.includes(account.id)}
 				aria-haspopup="menu"
 				aria-keyshortcuts="Control+Shift+ArrowUp Control+Shift+ArrowDown"
-				aria-label={`${account.displayName} (@${account.username}), ${moderated ? moderationLabel(account.moderation) : onlineStatusLabel(account.onlineStatus)}${attention ? `, ${attention}` : ""}${hasStandingWarning ? `, account standing ${standingLabel(account.standing)}` : ""}${account.favorite ? ", favorite" : ""}${account.voiceSuspension ? ", voice chat suspended" : ""}`}
+				aria-label={`${account.displayName} (@${account.username}), ${moderated ? moderationLabel(account.moderation) : onlineStatusLabel(account.onlineStatus)}${attention ? `, ${attention}` : ""}${hasStandingWarning ? `, standing ${standingLabel(account.standing)}` : ""}${account.favorite ? ", favorite" : ""}${account.voiceSuspension ? ", voice chat suspended" : ""}`}
 				onclick={(event) =>
 					selectAccount(
 						account.id,
