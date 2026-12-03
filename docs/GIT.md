@@ -5,6 +5,8 @@ This file gives the rules for commits, branches, pull requests, issues, and merg
 ## Commits
 
 - Use only the configured Git identity of the author. Never add AI co-authors, attribution, trailers, or signatures.
+- Commit as you work, not once at the end. Commit each logical unit as soon as it is complete, before you start the next.
+- Make each commit one small, cohesive unit, such as one phase or scope of a feature. Group related edits, and do not commit each file or edit alone.
 - Write a commit message as one line, with no body.
 - Write the message as one short sentence in [sentence case](./WRITING.md#capitalization), without a final period. Start it with a verb in the imperative, such as "Rename groups in the UI". Match the style of earlier commits.
 - Name what changed for the user, not the files that changed.
@@ -44,6 +46,7 @@ Worked on by: `{model_slug}` (`{harness}`), `{model_slug}` (`{harness}`)
 ## Git checklist
 
 - [ ] Each commit uses the configured identity of the author and has no AI attribution.
+- [ ] Each commit is one small, cohesive unit of work, committed as soon as it was complete.
 - [ ] Each commit message and title is one line in sentence case that starts with an imperative verb and names what changed for the user.
 - [ ] The user confirmed the first push of the branch and its first pull request. Every later commit is pushed.
 - [ ] The title and description match the latest commits, and the description says shortly and directly what changed and why.
