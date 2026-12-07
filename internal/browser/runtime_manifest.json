@@ -1,12 +1,12 @@
 {
 	"schemaVersion": 1,
-	"version": "158.0.8127.36",
+	"version": "158.0.8127.107",
 	"sourceUrl": "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json",
-	"generatedAt": "2026-11-23T18:22:42.283Z",
+	"generatedAt": "2026-12-07T19:50:28.306Z",
 	"downloads": {
-		"linux64": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/linux64/chrome-linux64.zip",
-		"mac-arm64": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/mac-arm64/chrome-mac-arm64.zip",
-		"mac-x64": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/mac-x64/chrome-mac-x64.zip",
-		"win64": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/win64/chrome-win64.zip"
+		"linux64": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.107/linux64/chrome-linux64.zip",
+		"mac-arm64": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.107/mac-arm64/chrome-mac-arm64.zip",
+		"mac-x64": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.107/mac-x64/chrome-mac-x64.zip",
+		"win64": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.107/win64/chrome-win64.zip"
 	}
 }
