@@ -15,7 +15,7 @@
 	import { onMount, tick, untrack } from "svelte"
 	import type { Account } from "../accounts/account-model"
 	import type { GamePass } from "../backend/bridge"
-	import { salePriceLabel } from "../inventory/inventory-prices"
+	import { formatRobux, salePriceLabel } from "../inventory/inventory-prices"
 	import PurchaseAccountActions from "../inventory/PurchaseAccountActions.svelte"
 	import PurchaseItemSummary from "../inventory/PurchaseItemSummary.svelte"
 	import { getNotificationCenter } from "../notifications/notification-center.svelte"
@@ -321,6 +321,13 @@
 						]}>
 						<Icon svg={storefrontIcon} size={14} aria-hidden="true" />
 						{priceLabel}
+						{#if gamePass.regularPriceInRobux !== null}
+							<span class="font-normal text-fg-muted"
+								>· Regular price: {formatRobux(
+									gamePass.regularPriceInRobux,
+									false,
+								)}</span>
+						{/if}
 					</p>
 					{#if changeNotice}
 						<p class="mt-1 notice-warning" role="status">{changeNotice}</p>

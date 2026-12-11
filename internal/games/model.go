@@ -549,7 +549,10 @@ type GamePass struct {
 	IconURL      string `json:"iconUrl"`
 	IsForSale    bool   `json:"isForSale"`
 	PriceInRobux int64  `json:"priceInRobux"`
-	IsOwned      bool   `json:"isOwned"`
+	// RegularPriceInRobux is the price before a sale, or nil when the pass
+	// is not on sale.
+	RegularPriceInRobux *int64 `json:"regularPriceInRobux"`
+	IsOwned             bool   `json:"isOwned"`
 	// IsModerated reports that Roblox moderated the pass, whose icon it blocks.
 	IsModerated bool  `json:"isModerated"`
 	CreatedAtMs int64 `json:"createdAtMs"`
