@@ -104,6 +104,9 @@ type InventoryItemMarket struct {
 	// a limited quantity, and RemainingQuantity is how many it still sells.
 	TotalQuantity     *int64 `json:"totalQuantity"`
 	RemainingQuantity *int64 `json:"remainingQuantity"`
+	// QuantityLimitPerUser is how many new copies one user may buy of an item
+	// for sale, or nil without a limit.
+	QuantityLimitPerUser *int64 `json:"quantityLimitPerUser"`
 	// SaleLocation is empty for an item that is not for sale.
 	SaleLocation InventorySaleLocation `json:"saleLocation"`
 	// OffSaleDeadlineMs is when a timed item goes off sale, or 0.
@@ -422,9 +425,12 @@ type catalogItemDetails struct {
 	ItemRestrictions  []string `json:"itemRestrictions"`
 	TotalQuantity     *int64   `json:"totalQuantity"`
 	UnitsAvailable    *int64   `json:"unitsAvailableForConsumption"`
-	SaleLocationType  string   `json:"saleLocationType"`
-	OffSaleDeadline   *string  `json:"offSaleDeadline"`
-	TimedOptions      []struct {
+	// QuantityLimitPerUser is absent for an item without a limit. Verified
+	// on 2026-12-11.
+	QuantityLimitPerUser *int64  `json:"quantityLimitPerUser"`
+	SaleLocationType     string  `json:"saleLocationType"`
+	OffSaleDeadline      *string `json:"offSaleDeadline"`
+	TimedOptions         []struct {
 		Days int64 `json:"days"`
 	} `json:"timedOptions"`
 }
@@ -527,6 +533,9 @@ func addCatalogAvailability(market *InventoryItemMarket, listedItem catalogItemD
 		}
 	}
 	if market.IsForSale {
+		if listedItem.QuantityLimitPerUser != nil && *listedItem.QuantityLimitPerUser > 0 {
+			market.QuantityLimitPerUser = listedItem.QuantityLimitPerUser
+		}
 		market.HasTimedOptions = len(listedItem.TimedOptions) > 0
 		market.SaleLocation = saleLocationOf(listedItem.SaleLocationType)
 		if listedItem.OffSaleDeadline != nil {

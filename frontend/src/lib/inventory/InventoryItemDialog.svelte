@@ -3,6 +3,7 @@
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import arrowsLeftRightIcon from "@phosphor-icons/core/regular/arrows-left-right.svg?raw"
 	import arrowsOutIcon from "@phosphor-icons/core/regular/arrows-out.svg?raw"
+	import basketIcon from "@phosphor-icons/core/regular/basket.svg?raw"
 	import barcodeIcon from "@phosphor-icons/core/regular/barcode.svg?raw"
 	import caretLeftIcon from "@phosphor-icons/core/regular/caret-left.svg?raw"
 	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
@@ -1302,6 +1303,15 @@
 								{/if}
 								{#if stockLabel}
 									{@render fact(packageIcon, "Stock", stockLabel)}
+								{/if}
+								{#if market?.quantityLimitPerUser != null}
+									{@render fact(
+										basketIcon,
+										"Limit per user",
+										market.quantityLimitPerUser === 1
+											? "1 copy"
+											: `${exactNumbers.format(market.quantityLimitPerUser)} copies`,
+									)}
 								{/if}
 								{#if isCatalogItem && market}
 									{@render fact(
