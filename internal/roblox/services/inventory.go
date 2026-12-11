@@ -93,6 +93,9 @@ type InventoryItemMarket struct {
 	IsForSale    bool  `json:"isForSale"`
 	PriceInRobux int64 `json:"priceInRobux"`
 	IsLimited    bool  `json:"isLimited"`
+	// IsTradable is true only for the classic limited items. A collectible
+	// that a creator made can be resold but not traded.
+	IsTradable bool `json:"isTradable"`
 	// LowestResalePriceInRobux is the cheapest copy of a limited item that
 	// another user resells.
 	LowestResalePriceInRobux *int64 `json:"lowestResalePriceInRobux"`
@@ -409,14 +412,19 @@ type catalogItemDetails struct {
 	CreatorType             string          `json:"creatorType"`
 	Price                   *int64          `json:"price"`
 	IsOffSale               bool            `json:"isOffSale"`
-	LowestResalePrice       *int64          `json:"lowestResalePrice"`
-	FavoriteCount           *int64          `json:"favoriteCount"`
-	ItemRestrictions        []string        `json:"itemRestrictions"`
-	TotalQuantity           *int64          `json:"totalQuantity"`
-	UnitsAvailable          *int64          `json:"unitsAvailableForConsumption"`
-	SaleLocationType        string          `json:"saleLocationType"`
-	OffSaleDeadline         *string         `json:"offSaleDeadline"`
-	TimedOptions            []struct {
+	// PriceStatus is "Off Sale" for an item that is off sale, and "No
+	// Resellers" for a sold out limited item that nobody resells. The API
+	// writes a price of 0 for both, and can leave out isOffSale. Verified on
+	// 2026-12-11.
+	PriceStatus       string   `json:"priceStatus"`
+	LowestResalePrice *int64   `json:"lowestResalePrice"`
+	FavoriteCount     *int64   `json:"favoriteCount"`
+	ItemRestrictions  []string `json:"itemRestrictions"`
+	TotalQuantity     *int64   `json:"totalQuantity"`
+	UnitsAvailable    *int64   `json:"unitsAvailableForConsumption"`
+	SaleLocationType  string   `json:"saleLocationType"`
+	OffSaleDeadline   *string  `json:"offSaleDeadline"`
+	TimedOptions      []struct {
 		Days int64 `json:"days"`
 	} `json:"timedOptions"`
 }
@@ -486,9 +494,13 @@ func (service *Users) readCatalogDetails(ctx context.Context, accountID, version
 func catalogMarket(listedItem catalogItemDetails) *InventoryItemMarket {
 	// Roblox keeps the last price of an item that is off sale.
 	market := &InventoryItemMarket{
-		IsForSale: !listedItem.IsOffSale && listedItem.Price != nil && *listedItem.Price >= 0,
+		IsForSale: !listedItem.IsOffSale && listedItem.PriceStatus != "Off Sale" && listedItem.PriceStatus != "No Resellers" &&
+			listedItem.Price != nil && *listedItem.Price >= 0,
 		IsLimited: slices.ContainsFunc(listedItem.ItemRestrictions, func(restriction string) bool {
 			return restriction == "Limited" || restriction == "LimitedUnique" || restriction == "Collectible"
+		}),
+		IsTradable: slices.ContainsFunc(listedItem.ItemRestrictions, func(restriction string) bool {
+			return restriction == "Limited" || restriction == "LimitedUnique"
 		}),
 	}
 	if market.IsForSale {

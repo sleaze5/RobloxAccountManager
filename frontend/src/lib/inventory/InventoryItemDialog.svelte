@@ -1276,7 +1276,7 @@
 									{@render fact(
 										arrowsLeftRightIcon,
 										"Tradable",
-										market.isLimited ? "Yes" : "No",
+										market.isTradable ? "Yes" : "No",
 									)}
 								{/if}
 								{#if saleLocationLabel}

@@ -228,10 +228,6 @@ type catalogSearchEntry struct {
 	Name       string `json:"name"`
 	AssetType  int64  `json:"assetType"`
 	BundleType int64  `json:"bundleType"`
-	// PriceStatus is "Off Sale" for an item that is off sale, and "No
-	// Resellers" for a sold out limited item that nobody resells. The API
-	// writes a price of 0 for both. Verified on 2026-11-19.
-	PriceStatus string `json:"priceStatus"`
 }
 
 // bundleTypeNameByID names the Roblox bundle types by the IDs of the
@@ -335,9 +331,6 @@ func catalogItemOf(listedEntry catalogSearchEntry) (CategorizedInventoryItem, bo
 		category = InventoryBundles
 	default:
 		return CategorizedInventoryItem{}, false
-	}
-	if listedEntry.PriceStatus == "Off Sale" || listedEntry.PriceStatus == "No Resellers" {
-		listedEntry.IsOffSale = true
 	}
 	catalogItem.Market = catalogMarket(listedEntry.catalogItemDetails)
 	return CategorizedInventoryItem{Category: category, Item: catalogItem}, true
