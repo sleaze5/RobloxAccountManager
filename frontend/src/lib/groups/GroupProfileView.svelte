@@ -1,5 +1,6 @@
 <script lang="ts">
 	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
+	import chatCenteredTextIcon from "@phosphor-icons/core/regular/chat-centered-text.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
@@ -617,6 +618,27 @@
 							>{/if}
 					</dd>
 				</div>
+				{#if (profile.forums?.length ?? 0) > 0 || unavailable.has(GroupSource.GroupSourceForums)}
+					<div
+						data-tone={unavailable.has(GroupSource.GroupSourceForums)
+							? "muted"
+							: undefined}>
+						<dt>
+							<Icon
+								svg={chatCenteredTextIcon}
+								size={16}
+								aria-hidden="true" />Forums
+						</dt>
+						<dd>
+							{#if unavailable.has(GroupSource.GroupSourceForums)}Unavailable{:else}{profile
+									.forums?.length ?? 0}<small class="truncate"
+									>{(profile.forums ?? [])
+										.map((forum) => forum.name)
+										.join(" · ")}</small
+								>{/if}
+						</dd>
+					</div>
+				{/if}
 				{#if profile.settings}
 					{@const settings = profile.settings}
 					<div>

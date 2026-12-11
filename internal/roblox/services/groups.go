@@ -976,3 +976,40 @@ func (service *Users) UpdateGroupSettings(ctx context.Context, accountID, versio
 	_, err := service.writeAccount(ctx, accountID, version, endpoint, http.MethodPatch, groupsAddress(groupPath(groupID, "/settings"), nil).String(), payload)
 	return err
 }
+
+// groupForumPageSize is the most forum categories that Roblox lists in a
+// page. It refuses 50 and 100.
+const groupForumPageSize = 25
+
+// GroupForumCategory is a category of the forums of a group, in which the
+// members post.
+type GroupForumCategory struct {
+	Name string `json:"name"`
+}
+
+// GroupForumCategories lists the forum categories of the group that Roblox
+// has not archived. Roblox lists them only to a signed-in account. Verified
+// on 2026-12-11.
+func (service *Users) GroupForumCategories(ctx context.Context, accountID, version, groupID int64) ([]GroupForumCategory, error) {
+	const endpoint = "group-forums"
+	var payload struct {
+		Data *[]struct {
+			Name       string  `json:"name"`
+			ArchivedAt *string `json:"archivedAt"`
+		} `json:"data"`
+	}
+	query := url.Values{"limit": {strconv.Itoa(groupForumPageSize)}}
+	if err := service.readGroupData(ctx, accountID, version, endpoint, groupsAddress(groupPath(groupID, "/forums"), query), &payload); err != nil {
+		return nil, err
+	}
+	if payload.Data == nil || len(*payload.Data) > groupForumPageSize {
+		return nil, invalidGroupData(endpoint)
+	}
+	categories := make([]GroupForumCategory, 0, len(*payload.Data))
+	for _, listedCategory := range *payload.Data {
+		if name := boundedText(listedCategory.Name, maxGroupNameLength); name != "" && listedCategory.ArchivedAt == nil {
+			categories = append(categories, GroupForumCategory{Name: name})
+		}
+	}
+	return categories, nil
+}

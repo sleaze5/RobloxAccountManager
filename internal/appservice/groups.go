@@ -27,6 +27,7 @@ const (
 	GroupSourceCreated       GroupSource = "created"
 	GroupSourceFunds         GroupSource = "funds"
 	GroupSourceSettings      GroupSource = "settings"
+	GroupSourceForums        GroupSource = "forums"
 )
 
 type UserGroupList struct {
@@ -56,6 +57,8 @@ type GroupProfile struct {
 	FundsInRobux *int64 `json:"fundsInRobux"`
 	// Settings is nil when the account may not configure the group.
 	Settings *robloxservices.GroupSettings `json:"settings"`
+	// Forums lists the forums that Roblox has not archived.
+	Forums []robloxservices.GroupForumCategory `json:"forums"`
 	// Unavailable lists the parts whose read failed.
 	Unavailable []GroupSource `json:"unavailable"`
 }
@@ -184,7 +187,7 @@ func (service *Service) GetGroupProfile(ctx context.Context, accountID, groupID 
 	defer done()
 	logger := service.groupLogger(operation, accountID).With("group_id", groupID)
 	users := service.users
-	profile := GroupProfile{Roles: []robloxservices.GroupRole{}, SocialLinks: []robloxservices.SocialLink{}, Allies: []robloxservices.GroupSummary{}, Enemies: []robloxservices.GroupSummary{}, PreviousNames: []robloxservices.GroupNameChange{}}
+	profile := GroupProfile{Roles: []robloxservices.GroupRole{}, SocialLinks: []robloxservices.SocialLink{}, Allies: []robloxservices.GroupSummary{}, Enemies: []robloxservices.GroupSummary{}, PreviousNames: []robloxservices.GroupNameChange{}, Forums: []robloxservices.GroupForumCategory{}}
 	reads := []accountRead{
 		applyRead("details", func() (robloxservices.GroupDetails, error) {
 			return users.GroupDetails(ctx, accountID, version, groupID)
@@ -215,6 +218,9 @@ func (service *Service) GetGroupProfile(ctx context.Context, accountID, groupID 
 		applyRead(string(GroupSourceAnnouncement), func() (*robloxservices.GroupAnnouncement, error) {
 			return users.GroupAnnouncement(ctx, accountID, version, groupID)
 		}, func(announcement *robloxservices.GroupAnnouncement) { profile.Announcement = announcement }),
+		applyRead(string(GroupSourceForums), func() ([]robloxservices.GroupForumCategory, error) {
+			return users.GroupForumCategories(ctx, accountID, version, groupID)
+		}, func(categories []robloxservices.GroupForumCategory) { profile.Forums = categories }),
 	}
 	unavailable, err := service.runAccountReads(ctx, accountID, version, operation, logger, reads)
 	if err != nil {
