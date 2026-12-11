@@ -558,29 +558,65 @@ func (service *Users) GroupSocialLinks(ctx context.Context, accountID, version, 
 	return socialLinksFromListed(*payload.Data), nil
 }
 
-// RelatedGroups lists the first allies or enemies of the group.
-func (service *Users) RelatedGroups(ctx context.Context, accountID, version, groupID int64, relationship GroupRelationship) ([]GroupSummary, error) {
+// RelatedGroups lists the first allies or enemies of the group. TotalCount
+// counts all of them, which can be more than the listed groups.
+type RelatedGroups struct {
+	Groups     []GroupSummary `json:"groups"`
+	TotalCount int64          `json:"totalCount"`
+}
+
+// RelatedGroups reads the first allies or enemies of the group.
+func (service *Users) RelatedGroups(ctx context.Context, accountID, version, groupID int64, relationship GroupRelationship) (RelatedGroups, error) {
 	endpoint := "group-" + string(relationship)
 	if relationship != GroupAllies && relationship != GroupEnemies {
-		return nil, invalidGroupData(endpoint)
+		return RelatedGroups{}, invalidGroupData(endpoint)
 	}
 	var payload struct {
-		RelatedGroups *[]listedGroup `json:"relatedGroups"`
+		TotalGroupCount int64          `json:"totalGroupCount"`
+		RelatedGroups   *[]listedGroup `json:"relatedGroups"`
 	}
 	query := url.Values{"model.startRowIndex": {"0"}, "model.maxRows": {strconv.Itoa(groupRelationshipPageSize)}}
 	if err := service.readGroupData(ctx, accountID, version, endpoint, groupsAddress(groupPath(groupID, "/relationships/"+string(relationship)), query), &payload); err != nil {
-		return nil, err
+		return RelatedGroups{}, err
 	}
 	if payload.RelatedGroups == nil {
-		return nil, invalidGroupData(endpoint)
+		return RelatedGroups{}, invalidGroupData(endpoint)
 	}
-	relatedGroups := make([]GroupSummary, 0, len(*payload.RelatedGroups))
+	related := RelatedGroups{Groups: make([]GroupSummary, 0, len(*payload.RelatedGroups))}
 	for _, listedGroup := range *payload.RelatedGroups {
 		if listedGroup.ID > 0 {
-			relatedGroups = append(relatedGroups, listedGroup.summary())
+			related.Groups = append(related.Groups, listedGroup.summary())
 		}
 	}
-	return relatedGroups, nil
+	related.TotalCount = max(payload.TotalGroupCount, int64(len(related.Groups)))
+	return related, nil
+}
+
+// GroupCreatedAtMs reads when the group was created, which only the version 2
+// groups API lists.
+func (service *Users) GroupCreatedAtMs(ctx context.Context, accountID, version, groupID int64) (int64, error) {
+	const endpoint = "group-created"
+	var payload struct {
+		Data *[]struct {
+			ID      int64  `json:"id"`
+			Created string `json:"created"`
+		} `json:"data"`
+	}
+	query := url.Values{"groupIds": {strconv.FormatInt(groupID, 10)}}
+	if err := service.readGroupData(ctx, accountID, version, endpoint, groupsAddress("/v2/groups", query), &payload); err != nil {
+		return 0, err
+	}
+	if payload.Data == nil {
+		return 0, invalidGroupData(endpoint)
+	}
+	for _, listedGroup := range *payload.Data {
+		if listedGroup.ID == groupID {
+			if createdAtMs := robloxTimeMs(listedGroup.Created); createdAtMs > 0 {
+				return createdAtMs, nil
+			}
+		}
+	}
+	return 0, invalidGroupData(endpoint)
 }
 
 // GroupNameHistory lists the previous names of the group, newest first.

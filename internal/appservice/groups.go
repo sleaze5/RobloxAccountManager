@@ -24,6 +24,7 @@ const (
 	GroupSourceEnemies       GroupSource = "enemies"
 	GroupSourcePreviousNames GroupSource = "previousNames"
 	GroupSourceAnnouncement  GroupSource = "announcement"
+	GroupSourceCreated       GroupSource = "created"
 	GroupSourceFunds         GroupSource = "funds"
 	GroupSourceSettings      GroupSource = "settings"
 )
@@ -36,12 +37,18 @@ type UserGroupList struct {
 
 // GroupProfile is everything that the group page shows at first.
 type GroupProfile struct {
-	Details       robloxservices.GroupDetails      `json:"details"`
-	Membership    robloxservices.GroupMembership   `json:"membership"`
-	Roles         []robloxservices.GroupRole       `json:"roles"`
-	SocialLinks   []robloxservices.SocialLink      `json:"socialLinks"`
-	Allies        []robloxservices.GroupSummary    `json:"allies"`
-	Enemies       []robloxservices.GroupSummary    `json:"enemies"`
+	Details     robloxservices.GroupDetails    `json:"details"`
+	Membership  robloxservices.GroupMembership `json:"membership"`
+	Roles       []robloxservices.GroupRole     `json:"roles"`
+	SocialLinks []robloxservices.SocialLink    `json:"socialLinks"`
+	Allies      []robloxservices.GroupSummary  `json:"allies"`
+	Enemies     []robloxservices.GroupSummary  `json:"enemies"`
+	// AllyCount and EnemyCount count all the allies and enemies, which can be
+	// more than the listed ones.
+	AllyCount  int64 `json:"allyCount"`
+	EnemyCount int64 `json:"enemyCount"`
+	// CreatedAtMs is 0 when its read failed.
+	CreatedAtMs   int64                            `json:"createdAtMs"`
 	PreviousNames []robloxservices.GroupNameChange `json:"previousNames"`
 	// Announcement is nil when the group has none.
 	Announcement *robloxservices.GroupAnnouncement `json:"announcement"`
@@ -189,12 +196,19 @@ func (service *Service) GetGroupProfile(ctx context.Context, accountID, groupID 
 		applyRead(string(GroupSourceSocialLinks), func() ([]robloxservices.SocialLink, error) {
 			return users.GroupSocialLinks(ctx, accountID, version, groupID)
 		}, func(links []robloxservices.SocialLink) { profile.SocialLinks = links }),
-		applyRead(string(GroupSourceAllies), func() ([]robloxservices.GroupSummary, error) {
+		applyRead(string(GroupSourceAllies), func() (robloxservices.RelatedGroups, error) {
 			return users.RelatedGroups(ctx, accountID, version, groupID, robloxservices.GroupAllies)
-		}, func(allies []robloxservices.GroupSummary) { profile.Allies = allies }),
-		applyRead(string(GroupSourceEnemies), func() ([]robloxservices.GroupSummary, error) {
+		}, func(allies robloxservices.RelatedGroups) {
+			profile.Allies, profile.AllyCount = allies.Groups, allies.TotalCount
+		}),
+		applyRead(string(GroupSourceEnemies), func() (robloxservices.RelatedGroups, error) {
 			return users.RelatedGroups(ctx, accountID, version, groupID, robloxservices.GroupEnemies)
-		}, func(enemies []robloxservices.GroupSummary) { profile.Enemies = enemies }),
+		}, func(enemies robloxservices.RelatedGroups) {
+			profile.Enemies, profile.EnemyCount = enemies.Groups, enemies.TotalCount
+		}),
+		applyRead(string(GroupSourceCreated), func() (int64, error) {
+			return users.GroupCreatedAtMs(ctx, accountID, version, groupID)
+		}, func(createdAtMs int64) { profile.CreatedAtMs = createdAtMs }),
 		applyRead(string(GroupSourcePreviousNames), func() ([]robloxservices.GroupNameChange, error) {
 			return users.GroupNameHistory(ctx, accountID, version, groupID)
 		}, func(nameChanges []robloxservices.GroupNameChange) { profile.PreviousNames = nameChanges }),

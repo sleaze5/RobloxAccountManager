@@ -1,4 +1,5 @@
 <script lang="ts">
+	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
@@ -167,6 +168,7 @@
 	title: string,
 	relatedRole: CreatorRole,
 	summaries: GroupSummary[],
+	totalCount: number,
 	source: GroupSource,
 )}
 	{#if summaries.length > 0 || unavailable.has(source)}
@@ -174,12 +176,21 @@
 			<h3 class="section-heading">
 				{title}
 				{#if summaries.length > 0}<span class="heading-count"
-						>{summaries.length}</span
+						>{exactNumbers.format(
+							Math.max(totalCount, summaries.length),
+						)}</span
 					>{/if}
 			</h3>
 			{#if unavailable.has(source)}
 				<p class="text-xs text-fg-muted">Unavailable</p>
 			{:else}
+				{#if totalCount > summaries.length}
+					<p class="text-xs text-fg-muted">
+						Showing the first {exactNumbers.format(summaries.length)} of {exactNumbers.format(
+							totalCount,
+						)}.
+					</p>
+				{/if}
 				<ul class="grid grid-cols-1 gap-2 @lg:grid-cols-2 @3xl:grid-cols-3">
 					{#each summaries as summary (summary.groupId)}
 						<li class="min-w-0">
@@ -568,6 +579,21 @@
 				<GroupMembershipFacts
 					{membership}
 					isPublicEntryAllowed={group.isPublicEntryAllowed} />
+				{#if profile.createdAtMs}
+					<div>
+						<dt>
+							<Icon
+								svg={calendarDotsIcon}
+								size={16}
+								aria-hidden="true" />Created
+						</dt>
+						<dd>
+							<Timestamp value={profile.createdAtMs} />
+							<small
+								>{relativeTime(profile.createdAtMs, Date.now(), false)} old</small>
+						</dd>
+					</div>
+				{/if}
 				<div
 					data-tone={unavailable.has(GroupSource.GroupSourceRoles)
 						? "muted"
@@ -691,12 +717,14 @@
 			"Allies",
 			"Ally",
 			profile.allies ?? [],
+			profile.allyCount,
 			GroupSource.GroupSourceAllies,
 		)}
 		{@render relatedGroups(
 			"Enemies",
 			"Enemy",
 			profile.enemies ?? [],
+			profile.enemyCount,
 			GroupSource.GroupSourceEnemies,
 		)}
 	</section>
