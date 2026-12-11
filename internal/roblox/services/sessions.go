@@ -26,6 +26,9 @@ type AccountSession struct {
 	IP          string
 	LastActive  time.Time
 	Current     bool
+	// Trusted tells that Roblox trusts the session, as isTrustedSession
+	// reports it. Verified on 2026-12-11.
+	Trusted bool
 }
 
 // Shape verified against signed-in responses on 2026-11-07. Roblox adds the
@@ -51,6 +54,7 @@ func (service *Users) Sessions(ctx context.Context, accountID, version int64) ([
 				IP           *string `json:"lastAccessedIp"`
 				LastAccessed *string `json:"lastAccessedTimestampEpochMilliseconds"`
 				Current      bool    `json:"isCurrentSession"`
+				Trusted      bool    `json:"isTrustedSession"`
 			} `json:"sessions"`
 			HasMore    bool    `json:"hasMore"`
 			NextCursor *string `json:"nextCursor"`
@@ -67,7 +71,7 @@ func (service *Users) Sessions(ctx context.Context, accountID, version int64) ([
 				continue
 			}
 			seen[listedSession.Token] = struct{}{}
-			session := AccountSession{IP: sessionText(listedSession.IP), Current: listedSession.Current}
+			session := AccountSession{IP: sessionText(listedSession.IP), Current: listedSession.Current, Trusted: listedSession.Trusted}
 			if listedSession.Agent != nil {
 				session.Agent, session.Browser, session.OS = sessionText(listedSession.Agent.Type), sessionText(listedSession.Agent.Value), sessionText(listedSession.Agent.OS)
 			}
