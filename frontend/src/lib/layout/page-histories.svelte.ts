@@ -77,8 +77,11 @@ export function trackPageHistories(pages: {
 		}
 		if (location.accountId > 0) untrack(() => accountsHistory.record(location))
 	})
+	let historyAccountId = 0
 	$effect(() => {
-		void accounts.selectedAccount.id
+		const accountId = accounts.selectedAccount.id
+		if (accountId === historyAccountId) return
+		historyAccountId = accountId
 		untrack(() => {
 			socialHistory.clear()
 			groupsHistory.clear()
