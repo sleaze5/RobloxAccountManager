@@ -180,6 +180,7 @@ export type {
 	InventoryItem,
 	InventoryItemDetails,
 	ItemResalePoint,
+	ItemReseller,
 	InventoryItemLook,
 	InventoryItemMarket,
 	ItemInstanceTree,

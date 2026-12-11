@@ -3,6 +3,8 @@ package appservice
 import (
 	"context"
 	"log/slog"
+	"slices"
+	"sync"
 
 	robloxservices "github.com/sleaze5/RobloxAccountManager/internal/roblox/services"
 )
@@ -160,11 +162,17 @@ func (service *Service) GetInventoryItemDetails(ctx context.Context, accountID i
 		return details, nil
 	}
 	if details.CollectibleItemID != "" {
-		resale, err := service.users.ItemResale(ctx, accountID, version, details.CollectibleItemID)
-		if err != nil {
-			logger.WarnContext(ctx, "item resale prices unavailable", "error", err)
-		} else {
-			details.Resale = &resale
+		reads := []accountRead{
+			applyRead("resale", func() (robloxservices.ItemResale, error) {
+				return service.users.ItemResale(ctx, accountID, version, details.CollectibleItemID)
+			}, func(resale robloxservices.ItemResale) { details.Resale = &resale }),
+			applyRead("resellers", func() ([]robloxservices.ItemReseller, error) {
+				return service.itemResellers(ctx, accountID, version, details.CollectibleItemID, logger)
+			}, func(resellers []robloxservices.ItemReseller) { details.Resellers = resellers }),
+		}
+		// The dialog shows the item without the parts whose read failed.
+		if _, err := service.runAccountReads(ctx, accountID, version, "inventory-item-details", logger, reads); err != nil {
+			return robloxservices.InventoryItemDetails{}, err
 		}
 	}
 	target, isLargeImage := robloxservices.LargeImageTarget(category, itemID)
@@ -189,6 +197,49 @@ func (service *Service) GetInventoryItemDetails(ctx context.Context, accountID i
 		details.LargeImageURL = thumbnails[target].ImageURL
 	}
 	return details, nil
+}
+
+// itemResellers reads the cheapest copies that users sell, with the names and
+// avatars of the sellers. A seller whose name Roblox no longer lists is left
+// out.
+func (service *Service) itemResellers(ctx context.Context, accountID, version int64, collectibleItemID string, logger *slog.Logger) ([]robloxservices.ItemReseller, error) {
+	listings, err := service.users.ItemResellerListings(ctx, accountID, version, collectibleItemID)
+	if err != nil || len(listings) == 0 {
+		return []robloxservices.ItemReseller{}, err
+	}
+	sellerIDs := make([]int64, 0, len(listings))
+	for _, listing := range listings {
+		if !slices.Contains(sellerIDs, listing.SellerID) {
+			sellerIDs = append(sellerIDs, listing.SellerID)
+		}
+	}
+	var (
+		sellers     []robloxservices.UserView
+		namesError  error
+		images      map[int64]string
+		imagesError error
+		sellerReads sync.WaitGroup
+	)
+	sellerReads.Go(func() { sellers, namesError = service.users.Names(ctx, sellerIDs) })
+	sellerReads.Go(func() { images, imagesError = service.headshotImages(ctx, sellerIDs) })
+	sellerReads.Wait()
+	if namesError != nil {
+		return nil, namesError
+	}
+	if imagesError != nil {
+		logger.WarnContext(ctx, "item seller avatars unavailable", "error", imagesError)
+	}
+	sellerByID := make(map[int64]robloxservices.UserView, len(sellers))
+	for _, seller := range sellers {
+		sellerByID[seller.UserID] = seller
+	}
+	resellers := make([]robloxservices.ItemReseller, 0, len(listings))
+	for _, listing := range listings {
+		if seller, isListed := sellerByID[listing.SellerID]; isListed {
+			resellers = append(resellers, robloxservices.ItemReseller{UserView: seller, ImageURL: images[listing.SellerID], PriceInRobux: listing.PriceInRobux, SerialNumber: listing.SerialNumber})
+		}
+	}
+	return resellers, nil
 }
 
 func (service *Service) IsInventoryItemOwned(ctx context.Context, accountID int64, category robloxservices.InventoryCategory, itemID int64) (bool, error) {

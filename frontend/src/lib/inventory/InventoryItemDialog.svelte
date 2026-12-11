@@ -42,8 +42,14 @@
 		InventorySaleLocation,
 		ItemAvailability,
 	} from "../backend/bridge"
-	import type { InventoryItem, CategorizedInventoryItem } from "../backend/bridge"
+	import type {
+		InventoryItem,
+		CategorizedInventoryItem,
+		ItemReseller,
+	} from "../backend/bridge"
+	import type { LabeledBadge } from "../shared/labeled-badge"
 	import CreatorByline from "../shared/CreatorByline.svelte"
+	import ProfileCard from "../shared/ProfileCard.svelte"
 	import ProfileStats from "../shared/ProfileStats.svelte"
 	import type { ProfileStat } from "../shared/ProfileStats.svelte"
 	import Dialog from "../shared/Dialog.svelte"
@@ -535,6 +541,27 @@
 				? "[data-item-back]"
 				: "[data-close-item-details]",
 		)?.focus()
+	}
+
+	function resellerBadges(reseller: ItemReseller): LabeledBadge[] {
+		return [
+			{
+				label: formatRobux(reseller.priceInRobux, false),
+				icon: storefrontIcon,
+				tooltip: "Price",
+				isStrong: true,
+			},
+			...(reseller.serialNumber === null
+				? []
+				: [
+						{
+							label: `#${exactNumbers.format(reseller.serialNumber)}`,
+							icon: barcodeIcon,
+							tooltip: "Serial number",
+							isStrong: false,
+						},
+					]),
+		]
 	}
 
 	function openRelatedItem(relatedItem: CategorizedInventoryItem): void {
@@ -1322,6 +1349,43 @@
 								Resale prices
 							</h3>
 							<ItemResaleChart points={details.resale.points} />
+						</section>
+					{/if}
+
+					{#if details?.resellers?.length}
+						<section
+							class="flex flex-col gap-1"
+							aria-labelledby={`${elementIdPrefix}-inventory-item-resellers`}>
+							<h3
+								id={`${elementIdPrefix}-inventory-item-resellers`}
+								class="section-heading">
+								Resellers
+							</h3>
+							<ul class="grid grid-cols-2 gap-2">
+								{#each details.resellers as reseller, index (index)}
+									<li class="min-w-0">
+										<ProfileCard
+											kind="User"
+											imageUrl={reseller.imageUrl}
+											title={reseller.displayName ||
+												reseller.username}
+											subtitle={`@${reseller.username}`}
+											badges={resellerBadges(reseller)}
+											hasVerifiedBadge={reseller.hasVerifiedBadge}
+											action={{
+												label: "Show profile",
+												open: () =>
+													previews.show({
+														kind: "User",
+														userId: reseller.userId,
+														username: reseller.username,
+														displayName:
+															reseller.displayName,
+													}),
+											}} />
+									</li>
+								{/each}
+							</ul>
 						</section>
 					{/if}
 

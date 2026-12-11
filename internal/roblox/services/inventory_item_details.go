@@ -41,6 +41,19 @@ type InventoryItemDetails struct {
 	// Resale is nil for an item that is not a collectible, or when its read
 	// failed.
 	Resale *ItemResale `json:"resale"`
+	// Resellers holds the cheapest copies that users sell. It is nil for an
+	// item that is not a collectible, or when its read failed.
+	Resellers []ItemReseller `json:"resellers"`
+}
+
+// ItemReseller is a user who sells a copy of a limited item.
+type ItemReseller struct {
+	UserView
+
+	ImageURL     string `json:"imageUrl"`
+	PriceInRobux int64  `json:"priceInRobux"`
+	// SerialNumber is nil for a copy that Roblox did not number.
+	SerialNumber *int64 `json:"serialNumber"`
 }
 
 type ItemAvailability string
@@ -419,4 +432,49 @@ func (service *Users) ItemResale(ctx context.Context, accountID, version int64, 
 		resale.Points = resale.Points[len(resale.Points)-maxResalePoints:]
 	}
 	return resale, nil
+}
+
+// maxItemResellers is how many of the cheapest copies for resale the item
+// dialog shows.
+const maxItemResellers = 10
+
+// ItemResellerListing is one copy of a limited item that a user sells.
+type ItemResellerListing struct {
+	SellerID     int64 `json:"sellerId"`
+	PriceInRobux int64 `json:"priceInRobux"`
+	// SerialNumber is nil for a copy that Roblox did not number.
+	SerialNumber *int64 `json:"serialNumber"`
+}
+
+// ItemResellerListings reads the cheapest copies of a collectible item that
+// users sell, cheapest first, as the item page of the Roblox website lists
+// them. Verified on 2026-12-11.
+func (service *Users) ItemResellerListings(ctx context.Context, accountID, version int64, collectibleItemID string) ([]ItemResellerListing, error) {
+	const endpoint = "item-resellers"
+	var payload struct {
+		Data *[]struct {
+			Seller struct {
+				SellerID   int64  `json:"sellerId"`
+				SellerType string `json:"sellerType"`
+			} `json:"seller"`
+			Price        int64  `json:"price"`
+			SerialNumber *int64 `json:"serialNumber"`
+		} `json:"data"`
+	}
+	address := "https://apis.roblox.com/marketplace-sales/v1/item/" + url.PathEscape(collectibleItemID) + "/resellers?limit=" + strconv.Itoa(maxItemResellers)
+	if err := service.readAccountDetails(ctx, accountID, version, endpoint, address, &payload); err != nil {
+		return nil, err
+	}
+	if payload.Data == nil {
+		return nil, invalidInventory(endpoint)
+	}
+	listings := make([]ItemResellerListing, 0, len(*payload.Data))
+	for _, listedCopy := range *payload.Data {
+		// Roblox lists only users as sellers of a copy.
+		if listedCopy.Seller.SellerType != "User" || listedCopy.Seller.SellerID <= 0 || listedCopy.Price <= 0 {
+			continue
+		}
+		listings = append(listings, ItemResellerListing{SellerID: listedCopy.Seller.SellerID, PriceInRobux: listedCopy.Price, SerialNumber: listedCopy.SerialNumber})
+	}
+	return listings[:min(len(listings), maxItemResellers)], nil
 }
