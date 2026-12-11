@@ -188,6 +188,65 @@ func (service *Service) readGameVideo(ctx context.Context, videoAssetID int64) (
 	return contents, nil
 }
 
+// GameSongPath is the address from which the frontend plays a song of a
+// game, by the account that downloads it and the asset ID of the song.
+const GameSongPath = "/game-songs/{accountID}/{songAssetID}"
+
+// shownGameSong keeps the file of the last song that the player opened, so
+// that each byte range that it seeks to comes from memory. The player plays
+// one song at a time. Roblox decides per account whether it serves a song,
+// so the file belongs to the account that downloaded it.
+type shownGameSong struct {
+	mutex       sync.Mutex
+	accountID   int64
+	songAssetID int64
+	contents    []byte
+	mediaType   string
+}
+
+// ServeGameSong serves the audio file of a song to the player from the app's
+// own address, with the byte ranges that the player seeks to.
+func (service *Service) ServeGameSong(writer http.ResponseWriter, request *http.Request) {
+	const operation = "game-song"
+	accountID, accountError := strconv.ParseInt(request.PathValue("accountID"), 10, 64)
+	songAssetID, songError := strconv.ParseInt(request.PathValue("songAssetID"), 10, 64)
+	if accountError != nil || songError != nil || accountID <= 0 || validRobloxID(songAssetID) != nil {
+		http.Error(writer, "The song ID is invalid.", http.StatusBadRequest)
+		return
+	}
+	ctx, version, done, err := service.beginAccountSession(request.Context(), accountID, operation)
+	if err != nil {
+		http.Error(writer, "Unlock the vault first.", http.StatusForbidden)
+		return
+	}
+	defer done()
+	contents, mediaType, err := service.readGameSong(ctx, accountID, version, songAssetID)
+	if err != nil {
+		service.logs.Module("application.games").WarnContext(ctx, "game song unavailable", "operation", operation, "account_id", accountID, "song_asset_id", songAssetID, "error", err)
+		http.Error(writer, "Roblox has no playable file for this song.", http.StatusBadGateway)
+		return
+	}
+	writer.Header().Set("Content-Type", mediaType)
+	http.ServeContent(writer, request, "", time.Time{}, bytes.NewReader(contents))
+}
+
+// readGameSong returns the file of the song and its media type, which it
+// downloads unless the player opened the same song for the account last.
+func (service *Service) readGameSong(ctx context.Context, accountID, version, songAssetID int64) ([]byte, string, error) {
+	shown := &service.shownGameSong
+	shown.mutex.Lock()
+	defer shown.mutex.Unlock()
+	if shown.accountID == accountID && shown.songAssetID == songAssetID {
+		return shown.contents, shown.mediaType, nil
+	}
+	contents, mediaType, err := service.users.SongFile(ctx, accountID, version, songAssetID)
+	if err != nil {
+		return nil, "", fmt.Errorf("download game song: %w", err)
+	}
+	shown.accountID, shown.songAssetID, shown.contents, shown.mediaType = accountID, songAssetID, contents, mediaType
+	return contents, mediaType, nil
+}
+
 func (service *Service) ReadGameImageFile(ctx context.Context, accountID, imageAssetID int64) (DownloadableFile, error) {
 	const operation = "game-image"
 	if err := validRobloxID(imageAssetID); err != nil {

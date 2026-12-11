@@ -789,8 +789,8 @@
 				<GameSongs
 					universeId={place.universeId}
 					gameName={store.displayName(place)}
-					refreshCount={detailsRefreshCount}
-					onOpenLink={(url) => void store.openLink(url)} />
+					accountId={accounts.selectedAccount.id}
+					refreshCount={detailsRefreshCount} />
 			{/if}
 
 			<GameSavedAccounts {accounts} {place} refreshCount={detailsRefreshCount} />
