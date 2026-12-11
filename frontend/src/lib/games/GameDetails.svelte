@@ -21,6 +21,7 @@
 	import bookmarkIcon from "@phosphor-icons/core/regular/bookmark-simple.svg?raw"
 	import tShirtIcon from "@phosphor-icons/core/regular/t-shirt.svg?raw"
 	import translateIcon from "@phosphor-icons/core/regular/translate.svg?raw"
+	import eyeIcon from "@phosphor-icons/core/regular/eye.svg?raw"
 	import ticketIcon from "@phosphor-icons/core/regular/ticket.svg?raw"
 	import treeStructureIcon from "@phosphor-icons/core/regular/tree-structure.svg?raw"
 	import uploadSimpleIcon from "@phosphor-icons/core/regular/upload-simple.svg?raw"
@@ -284,6 +285,21 @@
 				value: supported(game?.communication?.camera),
 				isLoading: store.isGameSectionPending(
 					GameSection.GameSectionCommunication,
+				),
+			},
+			{
+				label: "Visibility",
+				icon: eyeIcon,
+				value:
+					game?.isArchived == null || game.isPublic == null
+						? undefined
+						: game.isArchived
+							? "Archived"
+							: game.isPublic
+								? "Public"
+								: "Private",
+				isLoading: store.isGameSectionPending(
+					GameSection.GameSectionVisibility,
 				),
 			},
 			{

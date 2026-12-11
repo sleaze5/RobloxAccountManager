@@ -328,6 +328,30 @@ func (service *Games) privateServers(ctx context.Context, game *games.Game) erro
 	return nil
 }
 
+// visibility reads whether the game is public and whether its creator archived
+// it, from the develop API. Roblox calls a public game active. Verified on
+// 2026-12-11.
+func (service *Games) visibility(ctx context.Context, game *games.Game) error {
+	var payload struct {
+		Data []struct {
+			ID         int64 `json:"id"`
+			IsActive   *bool `json:"isActive"`
+			IsArchived *bool `json:"isArchived"`
+		} `json:"data"`
+	}
+	parameters := url.Values{"ids": {strconv.FormatInt(game.Place.UniverseID, 10)}}
+	if err := service.get(ctx, "game-visibility", "develop.roblox.com", "/v1/universes/multiget", parameters, &payload); err != nil {
+		return err
+	}
+	for _, universe := range payload.Data {
+		if universe.ID == game.Place.UniverseID && universe.IsActive != nil && universe.IsArchived != nil {
+			game.IsPublic, game.IsArchived = universe.IsActive, universe.IsArchived
+			return nil
+		}
+	}
+	return gameDataError("Could not load the visibility of the game. Try again later.")
+}
+
 // Roblox shows the reason for an unplayable game in one short sentence.
 const maxPlayabilityMessageLength = 300
 
@@ -888,6 +912,8 @@ func (service *Games) Section(ctx context.Context, universeID, placeID, accountI
 		err = service.languages(ctx, &game)
 	case games.GameSectionPrivateServers:
 		err = service.privateServers(ctx, &game)
+	case games.GameSectionVisibility:
+		err = service.visibility(ctx, &game)
 	case games.GameSectionCommunication:
 		if accountID > 0 {
 			err = service.communication(ctx, accountID, &game)

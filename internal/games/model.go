@@ -36,6 +36,7 @@ const (
 	GameSectionVersions       GameSection = "versions"
 	GameSectionLanguages      GameSection = "languages"
 	GameSectionPrivateServers GameSection = "privateServers"
+	GameSectionVisibility     GameSection = "visibility"
 )
 
 type UserGameList string
@@ -81,8 +82,12 @@ type Game struct {
 	IsCommunityLicensed  bool `json:"isCommunityLicensed"`
 	// PrivateServers is nil until its section loads.
 	PrivateServers *PrivateServerOffer `json:"privateServers"`
-	CreatedAtMs    int64               `json:"createdAtMs"`
-	UpdatedAtMs    int64               `json:"updatedAtMs"`
+	// IsPublic reports a public game, and IsArchived a game that its creator
+	// archived. Both are nil until their section loads.
+	IsPublic    *bool `json:"isPublic"`
+	IsArchived  *bool `json:"isArchived"`
+	CreatedAtMs int64 `json:"createdAtMs"`
+	UpdatedAtMs int64 `json:"updatedAtMs"`
 }
 
 type AvatarRules struct {

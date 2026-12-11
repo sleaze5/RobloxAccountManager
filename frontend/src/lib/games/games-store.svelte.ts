@@ -49,6 +49,10 @@ const gameSectionFields: { section: GameSection; fields: (keyof Game)[] }[] = [
 	{ section: GameSection.GameSectionVersions, fields: ["versions"] },
 	{ section: GameSection.GameSectionLanguages, fields: ["languages"] },
 	{ section: GameSection.GameSectionPrivateServers, fields: ["privateServers"] },
+	{
+		section: GameSection.GameSectionVisibility,
+		fields: ["isPublic", "isArchived"],
+	},
 ]
 
 const allGameSections = gameSectionFields.map(({ section }) => section)
