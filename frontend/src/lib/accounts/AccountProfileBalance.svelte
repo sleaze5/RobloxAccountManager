@@ -17,12 +17,21 @@
 			minimumFractionDigits: 0,
 		})
 
+	// money writes the credit of the account in its currency, such as $5.00.
+	function money(value: number, currencyCode: string): string {
+		return new Intl.NumberFormat("en-US", {
+			style: "currency",
+			currency: currencyCode,
+		}).format(value)
+	}
+
 	function amount(value: number): string {
 		return value >= 1_000 ? compact.format(value) : exact.format(value)
 	}
 
 	const robux = $derived(snapshot?.robux),
 		pending = $derived(snapshot?.pendingRobux),
+		credit = $derived(snapshot?.credit),
 		unavailable = $derived(robux === null || robux === undefined),
 		balance = $derived(
 			robux === null || robux === undefined ? "Unavailable" : amount(robux),
@@ -37,6 +46,9 @@
 			}` +
 				(pending !== null && pending !== undefined && pending > 0
 					? `\nPending Robux: ${exact.format(pending)}`
+					: "") +
+				(credit && credit.balance > 0
+					? `\nCredit: ${money(credit.balance, credit.currencyCode)}`
 					: "") +
 				(snapshot?.incomingRobuxPastMonth != null &&
 				snapshot.outgoingRobuxPastMonth != null

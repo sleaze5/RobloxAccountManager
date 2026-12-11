@@ -37,6 +37,7 @@ const (
 	ProfileSectionPremium       AccountProfileSection = "premium"
 	ProfileSectionTrading       AccountProfileSection = "trading"
 	ProfileSectionConnections   AccountProfileSection = "connections"
+	ProfileSectionCredit        AccountProfileSection = "credit"
 )
 
 type PremiumSubscription struct {
@@ -61,6 +62,7 @@ type AccountProfileSnapshot struct {
 	PendingRobux                       *int64                           `json:"pendingRobux"`
 	IncomingRobuxPastMonth             *int64                           `json:"incomingRobuxPastMonth"`
 	OutgoingRobuxPastMonth             *int64                           `json:"outgoingRobuxPastMonth"`
+	Credit                             *robloxservices.UserCredit       `json:"credit"`
 	AgeBracket                         *int                             `json:"ageBracket"`
 	AgeGroup                           string                           `json:"ageGroup"`
 	AgeVerification                    AgeVerification                  `json:"ageVerification"`
@@ -230,6 +232,11 @@ func (service *Service) profileSectionReads(ctx context.Context, accountID, vers
 				return users.TradeEligibility(ctx, accountID, version)
 			}, func(eligibility robloxservices.UserTradeEligibility) {
 				profile.TradeEligibility = &TradeEligibility{CanTrade: eligibility.CanTrade, Eligibility: eligibility.Eligibility, FreeTrades: eligibility.FreeTrades}
+			})}
+		},
+		ProfileSectionCredit: func() []accountRead {
+			return []accountRead{applyRead("credit", func() (robloxservices.UserCredit, error) { return users.Credit(ctx, accountID, version) }, func(credit robloxservices.UserCredit) {
+				profile.Credit = &credit
 			})}
 		},
 		ProfileSectionConnections: func() []accountRead {

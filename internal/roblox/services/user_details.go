@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -57,6 +58,32 @@ func (service *Users) Robux(ctx context.Context, accountID, version int64) (*int
 	}
 	return payload.Robux, err
 }
+
+// UserCredit is the money that the account holds on Roblox, such as from a
+// gift card, in the currency that CurrencyCode names.
+type UserCredit struct {
+	Balance      float64 `json:"balance"`
+	CurrencyCode string  `json:"currencyCode"`
+}
+
+// Credit reads the credit balance of the account. Shape verified against a
+// signed-in response on 2026-12-11.
+func (service *Users) Credit(ctx context.Context, accountID, version int64) (UserCredit, error) {
+	var payload struct {
+		Balance      *float64 `json:"balance"`
+		CurrencyCode string   `json:"currencyCode"`
+	}
+	if err := service.readAccountDetails(ctx, accountID, version, "profile-credit", "https://billing.roblox.com/v1/credit", &payload); err != nil {
+		return UserCredit{}, err
+	}
+	if payload.Balance == nil || *payload.Balance < 0 || !currencyCodePattern.MatchString(payload.CurrencyCode) {
+		return UserCredit{}, invalidProfileDetails("profile-credit")
+	}
+	return UserCredit{Balance: *payload.Balance, CurrencyCode: payload.CurrencyCode}, nil
+}
+
+// currencyCodePattern matches an ISO 4217 code, such as USD.
+var currencyCodePattern = regexp.MustCompile(`^[A-Z]{3}$`)
 
 type UserTransactionTotals struct {
 	PendingRobux  int64
