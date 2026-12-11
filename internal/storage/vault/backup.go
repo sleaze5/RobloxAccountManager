@@ -45,13 +45,10 @@ func (manager *Manager) MaybeCreateBackup(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	var revision int64
-	if err := database.QueryRowContext(ctx, `SELECT storage_revision FROM vault_state WHERE singleton = 1`).Scan(&revision); err != nil {
-		release()
-		return fmt.Errorf("read storage revision: %w", err)
-	}
-	release()
-	backups, err := manager.ListBackups()
+	defer release()
+	manager.backupMutex.Lock()
+	defer manager.backupMutex.Unlock()
+	backups, err := manager.listBackups()
 	if err != nil {
 		return err
 	}
@@ -60,12 +57,16 @@ func (manager *Manager) MaybeCreateBackup(ctx context.Context) error {
 		if time.Since(time.UnixMilli(newest.CreatedAtMs)) < 24*time.Hour {
 			return nil
 		}
+		revision, err := readStorageRevision(ctx, database)
+		if err != nil {
+			return err
+		}
 		backupRevision, verifyError := manager.backupRevision(ctx, newest.Name)
 		if verifyError == nil && backupRevision == revision {
 			return nil
 		}
 	}
-	return manager.CreateBackup(ctx)
+	return manager.writeBackupLocked(ctx, database)
 }
 
 func (manager *Manager) CreateBackup(ctx context.Context) error {
@@ -80,6 +81,10 @@ func (manager *Manager) CreateBackup(ctx context.Context) error {
 func (manager *Manager) writeBackup(ctx context.Context, database *sql.DB) error {
 	manager.backupMutex.Lock()
 	defer manager.backupMutex.Unlock()
+	return manager.writeBackupLocked(ctx, database)
+}
+
+func (manager *Manager) writeBackupLocked(ctx context.Context, database *sql.DB) error {
 	vaultKey, identifier := manager.currentKey()
 	defer wipe(vaultKey)
 	if err := appdata.PreparePrivateDirectory(manager.paths.BackupsRoot); err != nil {
@@ -186,7 +191,7 @@ func (manager *Manager) listBackups() ([]Backup, error) {
 		if !entry.IsDir() {
 			continue
 		}
-		if strings.HasPrefix(entry.Name(), ".next-") {
+		if isStagedBackup(entry.Name()) {
 			if err := manager.removeManaged(filepath.Join(manager.paths.BackupsRoot, entry.Name()), manager.paths.BackupsRoot); err != nil {
 				return nil, err
 			}
@@ -206,6 +211,15 @@ func (manager *Manager) listBackups() ([]Backup, error) {
 	}
 	sort.Slice(backups, func(left, right int) bool { return backups[left].Name > backups[right].Name })
 	return backups, nil
+}
+
+func isStagedBackup(name string) bool {
+	timestamp, hasPrefix := strings.CutPrefix(name, ".next-")
+	if !hasPrefix {
+		return false
+	}
+	_, err := time.Parse(backupTimeFormat, timestamp)
+	return err == nil
 }
 
 func (manager *Manager) trimBackups() error {
@@ -239,7 +253,7 @@ func (manager *Manager) PurgeBackups() error {
 			continue
 		}
 		_, timestampError := time.Parse(backupTimeFormat, entry.Name())
-		if timestampError != nil && !strings.HasPrefix(entry.Name(), ".next-") {
+		if timestampError != nil && !isStagedBackup(entry.Name()) {
 			continue
 		}
 		if err := manager.removeManaged(filepath.Join(manager.paths.BackupsRoot, entry.Name()), manager.paths.BackupsRoot); err != nil {
@@ -251,7 +265,7 @@ func (manager *Manager) PurgeBackups() error {
 
 func (manager *Manager) removeManaged(path, root string) error {
 	relative, err := filepath.Rel(root, path)
-	if err != nil || relative == "." || relative == ".." || filepath.IsAbs(relative) || len(relative) >= 3 && relative[:3] == ".."+string(os.PathSeparator) {
+	if err != nil || relative == "." || !filepath.IsLocal(relative) || strings.ContainsRune(relative, filepath.Separator) {
 		return errors.New("refusing to remove an unmanaged path")
 	}
 	if err := os.RemoveAll(path); err != nil {
@@ -272,15 +286,21 @@ func (manager *Manager) backupRevision(ctx context.Context, name string) (int64,
 		return 0, err
 	}
 	defer func() { _ = database.Close() }()
+	return readStorageRevision(ctx, database)
+}
+
+func readStorageRevision(ctx context.Context, database *sql.DB) (int64, error) {
 	var revision int64
 	if err := database.QueryRowContext(ctx, `SELECT storage_revision FROM vault_state WHERE singleton = 1`).Scan(&revision); err != nil {
-		return 0, fmt.Errorf("read backup storage revision: %w", err)
+		return 0, fmt.Errorf("read storage revision: %w", err)
 	}
 	return revision, nil
 }
 
 func (manager *Manager) RestoreBackup(ctx context.Context, name, password string) error {
-	if manager.Unlocked() {
+	manager.backupMutex.Lock()
+	defer manager.backupMutex.Unlock()
+	if !manager.canReplaceVault() {
 		return errors.New("lock the vault before restoring a backup")
 	}
 	backup, err := manager.backupPath(name)
@@ -306,7 +326,7 @@ func (manager *Manager) RestoreBackup(ctx context.Context, name, password string
 	if err := os.Remove(manager.paths.AutoUnlockKey); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return fmt.Errorf("remove automatic unlock file: %w", err)
 	}
-	if _, err := manager.quarantineCurrentVault(manager.paths.Vault, manager.paths.VaultKey); err != nil {
+	if _, err := manager.quarantineCurrentVault(manager.paths.Vault, manager.paths.VaultKey, manager.paths.CreateStaging); err != nil {
 		return err
 	}
 	if err := copyPrivateFile(filepath.Join(backup, "vault.db"), manager.paths.Vault); err != nil {
@@ -399,7 +419,7 @@ func (manager *Manager) SetAsideLegacyVault() error {
 }
 
 func (manager *Manager) setAsideLegacyVault() (string, error) {
-	if manager.Unlocked() {
+	if !manager.canReplaceVault() {
 		return "", errors.New("lock the vault before setting it aside")
 	}
 	if manager.FileState() != FileStateLegacy {

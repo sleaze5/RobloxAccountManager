@@ -26,25 +26,29 @@ func (manager *Manager) ChangePassword(ctx context.Context, currentPassword, new
 	} else if !manager.ValidAutomaticUnlock() {
 		return errors.New("the current password or automatic unlock is required")
 	}
-	return manager.rotateDatabaseKey(ctx, newPassword, hint, automaticUnlock)
+	if err := manager.rotateDatabaseKey(ctx, newPassword, hint, automaticUnlock); err != nil {
+		return err
+	}
+	if err := manager.CreateBackup(ctx); err != nil {
+		return fmt.Errorf("password changed, but the fresh backup failed: %w", err)
+	}
+	return nil
 }
 
 func (manager *Manager) SetAutomaticUnlock(enabled bool) error {
-	manager.mutex.Lock()
-	if manager.database == nil || manager.closing {
-		manager.mutex.Unlock()
-		return ErrLocked
+	_, release, err := manager.Lease(context.Background())
+	if err != nil {
+		return err
 	}
-	identifier := manager.vaultID
-	vaultKey := append([]byte(nil), manager.vaultKey...)
-	manager.mutex.Unlock()
-	defer wipe(vaultKey)
+	defer release()
 	if !enabled {
 		if err := os.Remove(manager.paths.AutoUnlockKey); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return fmt.Errorf("remove automatic unlock file: %w", err)
 		}
 		return nil
 	}
+	vaultKey, identifier := manager.currentKey()
+	defer wipe(vaultKey)
 	encodedAutoUnlock, err := encodeAutoUnlock(manager.protector, identifier, vaultKey)
 	if err != nil {
 		return err
@@ -81,31 +85,18 @@ func (manager *Manager) rotateDatabaseKey(ctx context.Context, password, hint st
 			return err
 		}
 	}
-	if err := manager.stageRotatedKeys(keyData, autoData, automaticUnlock); err != nil {
-		return err
-	}
 	database, finish, err := manager.beginExclusive(ctx)
 	if err != nil {
 		return err
 	}
-	finished := false
-	defer func() {
-		if !finished {
-			finish()
-		}
-	}()
+	defer finish()
+	if err := manager.stageRotatedKeys(keyData, autoData, automaticUnlock); err != nil {
+		return err
+	}
 	if err := manager.replaceDatabaseKey(ctx, database, newVaultKey, identifier); err != nil {
 		return err
 	}
-	if err := manager.publishRotatedKeys(automaticUnlock); err != nil {
-		return err
-	}
-	finish()
-	finished = true
-	if err := manager.CreateBackup(ctx); err != nil {
-		return fmt.Errorf("password changed, but the fresh backup failed: %w", err)
-	}
-	return nil
+	return manager.publishRotatedKeys(automaticUnlock)
 }
 
 func (manager *Manager) beginExclusive(ctx context.Context) (*sql.DB, func(), error) {
@@ -182,30 +173,24 @@ func (manager *Manager) promoteOrDiscardRotation(useNext bool) error {
 	return nil
 }
 
-// stageRotatedKeys removes the current automatic unlock file before it stages a
-// rotation without one. Otherwise, after a crash before the database swap, that
-// file would unlock the old database and the unlock would promote vault.key.next.
+// Stage automatic unlock first or remove it. After a crash, automatic unlock
+// treats vault.key.next alone as proof that the database swap finished.
 func (manager *Manager) stageRotatedKeys(keyData, autoData []byte, automaticUnlock bool) error {
-	if err := manager.PurgeBackups(); err != nil {
-		return err
-	}
-	if !automaticUnlock {
+	if automaticUnlock {
+		if err := appdata.WritePrivateFile(manager.paths.AutoUnlockKey+".next", autoData); err != nil {
+			return err
+		}
+	} else {
 		for _, path := range []string{manager.paths.AutoUnlockKey + ".next", manager.paths.AutoUnlockKey} {
 			if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
 				return fmt.Errorf("remove automatic unlock file: %w", err)
 			}
 		}
 	}
-	if err := appdata.WritePrivateFile(manager.paths.VaultKey+".next", keyData); err != nil {
-		return err
-	}
-	if automaticUnlock {
-		return appdata.WritePrivateFile(manager.paths.AutoUnlockKey+".next", autoData)
-	}
-	return nil
+	return appdata.WritePrivateFile(manager.paths.VaultKey+".next", keyData)
 }
 
-// replaceDatabaseKey copies the vault into a database encrypted with newDEK and
+// replaceDatabaseKey copies the vault into a database encrypted with newVaultKey and
 // swaps it into place. Until the swap, the current vault.key opens vault.db.
 // After it, vault.key.next does, so an interrupted rotation recovers on unlock.
 func (manager *Manager) replaceDatabaseKey(ctx context.Context, database *sql.DB, newVaultKey []byte, identifier [vaultIDBytes]byte) error {
@@ -214,6 +199,10 @@ func (manager *Manager) replaceDatabaseKey(ctx context.Context, database *sql.DB
 		return fmt.Errorf("remove stale rotated vault: %w", err)
 	}
 	if err := manager.stageRotatedDatabase(ctx, database, next, newVaultKey, identifier); err != nil {
+		_ = os.Remove(next)
+		return err
+	}
+	if err := manager.PurgeBackups(); err != nil {
 		_ = os.Remove(next)
 		return err
 	}
