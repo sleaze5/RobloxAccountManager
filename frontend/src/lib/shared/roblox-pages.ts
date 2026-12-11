@@ -24,6 +24,12 @@ export function robloxBadgeUrl(badgeId: number): string {
 	return `https://www.roblox.com/badges/${badgeId}`
 }
 
+// robloxCreatorStoreAssetUrl is the Creator Store page of an asset that the
+// Marketplace does not sell, such as audio.
+export function robloxCreatorStoreAssetUrl(assetId: number): string {
+	return `https://create.roblox.com/store/asset/${assetId}`
+}
+
 export function robloxEventUrl(eventId: string): string {
 	return `https://www.roblox.com/events/${eventId}`
 }

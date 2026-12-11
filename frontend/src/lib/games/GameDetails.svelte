@@ -55,6 +55,7 @@
 	import GameSettingsDialog from "./GameSettingsDialog.svelte"
 	import { GameRobloxActions as GameRobloxActionsState } from "./game-roblox-actions.svelte"
 	import { getNotificationCenter } from "../notifications/notification-center.svelte"
+	import { getProfilePreviews } from "../shared/profile-preview"
 
 	let {
 		store,
@@ -68,7 +69,8 @@
 	const numbers = new Intl.NumberFormat(),
 		graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
 
-	const notifications = getNotificationCenter()
+	const notifications = getNotificationCenter(),
+		previews = getProfilePreviews()
 
 	let playability = $state.raw<Playability | null>(null),
 		robloxActions = $state.raw<GameRobloxActionsState | null>(null),
@@ -633,14 +635,24 @@
 						>Subplace of <button
 							class="rounded-sm underline underline-offset-2 hover:text-fg focus-visible:outline-offset-2"
 							type="button"
-							onclick={() => store.select(rootPlace)}
-							>{store.displayName(rootPlace)}</button
+							data-tooltip="Show game"
+							onclick={() =>
+								previews.show({
+									kind: "Place",
+									placeId: rootPlace.placeId,
+									universeId: rootPlace.universeId,
+								})}>{store.displayName(rootPlace)}</button
 						></span>
 				</p>
 			{/if}
 
 			{#if !rootPlace}
 				<GameMedia
+					universeId={place.universeId}
+					gameName={store.displayName(place)}
+					accountId={accounts.selectedAccount.id}
+					refreshCount={detailsRefreshCount} />
+				<GameSongs
 					universeId={place.universeId}
 					gameName={store.displayName(place)}
 					accountId={accounts.selectedAccount.id}
@@ -780,11 +792,6 @@
 				<GameRecommendations
 					{accounts}
 					universeId={place.universeId}
-					refreshCount={detailsRefreshCount} />
-				<GameSongs
-					universeId={place.universeId}
-					gameName={store.displayName(place)}
-					accountId={accounts.selectedAccount.id}
 					refreshCount={detailsRefreshCount} />
 			{/if}
 

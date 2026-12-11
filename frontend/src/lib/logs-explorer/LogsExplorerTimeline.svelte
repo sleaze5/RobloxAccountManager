@@ -2,6 +2,7 @@
 	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
 	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
+	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import listPlusIcon from "@phosphor-icons/core/regular/list-plus.svg?raw"
 	import gameControllerIcon from "@phosphor-icons/core/regular/game-controller.svg?raw"
 	import Icon from "../shared/Icon.svelte"
@@ -108,6 +109,20 @@
 										notifications,
 										visit.placeId,
 										"Place ID",
+									),
+							),
+						},
+						{
+							label: "Game link",
+							icon: linkIcon,
+							section: "Copy",
+							accessibleLabel: "Copy game link",
+							onSelect: select(
+								() =>
+									void copyValue(
+										notifications,
+										robloxGameUrl(placeId),
+										"Game link",
 									),
 							),
 						},
