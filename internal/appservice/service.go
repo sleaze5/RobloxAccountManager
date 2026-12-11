@@ -58,6 +58,8 @@ type Service struct {
 	browser            *browser.Coordinator
 	runtime            *browser.RuntimeManager
 
+	// A vault transition includes changes to files, sessions and background work.
+	vaultChangeMutex     sync.Mutex
 	importMutex          sync.Mutex
 	transferMutex        sync.Mutex
 	pendingTransfer      *pendingTransfer
@@ -150,6 +152,9 @@ func New(
 }
 
 func (service *Service) Start(ctx context.Context) error {
+	service.vaultChangeMutex.Lock()
+	defer service.vaultChangeMutex.Unlock()
+
 	started := time.Now()
 	service.logger.Info("vault startup started", "operation", "vault-startup")
 	service.mutex.Lock()
@@ -174,6 +179,9 @@ func (service *Service) Start(ctx context.Context) error {
 }
 
 func (service *Service) Shutdown() error {
+	service.vaultChangeMutex.Lock()
+	defer service.vaultChangeMutex.Unlock()
+
 	service.logger.Info("app service shutting down")
 	service.stopGames()
 	service.cancelLaunchConfirmation()
