@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/sleaze5/RobloxAccountManager/internal/games"
+	"github.com/sleaze5/RobloxAccountManager/internal/roblox"
 	robloxservices "github.com/sleaze5/RobloxAccountManager/internal/roblox/services"
 )
 
@@ -224,7 +225,7 @@ const GameSongPath = "/game-songs/{accountID}/{songAssetID}"
 // so the file belongs to the account that downloaded it.
 type shownGameSong struct {
 	mutex       sync.Mutex
-	accountID   int64
+	session     roblox.SessionKey
 	songAssetID int64
 	contents    []byte
 	mediaType   string
@@ -262,14 +263,18 @@ func (service *Service) readGameSong(ctx context.Context, accountID, version, so
 	shown := &service.shownGameSong
 	shown.mutex.Lock()
 	defer shown.mutex.Unlock()
-	if shown.accountID == accountID && shown.songAssetID == songAssetID {
+	session, isCurrent := service.sessions.SessionKey(accountID, version)
+	if !isCurrent || ctx.Err() != nil {
+		return nil, "", context.Canceled
+	}
+	if shown.session == session && shown.songAssetID == songAssetID {
 		return shown.contents, shown.mediaType, nil
 	}
 	contents, mediaType, err := service.users.SongFile(ctx, accountID, version, songAssetID)
 	if err != nil {
 		return nil, "", fmt.Errorf("download game song: %w", err)
 	}
-	shown.accountID, shown.songAssetID, shown.contents, shown.mediaType = accountID, songAssetID, contents, mediaType
+	shown.session, shown.songAssetID, shown.contents, shown.mediaType = session, songAssetID, contents, mediaType
 	return contents, mediaType, nil
 }
 

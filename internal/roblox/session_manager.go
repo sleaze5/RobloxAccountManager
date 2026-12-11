@@ -22,9 +22,7 @@ type SessionSnapshot struct {
 
 type runtimeSession struct {
 	mutex           sync.RWMutex
-	accountID       int64
 	secretVersion   int64
-	state           accounts.SessionState
 	csrfToken       string
 	browserID       string
 	context         context.Context
@@ -69,7 +67,7 @@ func (manager *SessionManager) Put(record accounts.SessionRecord, browserID stri
 		return &Error{Kind: KindVaultLocked, Message: "The vault is locked. Unlock it first."}
 	}
 	old := manager.sessions[record.AccountID]
-	manager.sessions[record.AccountID] = newRuntimeSession(record, manager.browserIDLocked(record.AccountID, browserID))
+	manager.sessions[record.AccountID] = newRuntimeSession(record.SecretVersion, manager.browserIDLocked(record.AccountID, browserID))
 	manager.mutex.Unlock()
 	if old != nil {
 		old.close()
@@ -94,7 +92,6 @@ func (manager *SessionManager) ApplyRotation(record accounts.SessionRecord) erro
 	oldCancel := session.cancel
 	session.context, session.cancel = context.WithCancel(context.Background())
 	session.secretVersion = record.SecretVersion
-	session.state = record.State
 	session.csrfToken = ""
 	session.mutex.Unlock()
 	oldCancel()
@@ -135,14 +132,30 @@ func (manager *SessionManager) Snapshot(accountID int64) (SessionSnapshot, error
 	}, nil
 }
 
-func (manager *SessionManager) VersionCurrent(accountID, version int64) bool {
+// SessionKey identifies one cookie in one unlocked vault. SQLite can reuse
+// an account ID after removal, and each new account starts at version 1.
+type SessionKey struct {
+	AccountID     int64
+	SecretVersion int64
+	done          <-chan struct{}
+}
+
+func (manager *SessionManager) SessionKey(accountID, version int64) (SessionKey, bool) {
 	session := manager.get(accountID)
 	if session == nil {
-		return false
+		return SessionKey{}, false
 	}
 	session.mutex.RLock()
 	defer session.mutex.RUnlock()
-	return session.secretVersion == version
+	if session.secretVersion != version || session.context.Err() != nil {
+		return SessionKey{}, false
+	}
+	return SessionKey{AccountID: accountID, SecretVersion: version, done: session.context.Done()}, true
+}
+
+func (manager *SessionManager) VersionCurrent(accountID, version int64) bool {
+	_, isCurrent := manager.SessionKey(accountID, version)
+	return isCurrent
 }
 
 func (manager *SessionManager) CSRF(accountID, version int64) string {
@@ -168,33 +181,6 @@ func (manager *SessionManager) setCSRF(accountID, version int64, token string) {
 	if session.secretVersion == version {
 		session.csrfToken = token
 	}
-}
-
-func (manager *SessionManager) Validate(ctx context.Context, accountID int64, validate func(context.Context, SessionSnapshot) (any, error)) (any, error) {
-	snapshot, err := manager.Snapshot(accountID)
-	if err != nil {
-		return nil, err
-	}
-	session := manager.get(accountID)
-	if session == nil {
-		return nil, &Error{Kind: KindAccountNotFound, Message: "Could not find the account. Refresh to try again."}
-	}
-	value, err, _ := session.validationGroup.Do("validation", func() (any, error) {
-		return validate(ctx, snapshot)
-	})
-	return value, err
-}
-
-func (manager *SessionManager) UpdateState(accountID, version int64, state accounts.SessionState) {
-	session := manager.get(accountID)
-	if session == nil {
-		return
-	}
-	session.mutex.Lock()
-	if session.secretVersion == version {
-		session.state = state
-	}
-	session.mutex.Unlock()
 }
 
 func (manager *SessionManager) Remove(accountID int64) {
@@ -228,7 +214,7 @@ func (manager *SessionManager) runtime(accountID int64, record accounts.SessionR
 	if session := manager.sessions[accountID]; session != nil {
 		return session, nil
 	}
-	session := newRuntimeSession(record, manager.browserIDLocked(accountID, ""))
+	session := newRuntimeSession(record.SecretVersion, manager.browserIDLocked(accountID, ""))
 	manager.sessions[accountID] = session
 	return session, nil
 }
@@ -242,12 +228,10 @@ func (manager *SessionManager) get(accountID int64) *runtimeSession {
 	return manager.sessions[accountID]
 }
 
-func newRuntimeSession(record accounts.SessionRecord, browserID string) *runtimeSession {
+func newRuntimeSession(version int64, browserID string) *runtimeSession {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &runtimeSession{
-		accountID:     record.AccountID,
-		secretVersion: record.SecretVersion,
-		state:         record.State,
+		secretVersion: version,
 		browserID:     browserID,
 		context:       ctx,
 		cancel:        cancel,

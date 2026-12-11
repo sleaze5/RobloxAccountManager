@@ -307,28 +307,25 @@ func (service *Service) CheckAccount(ctx context.Context, accountID int64) (acco
 	if err != nil {
 		return accounts.AccountView{}, mapRepositoryError(err)
 	}
-	identity, err := service.users.Authenticated(ctx, accountID)
+	identity, version, err := service.users.Authenticated(ctx, accountID, current.SecretVersion)
 	if remote, ok := errors.AsType[*roblox.Error](err); ok && remote.Kind == roblox.KindModerated {
 		return service.recordModeration(ctx, current)
 	}
 	if err != nil {
 		return accounts.AccountView{}, err
 	}
-	snapshot, snapshotError := service.sessions.Snapshot(accountID)
-	if snapshotError != nil {
-		return accounts.AccountView{}, snapshotError
-	}
 	if identity.RobloxUserID != current.RobloxUserID {
-		if err := service.accountRepository.MarkState(context.WithoutCancel(ctx), accountID, snapshot.SecretVersion, accounts.StateReauthRequired, "Roblox returned a different account identity."); err != nil && !errors.Is(err, accounts.ErrStaleSecret) {
+		if err := service.accountRepository.MarkState(context.WithoutCancel(ctx), accountID, version, accounts.StateReauthRequired, "Roblox returned a different account identity."); err != nil {
+			if errors.Is(err, accounts.ErrStaleSecret) {
+				return accounts.AccountView{}, mapRepositoryError(err)
+			}
 			service.logger.Warn("could not save the account sign-in state", "operation", "account-validation", "account_id", accountID, "error", err)
 		}
-		service.sessions.UpdateState(accountID, snapshot.SecretVersion, accounts.StateReauthRequired)
 		return accounts.AccountView{}, &roblox.Error{Kind: roblox.KindReauthRequired, Endpoint: "authenticated-user", Message: "The cookie now belongs to a different Roblox account. Update the cookie."}
 	}
-	if err := service.accountRepository.RecordValidation(ctx, accountID, snapshot.SecretVersion, identity); err != nil && !errors.Is(err, accounts.ErrStaleSecret) {
+	if err := service.accountRepository.RecordValidation(ctx, accountID, version, identity); err != nil {
 		return accounts.AccountView{}, mapRepositoryError(err)
 	}
-	service.sessions.UpdateState(accountID, snapshot.SecretVersion, accounts.StateActive)
 	view, err := service.accountRepository.GetView(ctx, accountID)
 	if err != nil {
 		return accounts.AccountView{}, mapRepositoryError(err)
@@ -371,15 +368,10 @@ func (service *Service) ReactivateAccount(ctx context.Context, accountID int64) 
 // recordModeration saves that Roblox reported the account as moderated, and
 // caches its punishment.
 func (service *Service) recordModeration(ctx context.Context, current accounts.AccountView) (accounts.AccountView, error) {
-	snapshot, err := service.sessions.Snapshot(current.ID)
-	if err != nil {
-		return accounts.AccountView{}, err
-	}
-	if err := service.accountRepository.MarkModerated(ctx, current.ID, snapshot.SecretVersion); err != nil && !errors.Is(err, accounts.ErrStaleSecret) {
+	if err := service.accountRepository.MarkModerated(ctx, current.ID, current.SecretVersion); err != nil {
 		return accounts.AccountView{}, mapRepositoryError(err)
 	}
-	service.sessions.UpdateState(current.ID, snapshot.SecretVersion, accounts.StateModerated)
-	if _, err := service.users.Moderation(ctx, current.ID, snapshot.SecretVersion, current.RobloxUserID); err != nil && ctx.Err() == nil {
+	if _, err := service.users.Moderation(ctx, current.ID, current.SecretVersion, current.RobloxUserID); err != nil && ctx.Err() == nil {
 		service.logger.Warn("could not read the account moderation details", "operation", "account-validation", "account_id", current.ID, "error", err)
 	}
 	view, err := service.accountRepository.GetView(ctx, current.ID)
