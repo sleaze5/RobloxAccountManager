@@ -397,41 +397,45 @@ func playabilityStatusNameOf(number int) string {
 	return playabilityStatusNames[number]
 }
 
-// unplayableReason names why the account cannot join, for when Roblox gives no
-// text of its own.
+type unplayableText struct{ label, message string }
+
+// unplayableTextByStatus names why the account cannot join, for when Roblox
+// gives no text of its own.
+var unplayableTextByStatus = map[string]unplayableText{
+	"UnderReview":                       {"Under review", "Roblox is reviewing this game."},
+	"GameUnapproved":                    {"Under review", "Roblox is reviewing this game."},
+	"UniverseRootPlaceIsPrivate":        {"Private", "This game is private."},
+	"InsufficientPermissionFriendsOnly": {"Friends only", "Only friends of the creator can join this game."},
+	"InsufficientPermissionGroupOnly":   {"Group only", "Only members of the creator's group can join this game."},
+	"DeviceRestricted":                  {"Device restricted", "This game does not support computers."},
+	"FiatPurchaseDeviceRestricted":      {"Device restricted", "This game does not support computers."},
+	"PurchaseRequired":                  {"Paid access", "This account must buy access to this game first."},
+	"FiatPurchaseRequired":              {"Paid access", "This account must buy access to this game first."},
+	// Roblox also reports a moderated or restricted account this way, so it
+	// does not prove a ban from this game.
+	"AccountRestricted":                                      {"Account restricted", "Roblox does not let this account join. A game ban is one possible reason."},
+	"TemporarilyUnavailable":                                 {"Unavailable", "This game is temporarily unavailable."},
+	"PlaceHasNoPublishedVersion":                             {"Not published", "This game is not published."},
+	"ComplianceBlocked":                                      {"Region blocked", "This game is unavailable in this account's region."},
+	"ContextualPlayabilityRegionalAvailability":              {"Region blocked", "This game is unavailable in this account's region."},
+	"ContextualPlayabilityRegionalCompliance":                {"Region blocked", "This game is unavailable in this account's region."},
+	"ContextualPlayabilityAgeRecommendationParentalControls": {"Parental controls", "Parental controls block this game for this account."},
+	"ContextualPlayabilityExperienceBlockedParentalControls": {"Parental controls", "Parental controls block this game for this account."},
+	"ContextualPlayabilityAgeGated":                          {"Age restricted", "This game has an age limit that this account does not meet."},
+	"ContextualPlayabilityAgeGatedByDescriptor":              {"Age restricted", "This game has an age limit that this account does not meet."},
+	"ContextualPlayabilityUnverifiedSeventeenPlusUser":       {"Age restricted", "This game has an age limit that this account does not meet."},
+	"ContextualPlayabilityUnrated":                           {"Unrated", "This game is unrated."},
+	"ContextualPlayabilityGeneral":                           {"Restricted", "Roblox restricts this game for this account."},
+	"GuestProhibited":                                        {"Sign-in required", "Only signed-in users can join this game."},
+	"IncorrectConfiguration":                                 {"Misconfigured", "The creator did not configure this game correctly."},
+}
+
 func unplayableReason(statusName string) (label, message string) {
-	switch statusName {
-	case "UnderReview", "GameUnapproved":
-		return "Under review", "Roblox is reviewing this game."
-	case "UniverseRootPlaceIsPrivate":
-		return "Private", "This game is private."
-	case "InsufficientPermissionFriendsOnly":
-		return "Friends only", "Only friends of the creator can join this game."
-	case "InsufficientPermissionGroupOnly":
-		return "Group only", "Only members of the creator's group can join this game."
-	case "DeviceRestricted", "FiatPurchaseDeviceRestricted":
-		return "Device restricted", "This game does not support computers."
-	case "PurchaseRequired", "FiatPurchaseRequired":
-		return "Paid access", "This account must buy access to this game first."
-	case "AccountRestricted":
-		// Roblox also reports a moderated or restricted account this way, so
-		// it does not prove a ban from this game.
-		return "Account restricted", "Roblox does not let this account join. A game ban is one possible reason."
-	case "TemporarilyUnavailable":
-		return "Unavailable", "This game is temporarily unavailable."
-	case "PlaceHasNoPublishedVersion":
-		return "Not published", "This game is not published."
-	case "ComplianceBlocked", "ContextualPlayabilityRegionalAvailability", "ContextualPlayabilityRegionalCompliance":
-		return "Region blocked", "This game is unavailable in this account's region."
-	case "ContextualPlayabilityAgeRecommendationParentalControls", "ContextualPlayabilityExperienceBlockedParentalControls":
-		return "Parental controls", "Parental controls block this game for this account."
-	case "ContextualPlayabilityAgeGated", "ContextualPlayabilityAgeGatedByDescriptor", "ContextualPlayabilityUnverifiedSeventeenPlusUser":
-		return "Age restricted", "This game has an age limit that this account does not meet."
-	case "ContextualPlayabilityUnrated":
-		return "Unrated", "This game is unrated."
-	default:
+	text, isNamed := unplayableTextByStatus[statusName]
+	if !isNamed {
 		return "Unplayable", "This account cannot join this game."
 	}
+	return text.label, text.message
 }
 
 // maxGameLanguages bounds the languages of a game. Roblox supports fewer.
