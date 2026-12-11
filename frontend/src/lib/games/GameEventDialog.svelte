@@ -8,7 +8,14 @@
 	import textTIcon from "@phosphor-icons/core/regular/text-t.svg?raw"
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
-	import type { GameEvent } from "../backend/bridge"
+	import type { Account } from "../accounts/account-model"
+	import { accountBackend, EventRSVPStatus } from "../backend/bridge"
+	import type { GameEvent, GameEventAttendance } from "../backend/bridge"
+	import ConfirmationDialog from "../shared/ConfirmationDialog.svelte"
+	import { errorMessage } from "../shared/errors"
+	import { getProfilePreviews } from "../shared/profile-preview"
+	import ProfileImage from "../shared/ProfileImage.svelte"
+	import userIcon from "@phosphor-icons/core/regular/user.svg?raw"
 	import { getNotificationCenter } from "../notifications/notification-center.svelte"
 	import type { MenuAction } from "../shared/AnchoredActionMenu.svelte"
 	import { copyValue } from "../shared/clipboard"
@@ -27,11 +34,14 @@
 
 	// GameEventDialog shows the details of an event of a game.
 	let {
+		account,
 		event,
 		gameName,
 		loadedAtMs,
 		onClose,
 	}: {
+		// account answers the event, and its ID is 0 when none is added.
+		account: Account
 		event: GameEvent
 		gameName: string
 		// loadedAtMs is when the events were read, which the timing counts
@@ -44,6 +54,75 @@
 		robloxPages = getRobloxPageOpener(),
 		notifications = getNotificationCenter(),
 		exactNumbers = new Intl.NumberFormat("en-US")
+	const previews = getProfilePreviews()
+	let attendance = $state.raw<GameEventAttendance | null>(null),
+		isConfirming = $state(false),
+		isSaving = $state(false),
+		saveError = $state("")
+	const isGoing = $derived(attendance?.status === EventRSVPStatus.EventRSVPGoing),
+		statusLabel = $derived(
+			isGoing
+				? "Going"
+				: attendance?.status === EventRSVPStatus.EventRSVPNotGoing
+					? "Not going"
+					: "Not answered",
+		)
+
+	// The attendance belongs to the account, so another account reads it
+	// again.
+	$effect(() => {
+		const accountId = account.id,
+			eventId = event.eventId
+		attendance = null
+		if (accountId <= 0) return
+		let isCurrent = true
+		const request = accountBackend.GetGameEventAttendance(accountId, eventId)
+		void (async () => {
+			try {
+				const read = await request
+				if (isCurrent) attendance = read
+			} catch {
+				// The backend logs the failure, and the dialog shows the event
+				// without the attendance.
+			}
+		})()
+		return () => {
+			isCurrent = false
+			void request.cancel()
+		}
+	})
+
+	async function answer(): Promise<void> {
+		const current = attendance
+		if (!current || isSaving) return
+		isSaving = true
+		saveError = ""
+		try {
+			await accountBackend.SetGameEventRSVP(account.id, event.eventId, !isGoing)
+			attendance = {
+				...current,
+				status: isGoing
+					? EventRSVPStatus.EventRSVPNotGoing
+					: EventRSVPStatus.EventRSVPGoing,
+				goingCount: Math.max(current.goingCount + (isGoing ? -1 : 1), 0),
+			}
+			isConfirming = false
+			notifications.show({
+				id: `game-event-rsvp-${event.eventId}`,
+				title: isGoing ? "Joined event" : "Left event",
+				tone: "success",
+				message: `${event.title} on Roblox`,
+			})
+		} catch (error) {
+			saveError = errorMessage(
+				error,
+				"Roblox did not confirm the change. Refresh to check.",
+			)
+		} finally {
+			isSaving = false
+		}
+	}
+
 	const eventUrl = $derived(robloxEventUrl(event.eventId)),
 		moreActions = $derived<MenuAction[]>([
 			{
@@ -187,6 +266,80 @@
 			</dl>
 		</section>
 
+		{#if attendance}
+			<section class="flex flex-col gap-1" aria-labelledby={`${id}-attendance`}>
+				<div class="flex items-center justify-between gap-2">
+					<h3 id={`${id}-attendance`} class="section-heading">Attendance</h3>
+					{#if !attendance.unavailable?.includes("status")}
+						<button
+							class={isGoing ? "button" : "button-primary"}
+							type="button"
+							disabled={isSaving}
+							onclick={() => {
+								saveError = ""
+								isConfirming = true
+							}}>{isGoing ? "Leave event" : "Join event"}</button>
+					{/if}
+				</div>
+				<dl class="facts">
+					{#if !attendance.unavailable?.includes("status")}
+						<div>
+							<dt>
+								<Icon
+									svg={userIcon}
+									size={16}
+									aria-hidden="true" />@{account.username}
+							</dt>
+							<dd>{statusLabel}</dd>
+						</div>
+					{/if}
+					{#if !attendance.unavailable?.includes("counts")}
+						<div>
+							<dt>
+								<Icon
+									svg={calendarXIcon}
+									size={16}
+									aria-hidden="true" />Not going
+							</dt>
+							<dd>{exactNumbers.format(attendance.notGoingCount)}</dd>
+						</div>
+					{/if}
+				</dl>
+				{#if attendance.going?.length}
+					<ul class="flex flex-wrap gap-1" aria-label="Users going">
+						{#each attendance.going as user (user.userId)}
+							<li>
+								<button
+									class="block size-8 overflow-hidden rounded-full border border-line-subtle bg-raised"
+									type="button"
+									aria-label={`Show ${user.displayName || user.username}`}
+									data-tooltip={user.displayName || user.username}
+									onclick={() =>
+										previews.show({
+											kind: "User",
+											userId: user.userId,
+											username: user.username,
+											displayName: user.displayName,
+										})}>
+									<ProfileImage
+										url={user.imageUrl}
+										fallbackIcon={userIcon} />
+								</button>
+							</li>
+						{/each}
+					</ul>
+					{#if attendance.goingCount > attendance.going.length}
+						<p class="text-xs text-fg-muted">
+							Showing the first {exactNumbers.format(
+								attendance.going.length,
+							)}
+							of {exactNumbers.format(attendance.goingCount)} going.
+						</p>
+					{/if}
+				{/if}
+			</section>
+		{/if}
+
 		<section class="flex flex-col gap-1" aria-labelledby={`${id}-description`}>
 			<h3 id={`${id}-description`} class="section-heading">Description</h3>
 			{#if event.description.trim()}
@@ -199,3 +352,20 @@
 		</section>
 	</div>
 </Dialog>
+
+{#if isConfirming}
+	<ConfirmationDialog
+		title={isGoing ? "Leave event?" : "Join event?"}
+		description={isGoing
+			? `This account will no longer go to ${event.title}.`
+			: `This account will go to ${event.title}, and Roblox may notify it when the event starts.`}
+		confirmLabel={isGoing ? "Leave event" : "Join event"}
+		progressLabel={isGoing ? "Leaving…" : "Joining…"}
+		tone="primary"
+		{account}
+		isWorking={isSaving}
+		onConfirm={() => void answer()}
+		onCancel={() => (isConfirming = false)}>
+		{#if saveError}<p class="notice-warning" role="alert">{saveError}</p>{/if}
+	</ConfirmationDialog>
+{/if}

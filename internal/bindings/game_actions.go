@@ -41,3 +41,18 @@ func (service *Service) SaveGameSettings(ctx context.Context, accountID, univers
 	}
 	return service.core.SaveGameSettings(ctx, accountID, universeID, change)
 }
+
+// The services check that an event ID is a number before they send it.
+func (service *Service) GetGameEventAttendance(ctx context.Context, accountID int64, eventID string) (appservice.GameEventAttendance, error) {
+	if err := positiveID(accountID, "game-event-attendance"); err != nil {
+		return appservice.GameEventAttendance{}, err
+	}
+	return service.core.GetGameEventAttendance(ctx, accountID, eventID)
+}
+
+func (service *Service) SetGameEventRSVP(ctx context.Context, accountID int64, eventID string, isGoing bool) error {
+	if err := positiveID(accountID, "game-event-rsvp-update"); err != nil {
+		return err
+	}
+	return service.core.SetGameEventRSVP(ctx, accountID, eventID, isGoing)
+}

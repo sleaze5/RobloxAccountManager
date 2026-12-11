@@ -1,5 +1,6 @@
 <script lang="ts">
 	import calendarStarIcon from "@phosphor-icons/core/regular/calendar-star.svg?raw"
+	import type { Account } from "../accounts/account-model"
 	import { accountBackend } from "../backend/bridge"
 	import type { GameEvent } from "../backend/bridge"
 	import ItemTile from "../shared/ItemTile.svelte"
@@ -11,10 +12,13 @@
 	// ended events. Each event opens its details. A game without events shows
 	// nothing.
 	let {
+		account,
 		universeId,
 		gameName,
 		refreshCount,
 	}: {
+		// account answers the events, and its ID is 0 when none is added.
+		account: Account
 		universeId: number
 		gameName: string
 		// refreshCount changes when the game details refresh, which reads the
@@ -88,6 +92,7 @@
 
 {#if openedEvent}
 	<GameEventDialog
+		{account}
 		event={openedEvent}
 		{gameName}
 		{loadedAtMs}
