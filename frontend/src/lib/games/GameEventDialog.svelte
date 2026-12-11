@@ -1,5 +1,8 @@
 <script lang="ts">
 	import calendarCheckIcon from "@phosphor-icons/core/regular/calendar-check.svg?raw"
+	import calendarPlusFillIcon from "@phosphor-icons/core/fill/calendar-plus-fill.svg?raw"
+	import calendarPlusIcon from "@phosphor-icons/core/regular/calendar-plus.svg?raw"
+	import calendarSlashIcon from "@phosphor-icons/core/regular/calendar-slash.svg?raw"
 	import calendarStarIcon from "@phosphor-icons/core/regular/calendar-star.svg?raw"
 	import calendarXIcon from "@phosphor-icons/core/regular/calendar-x.svg?raw"
 	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
@@ -13,8 +16,8 @@
 	import type { GameEvent, GameEventAttendance } from "../backend/bridge"
 	import ConfirmationDialog from "../shared/ConfirmationDialog.svelte"
 	import { errorMessage } from "../shared/errors"
-	import { getProfilePreviews } from "../shared/profile-preview"
-	import ProfileImage from "../shared/ProfileImage.svelte"
+	import { notifyErrors } from "../notifications/error-notifications.svelte"
+	import RobloxActionStrip from "../shared/RobloxActionStrip.svelte"
 	import userIcon from "@phosphor-icons/core/regular/user.svg?raw"
 	import { getNotificationCenter } from "../notifications/notification-center.svelte"
 	import type { MenuAction } from "../shared/AnchoredActionMenu.svelte"
@@ -54,12 +57,20 @@
 		robloxPages = getRobloxPageOpener(),
 		notifications = getNotificationCenter(),
 		exactNumbers = new Intl.NumberFormat("en-US")
-	const previews = getProfilePreviews()
 	let attendance = $state.raw<GameEventAttendance | null>(null),
+		isLoadingAttendance = $state(false),
 		isConfirming = $state(false),
 		isSaving = $state(false),
 		saveError = $state("")
 	const isGoing = $derived(attendance?.status === EventRSVPStatus.EventRSVPGoing),
+		hasStatus = $derived(
+			!!attendance && !attendance.unavailable?.includes("status"),
+		),
+		hasCounts = $derived(
+			!!attendance && !attendance.unavailable?.includes("counts"),
+		),
+		goingCount = $derived(hasCounts ? attendance?.goingCount : event.goingCount),
+		answerLabel = $derived(isGoing ? "Leave event" : "Join event"),
 		statusLabel = $derived(
 			isGoing
 				? "Going"
@@ -76,6 +87,7 @@
 		attendance = null
 		if (accountId <= 0) return
 		let isCurrent = true
+		isLoadingAttendance = true
 		const request = accountBackend.GetGameEventAttendance(accountId, eventId)
 		void (async () => {
 			try {
@@ -84,6 +96,8 @@
 			} catch {
 				// The backend logs the failure, and the dialog shows the event
 				// without the attendance.
+			} finally {
+				if (isCurrent) isLoadingAttendance = false
 			}
 		})()
 		return () => {
@@ -122,6 +136,11 @@
 			isSaving = false
 		}
 	}
+
+	notifyErrors(
+		() => (isGoing ? "Event not left" : "Event not joined"),
+		() => saveError,
+	)
 
 	const eventUrl = $derived(robloxEventUrl(event.eventId)),
 		moreActions = $derived<MenuAction[]>([
@@ -192,6 +211,34 @@
 					{event.title}
 				</h2>
 				<div class="flex shrink-0 items-center gap-1">
+					{#if account.id > 0}
+						<RobloxActionStrip username={account.username}>
+							<button
+								type="button"
+								aria-label={answerLabel}
+								aria-pressed={isGoing}
+								aria-busy={isLoadingAttendance || isSaving}
+								data-tooltip={answerLabel}
+								disabled={!hasStatus || isSaving}
+								onclick={() => {
+									saveError = ""
+									isConfirming = true
+								}}>
+								{#if isGoing}
+									<Icon
+										svg={calendarPlusFillIcon}
+										class="animate-pop text-accent-strong"
+										size={14}
+										aria-hidden="true" />
+								{:else}
+									<Icon
+										svg={calendarPlusIcon}
+										size={14}
+										aria-hidden="true" />
+								{/if}
+							</button>
+						</RobloxActionStrip>
+					{/if}
 					<MoreActionsMenu
 						label={`${event.title} actions`}
 						actions={moreActions} />
@@ -252,7 +299,7 @@
 				</div>
 				{@render dateFact(calendarCheckIcon, "Starts", event.startsAtMs)}
 				{@render dateFact(calendarXIcon, "Ends", event.endsAtMs)}
-				{#if event.goingCount != null}
+				{#if goingCount != null}
 					<div>
 						<dt>
 							<Icon
@@ -260,85 +307,33 @@
 								size={16}
 								aria-hidden="true" />Going
 						</dt>
-						<dd>{exactNumbers.format(event.goingCount)}</dd>
+						<dd>{exactNumbers.format(goingCount)}</dd>
+					</div>
+				{/if}
+				{#if attendance && hasCounts}
+					<div>
+						<dt>
+							<Icon
+								svg={calendarSlashIcon}
+								size={16}
+								aria-hidden="true" />Not going
+						</dt>
+						<dd>{exactNumbers.format(attendance.notGoingCount)}</dd>
+					</div>
+				{/if}
+				{#if hasStatus}
+					<div>
+						<dt>
+							<Icon
+								svg={userIcon}
+								size={16}
+								aria-hidden="true" />@{account.username}
+						</dt>
+						<dd>{statusLabel}</dd>
 					</div>
 				{/if}
 			</dl>
 		</section>
-
-		{#if attendance}
-			<section class="flex flex-col gap-1" aria-labelledby={`${id}-attendance`}>
-				<div class="flex items-center justify-between gap-2">
-					<h3 id={`${id}-attendance`} class="section-heading">Attendance</h3>
-					{#if !attendance.unavailable?.includes("status")}
-						<button
-							class={isGoing ? "button" : "button-primary"}
-							type="button"
-							disabled={isSaving}
-							onclick={() => {
-								saveError = ""
-								isConfirming = true
-							}}>{isGoing ? "Leave event" : "Join event"}</button>
-					{/if}
-				</div>
-				<dl class="facts">
-					{#if !attendance.unavailable?.includes("status")}
-						<div>
-							<dt>
-								<Icon
-									svg={userIcon}
-									size={16}
-									aria-hidden="true" />@{account.username}
-							</dt>
-							<dd>{statusLabel}</dd>
-						</div>
-					{/if}
-					{#if !attendance.unavailable?.includes("counts")}
-						<div>
-							<dt>
-								<Icon
-									svg={calendarXIcon}
-									size={16}
-									aria-hidden="true" />Not going
-							</dt>
-							<dd>{exactNumbers.format(attendance.notGoingCount)}</dd>
-						</div>
-					{/if}
-				</dl>
-				{#if attendance.going?.length}
-					<ul class="flex flex-wrap gap-1" aria-label="Users going">
-						{#each attendance.going as user (user.userId)}
-							<li>
-								<button
-									class="block size-8 overflow-hidden rounded-full border border-line-subtle bg-raised"
-									type="button"
-									aria-label={`Show ${user.displayName || user.username}`}
-									data-tooltip={user.displayName || user.username}
-									onclick={() =>
-										previews.show({
-											kind: "User",
-											userId: user.userId,
-											username: user.username,
-											displayName: user.displayName,
-										})}>
-									<ProfileImage
-										url={user.imageUrl}
-										fallbackIcon={userIcon} />
-								</button>
-							</li>
-						{/each}
-					</ul>
-					{#if attendance.goingCount > attendance.going.length}
-						<p class="text-xs text-fg-muted">
-							Showing the first {exactNumbers.format(
-								attendance.going.length,
-							)}
-							of {exactNumbers.format(attendance.goingCount)} going.
-						</p>
-					{/if}
-				{/if}
-			</section>
-		{/if}
 
 		<section class="flex flex-col gap-1" aria-labelledby={`${id}-description`}>
 			<h3 id={`${id}-description`} class="section-heading">Description</h3>
@@ -359,13 +354,11 @@
 		description={isGoing
 			? `This account will no longer go to ${event.title}.`
 			: `This account will go to ${event.title}, and Roblox may notify it when the event starts.`}
-		confirmLabel={isGoing ? "Leave event" : "Join event"}
+		confirmLabel={answerLabel}
 		progressLabel={isGoing ? "Leaving…" : "Joining…"}
 		tone="primary"
 		{account}
 		isWorking={isSaving}
 		onConfirm={() => void answer()}
-		onCancel={() => (isConfirming = false)}>
-		{#if saveError}<p class="notice-warning" role="alert">{saveError}</p>{/if}
-	</ConfirmationDialog>
+		onCancel={() => (isConfirming = false)} />
 {/if}

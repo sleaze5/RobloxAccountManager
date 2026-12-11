@@ -126,25 +126,17 @@ func validateGameNameAndDescription(change GameSettingsChange, operation string)
 	return configuration, nil
 }
 
-// GameEventAttendance is how the account answered an event, and who else
-// goes. Going holds the first users who go, up to 25, and Unavailable lists
-// the parts whose read failed: status, counts, or going.
+// GameEventAttendance is how the account answered an event, and how many users
+// go. Unavailable lists the parts whose read failed: status or counts.
 type GameEventAttendance struct {
 	Status        robloxservices.EventRSVPStatus `json:"status"`
 	GoingCount    int64                          `json:"goingCount"`
 	NotGoingCount int64                          `json:"notGoingCount"`
-	Going         []EventAttendee                `json:"going"`
 	Unavailable   []string                       `json:"unavailable"`
 }
 
-type EventAttendee struct {
-	robloxservices.UserView
-
-	ImageURL string `json:"imageUrl"`
-}
-
-// GetGameEventAttendance reads how the account answered the event, how many
-// users go, and the first of them with their avatars.
+// GetGameEventAttendance reads how the account answered the event, and how
+// many users go and do not go.
 func (service *Service) GetGameEventAttendance(ctx context.Context, accountID int64, eventID string) (GameEventAttendance, error) {
 	const operation = "game-event-attendance"
 	ctx, version, done, err := service.beginAccountSession(ctx, accountID, operation)
@@ -152,8 +144,7 @@ func (service *Service) GetGameEventAttendance(ctx context.Context, accountID in
 		return GameEventAttendance{}, err
 	}
 	defer done()
-	attendance := GameEventAttendance{Status: robloxservices.EventRSVPNone, Going: []EventAttendee{}}
-	var goingUserIDs []int64
+	attendance := GameEventAttendance{Status: robloxservices.EventRSVPNone}
 	reads := []accountRead{
 		applyRead("status", func() (robloxservices.EventRSVPStatus, error) {
 			return service.users.EventRSVPStatus(ctx, accountID, version, eventID)
@@ -163,29 +154,10 @@ func (service *Service) GetGameEventAttendance(ctx context.Context, accountID in
 			attendance.GoingCount, attendance.NotGoingCount, readError = service.users.EventRSVPCounts(ctx, accountID, version, eventID)
 			return readError
 		}},
-		applyRead("going", func() ([]int64, error) {
-			return service.users.EventGoingUserIDs(ctx, accountID, version, eventID)
-		}, func(userIDs []int64) { goingUserIDs = userIDs }),
 	}
 	logger := service.logs.Module("application.games").With("operation", operation, "account_id", accountID, "event_id", eventID)
 	if attendance.Unavailable, err = service.runAccountReads(ctx, accountID, version, operation, logger, reads); err != nil {
 		return GameEventAttendance{}, err
-	}
-	if len(goingUserIDs) == 0 {
-		return attendance, nil
-	}
-	users, err := service.users.Names(ctx, goingUserIDs)
-	if err != nil {
-		logger.WarnContext(ctx, "event attendee names unavailable", "error", err)
-		attendance.Unavailable = append(attendance.Unavailable, "going")
-		return attendance, nil
-	}
-	images, err := service.headshotImages(ctx, goingUserIDs)
-	if err != nil {
-		logger.WarnContext(ctx, "event attendee avatars unavailable", "error", err)
-	}
-	for _, user := range users {
-		attendance.Going = append(attendance.Going, EventAttendee{UserView: user, ImageURL: images[user.UserID]})
 	}
 	return attendance, nil
 }

@@ -65,34 +65,6 @@ func (service *Users) EventRSVPCounts(ctx context.Context, accountID, version in
 	return max(payload.Counters.Going, 0), max(payload.Counters.NotGoing, 0), nil
 }
 
-// EventGoingUserIDs reads the first page of the users who go to the event,
-// which Roblox lists 25 at a time.
-func (service *Users) EventGoingUserIDs(ctx context.Context, accountID, version int64, eventID string) ([]int64, error) {
-	const endpoint = "event-rsvps"
-	if !gameEventIDPattern.MatchString(eventID) {
-		return nil, invalidProfileDetails(endpoint)
-	}
-	var payload struct {
-		Data *[]struct {
-			UserID     int64  `json:"userId"`
-			RSVPStatus string `json:"rsvpStatus"`
-		} `json:"data"`
-	}
-	if err := service.readAccountDetails(ctx, accountID, version, endpoint, eventAddress(eventID, "/rsvps"), &payload); err != nil {
-		return nil, err
-	}
-	if payload.Data == nil {
-		return nil, invalidProfileDetails(endpoint)
-	}
-	userIDs := make([]int64, 0, len(*payload.Data))
-	for _, rsvp := range *payload.Data {
-		if rsvp.UserID > 0 && EventRSVPStatus(rsvp.RSVPStatus) == EventRSVPGoing {
-			userIDs = append(userIDs, rsvp.UserID)
-		}
-	}
-	return userIDs, nil
-}
-
 // SetEventRSVP answers the event as going or not going, as the Join Event
 // button of the Roblox website does.
 func (service *Users) SetEventRSVP(ctx context.Context, accountID, version int64, eventID string, isGoing bool) error {
