@@ -241,6 +241,7 @@ export type {
 	ServerRecord as GameServerRecord,
 	ServerRegion as GameServerRegion,
 	ServerStats as GameServerStats,
+	Song as GameSong,
 } from "../../../bindings/github.com/sleaze5/RobloxAccountManager/internal/games/models.js"
 export {
 	GameSection,

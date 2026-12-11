@@ -123,6 +123,17 @@ type Media struct {
 	VideoPageURL string    `json:"videoPageUrl"`
 }
 
+// Song is one song that players hear in a game, in the order that Roblox
+// ranks it on the game page. ImageURL is the album art, and is empty when
+// Roblox has not rendered it.
+type Song struct {
+	AssetID         int64  `json:"assetId"`
+	Title           string `json:"title"`
+	Artist          string `json:"artist"`
+	DurationSeconds int64  `json:"durationSeconds"`
+	ImageURL        string `json:"imageUrl"`
+}
+
 // JoinOutcome is how Roblox's join service expects a join to end for an
 // account. It is only a prediction: the app never stops a launch because of it.
 type JoinOutcome string

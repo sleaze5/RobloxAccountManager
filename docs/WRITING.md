@@ -207,6 +207,7 @@ Each entry gives a term and its meaning. The words after "Not:" must not name th
 - private server: A server that only the users that its owner invites can join. Not: VIP server.
 - public game: A game that anyone can find and play. Roblox API: `activate` and `deactivate`. Not: active game, published game.
 - vote: A like or dislike that an account gives a game on Roblox. Not: rating (for one vote).
+- song: An audio asset that players hear in a game, as Roblox ranks it in the Top songs of the game. Not: track, music (for one song).
 - Place ID: The unique number of a place. Roblox API: `placeId`. Not: game ID.
 - Server ID: The unique ID of a server. Roblox API: `jobId` or `gameId`. Not: job ID, instance ID, game ID.
 - Universe ID: The unique number of the universe of a game. Roblox API: `universeId`. Not: game ID, experience ID.

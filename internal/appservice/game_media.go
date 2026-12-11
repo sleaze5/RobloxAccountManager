@@ -54,6 +54,44 @@ func (service *Service) ListGameMedia(ctx context.Context, universeID int64) ([]
 	return media, nil
 }
 
+// ListGameSongs reads the songs that Roblox ranks highest in the game, with
+// their album art. A song whose art Roblox cannot render keeps an empty
+// ImageURL.
+func (service *Service) ListGameSongs(ctx context.Context, universeID int64) ([]games.Song, error) {
+	const operation = "game-songs"
+	if err := validRobloxID(universeID); err != nil {
+		return nil, err
+	}
+	ctx, done, err := service.beginGames(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	songs, err := service.games.TopSongs(ctx, universeID)
+	if err != nil {
+		return nil, service.gamesError(ctx, operation, err)
+	}
+	if len(songs) == 0 {
+		return songs, nil
+	}
+	// Roblox renders the album art of a song as the image of its audio asset.
+	targets := make([]robloxservices.ThumbnailTarget, len(songs))
+	for index, song := range songs {
+		targets[index] = robloxservices.ThumbnailTarget{Type: "Asset", TargetID: song.AssetID}
+	}
+	images, err := service.thumbnails.Images(ctx, targets, robloxservices.SmallThumbnailSize)
+	if err != nil {
+		// The songs still list without their art, which the frontend shows
+		// with a fallback icon.
+		service.logs.Module("application.games").WarnContext(ctx, "game song images unavailable", "operation", operation, "universe_id", universeID, "images", len(targets), "error", err)
+		return songs, nil
+	}
+	for index := range songs {
+		songs[index].ImageURL = images[targets[index]]
+	}
+	return songs, nil
+}
+
 // GameVideoPath is the address from which the frontend plays a game preview
 // video, by its asset ID.
 const GameVideoPath = "/game-videos/{videoAssetID}"

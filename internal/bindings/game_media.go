@@ -10,6 +10,10 @@ func (service *Service) ListGameMedia(ctx context.Context, universeID int64) ([]
 	return service.core.ListGameMedia(ctx, universeID)
 }
 
+func (service *Service) ListGameSongs(ctx context.Context, universeID int64) ([]games.Song, error) {
+	return service.core.ListGameSongs(ctx, universeID)
+}
+
 // DownloadGameImage downloads the original of a game media image, then asks
 // where to save it. An empty path without an error means the user canceled
 // the dialog. fileName names the file without its extension.

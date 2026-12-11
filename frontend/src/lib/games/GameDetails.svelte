@@ -42,6 +42,7 @@
 	import BookmarkRemovalDialog from "./BookmarkRemovalDialog.svelte"
 	import GameMedia from "./GameMedia.svelte"
 	import GameSavedAccounts from "./GameSavedAccounts.svelte"
+	import GameSongs from "./GameSongs.svelte"
 	import GameSubplaces from "./GameSubplaces.svelte"
 	import PlaceIDs from "./PlaceIDs.svelte"
 	import { creatorByline, type GamesStore } from "./games-store.svelte"
@@ -773,7 +774,14 @@
 				{/if}
 			</div>
 
-			{#if !rootPlace}<GameSubplaces universeId={place.universeId} />{/if}
+			{#if !rootPlace}
+				<GameSubplaces universeId={place.universeId} />
+				<GameSongs
+					universeId={place.universeId}
+					gameName={store.displayName(place)}
+					refreshCount={detailsRefreshCount}
+					onOpenLink={(url) => void store.openLink(url)} />
+			{/if}
 
 			<GameSavedAccounts {accounts} {place} refreshCount={detailsRefreshCount} />
 		</div>
