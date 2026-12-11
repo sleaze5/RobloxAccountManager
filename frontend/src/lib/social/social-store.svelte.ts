@@ -55,7 +55,10 @@ export const socialProfileSections: SectionFields<
 		section: SocialProfileSection.SocialSectionFollowing,
 		fields: ["followingCount"],
 	},
-	{ section: SocialProfileSection.SocialSectionPremium, fields: ["premium"] },
+	{
+		section: SocialProfileSection.SocialSectionPremium,
+		fields: ["premium", "plus"],
+	},
 	{ section: SocialProfileSection.SocialSectionSocialLinks, fields: ["socialLinks"] },
 	{
 		section: SocialProfileSection.SocialSectionPrimaryGroup,
@@ -97,6 +100,7 @@ export function emptySocialProfile(userId: number): SocialProfileSnapshot {
 		verified: false,
 		banned: false,
 		premium: null,
+		plus: null,
 		inventoryVisible: null,
 		createdAtMs: 0,
 		friendCount: null,

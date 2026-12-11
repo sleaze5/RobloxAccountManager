@@ -126,6 +126,7 @@ type SocialProfile struct {
 	Verified         bool                             `json:"verified"`
 	Banned           bool                             `json:"banned"`
 	Premium          *bool                            `json:"premium"`
+	Plus             *bool                            `json:"plus"`
 	InventoryVisible *bool                            `json:"inventoryVisible"`
 	CreatedAtMs      int64                            `json:"createdAtMs"`
 	FriendCount      *int64                           `json:"friendCount"`
@@ -497,7 +498,10 @@ func (service *Service) socialProfileSectionReads(ctx context.Context, logger *s
 			}, func(links []robloxservices.UserSocialLink) { profile.SocialLinks = links })}
 		},
 		SocialSectionPremium: func() []accountRead {
-			return []accountRead{applyRead("premium", func() (*bool, error) { return users.Premium(ctx, accountID, version, userID) }, func(premium *bool) { profile.Premium = premium })}
+			return []accountRead{
+				applyRead("premium", func() (*bool, error) { return users.Premium(ctx, accountID, version, userID) }, func(premium *bool) { profile.Premium = premium }),
+				applyRead("plus", func() (*bool, error) { return users.RobloxPlus(ctx, accountID, version, userID) }, func(plus *bool) { profile.Plus = plus }),
+			}
 		},
 		SocialSectionInventory: func() []accountRead {
 			return []accountRead{applyRead("inventory", func() (*bool, error) {

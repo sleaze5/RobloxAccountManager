@@ -388,6 +388,28 @@ func (service *Users) Premium(ctx context.Context, accountID, version, userID in
 	return isPremium, err
 }
 
+// RobloxPlus reads whether the user has Roblox Plus, which the user profile
+// API calls a Roblox subscription. Verified on 2026-12-11.
+func (service *Users) RobloxPlus(ctx context.Context, accountID, version, userID int64) (*bool, error) {
+	const endpoint = "friend-roblox-plus"
+	var payload struct {
+		ProfileDetails []struct {
+			UserID                int64 `json:"userId"`
+			HasRobloxSubscription *bool `json:"hasRobloxSubscription"`
+		} `json:"profileDetails"`
+	}
+	request := map[string]any{"userIds": []int64{userID}, "fields": []string{"hasRobloxSubscription"}}
+	if err := service.postRead(ctx, accountID, version, endpoint, "https://apis.roblox.com/user-profile-api/v1/user/profiles/get-profiles", request, &payload); err != nil {
+		return nil, err
+	}
+	for _, profile := range payload.ProfileDetails {
+		if profile.UserID == userID && profile.HasRobloxSubscription != nil {
+			return profile.HasRobloxSubscription, nil
+		}
+	}
+	return nil, invalidProfileDetails(endpoint)
+}
+
 func (service *Users) InventoryVisible(ctx context.Context, accountID, version, userID int64) (*bool, error) {
 	var payload struct {
 		CanView *bool `json:"canView"`

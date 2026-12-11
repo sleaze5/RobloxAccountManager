@@ -56,13 +56,14 @@
 	}
 </script>
 
-{#if badges.length || profile.premium || profile.banned}
+{#if badges.length || profile.premium || profile.plus || profile.banned}
 	<div
 		class="flex flex-wrap items-center gap-1"
 		role="group"
 		aria-label="Relationship">
 		<LabeledBadges {badges} />
-		<AccountMembershipBadges snapshot={{ premium: profile.premium, plus: null }} />
+		<AccountMembershipBadges
+			snapshot={{ premium: profile.premium, plus: profile.plus }} />
 		{#if profile.banned}
 			<span
 				class="inline-flex h-5 cursor-help items-center gap-1 rounded-sm border border-danger/40 bg-danger/10 px-1 text-2xs font-medium text-danger-muted"
