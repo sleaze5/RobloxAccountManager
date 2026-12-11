@@ -6,9 +6,12 @@
 	import SettingsRowsSkeleton from "../shared/SettingsRowsSkeleton.svelte"
 	import type { BlockedUser } from "../backend/bridge"
 	import ProfileImage from "../shared/ProfileImage.svelte"
+	import { getProfilePreviews } from "../shared/profile-preview"
 	import type { BlockedUsersState } from "./blocked-users-state.svelte"
 
 	let { blocked }: { blocked: BlockedUsersState } = $props()
+
+	const previews = getProfilePreviews()
 
 	function name(user: BlockedUser): string {
 		return user.displayName || user.username || `User ${user.userId}`
@@ -41,7 +44,19 @@
 					<ProfileImage url={user.imageUrl} />
 				</span>
 				<div class="settings-row-copy">
-					<strong>{name(user)}</strong>
+					<strong
+						><button
+							class="name-link"
+							type="button"
+							data-tooltip="Show profile"
+							onclick={() =>
+								previews.show({
+									kind: "User",
+									userId: user.userId,
+									username: user.username,
+									displayName: user.displayName,
+								})}>{name(user)}</button
+						></strong>
 					<span>{user.username ? `@${user.username}` : user.userId}</span>
 				</div>
 				<button

@@ -37,6 +37,8 @@ const (
 	ProfileSectionPremium       AccountProfileSection = "premium"
 	ProfileSectionTrading       AccountProfileSection = "trading"
 	ProfileSectionConnections   AccountProfileSection = "connections"
+	ProfileSectionCredit        AccountProfileSection = "credit"
+	ProfileSectionXbox          AccountProfileSection = "xbox"
 )
 
 type PremiumSubscription struct {
@@ -54,35 +56,37 @@ type TradeEligibility struct {
 
 // AccountProfileSnapshot holds the fields of the one section that was read.
 type AccountProfileSnapshot struct {
-	AccountID                          int64                            `json:"accountId"`
-	Section                            AccountProfileSection            `json:"section"`
-	IsComplete                         bool                             `json:"isComplete"`
-	Robux                              *int64                           `json:"robux"`
-	PendingRobux                       *int64                           `json:"pendingRobux"`
-	IncomingRobuxPastMonth             *int64                           `json:"incomingRobuxPastMonth"`
-	OutgoingRobuxPastMonth             *int64                           `json:"outgoingRobuxPastMonth"`
-	AgeBracket                         *int                             `json:"ageBracket"`
-	AgeGroup                           string                           `json:"ageGroup"`
-	AgeVerification                    AgeVerification                  `json:"ageVerification"`
-	CountryCode                        string                           `json:"countryCode"`
-	Premium                            *bool                            `json:"premium"`
-	Plus                               *bool                            `json:"plus"`
-	TwoStepEnabled                     *bool                            `json:"twoStepEnabled"`
-	TwoStepMethods                     []string                         `json:"twoStepMethods"`
-	VoiceChat                          *VoiceChat                       `json:"voiceChat"`
-	Description                        string                           `json:"description"`
-	SocialLinks                        []robloxservices.UserSocialLink  `json:"socialLinks"`
-	PreviousNames                      []string                         `json:"previousNames"`
-	VerifiedBadge                      *bool                            `json:"verifiedBadge"`
-	FriendCount                        *int64                           `json:"friendCount"`
-	FollowerCount                      *int64                           `json:"followerCount"`
-	FollowingCount                     *int64                           `json:"followingCount"`
-	PrimaryGroup                       *robloxservices.UserPrimaryGroup `json:"primaryGroup"`
-	GroupCount                         *int64                           `json:"groupCount"`
-	RobloxBadges                       *robloxservices.RobloxBadges     `json:"robloxBadges"`
-	CollectibleCount                   *int64                           `json:"collectibleCount"`
-	CollectibleRecentAveragePriceTotal *int64                           `json:"collectibleRecentAveragePriceTotal"`
-	UnreadNotificationCount            *int64                           `json:"unreadNotificationCount"`
+	AccountID                          int64                              `json:"accountId"`
+	Section                            AccountProfileSection              `json:"section"`
+	IsComplete                         bool                               `json:"isComplete"`
+	Robux                              *int64                             `json:"robux"`
+	PendingRobux                       *int64                             `json:"pendingRobux"`
+	IncomingRobuxPastMonth             *int64                             `json:"incomingRobuxPastMonth"`
+	OutgoingRobuxPastMonth             *int64                             `json:"outgoingRobuxPastMonth"`
+	Credit                             *robloxservices.UserCredit         `json:"credit"`
+	Xbox                               *robloxservices.UserXboxConnection `json:"xbox"`
+	AgeBracket                         *int                               `json:"ageBracket"`
+	AgeGroup                           string                             `json:"ageGroup"`
+	AgeVerification                    AgeVerification                    `json:"ageVerification"`
+	CountryCode                        string                             `json:"countryCode"`
+	Premium                            *bool                              `json:"premium"`
+	Plus                               *bool                              `json:"plus"`
+	TwoStepEnabled                     *bool                              `json:"twoStepEnabled"`
+	TwoStepMethods                     []string                           `json:"twoStepMethods"`
+	VoiceChat                          *VoiceChat                         `json:"voiceChat"`
+	Description                        string                             `json:"description"`
+	SocialLinks                        []robloxservices.UserSocialLink    `json:"socialLinks"`
+	PreviousNames                      []string                           `json:"previousNames"`
+	VerifiedBadge                      *bool                              `json:"verifiedBadge"`
+	FriendCount                        *int64                             `json:"friendCount"`
+	FollowerCount                      *int64                             `json:"followerCount"`
+	FollowingCount                     *int64                             `json:"followingCount"`
+	PrimaryGroup                       *robloxservices.UserPrimaryGroup   `json:"primaryGroup"`
+	GroupCount                         *int64                             `json:"groupCount"`
+	RobloxBadges                       *robloxservices.RobloxBadges       `json:"robloxBadges"`
+	CollectibleCount                   *int64                             `json:"collectibleCount"`
+	CollectibleRecentAveragePriceTotal *int64                             `json:"collectibleRecentAveragePriceTotal"`
+	UnreadNotificationCount            *int64                             `json:"unreadNotificationCount"`
 	// PremiumSubscription is nil when the account has no Premium.
 	PremiumSubscription *PremiumSubscription `json:"premiumSubscription"`
 	TradeEligibility    *TradeEligibility    `json:"tradeEligibility"`
@@ -230,6 +234,18 @@ func (service *Service) profileSectionReads(ctx context.Context, accountID, vers
 				return users.TradeEligibility(ctx, accountID, version)
 			}, func(eligibility robloxservices.UserTradeEligibility) {
 				profile.TradeEligibility = &TradeEligibility{CanTrade: eligibility.CanTrade, Eligibility: eligibility.Eligibility, FreeTrades: eligibility.FreeTrades}
+			})}
+		},
+		ProfileSectionCredit: func() []accountRead {
+			return []accountRead{applyRead("credit", func() (robloxservices.UserCredit, error) { return users.Credit(ctx, accountID, version) }, func(credit robloxservices.UserCredit) {
+				profile.Credit = &credit
+			})}
+		},
+		ProfileSectionXbox: func() []accountRead {
+			return []accountRead{applyRead("xbox", func() (robloxservices.UserXboxConnection, error) {
+				return users.XboxConnection(ctx, accountID, version)
+			}, func(connection robloxservices.UserXboxConnection) {
+				profile.Xbox = &connection
 			})}
 		},
 		ProfileSectionConnections: func() []accountRead {

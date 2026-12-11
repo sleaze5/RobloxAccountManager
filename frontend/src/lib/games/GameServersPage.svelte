@@ -1,6 +1,5 @@
 <script lang="ts">
 	import ProfilePageHeader from "../shared/ProfilePageHeader.svelte"
-	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import listPlusIcon from "@phosphor-icons/core/regular/list-plus.svg?raw"
@@ -242,11 +241,6 @@
 							),
 						},
 						{
-							label: "Open on RBXServers",
-							icon: arrowSquareOutIcon,
-							onSelect: select(() => void store.openLink(server.url)),
-						},
-						{
 							label: "Launch link",
 							icon: linkIcon,
 							section: "Copy",
@@ -256,6 +250,15 @@
 									void withListedLink(server.id, (link) =>
 										store.copy(link, "Launch link"),
 									),
+							),
+						},
+						{
+							label: "RBXServers link",
+							icon: linkIcon,
+							section: "Copy",
+							accessibleLabel: "Copy RBXServers link",
+							onSelect: select(
+								() => void store.copy(server.url, "RBXServers link"),
 							),
 						},
 					]

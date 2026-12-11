@@ -1,10 +1,12 @@
 <script lang="ts">
+	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
+	import chatCenteredTextIcon from "@phosphor-icons/core/regular/chat-centered-text.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
-	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
 	import coinsIcon from "@phosphor-icons/core/regular/coins.svg?raw"
 	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
+	import heartIcon from "@phosphor-icons/core/regular/heart.svg?raw"
 	import starFillIcon from "@phosphor-icons/core/fill/star-fill.svg?raw"
 	import starIcon from "@phosphor-icons/core/regular/star.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
@@ -17,7 +19,6 @@
 	import userPlusIcon from "@phosphor-icons/core/regular/user-plus.svg?raw"
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
 	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
-	import { Browser } from "@wailsio/runtime"
 	import { GroupSource } from "../backend/bridge"
 	import type { GroupSummary } from "../backend/bridge"
 	import CreatorCard from "../shared/CreatorCard.svelte"
@@ -25,8 +26,8 @@
 	import ProfileStats from "../shared/ProfileStats.svelte"
 	import ProfileTabs from "../shared/ProfileTabs.svelte"
 	import type { CreatorRole } from "../shared/CreatorCard.svelte"
-	import { errorMessage } from "../shared/errors"
 	import Icon from "../shared/Icon.svelte"
+	import LinkButton from "../shared/LinkButton.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import Timestamp from "../shared/Timestamp.svelte"
 	import { relativeTime } from "../shared/timestamp"
@@ -34,10 +35,15 @@
 	import RobloxActionStrip from "../shared/RobloxActionStrip.svelte"
 	import type { ConfirmationText } from "../shared/roblox-confirmations"
 	import { joinConfirmation, primaryGroupConfirmation } from "./group-confirmations"
+	import GameEvents from "../games/GameEvents.svelte"
 	import GroupIcon from "./GroupIcon.svelte"
 	import GroupMembershipFacts from "./GroupMembershipFacts.svelte"
 	import GroupStatusBadges from "./GroupStatusBadges.svelte"
 	import { groupStats } from "./group-stats"
+	import {
+		CreatorStatsLoad,
+		creatorProfileStats,
+	} from "../shared/creator-stats.svelte"
 	import type { GroupsStore, GroupSubpage } from "./groups-store.svelte"
 
 	let { store }: { store: GroupsStore } = $props()
@@ -62,7 +68,7 @@
 		shoutDraft = $state(""),
 		isEditingDescription = $state(false),
 		descriptionDraft = $state(""),
-		linkError = $state("")
+		refreshCount = $state(0)
 
 	const profile = $derived(store.profile),
 		details = $derived(profile?.details),
@@ -72,12 +78,34 @@
 		isMember = $derived(!!membership && membership.role.rank > 0),
 		unavailable = $derived(new Set(profile?.unavailable ?? [])),
 		roles = $derived(profile?.roles ?? []),
+		announcement = $derived(profile?.announcement),
+		// A group can be renamed again once the cooldown after its last
+		// rename ends. Roblox lists the newest rename first.
+		nextRenameAtMs = $derived(
+			profile?.nameChangeRules && profile.previousNames?.[0]?.changedAtMs
+				? profile.previousNames[0].changedAtMs +
+						profile.nameChangeRules.cooldownDays * 24 * 60 * 60 * 1000
+				: 0,
+		),
 		hasMembershipAction = $derived(
 			isMember
 				? !membership?.isOwner
 				: !membership?.isPendingJoin && !details?.isLocked,
 		),
-		headlineStats = $derived(group ? groupStats(group) : [])
+		creatorStats = new CreatorStatsLoad(),
+		selectedGroupId = $derived(store.selectedGroupId),
+		headlineStats = $derived(
+			group
+				? [...groupStats(group), ...creatorProfileStats(creatorStats.stats)]
+				: [],
+		)
+
+	$effect(() => creatorStats.load("Group", selectedGroupId))
+
+	function refreshGroup(): void {
+		refreshCount++
+		void store.refreshProfile()
+	}
 
 	function startShout(): void {
 		store.clearActionError()
@@ -148,25 +176,15 @@
 		if (await store.leave()) isConfirmingLeave = false
 	}
 
-	async function openLink(url: string): Promise<void> {
-		linkError = ""
-		try {
-			await Browser.OpenURL(url)
-		} catch (error) {
-			linkError = errorMessage(error, "Could not open the link. Try again.")
-		}
-	}
-
 	notifyErrors("Group not loaded", () => store.profileError)
 	notifyErrors("Group not changed", () => store.actionError)
-
-	notifyErrors("Link not opened", () => linkError)
 </script>
 
 {#snippet relatedGroups(
 	title: string,
 	relatedRole: CreatorRole,
 	summaries: GroupSummary[],
+	totalCount: number,
 	source: GroupSource,
 )}
 	{#if summaries.length > 0 || unavailable.has(source)}
@@ -174,12 +192,21 @@
 			<h3 class="section-heading">
 				{title}
 				{#if summaries.length > 0}<span class="heading-count"
-						>{summaries.length}</span
+						>{exactNumbers.format(
+							Math.max(totalCount, summaries.length),
+						)}</span
 					>{/if}
 			</h3>
 			{#if unavailable.has(source)}
 				<p class="text-xs text-fg-muted">Unavailable</p>
 			{:else}
+				{#if totalCount > summaries.length}
+					<p class="text-xs text-fg-muted">
+						Showing the first {exactNumbers.format(summaries.length)} of {exactNumbers.format(
+							totalCount,
+						)}.
+					</p>
+				{/if}
 				<ul class="grid grid-cols-1 gap-2 @lg:grid-cols-2 @3xl:grid-cols-3">
 					{#each summaries as summary (summary.groupId)}
 						<li class="min-w-0">
@@ -325,7 +352,7 @@
 					data-tooltip="Refresh group"
 					aria-busy={store.isLoadingProfile}
 					disabled={store.isLoadingProfile}
-					onclick={() => void store.refreshProfile()}>
+					onclick={refreshGroup}>
 					<RefreshIcon isRefreshing={store.isLoadingProfile} />
 				</button>
 				<button
@@ -353,6 +380,59 @@
 
 		<!-- A section with nothing to show is left out, unless the account can
 		fill it. -->
+		{#if announcement}
+			<section
+				class="flex flex-col gap-1"
+				aria-labelledby="group-announcement-heading">
+				<h3 id="group-announcement-heading" class="section-heading">
+					Announcement
+				</h3>
+				<article
+					class="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3">
+					<div class="flex min-w-0 items-center gap-2 text-2xs text-fg-muted">
+						<Icon
+							svg={megaphoneIcon}
+							class="shrink-0"
+							size={14}
+							aria-hidden="true" />
+						{#if announcement.title}
+							<strong class="truncate text-xs font-semibold text-fg"
+								>{announcement.title}</strong>
+						{/if}
+						{#if announcement.postedAtMs}
+							<span class="ml-auto shrink-0"
+								><Timestamp value={announcement.postedAtMs} /> · {relativeTime(
+									announcement.postedAtMs,
+								)}</span>
+						{/if}
+					</div>
+					{#if announcement.content}
+						<p
+							class="text-sm wrap-anywhere whitespace-pre-line text-fg select-text">
+							{announcement.content.trim()}
+						</p>
+					{/if}
+					{#if announcement.imageUrl}
+						<img
+							class="aspect-video w-full rounded-md border border-line-subtle bg-raised object-cover"
+							src={announcement.imageUrl}
+							alt=""
+							loading="lazy"
+							decoding="async"
+							draggable="false"
+							referrerpolicy="no-referrer" />
+					{/if}
+					{#if announcement.likeCount !== null}
+						<span class="flex items-center gap-1 text-2xs text-fg-muted">
+							<Icon svg={heartIcon} size={12} aria-hidden="true" />
+							{exactNumbers.format(announcement.likeCount)}
+							{announcement.likeCount === 1 ? "like" : "likes"}
+						</span>
+					{/if}
+				</article>
+			</section>
+		{/if}
+
 		{#if details.shout || permissions.canPostShout}
 			<section class="flex flex-col gap-1" aria-labelledby="group-shout-heading">
 				<div class="flex min-h-6 items-center gap-1">
@@ -515,6 +595,21 @@
 				<GroupMembershipFacts
 					{membership}
 					isPublicEntryAllowed={group.isPublicEntryAllowed} />
+				{#if profile.createdAtMs}
+					<div>
+						<dt>
+							<Icon
+								svg={calendarDotsIcon}
+								size={16}
+								aria-hidden="true" />Created
+						</dt>
+						<dd>
+							<Timestamp value={profile.createdAtMs} />
+							<small
+								>{relativeTime(profile.createdAtMs, Date.now(), false)} old</small>
+						</dd>
+					</div>
+				{/if}
 				<div
 					data-tone={unavailable.has(GroupSource.GroupSourceRoles)
 						? "muted"
@@ -531,8 +626,30 @@
 							>{/if}
 					</dd>
 				</div>
+				{#if (profile.forums?.length ?? 0) > 0 || unavailable.has(GroupSource.GroupSourceForums)}
+					<div
+						data-tone={unavailable.has(GroupSource.GroupSourceForums)
+							? "muted"
+							: undefined}>
+						<dt>
+							<Icon
+								svg={chatCenteredTextIcon}
+								size={16}
+								aria-hidden="true" />Forums
+						</dt>
+						<dd>
+							{#if unavailable.has(GroupSource.GroupSourceForums)}Unavailable{:else}{profile
+									.forums?.length ?? 0}<small class="truncate"
+									>{(profile.forums ?? [])
+										.map((forum) => forum.name)
+										.join(" · ")}</small
+								>{/if}
+						</dd>
+					</div>
+				{/if}
 				{#if profile.settings}
 					{@const settings = profile.settings}
+					{@const rules = profile.nameChangeRules}
 					<div>
 						<dt>
 							<Icon
@@ -542,7 +659,18 @@
 						</dt>
 						<dd>
 							{settings.isNameChangeEnabled ? "Allowed" : "Not allowed"}
-							<small>Roblox charges Robux to rename a group</small>
+							{#if rules}
+								<small
+									>R$ {exactNumbers.format(rules.costInRobux)} per rename
+									· once every {rules.cooldownDays}
+									{rules.cooldownDays === 1
+										? "day"
+										: "days"}{#if nextRenameAtMs > Date.now()}
+										· next rename <Timestamp
+											value={nextRenameAtMs} />{/if}</small>
+							{:else}
+								<small>Roblox charges Robux to rename a group</small>
+							{/if}
 						</dd>
 					</div>
 					<div
@@ -624,18 +752,9 @@
 						</dt>
 						<dd>
 							{#each profile.socialLinks ?? [] as link (link.url)}
-								<button
-									class="button"
-									type="button"
-									aria-label={`Open ${link.title || link.type} (${link.url})`}
-									data-tooltip={link.url}
-									onclick={() => void openLink(link.url)}>
-									<Icon
-										svg={arrowSquareOutIcon}
-										size={14}
-										aria-hidden="true" />
-									{link.title || link.type}
-								</button>
+								<LinkButton
+									label={link.title || link.type}
+									url={link.url} />
 							{/each}
 						</dd>
 					</div>
@@ -643,16 +762,23 @@
 			</dl>
 		</section>
 
+		<GameEvents
+			account={store.account}
+			source={{ groupId: group.groupId }}
+			{refreshCount} />
+
 		{@render relatedGroups(
 			"Allies",
 			"Ally",
 			profile.allies ?? [],
+			profile.allyCount,
 			GroupSource.GroupSourceAllies,
 		)}
 		{@render relatedGroups(
 			"Enemies",
 			"Enemy",
 			profile.enemies ?? [],
+			profile.enemyCount,
 			GroupSource.GroupSourceEnemies,
 		)}
 	</section>

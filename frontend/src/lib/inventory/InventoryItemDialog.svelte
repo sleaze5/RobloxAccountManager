@@ -3,14 +3,17 @@
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import arrowsLeftRightIcon from "@phosphor-icons/core/regular/arrows-left-right.svg?raw"
 	import arrowsOutIcon from "@phosphor-icons/core/regular/arrows-out.svg?raw"
+	import basketIcon from "@phosphor-icons/core/regular/basket.svg?raw"
 	import barcodeIcon from "@phosphor-icons/core/regular/barcode.svg?raw"
 	import caretLeftIcon from "@phosphor-icons/core/regular/caret-left.svg?raw"
+	import calendarCheckIcon from "@phosphor-icons/core/regular/calendar-check.svg?raw"
 	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
 	import checkCircleFillIcon from "@phosphor-icons/core/fill/check-circle-fill.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import diamondIcon from "@phosphor-icons/core/regular/diamond.svg?raw"
 	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
+	import hourglassIcon from "@phosphor-icons/core/regular/hourglass.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import textTIcon from "@phosphor-icons/core/regular/text-t.svg?raw"
@@ -29,6 +32,7 @@
 	import packageIcon from "@phosphor-icons/core/regular/package.svg?raw"
 	import shoppingCartIcon from "@phosphor-icons/core/regular/shopping-cart.svg?raw"
 	import shapesIcon from "@phosphor-icons/core/regular/shapes.svg?raw"
+	import tagIcon from "@phosphor-icons/core/regular/tag.svg?raw"
 	import storefrontIcon from "@phosphor-icons/core/regular/storefront.svg?raw"
 	import tShirtIcon from "@phosphor-icons/core/regular/t-shirt.svg?raw"
 	import timerIcon from "@phosphor-icons/core/regular/timer.svg?raw"
@@ -42,8 +46,14 @@
 		InventorySaleLocation,
 		ItemAvailability,
 	} from "../backend/bridge"
-	import type { InventoryItem, CategorizedInventoryItem } from "../backend/bridge"
+	import type {
+		InventoryItem,
+		CategorizedInventoryItem,
+		ItemReseller,
+	} from "../backend/bridge"
+	import type { LabeledBadge } from "../shared/labeled-badge"
 	import CreatorByline from "../shared/CreatorByline.svelte"
+	import ProfileCard from "../shared/ProfileCard.svelte"
 	import ProfileStats from "../shared/ProfileStats.svelte"
 	import type { ProfileStat } from "../shared/ProfileStats.svelte"
 	import Dialog from "../shared/Dialog.svelte"
@@ -52,6 +62,7 @@
 	import type { MenuAction } from "../shared/AnchoredActionMenu.svelte"
 	import MoreActionsMenu from "../shared/MoreActionsMenu.svelte"
 	import ExpandedImageDialog from "../shared/ExpandedImageDialog.svelte"
+	import ItemResaleChart from "./ItemResaleChart.svelte"
 	import ItemExplorerDialog from "../explorer/ItemExplorerDialog.svelte"
 	import AccountConfirmationActions from "../shared/AccountConfirmationActions.svelte"
 	import RobloxActionStrip from "../shared/RobloxActionStrip.svelte"
@@ -197,6 +208,7 @@
 		badge = $derived(item.badge),
 		isCatalogItem = $derived(!!item.catalogItemType),
 		isBundle = $derived(item.catalogItemType === CatalogItemType.CatalogBundle),
+		isAsset = $derived(item.catalogItemType === CatalogItemType.CatalogAsset),
 		// Roblox renders badges and game passes only as small icons.
 		isSmallIcon = $derived(
 			category.id === InventoryCategory.InventoryBadges ||
@@ -205,6 +217,9 @@
 		detailsKey = $derived(categoryItemKey(category.id, item.itemId)),
 		// undefined while the details load, and null when they failed.
 		details = $derived(inventory.detailsByItemKey.get(detailsKey)),
+		recentAveragePrice = $derived(
+			item.recentAveragePrice ?? details?.resale?.recentAveragePrice ?? null,
+		),
 		isOwnedByAccount = $derived(inventory.isOwnedByItemKey.get(detailsKey)),
 		imageUrl = $derived(details?.largeImageUrl || item.imageUrl),
 		hasModelView = $derived(!!details?.hasModelView),
@@ -302,6 +317,11 @@
 		]),
 		// undefined while the related items load, and null when they failed.
 		relatedItems = $derived(inventory.relatedItemsByItemKey.get(detailsKey)),
+		// The bundles that include an asset. They are secondary, so the section
+		// shows only when some loaded.
+		assetBundles = $derived(
+			isAsset ? inventory.bundlesByAssetId.get(item.itemId) : undefined,
+		),
 		// Try on stays on while the view switches between 2D and 3D.
 		isTryOnShown = $derived(canTryOn && isTryingOn),
 		// An item without a model of its own has a 3D view only on the avatar.
@@ -403,6 +423,7 @@
 		),
 		hasMarketSection = $derived(
 			item.serialNumber !== null ||
+				item.originalPriceInRobux !== null ||
 				!!stockLabel ||
 				(isCatalogItem && !!market) ||
 				!!saleLocationLabel ||
@@ -422,14 +443,14 @@
 							description: `${exactNumbers.format(market.favoriteCount)} ${market.favoriteCount === 1 ? "favorite" : "favorites"}`,
 						},
 					]),
-			...(item.recentAveragePrice === null
+			...(recentAveragePrice == null
 				? []
 				: [
 						{
 							id: "recentAveragePrice",
-							value: formatRobux(item.recentAveragePrice, true),
+							value: formatRobux(recentAveragePrice, true),
 							label: "average price",
-							description: `${formatRobux(item.recentAveragePrice, false)} recent average price`,
+							description: `${formatRobux(recentAveragePrice, false)} recent average price`,
 						},
 					]),
 			...(market?.lowestResalePriceInRobux == null
@@ -476,6 +497,18 @@
 	})
 
 	$effect(() => {
+		const shownItem = item
+		if (isAsset) untrack(() => void inventory.loadAssetBundles(shownItem))
+	})
+
+	$effect(() => {
+		const shownBundles = assetBundles
+		if (shownBundles?.length) {
+			untrack(() => void inventory.loadOwnership(shownBundles))
+		}
+	})
+
+	$effect(() => {
 		const shownItem = item,
 			shownCategory = category.id
 		if (otherAccounts.length > 0) {
@@ -513,6 +546,27 @@
 				? "[data-item-back]"
 				: "[data-close-item-details]",
 		)?.focus()
+	}
+
+	function resellerBadges(reseller: ItemReseller): LabeledBadge[] {
+		return [
+			{
+				label: formatRobux(reseller.priceInRobux, false),
+				icon: storefrontIcon,
+				tooltip: "Price",
+				isStrong: true,
+			},
+			...(reseller.serialNumber === null
+				? []
+				: [
+						{
+							label: `#${exactNumbers.format(reseller.serialNumber)}`,
+							icon: barcodeIcon,
+							tooltip: "Serial number",
+							isStrong: false,
+						},
+					]),
+		]
 	}
 
 	function openRelatedItem(relatedItem: CategorizedInventoryItem): void {
@@ -1188,6 +1242,20 @@
 									<span>Worn</span>
 								</li>
 							{/if}
+							{#if item.isOnHold}
+								<li class="tag-pill-warning">
+									<Icon
+										svg={hourglassIcon}
+										size={12}
+										aria-hidden="true" />
+									<span>On hold</span>
+								</li>
+							{/if}
+							{#if badge && !badge.isEnabled}
+								<li class="tag-pill">
+									<span>Disabled</span>
+								</li>
+							{/if}
 							{#if market?.isLimited}
 								<li class="tag-pill">
 									<Icon
@@ -1208,6 +1276,15 @@
 							<p class="text-xs text-fg-muted">
 								Roblox deleted this item. Only the name and type from
 								the list remain.
+							</p>
+						{:else if item.isOnHold}
+							<p class="text-xs text-fg-muted">
+								Roblox holds this copy after a purchase or a trade. It
+								cannot be traded or resold yet.
+							</p>
+						{:else if badge && !badge.isEnabled}
+							<p class="text-xs text-fg-muted">
+								This badge can no longer be earned.
 							</p>
 						{/if}
 
@@ -1251,14 +1328,30 @@
 										`#${exactNumbers.format(item.serialNumber)}`,
 									)}
 								{/if}
+								{#if item.originalPriceInRobux !== null}
+									{@render fact(
+										tagIcon,
+										"Original price",
+										formatRobux(item.originalPriceInRobux, false),
+									)}
+								{/if}
 								{#if stockLabel}
 									{@render fact(packageIcon, "Stock", stockLabel)}
+								{/if}
+								{#if market?.quantityLimitPerUser != null}
+									{@render fact(
+										basketIcon,
+										"Limit per user",
+										market.quantityLimitPerUser === 1
+											? "1 copy"
+											: `${exactNumbers.format(market.quantityLimitPerUser)} copies`,
+									)}
 								{/if}
 								{#if isCatalogItem && market}
 									{@render fact(
 										arrowsLeftRightIcon,
 										"Tradable",
-										market.isLimited ? "Yes" : "No",
+										market.isTradable ? "Yes" : "No",
 									)}
 								{/if}
 								{#if saleLocationLabel}
@@ -1290,6 +1383,56 @@
 						</section>
 					{/if}
 
+					{#if details?.resale?.points?.length}
+						<section
+							class="flex flex-col gap-1"
+							aria-labelledby={`${elementIdPrefix}-inventory-item-resale`}>
+							<h3
+								id={`${elementIdPrefix}-inventory-item-resale`}
+								class="section-heading">
+								Resale prices
+							</h3>
+							<ItemResaleChart points={details.resale.points} />
+						</section>
+					{/if}
+
+					{#if details?.resellers?.length}
+						<section
+							class="flex flex-col gap-1"
+							aria-labelledby={`${elementIdPrefix}-inventory-item-resellers`}>
+							<h3
+								id={`${elementIdPrefix}-inventory-item-resellers`}
+								class="section-heading">
+								Resellers
+							</h3>
+							<ul class="grid grid-cols-2 gap-2">
+								{#each details.resellers as reseller, index (index)}
+									<li class="min-w-0">
+										<ProfileCard
+											kind="User"
+											imageUrl={reseller.imageUrl}
+											title={reseller.displayName ||
+												reseller.username}
+											subtitle={`@${reseller.username}`}
+											badges={resellerBadges(reseller)}
+											hasVerifiedBadge={reseller.hasVerifiedBadge}
+											action={{
+												label: "Show profile",
+												open: () =>
+													previews.show({
+														kind: "User",
+														userId: reseller.userId,
+														username: reseller.username,
+														displayName:
+															reseller.displayName,
+													}),
+											}} />
+									</li>
+								{/each}
+							</ul>
+						</section>
+					{/if}
+
 					<section
 						class="flex flex-col gap-1"
 						aria-labelledby={`${elementIdPrefix}-inventory-item-details`}>
@@ -1314,6 +1457,20 @@
 										{:else}
 											{@render missingDetail()}
 										{/if}
+									</dd>
+								</div>
+							{/if}
+							{#if badge && badge.awardedAtMs > 0}
+								<div>
+									<dt>
+										<Icon
+											svg={calendarCheckIcon}
+											size={16}
+											aria-hidden="true" />Earned by @{username}
+									</dt>
+									<dd>
+										<Timestamp value={badge.awardedAtMs} />
+										<small>{relativeTime(badge.awardedAtMs)}</small>
 									</dd>
 								</div>
 							{/if}
@@ -1419,6 +1576,39 @@
 							{/each}
 						</ul>
 					{/if}
+				</section>
+			{/if}
+
+			{#if assetBundles?.length}
+				<section
+					class="flex animate-enter flex-col gap-1"
+					aria-labelledby={`${elementIdPrefix}-inventory-item-bundles`}>
+					<h3
+						id={`${elementIdPrefix}-inventory-item-bundles`}
+						class="section-heading">
+						Included in<span class="heading-count"
+							>{assetBundles.length}</span>
+					</h3>
+					<ul class="grid grid-cols-5 gap-2">
+						{#each assetBundles as bundle (bundle.item.itemId)}
+							<li class="min-w-0">
+								<InventoryItemTile
+									item={bundle.item}
+									category={inventoryCategoryOptionOf(
+										bundle.category,
+									)}
+									isWorn={false}
+									isOwned={inventory.isOwnedByItemKey.get(
+										categoryItemKey(
+											bundle.category,
+											bundle.item.itemId,
+										),
+									) === true}
+									actionLabel="Show details"
+									onOpen={() => openRelatedItem(bundle)} />
+							</li>
+						{/each}
+					</ul>
 				</section>
 			{/if}
 		</div>

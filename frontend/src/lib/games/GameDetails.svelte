@@ -3,6 +3,7 @@
 	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
+	import certificateIcon from "@phosphor-icons/core/regular/certificate.svg?raw"
 	import copyIcon from "@phosphor-icons/core/regular/copy.svg?raw"
 	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
 	import footprintsIcon from "@phosphor-icons/core/regular/footprints.svg?raw"
@@ -20,6 +21,7 @@
 	import bookmarkIcon from "@phosphor-icons/core/regular/bookmark-simple.svg?raw"
 	import tShirtIcon from "@phosphor-icons/core/regular/t-shirt.svg?raw"
 	import translateIcon from "@phosphor-icons/core/regular/translate.svg?raw"
+	import eyeIcon from "@phosphor-icons/core/regular/eye.svg?raw"
 	import ticketIcon from "@phosphor-icons/core/regular/ticket.svg?raw"
 	import treeStructureIcon from "@phosphor-icons/core/regular/tree-structure.svg?raw"
 	import uploadSimpleIcon from "@phosphor-icons/core/regular/upload-simple.svg?raw"
@@ -30,6 +32,7 @@
 	import { AccountScope } from "../accounts/account-scope"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import Icon from "../shared/Icon.svelte"
+	import LinkButton from "../shared/LinkButton.svelte"
 	import Skeleton from "../shared/Skeleton.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import { untrack } from "svelte"
@@ -40,8 +43,11 @@
 	import ProfileStats from "../shared/ProfileStats.svelte"
 	import ProfileTabs from "../shared/ProfileTabs.svelte"
 	import BookmarkRemovalDialog from "./BookmarkRemovalDialog.svelte"
+	import GameEvents from "./GameEvents.svelte"
 	import GameMedia from "./GameMedia.svelte"
 	import GameSavedAccounts from "./GameSavedAccounts.svelte"
+	import GameRecommendations from "./GameRecommendations.svelte"
+	import GameSongs from "./GameSongs.svelte"
 	import GameSubplaces from "./GameSubplaces.svelte"
 	import PlaceIDs from "./PlaceIDs.svelte"
 	import { creatorByline, type GamesStore } from "./games-store.svelte"
@@ -51,6 +57,7 @@
 	import GameSettingsDialog from "./GameSettingsDialog.svelte"
 	import { GameRobloxActions as GameRobloxActionsState } from "./game-roblox-actions.svelte"
 	import { getNotificationCenter } from "../notifications/notification-center.svelte"
+	import { getProfilePreviews } from "../shared/profile-preview"
 
 	let {
 		store,
@@ -64,7 +71,8 @@
 	const numbers = new Intl.NumberFormat(),
 		graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
 
-	const notifications = getNotificationCenter()
+	const notifications = getNotificationCenter(),
+		previews = getProfilePreviews()
 
 	let playability = $state.raw<Playability | null>(null),
 		robloxActions = $state.raw<GameRobloxActionsState | null>(null),
@@ -280,6 +288,21 @@
 				),
 			},
 			{
+				label: "Visibility",
+				icon: eyeIcon,
+				value:
+					game?.isArchived == null || game.isPublic == null
+						? undefined
+						: game.isArchived
+							? "Archived"
+							: game.isPublic
+								? "Public"
+								: "Private",
+				isLoading: store.isGameSectionPending(
+					GameSection.GameSectionVisibility,
+				),
+			},
+			{
 				label: "Access",
 				icon: ticketIcon,
 				value: game
@@ -320,12 +343,28 @@
 			{
 				label: "Private servers",
 				icon: hardDrivesIcon,
-				value: game
-					? game.privateServersAllowed
-						? "Allowed"
-						: "Not allowed"
+				value: game?.privateServers
+					? game.privateServers.isAvailable
+						? game.privateServers.priceInRobux > 0
+							? `R$ ${numbers.format(game.privateServers.priceInRobux)}`
+							: "Free"
+						: "Not available"
 					: undefined,
+				isLoading: store.isGameSectionPending(
+					GameSection.GameSectionPrivateServers,
+				),
 			},
+			...(game?.isOfficiallyLicensed || game?.isCommunityLicensed
+				? [
+						{
+							label: "License",
+							icon: certificateIcon,
+							value: game.isOfficiallyLicensed
+								? "Officially licensed"
+								: "Community licensed",
+						},
+					]
+				: []),
 			{
 				label: "Copying",
 				icon: copyIcon,
@@ -624,8 +663,13 @@
 						>Subplace of <button
 							class="rounded-sm underline underline-offset-2 hover:text-fg focus-visible:outline-offset-2"
 							type="button"
-							onclick={() => store.select(rootPlace)}
-							>{store.displayName(rootPlace)}</button
+							data-tooltip="Show game"
+							onclick={() =>
+								previews.show({
+									kind: "Place",
+									placeId: rootPlace.placeId,
+									universeId: rootPlace.universeId,
+								})}>{store.displayName(rootPlace)}</button
 						></span>
 				</p>
 			{/if}
@@ -635,8 +679,12 @@
 					universeId={place.universeId}
 					gameName={store.displayName(place)}
 					accountId={accounts.selectedAccount.id}
-					refreshCount={detailsRefreshCount}
-					onOpenLink={(url) => void store.openLink(url)} />
+					refreshCount={detailsRefreshCount} />
+				<GameSongs
+					universeId={place.universeId}
+					gameName={store.displayName(place)}
+					accountId={accounts.selectedAccount.id}
+					refreshCount={detailsRefreshCount} />
 			{/if}
 
 			<div
@@ -711,19 +759,9 @@
 									<dd>
 										{#if socialLinks?.links?.length}
 											{#each socialLinks.links as link (link.url)}
-												<button
-													class="button"
-													type="button"
-													aria-label={`Open ${link.title || link.type} (${link.url})`}
-													data-tooltip={link.url}
-													onclick={() =>
-														void store.openLink(link.url)}>
-													<Icon
-														svg={arrowSquareOutIcon}
-														size={14}
-														aria-hidden="true" />
-													{link.title || link.type}
-												</button>
+												<LinkButton
+													label={link.title || link.type}
+													url={link.url} />
 											{/each}
 										{:else if socialLinks?.isHiddenByAge}
 											<span class="text-fg-muted"
@@ -773,7 +811,20 @@
 				{/if}
 			</div>
 
-			{#if !rootPlace}<GameSubplaces universeId={place.universeId} />{/if}
+			{#if !rootPlace}
+				<GameEvents
+					account={accounts.selectedAccount}
+					source={{
+						universeId: place.universeId,
+						gameName: store.displayName(place),
+					}}
+					refreshCount={detailsRefreshCount} />
+				<GameSubplaces universeId={place.universeId} />
+				<GameRecommendations
+					{accounts}
+					universeId={place.universeId}
+					refreshCount={detailsRefreshCount} />
+			{/if}
 
 			<GameSavedAccounts {accounts} {place} refreshCount={detailsRefreshCount} />
 		</div>

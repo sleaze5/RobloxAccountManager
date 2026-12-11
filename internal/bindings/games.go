@@ -35,6 +35,13 @@ func (service *Service) GetGameSocialLinks(ctx context.Context, accountID, unive
 	return service.core.GetGameSocialLinks(ctx, accountID, universeID)
 }
 
+func (service *Service) ListRecommendedGames(ctx context.Context, accountID, universeID int64) ([]games.RecommendedGame, error) {
+	if err := positiveID(accountID, "game-recommendations"); err != nil {
+		return nil, err
+	}
+	return service.core.ListRecommendedGames(ctx, accountID, universeID)
+}
+
 func (service *Service) ListGameServers(ctx context.Context, query games.ServerQuery) (games.ServerPage, error) {
 	return service.core.ListGameServers(ctx, query)
 }

@@ -1,4 +1,3 @@
-import { Browser } from "@wailsio/runtime"
 import {
 	copyFailureMessage,
 	copyLines,
@@ -56,7 +55,10 @@ export const socialProfileSections: SectionFields<
 		section: SocialProfileSection.SocialSectionFollowing,
 		fields: ["followingCount"],
 	},
-	{ section: SocialProfileSection.SocialSectionPremium, fields: ["premium"] },
+	{
+		section: SocialProfileSection.SocialSectionPremium,
+		fields: ["premium", "plus"],
+	},
 	{ section: SocialProfileSection.SocialSectionSocialLinks, fields: ["socialLinks"] },
 	{
 		section: SocialProfileSection.SocialSectionPrimaryGroup,
@@ -66,6 +68,7 @@ export const socialProfileSections: SectionFields<
 		section: SocialProfileSection.SocialSectionRobloxBadges,
 		fields: ["robloxBadges"],
 	},
+	{ section: SocialProfileSection.SocialSectionHeader, fields: ["header"] },
 	{
 		section: SocialProfileSection.SocialSectionInventory,
 		fields: ["inventoryVisible"],
@@ -97,6 +100,7 @@ export function emptySocialProfile(userId: number): SocialProfileSnapshot {
 		verified: false,
 		banned: false,
 		premium: null,
+		plus: null,
 		inventoryVisible: null,
 		createdAtMs: 0,
 		friendCount: null,
@@ -105,6 +109,7 @@ export function emptySocialProfile(userId: number): SocialProfileSnapshot {
 		previousNames: null,
 		primaryGroup: null,
 		robloxBadges: null,
+		header: null,
 		socialLinks: null,
 		savedAccountId: 0,
 		connections: null,
@@ -1068,19 +1073,6 @@ export class SocialStore {
 			))
 		) {
 			this.#setError("Not copied", copyFailureMessage(label))
-		}
-	}
-
-	async openLink(url: string): Promise<void> {
-		this.closeMenu()
-		this.error = ""
-		try {
-			await Browser.OpenURL(url)
-		} catch (error) {
-			this.#setError(
-				"Link not opened",
-				errorMessage(error, "Could not open the link. Try again."),
-			)
 		}
 	}
 

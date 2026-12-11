@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import ProfileShowcase from "../accounts/ProfileShowcase.svelte"
-	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import backpackIcon from "@phosphor-icons/core/regular/backpack.svg?raw"
 	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
@@ -17,6 +16,7 @@
 	import signpostIcon from "@phosphor-icons/core/regular/signpost.svg?raw"
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import Icon from "../shared/Icon.svelte"
+	import LinkButton from "../shared/LinkButton.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import {
 		accountBackend,
@@ -44,6 +44,10 @@
 	import FriendConnections from "./FriendConnections.svelte"
 	import SocialBadges from "./SocialBadges.svelte"
 	import ProfileStats from "../shared/ProfileStats.svelte"
+	import {
+		CreatorStatsLoad,
+		creatorProfileStats,
+	} from "../shared/creator-stats.svelte"
 	import { relationshipCountSection, relationshipStats } from "./relationship-stats"
 	import { relationshipActions, requestRelationship } from "./relationship"
 	import RelationshipActionStrip from "./RelationshipActionStrip.svelte"
@@ -97,12 +101,17 @@
 	let showcaseRefreshCount = $state(0),
 		joinability = $state(UserJoinability.UserJoinabilityUnknown)
 
-	const avatarPortrait = new AvatarPortraitLoad()
+	const avatarPortrait = new AvatarPortraitLoad(),
+		creatorStats = new CreatorStatsLoad()
 
-	// A profile refresh also reads the portrait again.
+	// A profile refresh also reads the portrait and the creator sums again.
 	$effect(() => {
 		void showcaseRefreshCount
 		return avatarPortrait.load(store.accountId, person.userId)
+	})
+	$effect(() => {
+		void showcaseRefreshCount
+		return creatorStats.load("User", person.userId)
 	})
 
 	const isInGame = $derived(
@@ -236,17 +245,23 @@
 			{/if}
 			{#if sections}
 				<ProfileStats
-					label="Relationship counts"
-					stats={relationshipStats(
-						{
-							friends: profile?.friendCount ?? null,
-							followers: profile?.followerCount ?? null,
-							following: profile?.followingCount ?? null,
-						},
-						(list) =>
-							sections.isSectionPending(relationshipCountSection(list)),
-						(list) => store.explore(person, list),
-					)} />
+					label="Profile numbers"
+					stats={[
+						...relationshipStats(
+							{
+								friends: profile?.friendCount ?? null,
+								followers: profile?.followerCount ?? null,
+								following: profile?.followingCount ?? null,
+							},
+							(list) =>
+								sections.isSectionPending(
+									relationshipCountSection(list),
+								),
+							(list) => store.explore(person, list),
+							profile?.header?.hiddenCounts,
+						),
+						...creatorProfileStats(creatorStats.stats),
+					]} />
 			{/if}
 			{#if profile}<SocialBadges
 					{profile}
@@ -341,18 +356,7 @@
 								size={16}
 								aria-label="Social links" />
 							{#each profile.socialLinks as link (link.name)}
-								<button
-									class="button"
-									type="button"
-									aria-label={`Open ${link.name} (${link.url})`}
-									data-tooltip={link.url}
-									onclick={() => void store.openLink(link.url)}>
-									<Icon
-										svg={arrowSquareOutIcon}
-										size={14}
-										aria-hidden="true" />
-									{link.name}
-								</button>
+								<LinkButton label={link.name} url={link.url} />
 							{/each}
 						</div>
 					{/if}

@@ -3,6 +3,8 @@ package appservice
 import (
 	"context"
 	"log/slog"
+	"slices"
+	"sync"
 
 	robloxservices "github.com/sleaze5/RobloxAccountManager/internal/roblox/services"
 )
@@ -23,7 +25,38 @@ func (service *Service) GetInventoryPage(ctx context.Context, accountID, userID 
 		return robloxservices.InventoryPage{}, err
 	}
 	service.addCatalogDetailsAndImages(ctx, accountID, version, page.Items, logger)
+	if category == robloxservices.InventoryBadges {
+		service.addBadgeAwardDates(ctx, accountID, version, userID, page.Items, logger)
+	}
 	return page, nil
+}
+
+// addBadgeAwardDates adds when the user earned each badge. A missing date
+// leaves the badge without it.
+func (service *Service) addBadgeAwardDates(ctx context.Context, accountID, version, userID int64, items []robloxservices.InventoryItem, logger *slog.Logger) {
+	badgeIDs := make([]int64, 0, len(items))
+	for _, inventoryItem := range items {
+		if inventoryItem.Badge != nil {
+			badgeIDs = append(badgeIDs, inventoryItem.ItemID)
+		}
+	}
+	if len(badgeIDs) == 0 {
+		return
+	}
+	awards, err := service.badges.Awards(ctx, accountID, version, userID, badgeIDs)
+	if err != nil {
+		logger.WarnContext(ctx, "badge award dates unavailable", "error", err)
+		return
+	}
+	awardedAtMsByBadgeID := make(map[int64]int64, len(awards))
+	for _, award := range awards {
+		awardedAtMsByBadgeID[award.BadgeID] = award.AwardedAtMs
+	}
+	for index := range items {
+		if items[index].Badge != nil {
+			items[index].Badge.AwardedAtMs = awardedAtMsByBadgeID[items[index].ItemID]
+		}
+	}
 }
 
 // addCatalogDetailsAndImages adds the catalog details and the small image of
@@ -74,6 +107,31 @@ func (service *Service) GetInventoryRelatedItems(ctx context.Context, accountID 
 		relatedItems[index].Item = items[index]
 	}
 	return relatedItems, nil
+}
+
+// GetInventoryAssetBundles lists the bundles that include the asset, such as
+// the body that includes a torso.
+func (service *Service) GetInventoryAssetBundles(ctx context.Context, accountID, assetID int64) ([]robloxservices.CategorizedInventoryItem, error) {
+	ctx, version, done, err := service.beginAccountSession(ctx, accountID, "inventory-asset-bundles")
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	logger := service.logs.Module("application.inventory").With("operation", "inventory-asset-bundles", "account_id", accountID, "asset_id", assetID)
+	bundles, err := service.users.AssetBundles(ctx, accountID, version, assetID)
+	if err != nil {
+		logger.WarnContext(ctx, "asset bundles unavailable", "error", err)
+		return nil, err
+	}
+	items := make([]robloxservices.InventoryItem, len(bundles))
+	for index, bundle := range bundles {
+		items[index] = bundle.Item
+	}
+	service.addCatalogDetailsAndImages(ctx, accountID, version, items, logger)
+	for index := range bundles {
+		bundles[index].Item = items[index]
+	}
+	return bundles, nil
 }
 
 // GetInventoryAssetItem reads one asset as an item, such as a mesh that the
@@ -134,6 +192,20 @@ func (service *Service) GetInventoryItemDetails(ctx context.Context, accountID i
 	if details.Availability == robloxservices.ItemDeleted {
 		return details, nil
 	}
+	if details.CollectibleItemID != "" {
+		reads := []accountRead{
+			applyRead("resale", func() (robloxservices.ItemResale, error) {
+				return service.users.ItemResale(ctx, accountID, version, details.CollectibleItemID)
+			}, func(resale robloxservices.ItemResale) { details.Resale = &resale }),
+			applyRead("resellers", func() ([]robloxservices.ItemReseller, error) {
+				return service.itemResellers(ctx, accountID, version, details.CollectibleItemID, logger)
+			}, func(resellers []robloxservices.ItemReseller) { details.Resellers = resellers }),
+		}
+		// The dialog shows the item without the parts whose read failed.
+		if _, err := service.runAccountReads(ctx, accountID, version, "inventory-item-details", logger, reads); err != nil {
+			return robloxservices.InventoryItemDetails{}, err
+		}
+	}
 	target, isLargeImage := robloxservices.LargeImageTarget(category, itemID)
 	size := robloxservices.LargeThumbnailSize
 	if !isLargeImage {
@@ -156,6 +228,49 @@ func (service *Service) GetInventoryItemDetails(ctx context.Context, accountID i
 		details.LargeImageURL = thumbnails[target].ImageURL
 	}
 	return details, nil
+}
+
+// itemResellers reads the cheapest copies that users sell, with the names and
+// avatars of the sellers. A seller whose name Roblox no longer lists is left
+// out.
+func (service *Service) itemResellers(ctx context.Context, accountID, version int64, collectibleItemID string, logger *slog.Logger) ([]robloxservices.ItemReseller, error) {
+	listings, err := service.users.ItemResellerListings(ctx, accountID, version, collectibleItemID)
+	if err != nil || len(listings) == 0 {
+		return []robloxservices.ItemReseller{}, err
+	}
+	sellerIDs := make([]int64, 0, len(listings))
+	for _, listing := range listings {
+		if !slices.Contains(sellerIDs, listing.SellerID) {
+			sellerIDs = append(sellerIDs, listing.SellerID)
+		}
+	}
+	var (
+		sellers     []robloxservices.UserView
+		namesError  error
+		images      map[int64]string
+		imagesError error
+		sellerReads sync.WaitGroup
+	)
+	sellerReads.Go(func() { sellers, namesError = service.users.Names(ctx, sellerIDs) })
+	sellerReads.Go(func() { images, imagesError = service.headshotImages(ctx, sellerIDs) })
+	sellerReads.Wait()
+	if namesError != nil {
+		return nil, namesError
+	}
+	if imagesError != nil {
+		logger.WarnContext(ctx, "item seller avatars unavailable", "error", imagesError)
+	}
+	sellerByID := make(map[int64]robloxservices.UserView, len(sellers))
+	for _, seller := range sellers {
+		sellerByID[seller.UserID] = seller
+	}
+	resellers := make([]robloxservices.ItemReseller, 0, len(listings))
+	for _, listing := range listings {
+		if seller, isListed := sellerByID[listing.SellerID]; isListed {
+			resellers = append(resellers, robloxservices.ItemReseller{UserView: seller, ImageURL: images[listing.SellerID], PriceInRobux: listing.PriceInRobux, SerialNumber: listing.SerialNumber})
+		}
+	}
+	return resellers, nil
 }
 
 func (service *Service) IsInventoryItemOwned(ctx context.Context, accountID int64, category robloxservices.InventoryCategory, itemID int64) (bool, error) {

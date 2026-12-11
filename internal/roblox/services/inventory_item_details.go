@@ -1,9 +1,13 @@
 package services
 
 import (
+	"cmp"
 	"context"
 	"errors"
+	"math"
 	"net/http"
+	"net/url"
+	"slices"
 	"strconv"
 
 	"github.com/sleaze5/RobloxAccountManager/internal/roblox"
@@ -34,6 +38,22 @@ type InventoryItemDetails struct {
 	CanExplore bool `json:"canExplore"`
 	// Availability tells whether Roblox moderated or deleted the item.
 	Availability ItemAvailability `json:"availability"`
+	// Resale is nil for an item that is not a collectible, or when its read
+	// failed.
+	Resale *ItemResale `json:"resale"`
+	// Resellers holds the cheapest copies that users sell. It is nil for an
+	// item that is not a collectible, or when its read failed.
+	Resellers []ItemReseller `json:"resellers"`
+}
+
+// ItemReseller is a user who sells a copy of a limited item.
+type ItemReseller struct {
+	UserView
+
+	ImageURL     string `json:"imageUrl"`
+	PriceInRobux int64  `json:"priceInRobux"`
+	// SerialNumber is nil for a copy that Roblox did not number.
+	SerialNumber *int64 `json:"serialNumber"`
 }
 
 type ItemAvailability string
@@ -351,4 +371,110 @@ func (service *Users) IsInventoryItemOwned(ctx context.Context, accountID, versi
 		return false, err
 	}
 	return isOwned, nil
+}
+
+// maxResalePoints keeps a year of the daily resale prices of an item.
+const maxResalePoints = 365
+
+// ItemResale is how the copies of a limited item sold between users. Points
+// holds one entry for each day with a sale, oldest first.
+type ItemResale struct {
+	// RecentAveragePrice is nil when Roblox lists none.
+	RecentAveragePrice *int64            `json:"recentAveragePrice"`
+	Points             []ItemResalePoint `json:"points"`
+}
+
+type ItemResalePoint struct {
+	DateMs int64 `json:"dateMs"`
+	// PriceInRobux is the average price of the sales of the day.
+	PriceInRobux int64 `json:"priceInRobux"`
+	SaleCount    int64 `json:"saleCount"`
+}
+
+// ItemResale reads the resale history of a collectible item from the
+// Marketplace sales API, which the item page of the Roblox website reads.
+func (service *Users) ItemResale(ctx context.Context, accountID, version int64, collectibleItemID string) (ItemResale, error) {
+	const endpoint = "item-resale"
+	type dataPoint struct {
+		Value float64 `json:"value"`
+		Date  string  `json:"date"`
+	}
+	var payload struct {
+		PriceDataPoints    *[]dataPoint `json:"priceDataPoints"`
+		VolumeDataPoints   []dataPoint  `json:"volumeDataPoints"`
+		RecentAveragePrice *float64     `json:"recentAveragePrice"`
+	}
+	address := &url.URL{Scheme: "https", Host: "apis.roblox.com", Path: "/marketplace-sales/v1/item/" + url.PathEscape(collectibleItemID) + "/resale-data"}
+	if err := service.readLargeAccountDetails(ctx, accountID, version, endpoint, address, &payload, "Could not load the resale prices. Try again later."); err != nil {
+		return ItemResale{}, err
+	}
+	if payload.PriceDataPoints == nil {
+		return ItemResale{}, invalidInventory(endpoint)
+	}
+	resale := ItemResale{Points: []ItemResalePoint{}}
+	if payload.RecentAveragePrice != nil && *payload.RecentAveragePrice > 0 {
+		price := int64(math.Round(*payload.RecentAveragePrice))
+		resale.RecentAveragePrice = &price
+	}
+	saleCounts := make(map[int64]int64, len(payload.VolumeDataPoints))
+	for _, point := range payload.VolumeDataPoints {
+		if dateMs := robloxTimeMs(point.Date); dateMs > 0 && point.Value > 0 {
+			saleCounts[dateMs] = int64(math.Round(point.Value))
+		}
+	}
+	for _, point := range *payload.PriceDataPoints {
+		if dateMs := robloxTimeMs(point.Date); dateMs > 0 && point.Value > 0 {
+			resale.Points = append(resale.Points, ItemResalePoint{DateMs: dateMs, PriceInRobux: int64(math.Round(point.Value)), SaleCount: saleCounts[dateMs]})
+		}
+	}
+	slices.SortFunc(resale.Points, func(first, second ItemResalePoint) int { return cmp.Compare(first.DateMs, second.DateMs) })
+	if len(resale.Points) > maxResalePoints {
+		resale.Points = resale.Points[len(resale.Points)-maxResalePoints:]
+	}
+	return resale, nil
+}
+
+// maxItemResellers is how many of the cheapest copies for resale the item
+// dialog shows.
+const maxItemResellers = 10
+
+// ItemResellerListing is one copy of a limited item that a user sells.
+type ItemResellerListing struct {
+	SellerID     int64 `json:"sellerId"`
+	PriceInRobux int64 `json:"priceInRobux"`
+	// SerialNumber is nil for a copy that Roblox did not number.
+	SerialNumber *int64 `json:"serialNumber"`
+}
+
+// ItemResellerListings reads the cheapest copies of a collectible item that
+// users sell, cheapest first, as the item page of the Roblox website lists
+// them. Verified on 2026-12-11.
+func (service *Users) ItemResellerListings(ctx context.Context, accountID, version int64, collectibleItemID string) ([]ItemResellerListing, error) {
+	const endpoint = "item-resellers"
+	var payload struct {
+		Data *[]struct {
+			Seller struct {
+				SellerID   int64  `json:"sellerId"`
+				SellerType string `json:"sellerType"`
+			} `json:"seller"`
+			Price        int64  `json:"price"`
+			SerialNumber *int64 `json:"serialNumber"`
+		} `json:"data"`
+	}
+	address := "https://apis.roblox.com/marketplace-sales/v1/item/" + url.PathEscape(collectibleItemID) + "/resellers?limit=" + strconv.Itoa(maxItemResellers)
+	if err := service.readAccountDetails(ctx, accountID, version, endpoint, address, &payload); err != nil {
+		return nil, err
+	}
+	if payload.Data == nil {
+		return nil, invalidInventory(endpoint)
+	}
+	listings := make([]ItemResellerListing, 0, len(*payload.Data))
+	for _, listedCopy := range *payload.Data {
+		// Roblox lists only users as sellers of a copy.
+		if listedCopy.Seller.SellerType != "User" || listedCopy.Seller.SellerID <= 0 || listedCopy.Price <= 0 {
+			continue
+		}
+		listings = append(listings, ItemResellerListing{SellerID: listedCopy.Seller.SellerID, PriceInRobux: listedCopy.Price, SerialNumber: listedCopy.SerialNumber})
+	}
+	return listings[:min(len(listings), maxItemResellers)], nil
 }

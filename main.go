@@ -200,7 +200,7 @@ func run() (runError error) {
 		},
 		Assets: application.AssetOptions{
 			Handler:    application.AssetFileServerFS(assets),
-			Middleware: gameVideoMiddleware(coreService),
+			Middleware: gameMediaMiddleware(coreService),
 		},
 		Services: []application.Service{
 			application.NewService(bindingService),
@@ -303,12 +303,13 @@ func relaunch(arguments []string, quit func()) error {
 	return nil
 }
 
-// gameVideoMiddleware serves game preview videos from the app's own address,
-// and every other request from the frontend assets.
-func gameVideoMiddleware(coreService *appservice.Service) application.Middleware {
+// gameMediaMiddleware serves game preview videos and the songs of games from
+// the app's own address, and every other request from the frontend assets.
+func gameMediaMiddleware(coreService *appservice.Service) application.Middleware {
 	return func(next http.Handler) http.Handler {
 		routes := http.NewServeMux()
 		routes.HandleFunc("GET "+appservice.GameVideoPath, coreService.ServeGameVideo)
+		routes.HandleFunc("GET "+appservice.GameSongPath, coreService.ServeGameSong)
 		routes.Handle("/", next)
 		return routes
 	}

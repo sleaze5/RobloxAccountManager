@@ -303,6 +303,55 @@ func (service *Games) avatarRules(ctx context.Context, game *games.Game) error {
 	return nil
 }
 
+// privateServers reads whether players can buy a private server of the
+// game. The games API also reports createVipServersAllowed, which is false
+// even for games that sell private servers. Verified on 2026-12-11.
+func (service *Games) privateServers(ctx context.Context, game *games.Game) error {
+	var payload struct {
+		PrivateServerData *struct {
+			IsAvailable bool  `json:"isAvailable"`
+			Price       int64 `json:"price"`
+		} `json:"privateServerData"`
+	}
+	parameters := url.Values{"universeId": {strconv.FormatInt(game.Place.UniverseID, 10)}}
+	if err := service.get(ctx, "game-private-servers", "apis.roblox.com", "/private-servers-api/Universe-Private-Server-Settings", parameters, &payload); err != nil {
+		return err
+	}
+	if payload.PrivateServerData == nil {
+		return gameDataError("Could not load the private servers of the game. Try again.")
+	}
+	offer := &games.PrivateServerOffer{IsAvailable: payload.PrivateServerData.IsAvailable}
+	if offer.IsAvailable {
+		offer.PriceInRobux = max(payload.PrivateServerData.Price, 0)
+	}
+	game.PrivateServers = offer
+	return nil
+}
+
+// visibility reads whether the game is public and whether its creator archived
+// it, from the develop API. Roblox calls a public game active. Verified on
+// 2026-12-11.
+func (service *Games) visibility(ctx context.Context, game *games.Game) error {
+	var payload struct {
+		Data []struct {
+			ID         int64 `json:"id"`
+			IsActive   *bool `json:"isActive"`
+			IsArchived *bool `json:"isArchived"`
+		} `json:"data"`
+	}
+	parameters := url.Values{"ids": {strconv.FormatInt(game.Place.UniverseID, 10)}}
+	if err := service.get(ctx, "game-visibility", "develop.roblox.com", "/v1/universes/multiget", parameters, &payload); err != nil {
+		return err
+	}
+	for _, universe := range payload.Data {
+		if universe.ID == game.Place.UniverseID && universe.IsActive != nil && universe.IsArchived != nil {
+			game.IsPublic, game.IsArchived = universe.IsActive, universe.IsArchived
+			return nil
+		}
+	}
+	return gameDataError("Could not load the visibility of the game. Try again later.")
+}
+
 // Roblox shows the reason for an unplayable game in one short sentence.
 const maxPlayabilityMessageLength = 300
 
@@ -372,41 +421,45 @@ func playabilityStatusNameOf(number int) string {
 	return playabilityStatusNames[number]
 }
 
-// unplayableReason names why the account cannot join, for when Roblox gives no
-// text of its own.
+type unplayableText struct{ label, message string }
+
+// unplayableTextByStatus names why the account cannot join, for when Roblox
+// gives no text of its own.
+var unplayableTextByStatus = map[string]unplayableText{
+	"UnderReview":                       {"Under review", "Roblox is reviewing this game."},
+	"GameUnapproved":                    {"Under review", "Roblox is reviewing this game."},
+	"UniverseRootPlaceIsPrivate":        {"Private", "This game is private."},
+	"InsufficientPermissionFriendsOnly": {"Friends only", "Only friends of the creator can join this game."},
+	"InsufficientPermissionGroupOnly":   {"Group only", "Only members of the creator's group can join this game."},
+	"DeviceRestricted":                  {"Device restricted", "This game does not support computers."},
+	"FiatPurchaseDeviceRestricted":      {"Device restricted", "This game does not support computers."},
+	"PurchaseRequired":                  {"Paid access", "This account must buy access to this game first."},
+	"FiatPurchaseRequired":              {"Paid access", "This account must buy access to this game first."},
+	// Roblox also reports a moderated or restricted account this way, so it
+	// does not prove a ban from this game.
+	"AccountRestricted":                                      {"Account restricted", "Roblox does not let this account join. A game ban is one possible reason."},
+	"TemporarilyUnavailable":                                 {"Unavailable", "This game is temporarily unavailable."},
+	"PlaceHasNoPublishedVersion":                             {"Not published", "This game is not published."},
+	"ComplianceBlocked":                                      {"Region blocked", "This game is unavailable in this account's region."},
+	"ContextualPlayabilityRegionalAvailability":              {"Region blocked", "This game is unavailable in this account's region."},
+	"ContextualPlayabilityRegionalCompliance":                {"Region blocked", "This game is unavailable in this account's region."},
+	"ContextualPlayabilityAgeRecommendationParentalControls": {"Parental controls", "Parental controls block this game for this account."},
+	"ContextualPlayabilityExperienceBlockedParentalControls": {"Parental controls", "Parental controls block this game for this account."},
+	"ContextualPlayabilityAgeGated":                          {"Age restricted", "This game has an age limit that this account does not meet."},
+	"ContextualPlayabilityAgeGatedByDescriptor":              {"Age restricted", "This game has an age limit that this account does not meet."},
+	"ContextualPlayabilityUnverifiedSeventeenPlusUser":       {"Age restricted", "This game has an age limit that this account does not meet."},
+	"ContextualPlayabilityUnrated":                           {"Unrated", "This game is unrated."},
+	"ContextualPlayabilityGeneral":                           {"Restricted", "Roblox restricts this game for this account."},
+	"GuestProhibited":                                        {"Sign-in required", "Only signed-in users can join this game."},
+	"IncorrectConfiguration":                                 {"Misconfigured", "The creator did not configure this game correctly."},
+}
+
 func unplayableReason(statusName string) (label, message string) {
-	switch statusName {
-	case "UnderReview", "GameUnapproved":
-		return "Under review", "Roblox is reviewing this game."
-	case "UniverseRootPlaceIsPrivate":
-		return "Private", "This game is private."
-	case "InsufficientPermissionFriendsOnly":
-		return "Friends only", "Only friends of the creator can join this game."
-	case "InsufficientPermissionGroupOnly":
-		return "Group only", "Only members of the creator's group can join this game."
-	case "DeviceRestricted", "FiatPurchaseDeviceRestricted":
-		return "Device restricted", "This game does not support computers."
-	case "PurchaseRequired", "FiatPurchaseRequired":
-		return "Paid access", "This account must buy access to this game first."
-	case "AccountRestricted":
-		// Roblox also reports a moderated or restricted account this way, so
-		// it does not prove a ban from this game.
-		return "Account restricted", "Roblox does not let this account join. A game ban is one possible reason."
-	case "TemporarilyUnavailable":
-		return "Unavailable", "This game is temporarily unavailable."
-	case "PlaceHasNoPublishedVersion":
-		return "Not published", "This game is not published."
-	case "ComplianceBlocked", "ContextualPlayabilityRegionalAvailability", "ContextualPlayabilityRegionalCompliance":
-		return "Region blocked", "This game is unavailable in this account's region."
-	case "ContextualPlayabilityAgeRecommendationParentalControls", "ContextualPlayabilityExperienceBlockedParentalControls":
-		return "Parental controls", "Parental controls block this game for this account."
-	case "ContextualPlayabilityAgeGated", "ContextualPlayabilityAgeGatedByDescriptor", "ContextualPlayabilityUnverifiedSeventeenPlusUser":
-		return "Age restricted", "This game has an age limit that this account does not meet."
-	case "ContextualPlayabilityUnrated":
-		return "Unrated", "This game is unrated."
-	default:
+	text, isNamed := unplayableTextByStatus[statusName]
+	if !isNamed {
 		return "Unplayable", "This account cannot join this game."
 	}
+	return text.label, text.message
 }
 
 // maxGameLanguages bounds the languages of a game. Roblox supports fewer.
@@ -574,18 +627,19 @@ func (service *Games) details(ctx context.Context, universeIDs []int64) (map[int
 				Type     string `json:"type"`
 				Verified bool   `json:"hasVerifiedBadge"`
 			} `json:"creator"`
-			Price                 *int64    `json:"price"`
-			Playing               int64     `json:"playing"`
-			Visits                int64     `json:"visits"`
-			FavoritedCount        int64     `json:"favoritedCount"`
-			MaxPlayers            int64     `json:"maxPlayers"`
-			Genre                 string    `json:"genre_l1"`
-			Subgenre              string    `json:"genre_l2"`
-			AvatarType            string    `json:"universeAvatarType"`
-			CopyingAllowed        bool      `json:"copyingAllowed"`
-			PrivateServersAllowed bool      `json:"createVipServersAllowed"`
-			Created               time.Time `json:"created"`
-			Updated               time.Time `json:"updated"`
+			Price          *int64    `json:"price"`
+			Playing        int64     `json:"playing"`
+			Visits         int64     `json:"visits"`
+			FavoritedCount int64     `json:"favoritedCount"`
+			MaxPlayers     int64     `json:"maxPlayers"`
+			Genre          string    `json:"genre_l1"`
+			Subgenre       string    `json:"genre_l2"`
+			AvatarType     string    `json:"universeAvatarType"`
+			CopyingAllowed bool      `json:"copyingAllowed"`
+			Official       bool      `json:"isOfficiallyLicensed"`
+			Community      bool      `json:"isCommunityLicensed"`
+			Created        time.Time `json:"created"`
+			Updated        time.Time `json:"updated"`
 		} `json:"data"`
 	}
 	if err := service.get(ctx, "game-details", "games.roblox.com", "/v1/games", parameters, &payload); err != nil {
@@ -608,7 +662,7 @@ func (service *Games) details(ctx context.Context, universeIDs []int64) (map[int
 			Place: place, Description: universe.Description,
 			Playing: universe.Playing, Visits: universe.Visits, Favorites: universe.FavoritedCount, MaxPlayers: universe.MaxPlayers,
 			Genre: gameGenre(universe.Genre), Subgenre: gameGenre(universe.Subgenre), AvatarType: gameAvatarType(universe.AvatarType),
-			CopyingAllowed: universe.CopyingAllowed, PrivateServersAllowed: universe.PrivateServersAllowed,
+			CopyingAllowed: universe.CopyingAllowed, IsOfficiallyLicensed: universe.Official, IsCommunityLicensed: universe.Community,
 			CreatedAtMs: gameTimestamp(universe.Created), UpdatedAtMs: gameTimestamp(universe.Updated),
 		}
 		if universe.Price != nil {
@@ -856,6 +910,10 @@ func (service *Games) Section(ctx context.Context, universeID, placeID, accountI
 		err = service.avatarRules(ctx, &game)
 	case games.GameSectionLanguages:
 		err = service.languages(ctx, &game)
+	case games.GameSectionPrivateServers:
+		err = service.privateServers(ctx, &game)
+	case games.GameSectionVisibility:
+		err = service.visibility(ctx, &game)
 	case games.GameSectionCommunication:
 		if accountID > 0 {
 			err = service.communication(ctx, accountID, &game)

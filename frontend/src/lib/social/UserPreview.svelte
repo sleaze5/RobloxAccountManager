@@ -50,6 +50,7 @@
 		SocialProfileSection.SocialSectionFollowing,
 		SocialProfileSection.SocialSectionPremium,
 		SocialProfileSection.SocialSectionPrimaryGroup,
+		SocialProfileSection.SocialSectionHeader,
 	]
 
 	const sections = new SectionLoad<SocialProfileSnapshot, SocialProfileSection>(
@@ -200,6 +201,8 @@
 					following: profile.followingCount,
 				},
 				(list) => sections.isSectionPending(relationshipCountSection(list)),
+				undefined,
+				profile.header?.hiddenCounts,
 			)} />
 		<SocialBadges
 			{profile}

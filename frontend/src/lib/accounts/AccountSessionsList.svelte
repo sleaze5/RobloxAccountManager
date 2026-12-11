@@ -85,6 +85,9 @@
 							{#if session.current}<span class="shrink-0 server-tag"
 									>This app</span
 								>{/if}
+							{#if session.trusted}<span class="shrink-0 server-tag"
+									>Trusted</span
+								>{/if}
 						</strong>
 						<span class="flex min-w-0 flex-wrap items-center gap-x-4">
 							<span class="flex min-w-0 items-center gap-1.5">

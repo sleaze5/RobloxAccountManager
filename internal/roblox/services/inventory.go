@@ -69,9 +69,15 @@ type InventoryItem struct {
 	Name   string `json:"name"`
 	// TypeName is the Roblox asset type of an asset, such as HairAccessory, or
 	// the Roblox bundle type of a bundle, such as DynamicHead.
-	TypeName                string `json:"typeName"`
-	SerialNumber            *int64 `json:"serialNumber"`
-	RecentAveragePrice      *int64 `json:"recentAveragePrice"`
+	TypeName           string `json:"typeName"`
+	SerialNumber       *int64 `json:"serialNumber"`
+	RecentAveragePrice *int64 `json:"recentAveragePrice"`
+	// OriginalPriceInRobux is what Roblox first sold a collectible for, or nil
+	// when Roblox does not list it.
+	OriginalPriceInRobux *int64 `json:"originalPriceInRobux"`
+	// IsOnHold is true for a copy of a collectible that Roblox holds after a
+	// purchase or a trade, which cannot be traded or resold yet.
+	IsOnHold                bool   `json:"isOnHold"`
 	ImageURL                string `json:"imageUrl"`
 	Description             string `json:"description"`
 	CreatorName             string `json:"creatorName"`
@@ -93,6 +99,9 @@ type InventoryItemMarket struct {
 	IsForSale    bool  `json:"isForSale"`
 	PriceInRobux int64 `json:"priceInRobux"`
 	IsLimited    bool  `json:"isLimited"`
+	// IsTradable is true only for the classic limited items. A collectible
+	// that a creator made can be resold but not traded.
+	IsTradable bool `json:"isTradable"`
 	// LowestResalePriceInRobux is the cheapest copy of a limited item that
 	// another user resells.
 	LowestResalePriceInRobux *int64 `json:"lowestResalePriceInRobux"`
@@ -101,6 +110,9 @@ type InventoryItemMarket struct {
 	// a limited quantity, and RemainingQuantity is how many it still sells.
 	TotalQuantity     *int64 `json:"totalQuantity"`
 	RemainingQuantity *int64 `json:"remainingQuantity"`
+	// QuantityLimitPerUser is how many new copies one user may buy of an item
+	// for sale, or nil without a limit.
+	QuantityLimitPerUser *int64 `json:"quantityLimitPerUser"`
 	// SaleLocation is empty for an item that is not for sale.
 	SaleLocation InventorySaleLocation `json:"saleLocation"`
 	// OffSaleDeadlineMs is when a timed item goes off sale, or 0.
@@ -141,6 +153,11 @@ type InventoryBadgeDetails struct {
 	AwardedCount       int64   `json:"awardedCount"`
 	PastDayWinFraction float64 `json:"pastDayWinFraction"`
 	AwardingPlaceID    int64   `json:"awardingPlaceId"`
+	// IsEnabled is false for a badge that users can no longer earn.
+	IsEnabled bool `json:"isEnabled"`
+	// AwardedAtMs is when the user of the inventory earned the badge, or 0
+	// when it is unknown.
+	AwardedAtMs int64 `json:"awardedAtMs"`
 }
 
 // setCreator keeps only a creator that Roblox lists as a user or a group.
@@ -238,6 +255,10 @@ func (service *Users) collectiblesPage(ctx context.Context, accountID, version i
 			Name               string `json:"name"`
 			SerialNumber       *int64 `json:"serialNumber"`
 			RecentAveragePrice *int64 `json:"recentAveragePrice"`
+			// OriginalPrice is 0 when Roblox does not know it. Verified on
+			// 2026-12-11.
+			OriginalPrice *int64 `json:"originalPrice"`
+			IsOnHold      bool   `json:"isOnHold"`
 		} `json:"data"`
 	}
 	address := &url.URL{Scheme: "https", Host: "inventory.roblox.com", Path: "/v1/users/" + user + "/assets/collectibles", RawQuery: newestFirstPageQuery(inventoryPageSize, cursor).Encode()}
@@ -251,7 +272,10 @@ func (service *Users) collectiblesPage(ctx context.Context, accountID, version i
 	for _, listedCollectible := range *payload.Data {
 		inventoryItem := InventoryItem{
 			ItemID: listedCollectible.AssetID, Name: boundedText(listedCollectible.Name, maxInventoryItemNameLength),
-			thumbnailType: "Asset", CatalogItemType: CatalogAsset,
+			thumbnailType: "Asset", CatalogItemType: CatalogAsset, IsOnHold: listedCollectible.IsOnHold,
+		}
+		if listedCollectible.OriginalPrice != nil && *listedCollectible.OriginalPrice > 0 {
+			inventoryItem.OriginalPriceInRobux = listedCollectible.OriginalPrice
 		}
 		if listedCollectible.SerialNumber != nil && *listedCollectible.SerialNumber > 0 {
 			inventoryItem.SerialNumber = listedCollectible.SerialNumber
@@ -271,6 +295,7 @@ func (service *Users) badgesPage(ctx context.Context, accountID, version int64, 
 			ID          int64  `json:"id"`
 			Name        string `json:"name"`
 			Description string `json:"description"`
+			Enabled     bool   `json:"enabled"`
 			Creator     struct {
 				ID   int64  `json:"id"`
 				Name string `json:"name"`
@@ -298,6 +323,7 @@ func (service *Users) badgesPage(ctx context.Context, accountID, version int64, 
 		badge := &InventoryBadgeDetails{
 			AwardedCount:       max(listedBadge.Statistics.AwardedCount, 0),
 			PastDayWinFraction: min(max(listedBadge.Statistics.WinRatePercentage, 0), 1),
+			IsEnabled:          listedBadge.Enabled,
 		}
 		if listedBadge.Awarder.Type == "Place" && listedBadge.Awarder.ID > 0 {
 			badge.AwardingPlaceID = listedBadge.Awarder.ID
@@ -409,14 +435,22 @@ type catalogItemDetails struct {
 	CreatorType             string          `json:"creatorType"`
 	Price                   *int64          `json:"price"`
 	IsOffSale               bool            `json:"isOffSale"`
-	LowestResalePrice       *int64          `json:"lowestResalePrice"`
-	FavoriteCount           *int64          `json:"favoriteCount"`
-	ItemRestrictions        []string        `json:"itemRestrictions"`
-	TotalQuantity           *int64          `json:"totalQuantity"`
-	UnitsAvailable          *int64          `json:"unitsAvailableForConsumption"`
-	SaleLocationType        string          `json:"saleLocationType"`
-	OffSaleDeadline         *string         `json:"offSaleDeadline"`
-	TimedOptions            []struct {
+	// PriceStatus is "Off Sale" for an item that is off sale, and "No
+	// Resellers" for a sold out limited item that nobody resells. The API
+	// writes a price of 0 for both, and can leave out isOffSale. Verified on
+	// 2026-12-11.
+	PriceStatus       string   `json:"priceStatus"`
+	LowestResalePrice *int64   `json:"lowestResalePrice"`
+	FavoriteCount     *int64   `json:"favoriteCount"`
+	ItemRestrictions  []string `json:"itemRestrictions"`
+	TotalQuantity     *int64   `json:"totalQuantity"`
+	UnitsAvailable    *int64   `json:"unitsAvailableForConsumption"`
+	// QuantityLimitPerUser is absent for an item without a limit. Verified
+	// on 2026-12-11.
+	QuantityLimitPerUser *int64  `json:"quantityLimitPerUser"`
+	SaleLocationType     string  `json:"saleLocationType"`
+	OffSaleDeadline      *string `json:"offSaleDeadline"`
+	TimedOptions         []struct {
 		Days int64 `json:"days"`
 	} `json:"timedOptions"`
 }
@@ -486,9 +520,13 @@ func (service *Users) readCatalogDetails(ctx context.Context, accountID, version
 func catalogMarket(listedItem catalogItemDetails) *InventoryItemMarket {
 	// Roblox keeps the last price of an item that is off sale.
 	market := &InventoryItemMarket{
-		IsForSale: !listedItem.IsOffSale && listedItem.Price != nil && *listedItem.Price >= 0,
+		IsForSale: !listedItem.IsOffSale && listedItem.PriceStatus != "Off Sale" && listedItem.PriceStatus != "No Resellers" &&
+			listedItem.Price != nil && *listedItem.Price >= 0,
 		IsLimited: slices.ContainsFunc(listedItem.ItemRestrictions, func(restriction string) bool {
 			return restriction == "Limited" || restriction == "LimitedUnique" || restriction == "Collectible"
+		}),
+		IsTradable: slices.ContainsFunc(listedItem.ItemRestrictions, func(restriction string) bool {
+			return restriction == "Limited" || restriction == "LimitedUnique"
 		}),
 	}
 	if market.IsForSale {
@@ -515,6 +553,9 @@ func addCatalogAvailability(market *InventoryItemMarket, listedItem catalogItemD
 		}
 	}
 	if market.IsForSale {
+		if listedItem.QuantityLimitPerUser != nil && *listedItem.QuantityLimitPerUser > 0 {
+			market.QuantityLimitPerUser = listedItem.QuantityLimitPerUser
+		}
 		market.HasTimedOptions = len(listedItem.TimedOptions) > 0
 		market.SaleLocation = saleLocationOf(listedItem.SaleLocationType)
 		if listedItem.OffSaleDeadline != nil {

@@ -10,7 +10,8 @@ const compactNumbers = new Intl.NumberFormat("en-US", {
 
 // relationshipStats lists the friend, follower, and following counts of a
 // user, each of which shows its list. A count that is missing and not loading
-// is left out.
+// is left out. A count in hiddenCounts, which Roblox hides on the profile and
+// reports as 0, shows as hidden.
 export function relationshipStats(
 	counts: {
 		friends: number | null
@@ -19,30 +20,35 @@ export function relationshipStats(
 	},
 	isCountPending: (list: SocialListKind) => boolean,
 	onShow?: (list: SocialListKind) => void,
+	hiddenCounts: readonly string[] | null = null,
 ): ProfileStat[] {
 	const entries: {
 		list: SocialListKind
 		count: number | null
 		label: string
 		noun: string
+		hiddenNoun: string
 	}[] = [
 		{
 			list: SocialList.SocialFriends,
 			count: counts.friends,
 			label: counts.friends === 1 ? "friend" : "friends",
 			noun: counts.friends === 1 ? "friend" : "friends",
+			hiddenNoun: "friends",
 		},
 		{
 			list: SocialList.SocialFollowers,
 			count: counts.followers,
 			label: counts.followers === 1 ? "follower" : "followers",
 			noun: counts.followers === 1 ? "follower" : "followers",
+			hiddenNoun: "followers",
 		},
 		{
 			list: SocialList.SocialFollowing,
 			count: counts.following,
 			label: "following",
 			noun: counts.following === 1 ? "followed user" : "followed users",
+			hiddenNoun: "followed users",
 		},
 	]
 	return entries.flatMap((entry): ProfileStat[] => {
@@ -58,6 +64,16 @@ export function relationshipStats(
 						},
 					]
 				: []
+		}
+		if (hiddenCounts?.includes(entry.list)) {
+			return [
+				{
+					id: entry.list,
+					value: "Hidden",
+					label: entry.hiddenNoun,
+					description: `Roblox hides the number of ${entry.hiddenNoun}`,
+				},
+			]
 		}
 		return [
 			{

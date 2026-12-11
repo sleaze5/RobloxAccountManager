@@ -19,6 +19,7 @@ export type {
 	ChatParticipant,
 	FriendConnection,
 	GameAccountStatus,
+	GameEventAttendance,
 	GameSettingsChange,
 	GroupIconView,
 	GroupProfile,
@@ -102,6 +103,7 @@ export {
 	CatalogSortOrder,
 	CatalogSortPeriod,
 	FriendStatus,
+	EventRSVPStatus,
 	GameVote,
 	GroupMinimumAccountAge,
 	GroupSlowMode,
@@ -177,6 +179,8 @@ export type {
 	UserGroup,
 	InventoryItem,
 	InventoryItemDetails,
+	ItemResalePoint,
+	ItemReseller,
 	InventoryItemLook,
 	InventoryItemMarket,
 	ItemInstanceTree,
@@ -211,8 +215,10 @@ export const accountBackend = Service
 
 export type {
 	Badge as GameBadge,
+	CreatorStats,
 	Datacenter as GameDatacenter,
 	DeveloperProduct,
+	Event as GameEvent,
 	FriendInServer,
 	FriendPlace,
 	FriendsInGame,
@@ -231,6 +237,7 @@ export type {
 	PrivateServerPage,
 	PrivateServerSettings,
 	PrivateServerUser,
+	RecommendedGame,
 	SavedPrivateServer,
 	RecordPage as GameServerRecordPage,
 	Region as GameRegion,
@@ -241,6 +248,7 @@ export type {
 	ServerRecord as GameServerRecord,
 	ServerRegion as GameServerRegion,
 	ServerStats as GameServerStats,
+	Song as GameSong,
 } from "../../../bindings/github.com/sleaze5/RobloxAccountManager/internal/games/models.js"
 export {
 	GameSection,

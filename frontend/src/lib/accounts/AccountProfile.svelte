@@ -46,6 +46,10 @@
 	import ImageMenuTarget from "../layout/ImageMenuTarget.svelte"
 	import AvatarPortraitFrame from "../avatar/AvatarPortraitFrame.svelte"
 	import { AvatarPortraitLoad } from "../avatar/avatar-portrait.svelte"
+	import {
+		CreatorStatsLoad,
+		creatorProfileStats,
+	} from "../shared/creator-stats.svelte"
 	import ProfileTabs from "../shared/ProfileTabs.svelte"
 	import OnlineStatusJoinButton from "./OnlineStatusJoinButton.svelte"
 	import { onlineStatusJoinFor } from "./online-status-join"
@@ -93,7 +97,8 @@
 	const pageVisibility = getPageVisibility()
 	let showcaseRefreshCount = $state(0),
 		profileSection = $state<HTMLElement>()
-	const avatarPortrait = new AvatarPortraitLoad()
+	const avatarPortrait = new AvatarPortraitLoad(),
+		creatorStats = new CreatorStatsLoad()
 	const selectedAccount = $derived(store.selectedAccount),
 		selectedCustomTags = $derived(getCustomTags(selectedAccount)),
 		profileAccountId = $derived(selectedAccount.id),
@@ -144,10 +149,18 @@
 
 	let tagsButton = $state<HTMLButtonElement | undefined>(undefined)
 
-	// A refresh of the account data also reads the portrait again.
+	// A refresh of the account data also reads the portrait and the creator
+	// sums again.
 	$effect(() => {
 		void showcaseRefreshCount
 		return avatarPortrait.load(profileVisible ? profileAccountId : 0, robloxUserId)
+	})
+	$effect(() => {
+		void showcaseRefreshCount
+		return creatorStats.load(
+			"User",
+			profileVisible && Number.isSafeInteger(robloxUserId) ? robloxUserId : 0,
+		)
 	})
 	const profileState = $derived(
 			profileVisible ? store.getAccountProfile(profileAccountId) : null,
@@ -363,23 +376,26 @@
 					{#if profileState}
 						{@const sections = profileState.sections}
 						<ProfileStats
-							label="Relationship counts"
-							stats={relationshipStats(
-								{
-									friends: profile?.friendCount ?? null,
-									followers: profile?.followerCount ?? null,
-									following: profile?.followingCount ?? null,
-								},
-								(list) =>
-									sections.isSectionPending(
-										list === SocialList.SocialFollowers
-											? AccountProfileSection.ProfileSectionFollowers
-											: list === SocialList.SocialFollowing
-												? AccountProfileSection.ProfileSectionFollowing
-												: AccountProfileSection.ProfileSectionFriends,
-									),
-								onShowSocial,
-							)} />
+							label="Profile numbers"
+							stats={[
+								...relationshipStats(
+									{
+										friends: profile?.friendCount ?? null,
+										followers: profile?.followerCount ?? null,
+										following: profile?.followingCount ?? null,
+									},
+									(list) =>
+										sections.isSectionPending(
+											list === SocialList.SocialFollowers
+												? AccountProfileSection.ProfileSectionFollowers
+												: list === SocialList.SocialFollowing
+													? AccountProfileSection.ProfileSectionFollowing
+													: AccountProfileSection.ProfileSectionFriends,
+										),
+									onShowSocial,
+								),
+								...creatorProfileStats(creatorStats.stats),
+							]} />
 					{/if}
 					<div class="mt-1 flex min-h-6 flex-wrap items-center gap-2">
 						{#if store.vault.unlocked && !moderated}
@@ -558,7 +574,6 @@
 								AccountProfileSection.ProfileSectionAbout,
 							) ||
 							!store.vault.unlocked}
-						{notifications}
 						{onEditDescription} />
 				{:else if profileVisible && profileState?.sections.isSectionPending(AccountProfileSection.ProfileSectionAbout)}
 					<section

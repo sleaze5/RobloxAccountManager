@@ -21,6 +21,13 @@ func (service *Service) SetGameFavorite(ctx context.Context, accountID, universe
 	return service.core.SetGameFavorite(ctx, accountID, universeID, isFavorite)
 }
 
+func (service *Service) SetGameFollow(ctx context.Context, accountID, universeID int64, isFollowing bool) error {
+	if err := validateAccountAndTargetIDs(accountID, universeID, "game-follow-update"); err != nil {
+		return err
+	}
+	return service.core.SetGameFollow(ctx, accountID, universeID, isFollowing)
+}
+
 func (service *Service) SetGameVote(ctx context.Context, accountID, universeID int64, vote robloxservices.GameVote) error {
 	if err := validateAccountAndTargetIDs(accountID, universeID, "game-vote-update"); err != nil {
 		return err
@@ -40,4 +47,19 @@ func (service *Service) SaveGameSettings(ctx context.Context, accountID, univers
 		return err
 	}
 	return service.core.SaveGameSettings(ctx, accountID, universeID, change)
+}
+
+// The services check that an event ID is a number before they send it.
+func (service *Service) GetGameEventAttendance(ctx context.Context, accountID int64, eventID string) (appservice.GameEventAttendance, error) {
+	if err := positiveID(accountID, "game-event-attendance"); err != nil {
+		return appservice.GameEventAttendance{}, err
+	}
+	return service.core.GetGameEventAttendance(ctx, accountID, eventID)
+}
+
+func (service *Service) SetGameEventRSVP(ctx context.Context, accountID int64, eventID string, isGoing bool) error {
+	if err := positiveID(accountID, "game-event-rsvp-update"); err != nil {
+		return err
+	}
+	return service.core.SetGameEventRSVP(ctx, accountID, eventID, isGoing)
 }

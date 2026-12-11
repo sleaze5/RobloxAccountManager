@@ -20,6 +20,7 @@ type AccountSession struct {
 	IP           string `json:"ip"`
 	LastActiveMs int64  `json:"lastActiveMs"`
 	Current      bool   `json:"current"`
+	Trusted      bool   `json:"trusted"`
 }
 
 func (service *Service) GetAccountSessions(ctx context.Context, accountID int64) ([]AccountSession, error) {
@@ -41,6 +42,7 @@ func (service *Service) GetAccountSessions(ctx context.Context, accountID int64)
 			Location: strings.Join(slices.DeleteFunc([]string{session.City, session.Subdivision, session.Country}, func(part string) bool { return part == "" }), ", "),
 			IP:       session.IP,
 			Current:  session.Current,
+			Trusted:  session.Trusted,
 		}
 		if !session.LastActive.IsZero() {
 			view.LastActiveMs = session.LastActive.UnixMilli()

@@ -179,6 +179,22 @@ func (service *Service) GetGameSocialLinks(ctx context.Context, accountID, unive
 	return links, service.gamesError(ctx, operation, err)
 }
 
+// ListRecommendedGames reads the games that Roblox recommends to the players
+// of the game, as it recommends them to the account.
+func (service *Service) ListRecommendedGames(ctx context.Context, accountID, universeID int64) ([]games.RecommendedGame, error) {
+	const operation = "game-recommendations"
+	if err := validRobloxID(universeID); err != nil {
+		return nil, err
+	}
+	ctx, _, done, err := service.beginAccountSession(ctx, accountID, operation)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	recommendations, err := service.games.RecommendedGames(ctx, accountID, universeID)
+	return recommendations, service.gamesError(ctx, operation, err)
+}
+
 func (service *Service) ListGameServers(ctx context.Context, query games.ServerQuery) (games.ServerPage, error) {
 	if err := validRobloxID(query.PlaceID); err != nil {
 		return games.ServerPage{}, err

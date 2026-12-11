@@ -29,12 +29,14 @@ type Place struct {
 type GameSection string
 
 const (
-	GameSectionVotes         GameSection = "votes"
-	GameSectionMaturity      GameSection = "maturity"
-	GameSectionAvatarRules   GameSection = "avatarRules"
-	GameSectionCommunication GameSection = "communication"
-	GameSectionVersions      GameSection = "versions"
-	GameSectionLanguages     GameSection = "languages"
+	GameSectionVotes          GameSection = "votes"
+	GameSectionMaturity       GameSection = "maturity"
+	GameSectionAvatarRules    GameSection = "avatarRules"
+	GameSectionCommunication  GameSection = "communication"
+	GameSectionVersions       GameSection = "versions"
+	GameSectionLanguages      GameSection = "languages"
+	GameSectionPrivateServers GameSection = "privateServers"
+	GameSectionVisibility     GameSection = "visibility"
 )
 
 type UserGameList string
@@ -72,16 +74,32 @@ type Game struct {
 	// IsUnlisted reports that the games API no longer lists the game, such
 	// as one that Roblox banned or put under review. Its details come from
 	// the develop API, which lists no player, visit, or favorite counts.
-	IsUnlisted            bool  `json:"isUnlisted"`
-	CopyingAllowed        bool  `json:"copyingAllowed"`
-	PrivateServersAllowed bool  `json:"privateServersAllowed"`
-	CreatedAtMs           int64 `json:"createdAtMs"`
-	UpdatedAtMs           int64 `json:"updatedAtMs"`
+	IsUnlisted     bool `json:"isUnlisted"`
+	CopyingAllowed bool `json:"copyingAllowed"`
+	// IsOfficiallyLicensed and IsCommunityLicensed report that the game uses
+	// an intellectual property under a license that Roblox lists.
+	IsOfficiallyLicensed bool `json:"isOfficiallyLicensed"`
+	IsCommunityLicensed  bool `json:"isCommunityLicensed"`
+	// PrivateServers is nil until its section loads.
+	PrivateServers *PrivateServerOffer `json:"privateServers"`
+	// IsPublic reports a public game, and IsArchived a game that its creator
+	// archived. Both are nil until their section loads.
+	IsPublic    *bool `json:"isPublic"`
+	IsArchived  *bool `json:"isArchived"`
+	CreatedAtMs int64 `json:"createdAtMs"`
+	UpdatedAtMs int64 `json:"updatedAtMs"`
 }
 
 type AvatarRules struct {
 	CustomAnimationsAllowed bool `json:"customAnimationsAllowed"`
 	ItemOverrides           int  `json:"itemOverrides"`
+}
+
+// PrivateServerOffer tells whether players can buy a private server of the
+// game, and for how much.
+type PrivateServerOffer struct {
+	IsAvailable  bool  `json:"isAvailable"`
+	PriceInRobux int64 `json:"priceInRobux"`
 }
 
 type Communication struct {
@@ -121,6 +139,71 @@ type Media struct {
 	VideoAssetID int64     `json:"videoAssetId"`
 	VideoTitle   string    `json:"videoTitle"`
 	VideoPageURL string    `json:"videoPageUrl"`
+}
+
+// Song is one song that players hear in a game, in the order that Roblox
+// ranks it on the game page. ImageURL is the album art, and is empty when
+// Roblox has not rendered it.
+type Song struct {
+	AssetID         int64  `json:"assetId"`
+	Title           string `json:"title"`
+	Artist          string `json:"artist"`
+	DurationSeconds int64  `json:"durationSeconds"`
+	ImageURL        string `json:"imageUrl"`
+}
+
+// RecommendedGame is a game that Roblox recommends to the players of another
+// game, with the counts that a game tile shows.
+type RecommendedGame struct {
+	Place     Place `json:"place"`
+	Playing   int64 `json:"playing"`
+	UpVotes   int64 `json:"upVotes"`
+	DownVotes int64 `json:"downVotes"`
+}
+
+// Event is a time-limited occasion that a game announces on Roblox, such as
+// an update or a festival. Roblox writes its ID as a string, because the ID is
+// larger than JavaScript numbers hold exactly. GoingCount is nil when the
+// app did not read it, and ImageURL is empty when Roblox has not rendered the
+// image.
+type Event struct {
+	EventID     string `json:"eventId"`
+	Title       string `json:"title"`
+	Subtitle    string `json:"subtitle"`
+	Description string `json:"description"`
+	// Host is the user or the group that runs the event, or nil when Roblox
+	// names neither.
+	Host       *EventHost `json:"host"`
+	StartsAtMs int64      `json:"startsAtMs"`
+	EndsAtMs   int64      `json:"endsAtMs"`
+	GoingCount *int64     `json:"goingCount"`
+	ImageURL   string     `json:"imageUrl"`
+	// Game is the game of the event, which the events of a group name. It is
+	// nil for the events of a game and when Roblox does not list the game.
+	Game *Place `json:"game"`
+	// ImageID is the asset of the event image, which the backend renders.
+	ImageID int64 `json:"-"`
+	// UniverseID is the game of the event, which the backend names.
+	UniverseID int64 `json:"-"`
+}
+
+// EventHost is the user or the group that runs an event. Type is "User" or
+// "Group".
+type EventHost struct {
+	ID               int64  `json:"id"`
+	Type             string `json:"type"`
+	Name             string `json:"name"`
+	HasVerifiedBadge bool   `json:"hasVerifiedBadge"`
+}
+
+// CreatorStats sums the public games of a user or a group. HasMoreGames
+// reports that the creator has more public games than the app counts, so the
+// sums are a lower bound.
+type CreatorStats struct {
+	GameCount    int   `json:"gameCount"`
+	HasMoreGames bool  `json:"hasMoreGames"`
+	Visits       int64 `json:"visits"`
+	Playing      int64 `json:"playing"`
 }
 
 // JoinOutcome is how Roblox's join service expects a join to end for an
@@ -471,7 +554,10 @@ type GamePass struct {
 	IconURL      string `json:"iconUrl"`
 	IsForSale    bool   `json:"isForSale"`
 	PriceInRobux int64  `json:"priceInRobux"`
-	IsOwned      bool   `json:"isOwned"`
+	// RegularPriceInRobux is the price before a sale, or nil when the pass
+	// is not on sale.
+	RegularPriceInRobux *int64 `json:"regularPriceInRobux"`
+	IsOwned             bool   `json:"isOwned"`
 	// IsModerated reports that Roblox moderated the pass, whose icon it blocks.
 	IsModerated bool  `json:"isModerated"`
 	CreatedAtMs int64 `json:"createdAtMs"`

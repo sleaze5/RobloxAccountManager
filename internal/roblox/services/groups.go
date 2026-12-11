@@ -179,6 +179,9 @@ type listedGroupRole struct {
 	Name        string `json:"name"`
 	Rank        int64  `json:"rank"`
 	MemberCount int64  `json:"memberCount"`
+	// IsBase marks the base role that Roblox lists beside the member role
+	// under the same name, and that the website hides.
+	IsBase bool `json:"isBase"`
 }
 
 func (listedRole listedGroupRole) role() GroupRole {
@@ -278,6 +281,28 @@ func (service *Users) UserGroups(ctx context.Context, accountID, version, userID
 		}
 	}
 	return userGroups, nil
+}
+
+// PendingGroups lists the groups that the account asked to join and that have
+// not answered yet.
+func (service *Users) PendingGroups(ctx context.Context, accountID, version int64) ([]GroupSummary, error) {
+	const endpoint = "groups-pending"
+	var payload struct {
+		Data *[]listedGroup `json:"data"`
+	}
+	if err := service.readGroupData(ctx, accountID, version, endpoint, groupsAddress("/v1/user/groups/pending", nil), &payload); err != nil {
+		return nil, err
+	}
+	if payload.Data == nil {
+		return nil, invalidGroupData(endpoint)
+	}
+	pendingGroups := make([]GroupSummary, 0, len(*payload.Data))
+	for _, listedGroup := range *payload.Data {
+		if listedGroup.ID > 0 {
+			pendingGroups = append(pendingGroups, listedGroup.summary())
+		}
+	}
+	return pendingGroups, nil
 }
 
 // SearchGroups finds groups by name. Roblox rejects keywords shorter than 2
@@ -387,7 +412,8 @@ func (service *Users) GroupMembership(ctx context.Context, accountID, version, g
 }
 
 // GroupRoles lists the roles of the group from the lowest rank, without the
-// guest role, which no member holds.
+// guest role, which no member holds, and without the base role, which
+// repeats the member role.
 func (service *Users) GroupRoles(ctx context.Context, accountID, version, groupID int64) ([]GroupRole, error) {
 	const endpoint = "group-roles"
 	var payload struct {
@@ -401,7 +427,7 @@ func (service *Users) GroupRoles(ctx context.Context, accountID, version, groupI
 	}
 	roles := make([]GroupRole, 0, len(*payload.Roles))
 	for _, listedRole := range *payload.Roles {
-		if listedRole.ID > 0 && listedRole.Rank > 0 {
+		if listedRole.ID > 0 && listedRole.Rank > 0 && !listedRole.IsBase {
 			roles = append(roles, listedRole.role())
 		}
 	}
@@ -532,29 +558,65 @@ func (service *Users) GroupSocialLinks(ctx context.Context, accountID, version, 
 	return socialLinksFromListed(*payload.Data), nil
 }
 
-// RelatedGroups lists the first allies or enemies of the group.
-func (service *Users) RelatedGroups(ctx context.Context, accountID, version, groupID int64, relationship GroupRelationship) ([]GroupSummary, error) {
+// RelatedGroups lists the first allies or enemies of the group. TotalCount
+// counts all of them, which can be more than the listed groups.
+type RelatedGroups struct {
+	Groups     []GroupSummary `json:"groups"`
+	TotalCount int64          `json:"totalCount"`
+}
+
+// RelatedGroups reads the first allies or enemies of the group.
+func (service *Users) RelatedGroups(ctx context.Context, accountID, version, groupID int64, relationship GroupRelationship) (RelatedGroups, error) {
 	endpoint := "group-" + string(relationship)
 	if relationship != GroupAllies && relationship != GroupEnemies {
-		return nil, invalidGroupData(endpoint)
+		return RelatedGroups{}, invalidGroupData(endpoint)
 	}
 	var payload struct {
-		RelatedGroups *[]listedGroup `json:"relatedGroups"`
+		TotalGroupCount int64          `json:"totalGroupCount"`
+		RelatedGroups   *[]listedGroup `json:"relatedGroups"`
 	}
 	query := url.Values{"model.startRowIndex": {"0"}, "model.maxRows": {strconv.Itoa(groupRelationshipPageSize)}}
 	if err := service.readGroupData(ctx, accountID, version, endpoint, groupsAddress(groupPath(groupID, "/relationships/"+string(relationship)), query), &payload); err != nil {
-		return nil, err
+		return RelatedGroups{}, err
 	}
 	if payload.RelatedGroups == nil {
-		return nil, invalidGroupData(endpoint)
+		return RelatedGroups{}, invalidGroupData(endpoint)
 	}
-	relatedGroups := make([]GroupSummary, 0, len(*payload.RelatedGroups))
+	related := RelatedGroups{Groups: make([]GroupSummary, 0, len(*payload.RelatedGroups))}
 	for _, listedGroup := range *payload.RelatedGroups {
 		if listedGroup.ID > 0 {
-			relatedGroups = append(relatedGroups, listedGroup.summary())
+			related.Groups = append(related.Groups, listedGroup.summary())
 		}
 	}
-	return relatedGroups, nil
+	related.TotalCount = max(payload.TotalGroupCount, int64(len(related.Groups)))
+	return related, nil
+}
+
+// GroupCreatedAtMs reads when the group was created, which only the version 2
+// groups API lists.
+func (service *Users) GroupCreatedAtMs(ctx context.Context, accountID, version, groupID int64) (int64, error) {
+	const endpoint = "group-created"
+	var payload struct {
+		Data *[]struct {
+			ID      int64  `json:"id"`
+			Created string `json:"created"`
+		} `json:"data"`
+	}
+	query := url.Values{"groupIds": {strconv.FormatInt(groupID, 10)}}
+	if err := service.readGroupData(ctx, accountID, version, endpoint, groupsAddress("/v2/groups", query), &payload); err != nil {
+		return 0, err
+	}
+	if payload.Data == nil {
+		return 0, invalidGroupData(endpoint)
+	}
+	for _, listedGroup := range *payload.Data {
+		if listedGroup.ID == groupID {
+			if createdAtMs := robloxTimeMs(listedGroup.Created); createdAtMs > 0 {
+				return createdAtMs, nil
+			}
+		}
+	}
+	return 0, invalidGroupData(endpoint)
 }
 
 // GroupNameHistory lists the previous names of the group, newest first.
@@ -913,4 +975,68 @@ func (service *Users) UpdateGroupSettings(ctx context.Context, accountID, versio
 	}
 	_, err := service.writeAccount(ctx, accountID, version, endpoint, http.MethodPatch, groupsAddress(groupPath(groupID, "/settings"), nil).String(), payload)
 	return err
+}
+
+// groupForumPageSize is the most forum categories that Roblox lists in a
+// page. It refuses 50 and 100.
+const groupForumPageSize = 25
+
+// GroupForumCategory is a category of the forums of a group, in which the
+// members post.
+type GroupForumCategory struct {
+	Name string `json:"name"`
+}
+
+// GroupForumCategories lists the forum categories of the group that Roblox
+// has not archived. Roblox lists them only to a signed-in account. Verified
+// on 2026-12-11.
+func (service *Users) GroupForumCategories(ctx context.Context, accountID, version, groupID int64) ([]GroupForumCategory, error) {
+	const endpoint = "group-forums"
+	var payload struct {
+		Data *[]struct {
+			Name       string  `json:"name"`
+			ArchivedAt *string `json:"archivedAt"`
+		} `json:"data"`
+	}
+	query := url.Values{"limit": {strconv.Itoa(groupForumPageSize)}}
+	if err := service.readGroupData(ctx, accountID, version, endpoint, groupsAddress(groupPath(groupID, "/forums"), query), &payload); err != nil {
+		return nil, err
+	}
+	if payload.Data == nil || len(*payload.Data) > groupForumPageSize {
+		return nil, invalidGroupData(endpoint)
+	}
+	categories := make([]GroupForumCategory, 0, len(*payload.Data))
+	for _, listedCategory := range *payload.Data {
+		if name := boundedText(listedCategory.Name, maxGroupNameLength); name != "" && listedCategory.ArchivedAt == nil {
+			categories = append(categories, GroupForumCategory{Name: name})
+		}
+	}
+	return categories, nil
+}
+
+// GroupNameChangeRules is what Roblox charges to rename a group, and how long
+// the owner then waits to rename it again.
+type GroupNameChangeRules struct {
+	CostInRobux  int64 `json:"costInRobux"`
+	CooldownDays int64 `json:"cooldownDays"`
+}
+
+// GroupNameChangeRules reads the rename rules from the group configuration
+// metadata. Verified on 2026-12-11.
+func (service *Users) GroupNameChangeRules(ctx context.Context, accountID, version int64) (GroupNameChangeRules, error) {
+	const endpoint = "group-configuration"
+	var payload struct {
+		GroupNameChangeConfiguration *struct {
+			Cost           *int64 `json:"cost"`
+			CooldownInDays *int64 `json:"cooldownInDays"`
+		} `json:"groupNameChangeConfiguration"`
+	}
+	if err := service.readGroupData(ctx, accountID, version, endpoint, groupsAddress("/v1/groups/configuration/metadata", nil), &payload); err != nil {
+		return GroupNameChangeRules{}, err
+	}
+	rules := payload.GroupNameChangeConfiguration
+	if rules == nil || rules.Cost == nil || rules.CooldownInDays == nil || *rules.Cost < 0 || *rules.CooldownInDays < 0 {
+		return GroupNameChangeRules{}, invalidGroupData(endpoint)
+	}
+	return GroupNameChangeRules{CostInRobux: *rules.Cost, CooldownDays: *rules.CooldownInDays}, nil
 }

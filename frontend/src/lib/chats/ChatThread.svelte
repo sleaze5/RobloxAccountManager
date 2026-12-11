@@ -10,6 +10,7 @@
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import SocialAvatar from "../social/SocialAvatar.svelte"
 	import ProfileImage from "../shared/ProfileImage.svelte"
+	import { getProfilePreviews } from "../shared/profile-preview"
 	import Icon from "../shared/Icon.svelte"
 	import { tick } from "svelte"
 	import type { ChatConversationView } from "../backend/bridge"
@@ -51,6 +52,7 @@
 		groupName = $state(""),
 		renameInput = $state<HTMLInputElement | undefined>(undefined)
 
+	const previews = getProfilePreviews()
 	const participants = $derived(conversation.participants ?? []),
 		participantsById = $derived(
 			new Map(
@@ -467,13 +469,23 @@
 						<SocialAvatar
 							imageUrl={participant.imageUrl}
 							className="size-8" />
-						<span class="flex min-w-0 flex-1 flex-col leading-snug">
+						<button
+							class="flex min-w-0 flex-1 flex-col name-link text-left leading-snug"
+							type="button"
+							data-tooltip="Show profile"
+							onclick={() =>
+								previews.show({
+									kind: "User",
+									userId: participant.userId,
+									username: participant.username,
+									displayName: participant.displayName,
+								})}>
 							<span class="truncate text-sm font-medium text-fg"
 								>{participant.displayName ||
 									participant.username}</span>
 							<span class="truncate text-2xs text-fg-faint"
 								>@{participant.username}</span>
-						</span>
+						</button>
 						{#if participant.userId === selfUserId}
 							<span class="tag-pill shrink-0">You</span>
 						{/if}

@@ -16,6 +16,8 @@
 	import SkeletonList from "../shared/SkeletonList.svelte"
 	import SkeletonMediaRow from "../shared/SkeletonMediaRow.svelte"
 	import Timestamp from "../shared/Timestamp.svelte"
+	import type { GameBadge } from "../backend/bridge"
+	import GameBadgeDialog from "./GameBadgeDialog.svelte"
 	import type { GamesStore } from "./games-store.svelte"
 
 	let {
@@ -36,7 +38,8 @@
 			style: "percent",
 			maximumFractionDigits: 1,
 		})
-	let filter = $state<BadgeFilter>("all")
+	let filter = $state<BadgeFilter>("all"),
+		shown = $state.raw<GameBadge | null>(null)
 	const account = $derived(accounts.selectedAccount),
 		badges = $derived(universeBadges.badges ?? []),
 		awards = $derived(universeBadges.awardedAtByBadgeId),
@@ -197,77 +200,93 @@
 			<ol aria-label="Badges" aria-busy={universeBadges.loading}>
 				{#each shownBadges as badge (badge.badgeId)}
 					{@const awardedAtMs = awards?.get(badge.badgeId)}
-					<li
-						class="flex min-h-16 items-center gap-3 border-b border-line-subtle px-3 py-2">
-						<span
-							class={[
-								"grid size-9 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised",
-								!badge.enabled && "opacity-45",
-							]}
-							aria-hidden="true">
-							<ProfileImage
-								url={badge.iconUrl}
-								fallbackIcon={medalIcon} />
-						</span>
-						<div class="flex min-w-0 flex-1 flex-col gap-0.5">
-							<strong
-								class="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-fg">
-								<span class="truncate"
-									>{badge.name || "Unnamed badge"}</span>
-								{#if badge.isModerated}<span
-										class="shrink-0 server-tag"
-										data-tooltip="Roblox moderated this badge and deleted its icon"
-										>Deleted</span
-									>{:else if !badge.enabled}<span
-										class="shrink-0 server-tag">Disabled</span
-									>{/if}
-							</strong>
-							{#if badge.description}
-								<span
-									class="truncate text-xs text-fg-muted"
-									data-tooltip={badge.description}
-									>{badge.description}</span>
-							{/if}
+					<li>
+						<button
+							class="list-row flex min-h-16 w-full items-center gap-3 border-b border-line-subtle px-3 py-2 text-left"
+							type="button"
+							aria-haspopup="dialog"
+							onclick={() => (shown = badge)}>
 							<span
-								class="flex flex-wrap items-center gap-x-1 font-mono text-2xs text-fg-faint">
-								<span
-									>Won by {percent.format(badge.pastDayWinFraction)} of
-									players yesterday</span>
-								<span aria-hidden="true">·</span>
-								<span
-									><CompactNumber
-										value={badge.awardedCount}
-										unit="awarded" /> awarded</span>
+								class={[
+									"grid size-9 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised",
+									!badge.enabled && "opacity-45",
+								]}
+								aria-hidden="true">
+								<ProfileImage
+									url={badge.iconUrl}
+									fallbackIcon={medalIcon} />
 							</span>
-						</div>
-						{#if account.id !== 0}
-							<div
-								class="flex shrink-0 flex-col items-end gap-0.5 text-xs">
-								{#if awardedAtMs !== undefined}
+							<span class="flex min-w-0 flex-1 flex-col gap-0.5">
+								<strong
+									class="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-fg">
+									<span class="truncate"
+										>{badge.name || "Unnamed badge"}</span>
+									{#if badge.isModerated}<span
+											class="shrink-0 server-tag"
+											data-tooltip="Roblox moderated this badge and deleted its icon"
+											>Deleted</span
+										>{:else if !badge.enabled}<span
+											class="shrink-0 server-tag">Disabled</span
+										>{/if}
+								</strong>
+								{#if badge.description}
 									<span
-										class="inline-flex animate-pop items-center gap-1 font-medium text-success">
-										<Icon
-											svg={checkCircleIcon}
-											size={14}
-											aria-hidden="true" />
-										Earned
-									</span>
-									{#if awardedAtMs}
-										<span class="text-2xs"
-											><Timestamp value={awardedAtMs} /></span>
-									{/if}
-								{:else if awards}
-									<span class="text-fg-muted">Not earned</span>
-								{:else if universeBadges.loadingAwards}
-									<Skeleton
-										className="w-14"
-										label="Checking if earned" />
+										class="truncate text-xs text-fg-muted"
+										data-tooltip={badge.description}
+										>{badge.description}</span>
 								{/if}
-							</div>
-						{/if}
+								<span
+									class="flex flex-wrap items-center gap-x-1 font-mono text-2xs text-fg-faint">
+									<span
+										>Won by {percent.format(
+											badge.pastDayWinFraction,
+										)} of players yesterday</span>
+									<span aria-hidden="true">·</span>
+									<span
+										><CompactNumber
+											value={badge.awardedCount}
+											unit="awarded" /> awarded</span>
+								</span>
+							</span>
+							{#if account.id !== 0}
+								<span
+									class="flex shrink-0 flex-col items-end gap-0.5 text-xs">
+									{#if awardedAtMs !== undefined}
+										<span
+											class="inline-flex animate-pop items-center gap-1 font-medium text-success">
+											<Icon
+												svg={checkCircleIcon}
+												size={14}
+												aria-hidden="true" />
+											Earned
+										</span>
+										{#if awardedAtMs}
+											<span class="text-2xs"
+												><Timestamp
+													value={awardedAtMs} /></span>
+										{/if}
+									{:else if awards}
+										<span class="text-fg-muted">Not earned</span>
+									{:else if universeBadges.loadingAwards}
+										<Skeleton
+											className="w-14"
+											label="Checking if earned" />
+									{/if}
+								</span>
+							{/if}
+						</button>
 					</li>
 				{/each}
 			</ol>
 		{/if}
 	</div>
 </section>
+
+{#if shown}
+	<GameBadgeDialog
+		badge={shown}
+		gameName={store.displayName(place)}
+		username={account.id === 0 ? "" : account.username}
+		awardedAtMs={awards?.get(shown.badgeId)}
+		onClose={() => (shown = null)} />
+{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import shieldStarIcon from "@phosphor-icons/core/regular/shield-star.svg?raw"
 	import prohibitIcon from "@phosphor-icons/core/regular/prohibit.svg?raw"
 	import vaultIcon from "@phosphor-icons/core/regular/vault.svg?raw"
 	import Icon from "../shared/Icon.svelte"
@@ -14,7 +15,21 @@
 	}: { profile: SocialProfileSnapshot; relationship: SocialRelationship | null } =
 		$props()
 
-	const badges = $derived.by((): LabeledBadge[] => {
+	const adminBadges = $derived<LabeledBadge[]>(
+			profile.header?.isRobloxAdmin
+				? [
+						{
+							icon: shieldStarIcon,
+							label: "Roblox admin",
+							tooltip: "Roblox marks this user as an admin",
+							isStrong: false,
+						},
+					]
+				: [],
+		),
+		badges = $derived([...relationshipLabels(), ...adminBadges])
+
+	function relationshipLabels(): LabeledBadge[] {
 		if (!relationship) return []
 		if (relationship.self) {
 			return [
@@ -38,16 +53,17 @@
 					]
 				: []
 		return [...saved, ...relationshipBadges(relationship)]
-	})
+	}
 </script>
 
-{#if badges.length || profile.premium || profile.banned}
+{#if badges.length || profile.premium || profile.plus || profile.banned}
 	<div
 		class="flex flex-wrap items-center gap-1"
 		role="group"
 		aria-label="Relationship">
 		<LabeledBadges {badges} />
-		<AccountMembershipBadges snapshot={{ premium: profile.premium, plus: null }} />
+		<AccountMembershipBadges
+			snapshot={{ premium: profile.premium, plus: profile.plus }} />
 		{#if profile.banned}
 			<span
 				class="inline-flex h-5 cursor-help items-center gap-1 rounded-sm border border-danger/40 bg-danger/10 px-1 text-2xs font-medium text-danger-muted"

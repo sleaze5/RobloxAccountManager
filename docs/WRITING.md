@@ -207,6 +207,8 @@ Each entry gives a term and its meaning. The words after "Not:" must not name th
 - private server: A server that only the users that its owner invites can join. Not: VIP server.
 - public game: A game that anyone can find and play. Roblox API: `activate` and `deactivate`. Not: active game, published game.
 - vote: A like or dislike that an account gives a game on Roblox. Not: rating (for one vote).
+- song: An audio asset that players hear in a game, as Roblox ranks it in the Top songs of the game. Not: track, music (for one song).
+- event: A time-limited occasion that a game announces on Roblox, such as an update or a festival, with a start and an end. Roblox API: `virtual-events`. Not: virtual event, experience event.
 - Place ID: The unique number of a place. Roblox API: `placeId`. Not: game ID.
 - Server ID: The unique ID of a server. Roblox API: `jobId` or `gameId`. Not: job ID, instance ID, game ID.
 - Universe ID: The unique number of the universe of a game. Roblox API: `universeId`. Not: game ID, experience ID.
@@ -219,6 +221,8 @@ Each entry gives a term and its meaning. The words after "Not:" must not name th
 - owner: The user who owns a group or a private server. Not: creator (for a group).
 - creator: The user or the group that made a game or an item. Not: owner (for a game or an item), author, developer.
 - join request: A request from a user to join a group. Not: membership request.
+- announcement: The post that a group pins to the top of its page, which replaced the shout on the Roblox website. Roblox API: `community-links` `shout`. Not: shout (for an announcement), news, post.
+- forum: A topic of a group in which its members post. Roblox API: `forums` category. Not: forum category, board, channel.
 - group chat: A Roblox chat with more than 2 users. Not: group (for a chat).
 
 ### Roblox programs
@@ -249,7 +253,7 @@ Each entry gives a term and its meaning. The words after "Not:" must not name th
 - Download: Copy a file from Roblox or another service to the computer. Not: save (for a remote file), fetch.
 - Open: Show a dialog, a page, a file, or a website. Not: view, launch (for a dialog or page).
 - Quit: Stop the app. Not: exit, close (for the app).
-- Follow and Unfollow: Start or stop following a user. Not: subscribe, unsubscribe.
+- Follow and Unfollow: Start or stop following a user, or a game, whose updates Roblox then sends to the account. Not: subscribe, unsubscribe.
 - Like and Dislike: Vote for or against a game on Roblox. "Remove like" and "Remove dislike" remove the vote. Not: upvote, downvote, thumbs up.
 - Bookmark: Save a place as a bookmark in the app. "Remove bookmark" removes it. It never changes Roblox. Not: favorite (for a saved place), pin.
 - Block and Unblock: Start or stop blocking a user on Roblox. Not: ignore, mute.

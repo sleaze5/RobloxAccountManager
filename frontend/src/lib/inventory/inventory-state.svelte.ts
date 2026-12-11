@@ -93,6 +93,9 @@ export class InventoryState {
 	relatedItemsByItemKey = $state.raw(
 		new Map<string, CategorizedInventoryItem[] | null>(),
 	)
+	// The bundles that include the opened asset, by the itemId of the asset,
+	// or null when the read failed.
+	bundlesByAssetId = $state.raw(new Map<number, CategorizedInventoryItem[] | null>())
 	// How the 3D viewer shows the opened item, by the categoryItemKey of the
 	// item.
 	readonly itemLook: KeyedLoad<InventoryItemLook>
@@ -115,6 +118,7 @@ export class InventoryState {
 	readonly #scope: AccountScope
 	#request: ReturnType<typeof accountBackend.GetInventoryPage> | null = null
 	readonly #loadingRelatedItemKeys = new Set<string>()
+	readonly #loadingBundleAssetIds = new Set<number>()
 	readonly #checkingOwnershipKeys = new Set<string>()
 	readonly #loadingSavedAccountsItemRelationsKeys = new Set<string>()
 	readonly #notifications: NotificationCenter
@@ -455,6 +459,31 @@ export class InventoryState {
 			)
 		} finally {
 			this.#loadingRelatedItemKeys.delete(key)
+		}
+	}
+
+	// loadAssetBundles reads the bundles that include the asset, unless they
+	// are loaded or loading. A failed read loads again.
+	async loadAssetBundles(asset: InventoryItem): Promise<void> {
+		const assetId = asset.itemId
+		if (
+			this.bundlesByAssetId.get(assetId) ||
+			this.#loadingBundleAssetIds.has(assetId)
+		) {
+			return
+		}
+		this.#loadingBundleAssetIds.add(assetId)
+		try {
+			await this.#loadItemFact(
+				accountBackend.GetInventoryAssetBundles(this.#scope.accountId, assetId),
+				(bundles) =>
+					(this.bundlesByAssetId = new Map(this.bundlesByAssetId).set(
+						assetId,
+						bundles,
+					)),
+			)
+		} finally {
+			this.#loadingBundleAssetIds.delete(assetId)
 		}
 	}
 

@@ -60,18 +60,8 @@ func (service *Games) readGamePassPages(ctx context.Context, universeID, account
 			return "", err
 		}
 		var payload struct {
-			GamePasses *[]struct {
-				ID                 int64  `json:"id"`
-				Name               string `json:"name"`
-				DisplayName        string `json:"displayName"`
-				DisplayDescription string `json:"displayDescription"`
-				IsForSale          bool   `json:"isForSale"`
-				Price              *int64 `json:"price"`
-				IsOwned            bool   `json:"isOwned"`
-				Created            string `json:"created"`
-				Updated            string `json:"updated"`
-			} `json:"gamePasses"`
-			NextPageToken string `json:"nextPageToken"`
+			GamePasses    *[]listedGamePass `json:"gamePasses"`
+			NextPageToken string            `json:"nextPageToken"`
 		}
 		if err := json.Unmarshal(response.Body, &payload); err != nil {
 			return "", &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-passes", Status: response.Status, Message: "Could not load the game passes. Try again later.", Cause: err}
@@ -84,27 +74,50 @@ func (service *Games) readGamePassPages(ctx context.Context, universeID, account
 			if !games.ValidID(listedGamePass.ID) {
 				continue
 			}
-			gamePass := games.GamePass{
-				GamePassID:  listedGamePass.ID,
-				Name:        boundedText(listedGamePass.DisplayName, maxGamePassNameLength),
-				Description: boundedText(listedGamePass.DisplayDescription, maxGamePassDescriptionLength),
-				IsOwned:     accountID > 0 && listedGamePass.IsOwned,
-				CreatedAtMs: robloxTimeMs(listedGamePass.Created),
-				UpdatedAtMs: robloxTimeMs(listedGamePass.Updated),
-			}
-			if gamePass.Name == "" {
-				gamePass.Name = boundedText(listedGamePass.Name, maxGamePassNameLength)
-			}
-			if listedGamePass.IsForSale && listedGamePass.Price != nil && *listedGamePass.Price >= 0 {
-				gamePass.IsForSale, gamePass.PriceInRobux = true, *listedGamePass.Price
-			}
-			page = append(page, gamePass)
+			page = append(page, gamePassOf(listedGamePass, accountID))
 		}
 		if readPage(page) {
 			return "", nil
 		}
 		return payload.NextPageToken, nil
 	})
+}
+
+// listedGamePass is a game pass as the game passes API lists it.
+type listedGamePass struct {
+	ID                 int64  `json:"id"`
+	Name               string `json:"name"`
+	DisplayName        string `json:"displayName"`
+	DisplayDescription string `json:"displayDescription"`
+	IsForSale          bool   `json:"isForSale"`
+	Price              *int64 `json:"price"`
+	// UserBasePriceInRobux is the price before a sale, which equals price
+	// outside a sale. Verified on 2026-12-11.
+	UserBasePriceInRobux *int64 `json:"userBasePriceInRobux"`
+	IsOwned              bool   `json:"isOwned"`
+	Created              string `json:"created"`
+	Updated              string `json:"updated"`
+}
+
+func gamePassOf(listed listedGamePass, accountID int64) games.GamePass {
+	gamePass := games.GamePass{
+		GamePassID:  listed.ID,
+		Name:        boundedText(listed.DisplayName, maxGamePassNameLength),
+		Description: boundedText(listed.DisplayDescription, maxGamePassDescriptionLength),
+		IsOwned:     accountID > 0 && listed.IsOwned,
+		CreatedAtMs: robloxTimeMs(listed.Created),
+		UpdatedAtMs: robloxTimeMs(listed.Updated),
+	}
+	if gamePass.Name == "" {
+		gamePass.Name = boundedText(listed.Name, maxGamePassNameLength)
+	}
+	if listed.IsForSale && listed.Price != nil && *listed.Price >= 0 {
+		gamePass.IsForSale, gamePass.PriceInRobux = true, *listed.Price
+		if basePrice := listed.UserBasePriceInRobux; basePrice != nil && *basePrice > gamePass.PriceInRobux {
+			gamePass.RegularPriceInRobux = basePrice
+		}
+	}
+	return gamePass
 }
 
 // universeSellsGamePass stops paging at the pass, so a later page's failure

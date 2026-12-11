@@ -23,8 +23,11 @@ const (
 	GroupSourceAllies        GroupSource = "allies"
 	GroupSourceEnemies       GroupSource = "enemies"
 	GroupSourcePreviousNames GroupSource = "previousNames"
+	GroupSourceAnnouncement  GroupSource = "announcement"
+	GroupSourceCreated       GroupSource = "created"
 	GroupSourceFunds         GroupSource = "funds"
 	GroupSourceSettings      GroupSource = "settings"
+	GroupSourceForums        GroupSource = "forums"
 )
 
 type UserGroupList struct {
@@ -35,17 +38,30 @@ type UserGroupList struct {
 
 // GroupProfile is everything that the group page shows at first.
 type GroupProfile struct {
-	Details       robloxservices.GroupDetails      `json:"details"`
-	Membership    robloxservices.GroupMembership   `json:"membership"`
-	Roles         []robloxservices.GroupRole       `json:"roles"`
-	SocialLinks   []robloxservices.SocialLink      `json:"socialLinks"`
-	Allies        []robloxservices.GroupSummary    `json:"allies"`
-	Enemies       []robloxservices.GroupSummary    `json:"enemies"`
+	Details     robloxservices.GroupDetails    `json:"details"`
+	Membership  robloxservices.GroupMembership `json:"membership"`
+	Roles       []robloxservices.GroupRole     `json:"roles"`
+	SocialLinks []robloxservices.SocialLink    `json:"socialLinks"`
+	Allies      []robloxservices.GroupSummary  `json:"allies"`
+	Enemies     []robloxservices.GroupSummary  `json:"enemies"`
+	// AllyCount and EnemyCount count all the allies and enemies, which can be
+	// more than the listed ones.
+	AllyCount  int64 `json:"allyCount"`
+	EnemyCount int64 `json:"enemyCount"`
+	// CreatedAtMs is 0 when its read failed.
+	CreatedAtMs   int64                            `json:"createdAtMs"`
 	PreviousNames []robloxservices.GroupNameChange `json:"previousNames"`
+	// Announcement is nil when the group has none.
+	Announcement *robloxservices.GroupAnnouncement `json:"announcement"`
 	// FundsInRobux is nil when the account may not see the funds.
 	FundsInRobux *int64 `json:"fundsInRobux"`
 	// Settings is nil when the account may not configure the group.
 	Settings *robloxservices.GroupSettings `json:"settings"`
+	// NameChangeRules is nil when the account may not configure the group or
+	// their read failed.
+	NameChangeRules *robloxservices.GroupNameChangeRules `json:"nameChangeRules"`
+	// Forums lists the forums that Roblox has not archived.
+	Forums []robloxservices.GroupForumCategory `json:"forums"`
 	// Unavailable lists the parts whose read failed.
 	Unavailable []GroupSource `json:"unavailable"`
 }
@@ -90,6 +106,29 @@ func (service *Service) GetUserGroups(ctx context.Context, accountID, userID int
 	}
 	service.addGroupIcons(ctx, summaries, logger)
 	return list, nil
+}
+
+// ListPendingGroups lists the groups that the account asked to join, with
+// their icons.
+func (service *Service) ListPendingGroups(ctx context.Context, accountID int64) ([]robloxservices.GroupSummary, error) {
+	const operation = "groups-pending"
+	ctx, version, done, err := service.beginAccountSession(ctx, accountID, operation)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	logger := service.groupLogger(operation, accountID)
+	pendingGroups, err := service.users.PendingGroups(ctx, accountID, version)
+	if err != nil {
+		logger.WarnContext(ctx, "could not list the pending groups", "error", err)
+		return nil, err
+	}
+	summaries := make([]*robloxservices.GroupSummary, len(pendingGroups))
+	for index := range pendingGroups {
+		summaries[index] = &pendingGroups[index]
+	}
+	service.addGroupIcons(ctx, summaries, logger)
+	return pendingGroups, nil
 }
 
 func (service *Service) SearchGroups(ctx context.Context, accountID int64, keyword, cursor string) (robloxservices.GroupSearchPage, error) {
@@ -151,7 +190,7 @@ func (service *Service) GetGroupProfile(ctx context.Context, accountID, groupID 
 	defer done()
 	logger := service.groupLogger(operation, accountID).With("group_id", groupID)
 	users := service.users
-	profile := GroupProfile{Roles: []robloxservices.GroupRole{}, SocialLinks: []robloxservices.SocialLink{}, Allies: []robloxservices.GroupSummary{}, Enemies: []robloxservices.GroupSummary{}, PreviousNames: []robloxservices.GroupNameChange{}}
+	profile := GroupProfile{Roles: []robloxservices.GroupRole{}, SocialLinks: []robloxservices.SocialLink{}, Allies: []robloxservices.GroupSummary{}, Enemies: []robloxservices.GroupSummary{}, PreviousNames: []robloxservices.GroupNameChange{}, Forums: []robloxservices.GroupForumCategory{}}
 	reads := []accountRead{
 		applyRead("details", func() (robloxservices.GroupDetails, error) {
 			return users.GroupDetails(ctx, accountID, version, groupID)
@@ -163,15 +202,28 @@ func (service *Service) GetGroupProfile(ctx context.Context, accountID, groupID 
 		applyRead(string(GroupSourceSocialLinks), func() ([]robloxservices.SocialLink, error) {
 			return users.GroupSocialLinks(ctx, accountID, version, groupID)
 		}, func(links []robloxservices.SocialLink) { profile.SocialLinks = links }),
-		applyRead(string(GroupSourceAllies), func() ([]robloxservices.GroupSummary, error) {
+		applyRead(string(GroupSourceAllies), func() (robloxservices.RelatedGroups, error) {
 			return users.RelatedGroups(ctx, accountID, version, groupID, robloxservices.GroupAllies)
-		}, func(allies []robloxservices.GroupSummary) { profile.Allies = allies }),
-		applyRead(string(GroupSourceEnemies), func() ([]robloxservices.GroupSummary, error) {
+		}, func(allies robloxservices.RelatedGroups) {
+			profile.Allies, profile.AllyCount = allies.Groups, allies.TotalCount
+		}),
+		applyRead(string(GroupSourceEnemies), func() (robloxservices.RelatedGroups, error) {
 			return users.RelatedGroups(ctx, accountID, version, groupID, robloxservices.GroupEnemies)
-		}, func(enemies []robloxservices.GroupSummary) { profile.Enemies = enemies }),
+		}, func(enemies robloxservices.RelatedGroups) {
+			profile.Enemies, profile.EnemyCount = enemies.Groups, enemies.TotalCount
+		}),
+		applyRead(string(GroupSourceCreated), func() (int64, error) {
+			return users.GroupCreatedAtMs(ctx, accountID, version, groupID)
+		}, func(createdAtMs int64) { profile.CreatedAtMs = createdAtMs }),
 		applyRead(string(GroupSourcePreviousNames), func() ([]robloxservices.GroupNameChange, error) {
 			return users.GroupNameHistory(ctx, accountID, version, groupID)
 		}, func(nameChanges []robloxservices.GroupNameChange) { profile.PreviousNames = nameChanges }),
+		applyRead(string(GroupSourceAnnouncement), func() (*robloxservices.GroupAnnouncement, error) {
+			return users.GroupAnnouncement(ctx, accountID, version, groupID)
+		}, func(announcement *robloxservices.GroupAnnouncement) { profile.Announcement = announcement }),
+		applyRead(string(GroupSourceForums), func() ([]robloxservices.GroupForumCategory, error) {
+			return users.GroupForumCategories(ctx, accountID, version, groupID)
+		}, func(categories []robloxservices.GroupForumCategory) { profile.Forums = categories }),
 	}
 	unavailable, err := service.runAccountReads(ctx, accountID, version, operation, logger, reads)
 	if err != nil {
@@ -203,6 +255,12 @@ func (service *Service) GetGroupProfile(ctx context.Context, accountID, groupID 
 		} else {
 			profile.Settings = &settings
 		}
+		// The rules are a detail of the name changes, which show without them.
+		if rules, err := users.GroupNameChangeRules(ctx, accountID, version); err != nil {
+			logger.WarnContext(ctx, "group name change rules unavailable", "error", err)
+		} else {
+			profile.NameChangeRules = &rules
+		}
 	}
 	summaries := []*robloxservices.GroupSummary{&profile.Details.Group}
 	for index := range profile.Allies {
@@ -212,7 +270,23 @@ func (service *Service) GetGroupProfile(ctx context.Context, accountID, groupID 
 		summaries = append(summaries, &profile.Enemies[index])
 	}
 	service.addGroupIcons(ctx, summaries, logger)
+	service.addAnnouncementImage(ctx, profile.Announcement, logger)
 	return profile, nil
+}
+
+// addAnnouncementImage renders the image of the announcement. Without it, the
+// announcement still shows its text.
+func (service *Service) addAnnouncementImage(ctx context.Context, announcement *robloxservices.GroupAnnouncement, logger *slog.Logger) {
+	if announcement == nil || announcement.ImageAssetID <= 0 {
+		return
+	}
+	target := robloxservices.ThumbnailTarget{Type: "Asset", TargetID: announcement.ImageAssetID}
+	images, err := service.thumbnails.Images(ctx, []robloxservices.ThumbnailTarget{target}, robloxservices.WideThumbnailSize)
+	if err != nil {
+		logger.WarnContext(ctx, "group announcement image unavailable", "error", err)
+		return
+	}
+	announcement.ImageURL = images[target]
 }
 
 type GroupIconView struct {

@@ -11,6 +11,7 @@
 	import cookieIcon from "@phosphor-icons/core/regular/cookie.svg?raw"
 	import databaseIcon from "@phosphor-icons/core/regular/database.svg?raw"
 	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
+	import linkSimpleIcon from "@phosphor-icons/core/regular/link-simple.svg?raw"
 	import prohibitIcon from "@phosphor-icons/core/regular/prohibit.svg?raw"
 	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
 	import shieldCheckIcon from "@phosphor-icons/core/regular/shield-check.svg?raw"
@@ -34,6 +35,7 @@
 	import PrimaryGroupFact from "../shared/PrimaryGroupFact.svelte"
 	import type { SectionLoad } from "../shared/section-load.svelte"
 	import MissingFactValue from "../shared/MissingFactValue.svelte"
+	import SensitiveValue from "../shared/SensitiveValue.svelte"
 	import Timestamp from "../shared/Timestamp.svelte"
 	import { relativeTime } from "../shared/timestamp"
 	import { ageVerificationLabels, sessionAttentionLabel } from "./account-model"
@@ -286,6 +288,18 @@
 					verification
 				</dt>
 				<dd>{@render missing(AccountProfileSection.ProfileSectionTwoStep)}</dd>
+			</div>
+		{/if}
+		{#if snapshot?.xbox?.isConnected && isLoaded(AccountProfileSection.ProfileSectionXbox)}
+			<div>
+				<dt>
+					<Icon svg={linkSimpleIcon} size={16} aria-hidden="true" />Xbox
+				</dt>
+				<dd>
+					{#if snapshot.xbox.gamertag}<SensitiveValue label="Gamertag"
+							>{snapshot.xbox.gamertag}</SensitiveValue
+						>{:else}Connected{/if}
+				</dd>
 			</div>
 		{/if}
 		{#if snapshot?.voiceChat && isLoaded(AccountProfileSection.ProfileSectionVoiceChat)}

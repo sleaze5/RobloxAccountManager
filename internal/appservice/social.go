@@ -114,6 +114,7 @@ const (
 	SocialSectionGroups        SocialProfileSection = "groups"
 	SocialSectionCollectibles  SocialProfileSection = "collectibles"
 	SocialSectionTrading       SocialProfileSection = "trading"
+	SocialSectionHeader        SocialProfileSection = "header"
 )
 
 // SocialProfile holds the fields of the one section that was read.
@@ -125,6 +126,7 @@ type SocialProfile struct {
 	Verified         bool                             `json:"verified"`
 	Banned           bool                             `json:"banned"`
 	Premium          *bool                            `json:"premium"`
+	Plus             *bool                            `json:"plus"`
 	InventoryVisible *bool                            `json:"inventoryVisible"`
 	CreatedAtMs      int64                            `json:"createdAtMs"`
 	FriendCount      *int64                           `json:"friendCount"`
@@ -133,6 +135,7 @@ type SocialProfile struct {
 	PreviousNames    []string                         `json:"previousNames"`
 	PrimaryGroup     *robloxservices.UserPrimaryGroup `json:"primaryGroup"`
 	RobloxBadges     *robloxservices.RobloxBadges     `json:"robloxBadges"`
+	Header           *robloxservices.ProfileHeader    `json:"header"`
 	SocialLinks      []robloxservices.UserSocialLink  `json:"socialLinks"`
 	SavedAccountID   int64                            `json:"savedAccountId"`
 	Connections      []FriendConnection               `json:"connections"`
@@ -484,13 +487,21 @@ func (service *Service) socialProfileSectionReads(ctx context.Context, logger *s
 				return users.RobloxBadges(ctx, accountID, version, userID)
 			}, func(badges robloxservices.RobloxBadges) { profile.RobloxBadges = &badges })}
 		},
+		SocialSectionHeader: func() []accountRead {
+			return []accountRead{applyRead("header", func() (robloxservices.ProfileHeader, error) {
+				return users.ProfileHeader(ctx, accountID, version, userID)
+			}, func(header robloxservices.ProfileHeader) { profile.Header = &header })}
+		},
 		SocialSectionSocialLinks: func() []accountRead {
 			return []accountRead{applyRead("socialLinks", func() ([]robloxservices.UserSocialLink, error) {
 				return users.UserSocialLinks(ctx, accountID, version, userID)
 			}, func(links []robloxservices.UserSocialLink) { profile.SocialLinks = links })}
 		},
 		SocialSectionPremium: func() []accountRead {
-			return []accountRead{applyRead("premium", func() (*bool, error) { return users.Premium(ctx, accountID, version, userID) }, func(premium *bool) { profile.Premium = premium })}
+			return []accountRead{
+				applyRead("premium", func() (*bool, error) { return users.Premium(ctx, accountID, version, userID) }, func(premium *bool) { profile.Premium = premium }),
+				applyRead("plus", func() (*bool, error) { return users.RobloxPlus(ctx, accountID, version, userID) }, func(plus *bool) { profile.Plus = plus }),
+			}
 		},
 		SocialSectionInventory: func() []accountRead {
 			return []accountRead{applyRead("inventory", func() (*bool, error) {

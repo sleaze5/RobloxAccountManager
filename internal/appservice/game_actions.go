@@ -12,11 +12,12 @@ import (
 
 // GameAccountStatus is how the account relates to a game on Roblox.
 type GameAccountStatus struct {
-	IsFavorite bool                          `json:"isFavorite"`
-	Vote       robloxservices.GameVoteStatus `json:"vote"`
-	CanManage  bool                          `json:"canManage"`
-	// Unavailable lists the parts whose read failed: favorite, vote, or
-	// manage.
+	IsFavorite bool                            `json:"isFavorite"`
+	Vote       robloxservices.GameVoteStatus   `json:"vote"`
+	CanManage  bool                            `json:"canManage"`
+	Follow     robloxservices.GameFollowStatus `json:"follow"`
+	// Unavailable lists the parts whose read failed: favorite, vote,
+	// manage, or follow.
 	Unavailable []string `json:"unavailable"`
 }
 
@@ -34,6 +35,10 @@ type GameSettingsChange struct {
 // is listed as unavailable instead of failing the others.
 func (service *Service) GetGameAccountStatus(ctx context.Context, accountID, universeID int64) (GameAccountStatus, error) {
 	const operation = "game-account-status"
+	account, err := service.accountRepository.GetView(ctx, accountID)
+	if err != nil {
+		return GameAccountStatus{}, mapRepositoryError(err)
+	}
 	ctx, version, done, err := service.beginAccountSession(ctx, accountID, operation)
 	if err != nil {
 		return GameAccountStatus{}, err
@@ -50,6 +55,9 @@ func (service *Service) GetGameAccountStatus(ctx context.Context, accountID, uni
 		applyRead("manage", func() (bool, error) {
 			return service.users.CanManageGame(ctx, accountID, version, universeID)
 		}, func(canManage bool) { status.CanManage = canManage }),
+		applyRead("follow", func() (robloxservices.GameFollowStatus, error) {
+			return service.users.GameFollowStatus(ctx, accountID, version, account.RobloxUserID, universeID)
+		}, func(follow robloxservices.GameFollowStatus) { status.Follow = follow }),
 	}
 	logger := service.logs.Module("application.games").With("operation", operation, "account_id", accountID, "universe_id", universeID)
 	status.Unavailable, err = service.runAccountReads(ctx, accountID, version, operation, logger, reads)
@@ -62,6 +70,16 @@ func (service *Service) GetGameAccountStatus(ctx context.Context, accountID, uni
 func (service *Service) SetGameFavorite(ctx context.Context, accountID, universeID int64, isFavorite bool) error {
 	return service.editAccount(ctx, accountID, "game-favorite-update", "Roblox did not let this account change its favorites.", func(ctx context.Context, version int64) error {
 		return service.users.SetGameFavorite(ctx, accountID, version, universeID, isFavorite)
+	})
+}
+
+func (service *Service) SetGameFollow(ctx context.Context, accountID, universeID int64, isFollowing bool) error {
+	account, err := service.accountRepository.GetView(ctx, accountID)
+	if err != nil {
+		return mapRepositoryError(err)
+	}
+	return service.editAccount(ctx, accountID, "game-follow-update", "Roblox did not let this account follow this game.", func(ctx context.Context, version int64) error {
+		return service.users.SetGameFollow(ctx, accountID, version, account.RobloxUserID, universeID, isFollowing)
 	})
 }
 
@@ -124,4 +142,46 @@ func validateGameNameAndDescription(change GameSettingsChange, operation string)
 		configuration.Description = &description
 	}
 	return configuration, nil
+}
+
+// GameEventAttendance is how the account answered an event, and how many users
+// go. Unavailable lists the parts whose read failed: status or counts.
+type GameEventAttendance struct {
+	Status        robloxservices.EventRSVPStatus `json:"status"`
+	GoingCount    int64                          `json:"goingCount"`
+	NotGoingCount int64                          `json:"notGoingCount"`
+	Unavailable   []string                       `json:"unavailable"`
+}
+
+// GetGameEventAttendance reads how the account answered the event, and how
+// many users go and do not go.
+func (service *Service) GetGameEventAttendance(ctx context.Context, accountID int64, eventID string) (GameEventAttendance, error) {
+	const operation = "game-event-attendance"
+	ctx, version, done, err := service.beginAccountSession(ctx, accountID, operation)
+	if err != nil {
+		return GameEventAttendance{}, err
+	}
+	defer done()
+	attendance := GameEventAttendance{Status: robloxservices.EventRSVPNone}
+	reads := []accountRead{
+		applyRead("status", func() (robloxservices.EventRSVPStatus, error) {
+			return service.users.EventRSVPStatus(ctx, accountID, version, eventID)
+		}, func(status robloxservices.EventRSVPStatus) { attendance.Status = status }),
+		{"counts", func() error {
+			var readError error
+			attendance.GoingCount, attendance.NotGoingCount, readError = service.users.EventRSVPCounts(ctx, accountID, version, eventID)
+			return readError
+		}},
+	}
+	logger := service.logs.Module("application.games").With("operation", operation, "account_id", accountID, "event_id", eventID)
+	if attendance.Unavailable, err = service.runAccountReads(ctx, accountID, version, operation, logger, reads); err != nil {
+		return GameEventAttendance{}, err
+	}
+	return attendance, nil
+}
+
+func (service *Service) SetGameEventRSVP(ctx context.Context, accountID int64, eventID string, isGoing bool) error {
+	return service.editAccount(ctx, accountID, "game-event-rsvp-update", "Roblox did not let this account answer this event.", func(ctx context.Context, version int64) error {
+		return service.users.SetEventRSVP(ctx, accountID, version, eventID, isGoing)
+	})
 }

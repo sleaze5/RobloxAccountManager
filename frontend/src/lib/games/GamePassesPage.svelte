@@ -11,7 +11,8 @@
 	import { tick, untrack } from "svelte"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import type { GamePass } from "../backend/bridge"
-	import { salePriceLabel } from "../inventory/inventory-prices"
+	import { formatRobux, salePriceLabel } from "../inventory/inventory-prices"
+	import sealPercentIcon from "@phosphor-icons/core/regular/seal-percent.svg?raw"
 	import { itemGridClass } from "../inventory/item-grid"
 	import Icon from "../shared/Icon.svelte"
 	import ItemTile from "../shared/ItemTile.svelte"
@@ -146,6 +147,13 @@
 					tone: "text-success",
 				})
 			}
+		}
+		if (gamePass.regularPriceInRobux !== null) {
+			badges.push({
+				label: `On sale. Regular price: ${formatRobux(gamePass.regularPriceInRobux, false)}`,
+				icon: sealPercentIcon,
+				tone: "text-fg",
+			})
 		}
 		if (gamePass.isModerated) {
 			badges.push({

@@ -39,6 +39,7 @@ type Service struct {
 	gameLinks          *robloxservices.GameLinks
 	games              *robloxservices.Games
 	shownGameVideo     shownGameVideo
+	shownGameSong      shownGameSong
 	privateServers     *robloxservices.PrivateServers
 	badges             *robloxservices.Badges
 	rovalra            *rovalra.Client

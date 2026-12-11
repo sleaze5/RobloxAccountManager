@@ -49,6 +49,14 @@ const profileSections: SectionFields<AccountProfileSnapshot, AccountProfileSecti
 			],
 		},
 		{
+			section: AccountProfileSection.ProfileSectionCredit,
+			fields: ["credit"],
+		},
+		{
+			section: AccountProfileSection.ProfileSectionXbox,
+			fields: ["xbox"],
+		},
+		{
 			section: AccountProfileSection.ProfileSectionTwoStep,
 			fields: ["twoStepEnabled", "twoStepMethods"],
 		},
@@ -106,6 +114,8 @@ function emptyProfile(accountId: number): AccountProfileSnapshot {
 		robux: null,
 		pendingRobux: null,
 		incomingRobuxPastMonth: null,
+		credit: null,
+		xbox: null,
 		outgoingRobuxPastMonth: null,
 		ageBracket: null,
 		ageGroup: "",
