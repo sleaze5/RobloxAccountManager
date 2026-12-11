@@ -57,6 +57,13 @@ func (service *Service) GetInventoryRelatedItems(ctx context.Context, accountID 
 	return service.core.GetInventoryRelatedItems(ctx, accountID, category, itemID)
 }
 
+func (service *Service) GetInventoryAssetBundles(ctx context.Context, accountID, assetID int64) ([]robloxservices.CategorizedInventoryItem, error) {
+	if err := validateAccountAndTargetIDs(accountID, assetID, "inventory-asset-bundles"); err != nil {
+		return nil, err
+	}
+	return service.core.GetInventoryAssetBundles(ctx, accountID, assetID)
+}
+
 func (service *Service) GetInventoryAssetItem(ctx context.Context, accountID, assetID int64) (robloxservices.CategorizedInventoryItem, error) {
 	if err := validateAccountAndTargetIDs(accountID, assetID, "inventory-asset-item"); err != nil {
 		return robloxservices.CategorizedInventoryItem{}, err

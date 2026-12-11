@@ -76,6 +76,31 @@ func (service *Service) GetInventoryRelatedItems(ctx context.Context, accountID 
 	return relatedItems, nil
 }
 
+// GetInventoryAssetBundles lists the bundles that include the asset, such as
+// the body that includes a torso.
+func (service *Service) GetInventoryAssetBundles(ctx context.Context, accountID, assetID int64) ([]robloxservices.CategorizedInventoryItem, error) {
+	ctx, version, done, err := service.beginAccountSession(ctx, accountID, "inventory-asset-bundles")
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	logger := service.logs.Module("application.inventory").With("operation", "inventory-asset-bundles", "account_id", accountID, "asset_id", assetID)
+	bundles, err := service.users.AssetBundles(ctx, accountID, version, assetID)
+	if err != nil {
+		logger.WarnContext(ctx, "asset bundles unavailable", "error", err)
+		return nil, err
+	}
+	items := make([]robloxservices.InventoryItem, len(bundles))
+	for index, bundle := range bundles {
+		items[index] = bundle.Item
+	}
+	service.addCatalogDetailsAndImages(ctx, accountID, version, items, logger)
+	for index := range bundles {
+		bundles[index].Item = items[index]
+	}
+	return bundles, nil
+}
+
 // GetInventoryAssetItem reads one asset as an item, such as a mesh that the
 // explorer shows, so that its details can open.
 func (service *Service) GetInventoryAssetItem(ctx context.Context, accountID, assetID int64) (robloxservices.CategorizedInventoryItem, error) {

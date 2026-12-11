@@ -197,6 +197,7 @@
 		badge = $derived(item.badge),
 		isCatalogItem = $derived(!!item.catalogItemType),
 		isBundle = $derived(item.catalogItemType === CatalogItemType.CatalogBundle),
+		isAsset = $derived(item.catalogItemType === CatalogItemType.CatalogAsset),
 		// Roblox renders badges and game passes only as small icons.
 		isSmallIcon = $derived(
 			category.id === InventoryCategory.InventoryBadges ||
@@ -302,6 +303,11 @@
 		]),
 		// undefined while the related items load, and null when they failed.
 		relatedItems = $derived(inventory.relatedItemsByItemKey.get(detailsKey)),
+		// The bundles that include an asset. They are secondary, so the section
+		// shows only when some loaded.
+		assetBundles = $derived(
+			isAsset ? inventory.bundlesByAssetId.get(item.itemId) : undefined,
+		),
 		// Try on stays on while the view switches between 2D and 3D.
 		isTryOnShown = $derived(canTryOn && isTryingOn),
 		// An item without a model of its own has a 3D view only on the avatar.
@@ -472,6 +478,18 @@
 		const shownRelatedItems = relatedItems
 		if (shownRelatedItems?.length) {
 			untrack(() => void inventory.loadOwnership(shownRelatedItems))
+		}
+	})
+
+	$effect(() => {
+		const shownItem = item
+		if (isAsset) untrack(() => void inventory.loadAssetBundles(shownItem))
+	})
+
+	$effect(() => {
+		const shownBundles = assetBundles
+		if (shownBundles?.length) {
+			untrack(() => void inventory.loadOwnership(shownBundles))
 		}
 	})
 
@@ -1419,6 +1437,39 @@
 							{/each}
 						</ul>
 					{/if}
+				</section>
+			{/if}
+
+			{#if assetBundles?.length}
+				<section
+					class="flex animate-enter flex-col gap-1"
+					aria-labelledby={`${elementIdPrefix}-inventory-item-bundles`}>
+					<h3
+						id={`${elementIdPrefix}-inventory-item-bundles`}
+						class="section-heading">
+						Included in<span class="heading-count"
+							>{assetBundles.length}</span>
+					</h3>
+					<ul class="grid grid-cols-5 gap-2">
+						{#each assetBundles as bundle (bundle.item.itemId)}
+							<li class="min-w-0">
+								<InventoryItemTile
+									item={bundle.item}
+									category={inventoryCategoryOptionOf(
+										bundle.category,
+									)}
+									isWorn={false}
+									isOwned={inventory.isOwnedByItemKey.get(
+										categoryItemKey(
+											bundle.category,
+											bundle.item.itemId,
+										),
+									) === true}
+									actionLabel="Show details"
+									onOpen={() => openRelatedItem(bundle)} />
+							</li>
+						{/each}
+					</ul>
 				</section>
 			{/if}
 		</div>
