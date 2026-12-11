@@ -221,6 +221,7 @@ Each entry gives a term and its meaning. The words after "Not:" must not name th
 - owner: The user who owns a group or a private server. Not: creator (for a group).
 - creator: The user or the group that made a game or an item. Not: owner (for a game or an item), author, developer.
 - join request: A request from a user to join a group. Not: membership request.
+- announcement: The post that a group pins to the top of its page, which replaced the shout on the Roblox website. Roblox API: `community-links` `shout`. Not: shout (for an announcement), news, post.
 - group chat: A Roblox chat with more than 2 users. Not: group (for a chat).
 
 ### Roblox programs

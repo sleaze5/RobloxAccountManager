@@ -23,6 +23,7 @@ const (
 	GroupSourceAllies        GroupSource = "allies"
 	GroupSourceEnemies       GroupSource = "enemies"
 	GroupSourcePreviousNames GroupSource = "previousNames"
+	GroupSourceAnnouncement  GroupSource = "announcement"
 	GroupSourceFunds         GroupSource = "funds"
 	GroupSourceSettings      GroupSource = "settings"
 )
@@ -42,6 +43,8 @@ type GroupProfile struct {
 	Allies        []robloxservices.GroupSummary    `json:"allies"`
 	Enemies       []robloxservices.GroupSummary    `json:"enemies"`
 	PreviousNames []robloxservices.GroupNameChange `json:"previousNames"`
+	// Announcement is nil when the group has none.
+	Announcement *robloxservices.GroupAnnouncement `json:"announcement"`
 	// FundsInRobux is nil when the account may not see the funds.
 	FundsInRobux *int64 `json:"fundsInRobux"`
 	// Settings is nil when the account may not configure the group.
@@ -195,6 +198,9 @@ func (service *Service) GetGroupProfile(ctx context.Context, accountID, groupID 
 		applyRead(string(GroupSourcePreviousNames), func() ([]robloxservices.GroupNameChange, error) {
 			return users.GroupNameHistory(ctx, accountID, version, groupID)
 		}, func(nameChanges []robloxservices.GroupNameChange) { profile.PreviousNames = nameChanges }),
+		applyRead(string(GroupSourceAnnouncement), func() (*robloxservices.GroupAnnouncement, error) {
+			return users.GroupAnnouncement(ctx, accountID, version, groupID)
+		}, func(announcement *robloxservices.GroupAnnouncement) { profile.Announcement = announcement }),
 	}
 	unavailable, err := service.runAccountReads(ctx, accountID, version, operation, logger, reads)
 	if err != nil {
@@ -235,7 +241,23 @@ func (service *Service) GetGroupProfile(ctx context.Context, accountID, groupID 
 		summaries = append(summaries, &profile.Enemies[index])
 	}
 	service.addGroupIcons(ctx, summaries, logger)
+	service.addAnnouncementImage(ctx, profile.Announcement, logger)
 	return profile, nil
+}
+
+// addAnnouncementImage renders the image of the announcement. Without it, the
+// announcement still shows its text.
+func (service *Service) addAnnouncementImage(ctx context.Context, announcement *robloxservices.GroupAnnouncement, logger *slog.Logger) {
+	if announcement == nil || announcement.ImageAssetID <= 0 {
+		return
+	}
+	target := robloxservices.ThumbnailTarget{Type: "Asset", TargetID: announcement.ImageAssetID}
+	images, err := service.thumbnails.Images(ctx, []robloxservices.ThumbnailTarget{target}, robloxservices.WideThumbnailSize)
+	if err != nil {
+		logger.WarnContext(ctx, "group announcement image unavailable", "error", err)
+		return
+	}
+	announcement.ImageURL = images[target]
 }
 
 type GroupIconView struct {

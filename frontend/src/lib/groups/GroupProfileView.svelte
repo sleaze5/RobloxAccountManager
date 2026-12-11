@@ -5,6 +5,7 @@
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
 	import coinsIcon from "@phosphor-icons/core/regular/coins.svg?raw"
 	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
+	import heartIcon from "@phosphor-icons/core/regular/heart.svg?raw"
 	import starFillIcon from "@phosphor-icons/core/fill/star-fill.svg?raw"
 	import starIcon from "@phosphor-icons/core/regular/star.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
@@ -76,6 +77,7 @@
 		isMember = $derived(!!membership && membership.role.rank > 0),
 		unavailable = $derived(new Set(profile?.unavailable ?? [])),
 		roles = $derived(profile?.roles ?? []),
+		announcement = $derived(profile?.announcement),
 		hasMembershipAction = $derived(
 			isMember
 				? !membership?.isOwner
@@ -365,6 +367,59 @@
 
 		<!-- A section with nothing to show is left out, unless the account can
 		fill it. -->
+		{#if announcement}
+			<section
+				class="flex flex-col gap-1"
+				aria-labelledby="group-announcement-heading">
+				<h3 id="group-announcement-heading" class="section-heading">
+					Announcement
+				</h3>
+				<article
+					class="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3">
+					<div class="flex min-w-0 items-center gap-2 text-2xs text-fg-muted">
+						<Icon
+							svg={megaphoneIcon}
+							class="shrink-0"
+							size={14}
+							aria-hidden="true" />
+						{#if announcement.title}
+							<strong class="truncate text-xs font-semibold text-fg"
+								>{announcement.title}</strong>
+						{/if}
+						{#if announcement.postedAtMs}
+							<span class="ml-auto shrink-0"
+								><Timestamp value={announcement.postedAtMs} /> · {relativeTime(
+									announcement.postedAtMs,
+								)}</span>
+						{/if}
+					</div>
+					{#if announcement.content}
+						<p
+							class="text-sm wrap-anywhere whitespace-pre-line text-fg select-text">
+							{announcement.content.trim()}
+						</p>
+					{/if}
+					{#if announcement.imageUrl}
+						<img
+							class="aspect-video w-full rounded-md border border-line-subtle bg-raised object-cover"
+							src={announcement.imageUrl}
+							alt=""
+							loading="lazy"
+							decoding="async"
+							draggable="false"
+							referrerpolicy="no-referrer" />
+					{/if}
+					{#if announcement.likeCount !== null}
+						<span class="flex items-center gap-1 text-2xs text-fg-muted">
+							<Icon svg={heartIcon} size={12} aria-hidden="true" />
+							{exactNumbers.format(announcement.likeCount)}
+							{announcement.likeCount === 1 ? "like" : "likes"}
+						</span>
+					{/if}
+				</article>
+			</section>
+		{/if}
+
 		{#if details.shout || permissions.canPostShout}
 			<section class="flex flex-col gap-1" aria-labelledby="group-shout-heading">
 				<div class="flex min-h-6 items-center gap-1">
