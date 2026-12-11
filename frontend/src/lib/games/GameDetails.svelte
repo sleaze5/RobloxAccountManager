@@ -814,8 +814,10 @@
 			{#if !rootPlace}
 				<GameEvents
 					account={accounts.selectedAccount}
-					universeId={place.universeId}
-					gameName={store.displayName(place)}
+					source={{
+						universeId: place.universeId,
+						gameName: store.displayName(place),
+					}}
 					refreshCount={detailsRefreshCount} />
 				<GameSubplaces universeId={place.universeId} />
 				<GameRecommendations

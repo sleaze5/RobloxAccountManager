@@ -34,6 +34,7 @@
 	import RobloxActionStrip from "../shared/RobloxActionStrip.svelte"
 	import type { ConfirmationText } from "../shared/roblox-confirmations"
 	import { joinConfirmation, primaryGroupConfirmation } from "./group-confirmations"
+	import GameEvents from "../games/GameEvents.svelte"
 	import GroupIcon from "./GroupIcon.svelte"
 	import GroupMembershipFacts from "./GroupMembershipFacts.svelte"
 	import GroupStatusBadges from "./GroupStatusBadges.svelte"
@@ -65,7 +66,8 @@
 		isEditingShout = $state(false),
 		shoutDraft = $state(""),
 		isEditingDescription = $state(false),
-		descriptionDraft = $state("")
+		descriptionDraft = $state(""),
+		refreshCount = $state(0)
 
 	const profile = $derived(store.profile),
 		details = $derived(profile?.details),
@@ -90,6 +92,11 @@
 		)
 
 	$effect(() => creatorStats.load("Group", selectedGroupId))
+
+	function refreshGroup(): void {
+		refreshCount++
+		void store.refreshProfile()
+	}
 
 	function startShout(): void {
 		store.clearActionError()
@@ -336,7 +343,7 @@
 					data-tooltip="Refresh group"
 					aria-busy={store.isLoadingProfile}
 					disabled={store.isLoadingProfile}
-					onclick={() => void store.refreshProfile()}>
+					onclick={refreshGroup}>
 					<RefreshIcon isRefreshing={store.isLoadingProfile} />
 				</button>
 				<button
@@ -712,6 +719,11 @@
 				{/if}
 			</dl>
 		</section>
+
+		<GameEvents
+			account={store.account}
+			source={{ groupId: group.groupId }}
+			{refreshCount} />
 
 		{@render relatedGroups(
 			"Allies",

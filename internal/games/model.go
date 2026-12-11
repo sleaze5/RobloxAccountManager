@@ -178,8 +178,13 @@ type Event struct {
 	EndsAtMs   int64      `json:"endsAtMs"`
 	GoingCount *int64     `json:"goingCount"`
 	ImageURL   string     `json:"imageUrl"`
+	// Game is the game of the event, which the events of a group name. It is
+	// nil for the events of a game and when Roblox does not list the game.
+	Game *Place `json:"game"`
 	// ImageID is the asset of the event image, which the backend renders.
 	ImageID int64 `json:"-"`
+	// UniverseID is the game of the event, which the backend names.
+	UniverseID int64 `json:"-"`
 }
 
 // EventHost is the user or the group that runs an event. Type is "User" or

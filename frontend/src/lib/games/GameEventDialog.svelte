@@ -24,6 +24,7 @@
 	import { copyValue } from "../shared/clipboard"
 	import CreatorByline from "../shared/CreatorByline.svelte"
 	import Dialog from "../shared/Dialog.svelte"
+	import { getProfilePreviews } from "../shared/profile-preview"
 	import Icon from "../shared/Icon.svelte"
 	import MoreActionsMenu from "../shared/MoreActionsMenu.svelte"
 	import {
@@ -35,7 +36,8 @@
 	import { relativeTime } from "../shared/timestamp"
 	import { eventTiming } from "./game-events"
 
-	// GameEventDialog shows the details of an event of a game.
+	// GameEventDialog shows the details of an event of a game. An event of a
+	// group names its game, which opens the game preview.
 	let {
 		account,
 		event,
@@ -46,6 +48,8 @@
 		// account answers the event, and its ID is 0 when none is added.
 		account: Account
 		event: GameEvent
+		// gameName names the game of the events of a game. The events of a
+		// group name their own game.
 		gameName: string
 		// loadedAtMs is when the events were read, which the timing counts
 		// from.
@@ -55,6 +59,7 @@
 
 	const id = $props.id(),
 		robloxPages = getRobloxPageOpener(),
+		previews = getProfilePreviews(),
 		notifications = getNotificationCenter(),
 		exactNumbers = new Intl.NumberFormat("en-US")
 	let attendance = $state.raw<GameEventAttendance | null>(null),
@@ -269,8 +274,20 @@
 					<span class="select-text">ID: {event.eventId}</span>
 					<span class="text-fg-faint" aria-hidden="true">·</span>
 					<span>Event</span>
-					<span class="text-fg-faint" aria-hidden="true">·</span>
-					<span class="truncate">{gameName}</span>
+					{#if event.game}
+						{@const game = event.game}
+						<span class="text-fg-faint" aria-hidden="true">·</span>
+						<button
+							class="truncate name-link"
+							type="button"
+							aria-label={`${game.name}. Show game`}
+							onclick={() =>
+								previews.show({ kind: "Place", placeId: game.placeId })}
+							>{game.name}</button>
+					{:else if gameName}
+						<span class="text-fg-faint" aria-hidden="true">·</span>
+						<span class="truncate">{gameName}</span>
+					{/if}
 				</div>
 				{#if event.host}
 					<CreatorByline

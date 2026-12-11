@@ -8,21 +8,20 @@
 	import GameEventDialog from "./GameEventDialog.svelte"
 	import { eventTiming } from "./game-events"
 
-	// GameEvents shows the live and upcoming events of a game, then its recent
-	// ended events. Each event opens its details. A game without events shows
-	// nothing.
+	// GameEvents shows the live and upcoming events of a game, or of the games
+	// of a group, then the recent ended events. Each event opens its details.
+	// A game or a group without events shows nothing.
 	let {
 		account,
-		universeId,
-		gameName,
+		source,
 		refreshCount,
 	}: {
 		// account answers the events, and its ID is 0 when none is added.
 		account: Account
-		universeId: number
-		gameName: string
-		// refreshCount changes when the game details refresh, which reads the
-		// events again.
+		// source is the game or the group whose events the section shows.
+		source: { universeId: number; gameName: string } | { groupId: number }
+		// refreshCount changes when the game or the group refreshes, which
+		// reads the events again.
 		refreshCount: number
 	} = $props()
 
@@ -35,13 +34,22 @@
 		loadedAtMs = $state(0),
 		openedEvent = $state.raw<GameEvent | null>(null)
 
+	// The IDs change only when another game or group opens, so a new source
+	// object with the same ID does not read the events again.
+	const groupId = $derived("groupId" in source ? source.groupId : 0),
+		universeId = $derived("universeId" in source ? source.universeId : 0)
+
 	$effect(() => {
-		const requestedUniverseId = universeId
+		const requestedGroupId = groupId,
+			requestedUniverseId = universeId
 		void refreshCount
 		events = []
 		openedEvent = null
 		let isCurrent = true
-		const request = accountBackend.ListGameEvents(requestedUniverseId)
+		const request =
+			requestedGroupId > 0
+				? accountBackend.ListGroupEvents(requestedGroupId)
+				: accountBackend.ListGameEvents(requestedUniverseId)
 		void (async () => {
 			try {
 				const listedEvents = await request
@@ -50,7 +58,7 @@
 				loadedAtMs = Date.now()
 			} catch {
 				// The backend logs the failure. The events are secondary, so the
-				// profile shows the game without them.
+				// profile shows the game or the group without them.
 			}
 		})()
 		return () => {
@@ -94,7 +102,7 @@
 	<GameEventDialog
 		{account}
 		event={openedEvent}
-		{gameName}
+		gameName={"gameName" in source ? source.gameName : ""}
 		{loadedAtMs}
 		onClose={() => (openedEvent = null)} />
 {/if}

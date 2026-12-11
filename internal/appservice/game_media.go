@@ -109,6 +109,33 @@ func (service *Service) ListGameEvents(ctx context.Context, universeID int64) ([
 	if err != nil {
 		return nil, service.gamesError(ctx, operation, err)
 	}
+	service.addEventImages(ctx, events, operation)
+	return events, nil
+}
+
+// ListGroupEvents reads the live, upcoming, and recent ended events that the
+// group hosts, with their images and games.
+func (service *Service) ListGroupEvents(ctx context.Context, groupID int64) ([]games.Event, error) {
+	const operation = "group-events"
+	if err := validRobloxID(groupID); err != nil {
+		return nil, err
+	}
+	ctx, done, err := service.beginGames(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	events, err := service.games.GroupEvents(ctx, groupID, time.Now())
+	if err != nil {
+		return nil, service.gamesError(ctx, operation, err)
+	}
+	service.addEventImages(ctx, events, operation)
+	return events, nil
+}
+
+// addEventImages renders the images of the events. An event whose image
+// Roblox cannot render keeps an empty ImageURL.
+func (service *Service) addEventImages(ctx context.Context, events []games.Event, operation string) {
 	targets := make([]robloxservices.ThumbnailTarget, 0, len(events))
 	for _, event := range events {
 		if event.ImageID > 0 {
@@ -116,19 +143,18 @@ func (service *Service) ListGameEvents(ctx context.Context, universeID int64) ([
 		}
 	}
 	if len(targets) == 0 {
-		return events, nil
+		return
 	}
 	images, err := service.thumbnails.Images(ctx, targets, robloxservices.WideThumbnailSize)
 	if err != nil {
 		// The events still list without their images, which the frontend
 		// shows with a fallback icon.
-		service.logs.Module("application.games").WarnContext(ctx, "game event images unavailable", "operation", operation, "universe_id", universeID, "images", len(targets), "error", err)
-		return events, nil
+		service.logs.Module("application.games").WarnContext(ctx, "game event images unavailable", "operation", operation, "images", len(targets), "error", err)
+		return
 	}
 	for index, event := range events {
 		events[index].ImageURL = images[robloxservices.ThumbnailTarget{Type: "Asset", TargetID: event.ImageID}]
 	}
-	return events, nil
 }
 
 // GameVideoPath is the address from which the frontend plays a game preview
