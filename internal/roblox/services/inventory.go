@@ -147,6 +147,11 @@ type InventoryBadgeDetails struct {
 	AwardedCount       int64   `json:"awardedCount"`
 	PastDayWinFraction float64 `json:"pastDayWinFraction"`
 	AwardingPlaceID    int64   `json:"awardingPlaceId"`
+	// IsEnabled is false for a badge that users can no longer earn.
+	IsEnabled bool `json:"isEnabled"`
+	// AwardedAtMs is when the user of the inventory earned the badge, or 0
+	// when it is unknown.
+	AwardedAtMs int64 `json:"awardedAtMs"`
 }
 
 // setCreator keeps only a creator that Roblox lists as a user or a group.
@@ -277,6 +282,7 @@ func (service *Users) badgesPage(ctx context.Context, accountID, version int64, 
 			ID          int64  `json:"id"`
 			Name        string `json:"name"`
 			Description string `json:"description"`
+			Enabled     bool   `json:"enabled"`
 			Creator     struct {
 				ID   int64  `json:"id"`
 				Name string `json:"name"`
@@ -304,6 +310,7 @@ func (service *Users) badgesPage(ctx context.Context, accountID, version int64, 
 		badge := &InventoryBadgeDetails{
 			AwardedCount:       max(listedBadge.Statistics.AwardedCount, 0),
 			PastDayWinFraction: min(max(listedBadge.Statistics.WinRatePercentage, 0), 1),
+			IsEnabled:          listedBadge.Enabled,
 		}
 		if listedBadge.Awarder.Type == "Place" && listedBadge.Awarder.ID > 0 {
 			badge.AwardingPlaceID = listedBadge.Awarder.ID

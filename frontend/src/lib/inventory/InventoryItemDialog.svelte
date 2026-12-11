@@ -6,6 +6,7 @@
 	import basketIcon from "@phosphor-icons/core/regular/basket.svg?raw"
 	import barcodeIcon from "@phosphor-icons/core/regular/barcode.svg?raw"
 	import caretLeftIcon from "@phosphor-icons/core/regular/caret-left.svg?raw"
+	import calendarCheckIcon from "@phosphor-icons/core/regular/calendar-check.svg?raw"
 	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
 	import checkCircleFillIcon from "@phosphor-icons/core/fill/check-circle-fill.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
@@ -1238,6 +1239,11 @@
 									<span>Worn</span>
 								</li>
 							{/if}
+							{#if badge && !badge.isEnabled}
+								<li class="tag-pill">
+									<span>Disabled</span>
+								</li>
+							{/if}
 							{#if market?.isLimited}
 								<li class="tag-pill">
 									<Icon
@@ -1258,6 +1264,10 @@
 							<p class="text-xs text-fg-muted">
 								Roblox deleted this item. Only the name and type from
 								the list remain.
+							</p>
+						{:else if badge && !badge.isEnabled}
+							<p class="text-xs text-fg-muted">
+								This badge can no longer be earned.
 							</p>
 						{/if}
 
@@ -1423,6 +1433,20 @@
 										{:else}
 											{@render missingDetail()}
 										{/if}
+									</dd>
+								</div>
+							{/if}
+							{#if badge && badge.awardedAtMs > 0}
+								<div>
+									<dt>
+										<Icon
+											svg={calendarCheckIcon}
+											size={16}
+											aria-hidden="true" />Earned by @{username}
+									</dt>
+									<dd>
+										<Timestamp value={badge.awardedAtMs} />
+										<small>{relativeTime(badge.awardedAtMs)}</small>
 									</dd>
 								</div>
 							{/if}

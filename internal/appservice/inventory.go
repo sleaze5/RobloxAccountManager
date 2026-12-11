@@ -25,7 +25,38 @@ func (service *Service) GetInventoryPage(ctx context.Context, accountID, userID 
 		return robloxservices.InventoryPage{}, err
 	}
 	service.addCatalogDetailsAndImages(ctx, accountID, version, page.Items, logger)
+	if category == robloxservices.InventoryBadges {
+		service.addBadgeAwardDates(ctx, accountID, version, userID, page.Items, logger)
+	}
 	return page, nil
+}
+
+// addBadgeAwardDates adds when the user earned each badge. A missing date
+// leaves the badge without it.
+func (service *Service) addBadgeAwardDates(ctx context.Context, accountID, version, userID int64, items []robloxservices.InventoryItem, logger *slog.Logger) {
+	badgeIDs := make([]int64, 0, len(items))
+	for _, inventoryItem := range items {
+		if inventoryItem.Badge != nil {
+			badgeIDs = append(badgeIDs, inventoryItem.ItemID)
+		}
+	}
+	if len(badgeIDs) == 0 {
+		return
+	}
+	awards, err := service.badges.Awards(ctx, accountID, version, userID, badgeIDs)
+	if err != nil {
+		logger.WarnContext(ctx, "badge award dates unavailable", "error", err)
+		return
+	}
+	awardedAtMsByBadgeID := make(map[int64]int64, len(awards))
+	for _, award := range awards {
+		awardedAtMsByBadgeID[award.BadgeID] = award.AwardedAtMs
+	}
+	for index := range items {
+		if items[index].Badge != nil {
+			items[index].Badge.AwardedAtMs = awardedAtMsByBadgeID[items[index].ItemID]
+		}
+	}
 }
 
 // addCatalogDetailsAndImages adds the catalog details and the small image of
