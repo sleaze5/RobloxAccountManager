@@ -8,6 +8,7 @@
 	import Icon from "../shared/Icon.svelte"
 	import LinkButton from "../shared/LinkButton.svelte"
 	import ProfileImage from "../shared/ProfileImage.svelte"
+	import { getProfilePreviews } from "../shared/profile-preview"
 	import { RobloxNotificationImageKind } from "../backend/bridge"
 	import type {
 		RobloxNotificationUser,
@@ -41,6 +42,7 @@
 			[RobloxNotificationImageKind.RobloxNotificationImageOther]: bellIcon,
 		},
 		action = $derived(notification.action),
+		previews = getProfilePreviews(),
 		user = $derived(notification.user),
 		userName = $derived(
 			user ? user.displayName || user.username || `User ${user.userId}` : "",
@@ -65,7 +67,17 @@
 				class="flex min-w-0 flex-1 flex-col gap-0.5 text-sm wrap-anywhere text-fg">
 				{#if user}
 					<p class="flex min-w-0 flex-wrap items-baseline gap-x-1">
-						<strong class="font-semibold">{userName}</strong>
+						<button
+							class="rounded-sm font-semibold hover:underline hover:underline-offset-2 focus-visible:outline-offset-2"
+							type="button"
+							data-tooltip="Show profile"
+							onclick={() =>
+								previews.show({
+									kind: "User",
+									userId: user.userId,
+									username: user.username,
+									displayName: user.displayName,
+								})}>{userName}</button>
 						{#if user.nickname}<span class="text-fg-muted"
 								>(<span class="sr-only"
 									>Nickname:

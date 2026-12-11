@@ -13,6 +13,7 @@
 	import type { PrivateServerSettings } from "../backend/bridge"
 	import type { NotificationCenter } from "../notifications/notification-center.svelte"
 	import ProfileImage from "../shared/ProfileImage.svelte"
+	import { getProfilePreviews } from "../shared/profile-preview"
 	import { replayValidationNudge } from "../shared/transitions"
 	import Dialog from "../shared/Dialog.svelte"
 	import { PrivateServerState } from "./private-server-state.svelte"
@@ -38,6 +39,7 @@
 		onClose: () => void
 	} = $props()
 
+	const previews = getProfilePreviews()
 	const server = untrack(
 			() =>
 				new PrivateServerState(
@@ -363,9 +365,19 @@
 												</span>
 												<span
 													class="flex min-w-0 flex-1 items-baseline gap-1.5">
-													<strong
-														class="truncate text-sm font-semibold text-fg"
-														>{userName(user)}</strong>
+													<button
+														class="truncate rounded-sm text-sm font-semibold text-fg hover:underline hover:underline-offset-2 focus-visible:outline-offset-2"
+														type="button"
+														data-tooltip="Show profile"
+														onclick={() =>
+															previews.show({
+																kind: "User",
+																userId: user.userId,
+																username: user.username,
+																displayName:
+																	user.displayName,
+															})}
+														>{userName(user)}</button>
 													<span
 														class="truncate text-xs text-fg-muted"
 														>{user.username
