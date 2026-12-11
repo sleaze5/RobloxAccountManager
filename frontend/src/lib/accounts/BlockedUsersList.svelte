@@ -46,7 +46,7 @@
 				<div class="settings-row-copy">
 					<strong
 						><button
-							class="rounded-sm hover:underline hover:underline-offset-2 focus-visible:outline-offset-2"
+							class="name-link"
 							type="button"
 							data-tooltip="Show profile"
 							onclick={() =>

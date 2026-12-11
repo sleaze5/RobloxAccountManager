@@ -64,6 +64,12 @@
 	}
 }
 
+/* name-link is a name inside text that opens the preview of a user, a group,
+   or a game. */
+@utility name-link {
+	@apply rounded-sm hover:underline hover:underline-offset-2 focus-visible:outline-offset-2;
+}
+
 @utility button-close {
 	@apply grid size-6 shrink-0 place-items-center rounded-md text-inherit transition-colors duration-100;
 

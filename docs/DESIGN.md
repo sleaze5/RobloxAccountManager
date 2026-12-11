@@ -369,6 +369,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `button`: a bordered secondary button with a text label.
 - `button-icon`: a bordered icon-only button.
 - `button-ghost`: a borderless icon-only button. `button-ghost-sm` is its 24px form.
+- `name-link`: a name inside text that opens the preview of a user, a group, or a game, as `CreatorByline` shows it.
 - `button-close`: the 24px close button of a dialog, notice, or error. It inherits the text color.
 - `button-text`: a borderless text button for a secondary action below a field, such as Show password or Recovery options.
 - `button-danger` and `button-warning`: confirmation actions with a danger or warning tone, as [Destructive actions](#destructive-actions) describes.

@@ -40,7 +40,7 @@
 <p class="flex min-w-0 flex-wrap items-center gap-1 text-xs text-fg-muted">
 	{role === "Owner" ? "Owned by" : "By"}
 	<button
-		class="rounded-sm font-medium text-fg hover:underline hover:underline-offset-2 focus-visible:outline-offset-2"
+		class="name-link font-medium text-fg"
 		type="button"
 		aria-label={`${name}. ${openLabel}`}
 		data-tooltip={openLabel}

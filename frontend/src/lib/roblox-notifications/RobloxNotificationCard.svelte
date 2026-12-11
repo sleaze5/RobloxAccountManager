@@ -68,7 +68,7 @@
 				{#if user}
 					<p class="flex min-w-0 flex-wrap items-baseline gap-x-1">
 						<button
-							class="rounded-sm font-semibold hover:underline hover:underline-offset-2 focus-visible:outline-offset-2"
+							class="name-link font-semibold"
 							type="button"
 							data-tooltip="Show profile"
 							onclick={() =>

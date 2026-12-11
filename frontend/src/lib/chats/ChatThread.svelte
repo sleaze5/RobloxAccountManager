@@ -470,7 +470,7 @@
 							imageUrl={participant.imageUrl}
 							className="size-8" />
 						<button
-							class="flex min-w-0 flex-1 flex-col rounded-sm text-left leading-snug hover:underline hover:underline-offset-2 focus-visible:outline-offset-2"
+							class="flex min-w-0 flex-1 flex-col name-link text-left leading-snug"
 							type="button"
 							data-tooltip="Show profile"
 							onclick={() =>

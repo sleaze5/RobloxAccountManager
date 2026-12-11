@@ -366,7 +366,7 @@
 												<span
 													class="flex min-w-0 flex-1 items-baseline gap-1.5">
 													<button
-														class="truncate rounded-sm text-sm font-semibold text-fg hover:underline hover:underline-offset-2 focus-visible:outline-offset-2"
+														class="truncate name-link text-sm font-semibold text-fg"
 														type="button"
 														data-tooltip="Show profile"
 														onclick={() =>
