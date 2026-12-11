@@ -10,6 +10,7 @@ import (
 const redacted = "[REDACTED]"
 
 var forbiddenFragments = []string{
+	"token",
 	"cookie",
 	"roblosecurity",
 	"csrf",
@@ -29,7 +30,6 @@ var forbiddenFragments = []string{
 	"authorization",
 	"request_body",
 	"response_body",
-	"set-cookie",
 }
 
 type redactingHandler struct {
@@ -117,11 +117,15 @@ func (handler *redactingHandler) Handle(ctx context.Context, record slog.Record)
 }
 
 func (handler *redactingHandler) WithAttrs(attributes []slog.Attr) slog.Handler {
+	return &redactingHandler{next: handler.next.WithAttrs(cleanAttributes(attributes))}
+}
+
+func cleanAttributes(attributes []slog.Attr) []slog.Attr {
 	clean := make([]slog.Attr, len(attributes))
 	for index, attribute := range attributes {
 		clean[index] = cleanAttribute(attribute)
 	}
-	return &redactingHandler{next: handler.next.WithAttrs(clean)}
+	return clean
 }
 
 func (handler *redactingHandler) WithGroup(name string) slog.Handler {
@@ -141,20 +145,9 @@ func cleanAttribute(attribute slog.Attr) slog.Attr {
 			return slog.String(attribute.Key, redacted)
 		}
 	}
+	attribute.Value = attribute.Value.Resolve()
 	if attribute.Value.Kind() == slog.KindGroup {
-		group := attribute.Value.Group()
-		for index := range group {
-			group[index] = cleanAttribute(group[index])
-		}
-		return slog.Group(attribute.Key, attrsToAny(group)...)
+		return slog.GroupAttrs(attribute.Key, cleanAttributes(attribute.Value.Group())...)
 	}
 	return attribute
-}
-
-func attrsToAny(attributes []slog.Attr) []any {
-	attributeValues := make([]any, len(attributes))
-	for index := range attributes {
-		attributeValues[index] = attributes[index]
-	}
-	return attributeValues
 }
