@@ -57,6 +57,9 @@ type GroupProfile struct {
 	FundsInRobux *int64 `json:"fundsInRobux"`
 	// Settings is nil when the account may not configure the group.
 	Settings *robloxservices.GroupSettings `json:"settings"`
+	// NameChangeRules is nil when the account may not configure the group or
+	// their read failed.
+	NameChangeRules *robloxservices.GroupNameChangeRules `json:"nameChangeRules"`
 	// Forums lists the forums that Roblox has not archived.
 	Forums []robloxservices.GroupForumCategory `json:"forums"`
 	// Unavailable lists the parts whose read failed.
@@ -251,6 +254,12 @@ func (service *Service) GetGroupProfile(ctx context.Context, accountID, groupID 
 			profile.Unavailable = append(profile.Unavailable, GroupSourceSettings)
 		} else {
 			profile.Settings = &settings
+		}
+		// The rules are a detail of the name changes, which show without them.
+		if rules, err := users.GroupNameChangeRules(ctx, accountID, version); err != nil {
+			logger.WarnContext(ctx, "group name change rules unavailable", "error", err)
+		} else {
+			profile.NameChangeRules = &rules
 		}
 	}
 	summaries := []*robloxservices.GroupSummary{&profile.Details.Group}

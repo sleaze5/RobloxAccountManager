@@ -79,6 +79,14 @@
 		unavailable = $derived(new Set(profile?.unavailable ?? [])),
 		roles = $derived(profile?.roles ?? []),
 		announcement = $derived(profile?.announcement),
+		// A group can be renamed again once the cooldown after its last
+		// rename ends. Roblox lists the newest rename first.
+		nextRenameAtMs = $derived(
+			profile?.nameChangeRules && profile.previousNames?.[0]?.changedAtMs
+				? profile.previousNames[0].changedAtMs +
+						profile.nameChangeRules.cooldownDays * 24 * 60 * 60 * 1000
+				: 0,
+		),
 		hasMembershipAction = $derived(
 			isMember
 				? !membership?.isOwner
@@ -641,6 +649,7 @@
 				{/if}
 				{#if profile.settings}
 					{@const settings = profile.settings}
+					{@const rules = profile.nameChangeRules}
 					<div>
 						<dt>
 							<Icon
@@ -650,7 +659,18 @@
 						</dt>
 						<dd>
 							{settings.isNameChangeEnabled ? "Allowed" : "Not allowed"}
-							<small>Roblox charges Robux to rename a group</small>
+							{#if rules}
+								<small
+									>R$ {exactNumbers.format(rules.costInRobux)} per rename
+									· once every {rules.cooldownDays}
+									{rules.cooldownDays === 1
+										? "day"
+										: "days"}{#if nextRenameAtMs > Date.now()}
+										· next rename <Timestamp
+											value={nextRenameAtMs} />{/if}</small>
+							{:else}
+								<small>Roblox charges Robux to rename a group</small>
+							{/if}
 						</dd>
 					</div>
 					<div

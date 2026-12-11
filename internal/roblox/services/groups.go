@@ -1013,3 +1013,30 @@ func (service *Users) GroupForumCategories(ctx context.Context, accountID, versi
 	}
 	return categories, nil
 }
+
+// GroupNameChangeRules is what Roblox charges to rename a group, and how long
+// the owner then waits to rename it again.
+type GroupNameChangeRules struct {
+	CostInRobux  int64 `json:"costInRobux"`
+	CooldownDays int64 `json:"cooldownDays"`
+}
+
+// GroupNameChangeRules reads the rename rules from the group configuration
+// metadata. Verified on 2026-12-11.
+func (service *Users) GroupNameChangeRules(ctx context.Context, accountID, version int64) (GroupNameChangeRules, error) {
+	const endpoint = "group-configuration"
+	var payload struct {
+		GroupNameChangeConfiguration *struct {
+			Cost           *int64 `json:"cost"`
+			CooldownInDays *int64 `json:"cooldownInDays"`
+		} `json:"groupNameChangeConfiguration"`
+	}
+	if err := service.readGroupData(ctx, accountID, version, endpoint, groupsAddress("/v1/groups/configuration/metadata", nil), &payload); err != nil {
+		return GroupNameChangeRules{}, err
+	}
+	rules := payload.GroupNameChangeConfiguration
+	if rules == nil || rules.Cost == nil || rules.CooldownInDays == nil || *rules.Cost < 0 || *rules.CooldownInDays < 0 {
+		return GroupNameChangeRules{}, invalidGroupData(endpoint)
+	}
+	return GroupNameChangeRules{CostInRobux: *rules.Cost, CooldownDays: *rules.CooldownInDays}, nil
+}
