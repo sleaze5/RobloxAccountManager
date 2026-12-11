@@ -258,6 +258,7 @@
 									relationshipCountSection(list),
 								),
 							(list) => store.explore(person, list),
+							profile?.header?.hiddenCounts,
 						),
 						...creatorProfileStats(creatorStats.stats),
 					]} />

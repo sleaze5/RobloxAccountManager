@@ -65,6 +65,7 @@ export const socialProfileSections: SectionFields<
 		section: SocialProfileSection.SocialSectionRobloxBadges,
 		fields: ["robloxBadges"],
 	},
+	{ section: SocialProfileSection.SocialSectionHeader, fields: ["header"] },
 	{
 		section: SocialProfileSection.SocialSectionInventory,
 		fields: ["inventoryVisible"],
@@ -104,6 +105,7 @@ export function emptySocialProfile(userId: number): SocialProfileSnapshot {
 		previousNames: null,
 		primaryGroup: null,
 		robloxBadges: null,
+		header: null,
 		socialLinks: null,
 		savedAccountId: 0,
 		connections: null,

@@ -328,6 +328,56 @@ func (service *Users) RobloxBadges(ctx context.Context, accountID, version, user
 	return RobloxBadges{Badges: badges}, nil
 }
 
+// ProfileHeader is what the header of the Roblox profile page shows beyond
+// the counts. HiddenCounts names the counts that Roblox hides on the profile,
+// such as "friends", which the friends API still reports as 0.
+type ProfileHeader struct {
+	IsRobloxAdmin bool     `json:"isRobloxAdmin"`
+	HiddenCounts  []string `json:"hiddenCounts"`
+}
+
+// ProfileHeader reads the UserProfileHeader component of the profile platform
+// API, as RobloxBadges reads its component.
+func (service *Users) ProfileHeader(ctx context.Context, accountID, version, userID int64) (ProfileHeader, error) {
+	const endpoint = "profile-header"
+	profileID := strconv.FormatInt(userID, 10)
+	request := map[string]any{
+		"profileType": "User",
+		"profileId":   profileID,
+		"components":  []map[string]string{{"component": "UserProfileHeader"}},
+	}
+	var payload struct {
+		ProfileID  string `json:"profileId"`
+		Components *struct {
+			UserProfileHeader *struct {
+				IsRobloxAdmin bool `json:"isRobloxAdmin"`
+				Counts        *struct {
+					IsFriendsCountEnabled    bool `json:"isFriendsCountEnabled"`
+					IsFollowersCountEnabled  bool `json:"isFollowersCountEnabled"`
+					IsFollowingsCountEnabled bool `json:"isFollowingsCountEnabled"`
+				} `json:"counts"`
+			} `json:"UserProfileHeader"`
+		} `json:"components"`
+	}
+	if err := service.postRead(ctx, accountID, version, endpoint, profileComponentsURL, request, &payload); err != nil {
+		return ProfileHeader{}, err
+	}
+	if payload.Components == nil || payload.ProfileID != profileID || payload.Components.UserProfileHeader == nil || payload.Components.UserProfileHeader.Counts == nil {
+		return ProfileHeader{}, invalidProfileDetails(endpoint)
+	}
+	header, counts := payload.Components.UserProfileHeader, payload.Components.UserProfileHeader.Counts
+	hidden := []string{}
+	for _, count := range []struct {
+		name    string
+		enabled bool
+	}{{"friends", counts.IsFriendsCountEnabled}, {"followers", counts.IsFollowersCountEnabled}, {"following", counts.IsFollowingsCountEnabled}} {
+		if !count.enabled {
+			hidden = append(hidden, count.name)
+		}
+	}
+	return ProfileHeader{IsRobloxAdmin: header.IsRobloxAdmin, HiddenCounts: hidden}, nil
+}
+
 func (service *Users) Premium(ctx context.Context, accountID, version, userID int64) (*bool, error) {
 	var isPremium *bool
 	address := "https://premiumfeatures.roblox.com/v1/users/" + strconv.FormatInt(userID, 10) + "/validate-membership"
