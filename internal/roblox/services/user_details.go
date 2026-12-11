@@ -82,6 +82,37 @@ func (service *Users) Credit(ctx context.Context, accountID, version int64) (Use
 	return UserCredit{Balance: *payload.Balance, CurrencyCode: payload.CurrencyCode}, nil
 }
 
+// UserXboxConnection tells whether an Xbox account is connected to the
+// account, and its gamertag.
+type UserXboxConnection struct {
+	IsConnected bool   `json:"isConnected"`
+	Gamertag    string `json:"gamertag"`
+}
+
+// XboxConnection reads the Xbox account that is connected to the account.
+// Shape verified against a signed-in response on 2026-12-11.
+func (service *Users) XboxConnection(ctx context.Context, accountID, version int64) (UserXboxConnection, error) {
+	var payload struct {
+		HasConnectedXboxAccount *bool   `json:"hasConnectedXboxAccount"`
+		Gamertag                *string `json:"gamertag"`
+	}
+	if err := service.readAccountDetails(ctx, accountID, version, "profile-xbox", "https://auth.roblox.com/v1/xbox/connection", &payload); err != nil {
+		return UserXboxConnection{}, err
+	}
+	if payload.HasConnectedXboxAccount == nil {
+		return UserXboxConnection{}, invalidProfileDetails("profile-xbox")
+	}
+	connection := UserXboxConnection{IsConnected: *payload.HasConnectedXboxAccount}
+	if connection.IsConnected && payload.Gamertag != nil {
+		connection.Gamertag = boundedText(*payload.Gamertag, maxGamertagLength)
+	}
+	return connection, nil
+}
+
+// maxGamertagLength bounds a gamertag. Xbox allows 15 characters, plus a
+// suffix of digits.
+const maxGamertagLength = 32
+
 // currencyCodePattern matches an ISO 4217 code, such as USD.
 var currencyCodePattern = regexp.MustCompile(`^[A-Z]{3}$`)
 
