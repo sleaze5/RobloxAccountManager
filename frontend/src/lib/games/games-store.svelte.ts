@@ -92,8 +92,7 @@ export function creatorByline(place: GamePlace): string {
 	return creator ? `by ${creator}` : "Unknown creator"
 }
 
-// GameCopyField names a detail of a place that the selection copies.
-export type GameCopyField = "name" | "placeId" | "universeId" | "link"
+type GameCopyField = "name" | "placeId" | "universeId" | "link"
 
 const gameCopyLabels: Record<GameCopyField, string> = {
 	name: "Game name",

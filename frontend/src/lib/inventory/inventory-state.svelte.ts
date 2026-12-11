@@ -12,7 +12,7 @@ import type {
 } from "../backend/bridge"
 import type { AccountStore } from "../accounts/account-store.svelte"
 import { AccountScope } from "../accounts/account-scope"
-import { readRobuxBalance } from "../accounts/robux-balance"
+import { RobuxBalance } from "../accounts/robux-balance.svelte"
 import type { NotificationCenter } from "../notifications/notification-center.svelte"
 import type { CancelableRequest } from "../shared/cancelable-request"
 import { copyFailureMessage, copyText } from "../shared/clipboard"
@@ -73,9 +73,7 @@ export class InventoryState {
 	// The items that the account bought and that Roblox still delivers, by
 	// categoryItemKey.
 	pendingPurchaseKeys = $state.raw(new Set<string>())
-	// The Robux of the account, read when a purchase confirmation opens.
-	// undefined while it loads, and null when it failed.
-	robuxBalance = $state<number | null | undefined>(undefined)
+	readonly robuxBalance: RobuxBalance
 	itemActionError = $state("")
 	itemActionErrorTitle = $state("")
 	wornAssetIds = $state.raw(new Set<number>())
@@ -131,6 +129,7 @@ export class InventoryState {
 	) {
 		this.#scope = new AccountScope(accountId, store)
 		this.#notifications = notifications
+		this.robuxBalance = new RobuxBalance(this.#scope)
 		this.itemLook = new KeyedLoad(this.#scope)
 		this.itemModel = new KeyedLoad(this.#scope)
 		this.tryOnImage = new KeyedLoad(this.#scope)
@@ -662,14 +661,6 @@ export class InventoryState {
 		} finally {
 			this.isSavingFavorite = false
 		}
-	}
-
-	async loadRobuxBalance(): Promise<void> {
-		this.robuxBalance = undefined
-		const robuxBalance = await readRobuxBalance(this.#scope.accountId, (request) =>
-			this.#scope.track(request),
-		)
-		if (this.#scope.isCurrent) this.robuxBalance = robuxBalance
 	}
 
 	// buyItem buys an item for the account at the price that the user

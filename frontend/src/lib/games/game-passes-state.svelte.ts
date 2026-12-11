@@ -1,6 +1,6 @@
 import { AccountScope } from "../accounts/account-scope"
 import type { AccountStore } from "../accounts/account-store.svelte"
-import { readRobuxBalance } from "../accounts/robux-balance"
+import { RobuxBalance } from "../accounts/robux-balance.svelte"
 import { accountBackend, InventoryCategory } from "../backend/bridge"
 import type { GamePass } from "../backend/bridge"
 import { errorMessage } from "../shared/errors"
@@ -14,8 +14,7 @@ export class UniverseGamePasses {
 	error = $state("")
 	isBuying = $state(false)
 	purchaseError = $state("")
-	// undefined while loading, null if unavailable.
-	robuxBalance = $state<number | null | undefined>(undefined)
+	readonly robuxBalance: RobuxBalance
 	pendingPurchaseGamePassIds = $state(new Set<number>())
 	readonly #accounts: AccountStore
 	// The page reads accountId, so the scope is state.
@@ -34,6 +33,7 @@ export class UniverseGamePasses {
 		this.#scope = $state.raw(
 			new AccountScope(accounts.selectedAccount.id, accounts),
 		)
+		this.robuxBalance = $derived(new RobuxBalance(this.#scope))
 	}
 
 	hasOwnershipFor(accountId: number): boolean {
@@ -113,15 +113,6 @@ export class UniverseGamePasses {
 				pendingIds.filter((gamePassId) => !ownedIds.has(gamePassId)),
 			)
 		}
-	}
-
-	async loadRobuxBalance(): Promise<void> {
-		const scope = this.#scope
-		this.robuxBalance = undefined
-		const robuxBalance = await readRobuxBalance(scope.accountId, (request) =>
-			scope.track(request),
-		)
-		if (scope.isCurrent) this.robuxBalance = robuxBalance
 	}
 
 	clearPurchaseError(): void {

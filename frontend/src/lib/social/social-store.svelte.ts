@@ -203,8 +203,7 @@ export function isBulkRemovalList(list: SocialView): list is BulkRemovalList {
 	)
 }
 
-// SocialCopyField names a detail of a user that the selection copies.
-export type SocialCopyField = "displayName" | "username" | "userId" | "profileLink"
+type SocialCopyField = "displayName" | "username" | "userId" | "profileLink"
 
 const socialCopyLabels: Record<SocialCopyField, string> = {
 	displayName: "Display name",

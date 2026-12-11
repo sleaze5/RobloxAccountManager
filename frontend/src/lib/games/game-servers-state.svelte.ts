@@ -840,7 +840,7 @@ export function formatDuration(durationMs: number): string {
 	return `${minutes}m`
 }
 
-export type ServerHealth = {
+type ServerHealth = {
 	label: string
 	tone: "success" | "warning" | "danger"
 }
@@ -881,7 +881,7 @@ export function serverPlaceVersion(
 	)
 }
 
-export function datacenterPlace(datacenter: GameDatacenter): string {
+function datacenterPlace(datacenter: GameDatacenter): string {
 	const area =
 		datacenter.countryCode === "US"
 			? datacenter.region || datacenter.country

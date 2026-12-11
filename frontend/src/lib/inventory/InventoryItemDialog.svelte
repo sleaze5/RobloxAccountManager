@@ -612,7 +612,7 @@
 		const previousConfirmation = confirmation
 		inventory.clearItemActionError()
 		confirmation = shownConfirmation
-		if (shownConfirmation === "purchase") void inventory.loadRobuxBalance()
+		if (shownConfirmation === "purchase") void inventory.robuxBalance.load()
 		await tick()
 		// A purchase removes its button, so focus falls back to the close button.
 		const focusTarget =
@@ -904,7 +904,7 @@
 			<PurchaseAccountActions
 				{account}
 				priceInRobux={price}
-				robuxBalance={inventory.robuxBalance}
+				robuxBalance={inventory.robuxBalance.amount}
 				isBuying={inventory.isBuyingItem}
 				onCancel={close}
 				onBuy={() => void buy()} />

@@ -6,7 +6,7 @@ import {
 } from "../backend/bridge"
 import type { AccountViolation } from "../backend/bridge"
 
-export type StandingTone = "success" | "warning" | "danger"
+type StandingTone = "success" | "warning" | "danger"
 
 interface StandingMeterLevel {
 	level: StandingLevel
@@ -45,7 +45,7 @@ export function isStandingBelowAllGood(level: StandingLevel): boolean {
 	return level !== StandingLevel.$zero && level !== StandingLevel.StandingAllGood
 }
 
-export const violationSubjectLabels: Record<ViolationSubject, string> = {
+const violationSubjectLabels: Record<ViolationSubject, string> = {
 	[ViolationSubject.$zero]: "Content",
 	[ViolationSubject.ViolationBehavior]: "Behavior",
 	[ViolationSubject.ViolationChat]: "Chat message",
