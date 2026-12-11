@@ -134,6 +134,15 @@ type Song struct {
 	ImageURL        string `json:"imageUrl"`
 }
 
+// RecommendedGame is a game that Roblox recommends to the players of another
+// game, with the counts that a game tile shows.
+type RecommendedGame struct {
+	Place     Place `json:"place"`
+	Playing   int64 `json:"playing"`
+	UpVotes   int64 `json:"upVotes"`
+	DownVotes int64 `json:"downVotes"`
+}
+
 // JoinOutcome is how Roblox's join service expects a join to end for an
 // account. It is only a prediction: the app never stops a launch because of it.
 type JoinOutcome string

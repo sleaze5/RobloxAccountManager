@@ -42,6 +42,7 @@
 	import BookmarkRemovalDialog from "./BookmarkRemovalDialog.svelte"
 	import GameMedia from "./GameMedia.svelte"
 	import GameSavedAccounts from "./GameSavedAccounts.svelte"
+	import GameRecommendations from "./GameRecommendations.svelte"
 	import GameSongs from "./GameSongs.svelte"
 	import GameSubplaces from "./GameSubplaces.svelte"
 	import PlaceIDs from "./PlaceIDs.svelte"
@@ -776,6 +777,10 @@
 
 			{#if !rootPlace}
 				<GameSubplaces universeId={place.universeId} />
+				<GameRecommendations
+					{accounts}
+					universeId={place.universeId}
+					refreshCount={detailsRefreshCount} />
 				<GameSongs
 					universeId={place.universeId}
 					gameName={store.displayName(place)}

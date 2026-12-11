@@ -231,6 +231,7 @@ export type {
 	PrivateServerPage,
 	PrivateServerSettings,
 	PrivateServerUser,
+	RecommendedGame,
 	SavedPrivateServer,
 	RecordPage as GameServerRecordPage,
 	Region as GameRegion,
