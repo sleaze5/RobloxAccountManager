@@ -280,6 +280,28 @@ func (service *Users) UserGroups(ctx context.Context, accountID, version, userID
 	return userGroups, nil
 }
 
+// PendingGroups lists the groups that the account asked to join and that have
+// not answered yet.
+func (service *Users) PendingGroups(ctx context.Context, accountID, version int64) ([]GroupSummary, error) {
+	const endpoint = "groups-pending"
+	var payload struct {
+		Data *[]listedGroup `json:"data"`
+	}
+	if err := service.readGroupData(ctx, accountID, version, endpoint, groupsAddress("/v1/user/groups/pending", nil), &payload); err != nil {
+		return nil, err
+	}
+	if payload.Data == nil {
+		return nil, invalidGroupData(endpoint)
+	}
+	pendingGroups := make([]GroupSummary, 0, len(*payload.Data))
+	for _, listedGroup := range *payload.Data {
+		if listedGroup.ID > 0 {
+			pendingGroups = append(pendingGroups, listedGroup.summary())
+		}
+	}
+	return pendingGroups, nil
+}
+
 // SearchGroups finds groups by name. Roblox rejects keywords shorter than 2
 // characters.
 func (service *Users) SearchGroups(ctx context.Context, accountID, version int64, keyword, cursor string) (GroupSearchPage, error) {

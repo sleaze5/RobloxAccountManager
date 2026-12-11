@@ -88,6 +88,8 @@ export class GroupsStore {
 	query = $state("")
 	searchedText = $state("")
 	myGroups = $state.raw<UserGroupList | null>(null)
+	// pendingGroups are the groups that the account asked to join.
+	pendingGroups = $state.raw<GroupSummary[]>([])
 	isLoadingMyGroups = $state(false)
 	myGroupsError = $state("")
 	searchResults = $state.raw<GroupSummary[]>([])
@@ -143,6 +145,7 @@ export class GroupsStore {
 		this.#scope?.dispose()
 		this.#scope = accountId ? new AccountScope(accountId, this.#accounts) : null
 		this.myGroups = null
+		this.pendingGroups = []
 		this.myGroupsError = ""
 		this.searchResults = []
 		this.searchCursor = this.searchError = ""
@@ -171,6 +174,7 @@ export class GroupsStore {
 		if (!scope?.isCurrent || !userId) return
 		this.isLoadingMyGroups = true
 		this.myGroupsError = ""
+		void this.#refreshPendingGroups(scope)
 		try {
 			const list = await scope.track(
 				accountBackend.GetUserGroups(scope.accountId, userId),
@@ -185,6 +189,19 @@ export class GroupsStore {
 			}
 		} finally {
 			if (scope === this.#scope) this.isLoadingMyGroups = false
+		}
+	}
+
+	async #refreshPendingGroups(scope: AccountScope): Promise<void> {
+		try {
+			const pendingGroups = await scope.track(
+				accountBackend.ListPendingGroups(scope.accountId),
+			)
+			if (scope === this.#scope && scope.isCurrent)
+				this.pendingGroups = pendingGroups ?? []
+		} catch {
+			// The backend logs the failure. The list still shows the groups that
+			// the account belongs to.
 		}
 	}
 

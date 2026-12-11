@@ -18,6 +18,13 @@ func (service *Service) GetUserGroups(ctx context.Context, accountID, userID int
 	return service.core.GetUserGroups(ctx, accountID, userID)
 }
 
+func (service *Service) ListPendingGroups(ctx context.Context, accountID int64) ([]robloxservices.GroupSummary, error) {
+	if err := positiveID(accountID, "groups-pending"); err != nil {
+		return nil, err
+	}
+	return service.core.ListPendingGroups(ctx, accountID)
+}
+
 func (service *Service) SearchGroups(ctx context.Context, accountID int64, keyword, cursor string) (robloxservices.GroupSearchPage, error) {
 	if err := positiveID(accountID, "groups-search"); err != nil {
 		return robloxservices.GroupSearchPage{}, err

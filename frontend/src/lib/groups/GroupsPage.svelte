@@ -64,6 +64,10 @@
 		notation: "compact",
 		maximumFractionDigits: 1,
 	})
+	function memberCountText(group: GroupSummary): string {
+		return `${compactNumbers.format(group.memberCount)} ${group.memberCount === 1 ? "member" : "members"}`
+	}
+
 	let searchInput = $state<HTMLInputElement | undefined>(undefined),
 		detailPane = $state<HTMLElement | undefined>(undefined)
 
@@ -82,16 +86,29 @@
 						),
 					),
 		),
+		shownPendingGroups = $derived(
+			terms.length === 0
+				? store.pendingGroups
+				: store.pendingGroups.filter((group) =>
+						matchesSearch(terms, group.name),
+					),
+		),
 		rows = $derived<{ group: GroupSummary; detail: string }[]>(
 			isSearchMode
 				? store.searchResults.map((group) => ({
 						group,
-						detail: `${compactNumbers.format(group.memberCount)} ${group.memberCount === 1 ? "member" : "members"}`,
+						detail: memberCountText(group),
 					}))
-				: shownMyGroups.map((userGroup) => ({
-						group: userGroup.group,
-						detail: `${userGroup.role.name} · Rank ${userGroup.role.rank}`,
-					})),
+				: [
+						...shownMyGroups.map((userGroup) => ({
+							group: userGroup.group,
+							detail: `${userGroup.role.name} · Rank ${userGroup.role.rank}`,
+						})),
+						...shownPendingGroups.map((group) => ({
+							group,
+							detail: `Join request sent · ${memberCountText(group)}`,
+						})),
+					],
 		),
 		isListLoading = $derived(
 			isSearchMode

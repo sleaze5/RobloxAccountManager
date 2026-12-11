@@ -92,6 +92,29 @@ func (service *Service) GetUserGroups(ctx context.Context, accountID, userID int
 	return list, nil
 }
 
+// ListPendingGroups lists the groups that the account asked to join, with
+// their icons.
+func (service *Service) ListPendingGroups(ctx context.Context, accountID int64) ([]robloxservices.GroupSummary, error) {
+	const operation = "groups-pending"
+	ctx, version, done, err := service.beginAccountSession(ctx, accountID, operation)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
+	logger := service.groupLogger(operation, accountID)
+	pendingGroups, err := service.users.PendingGroups(ctx, accountID, version)
+	if err != nil {
+		logger.WarnContext(ctx, "could not list the pending groups", "error", err)
+		return nil, err
+	}
+	summaries := make([]*robloxservices.GroupSummary, len(pendingGroups))
+	for index := range pendingGroups {
+		summaries[index] = &pendingGroups[index]
+	}
+	service.addGroupIcons(ctx, summaries, logger)
+	return pendingGroups, nil
+}
+
 func (service *Service) SearchGroups(ctx context.Context, accountID int64, keyword, cursor string) (robloxservices.GroupSearchPage, error) {
 	const operation = "groups-search"
 	ctx, version, done, err := service.beginAccountSession(ctx, accountID, operation)
