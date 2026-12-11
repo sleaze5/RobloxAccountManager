@@ -1,7 +1,6 @@
 <script lang="ts">
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
-	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
 	import coinsIcon from "@phosphor-icons/core/regular/coins.svg?raw"
 	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
@@ -18,7 +17,6 @@
 	import userPlusIcon from "@phosphor-icons/core/regular/user-plus.svg?raw"
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
 	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
-	import { Browser } from "@wailsio/runtime"
 	import { GroupSource } from "../backend/bridge"
 	import type { GroupSummary } from "../backend/bridge"
 	import CreatorCard from "../shared/CreatorCard.svelte"
@@ -26,8 +24,8 @@
 	import ProfileStats from "../shared/ProfileStats.svelte"
 	import ProfileTabs from "../shared/ProfileTabs.svelte"
 	import type { CreatorRole } from "../shared/CreatorCard.svelte"
-	import { errorMessage } from "../shared/errors"
 	import Icon from "../shared/Icon.svelte"
+	import LinkButton from "../shared/LinkButton.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import Timestamp from "../shared/Timestamp.svelte"
 	import { relativeTime } from "../shared/timestamp"
@@ -66,8 +64,7 @@
 		isEditingShout = $state(false),
 		shoutDraft = $state(""),
 		isEditingDescription = $state(false),
-		descriptionDraft = $state(""),
-		linkError = $state("")
+		descriptionDraft = $state("")
 
 	const profile = $derived(store.profile),
 		details = $derived(profile?.details),
@@ -162,19 +159,8 @@
 		if (await store.leave()) isConfirmingLeave = false
 	}
 
-	async function openLink(url: string): Promise<void> {
-		linkError = ""
-		try {
-			await Browser.OpenURL(url)
-		} catch (error) {
-			linkError = errorMessage(error, "Could not open the link. Try again.")
-		}
-	}
-
 	notifyErrors("Group not loaded", () => store.profileError)
 	notifyErrors("Group not changed", () => store.actionError)
-
-	notifyErrors("Link not opened", () => linkError)
 </script>
 
 {#snippet relatedGroups(
@@ -691,18 +677,9 @@
 						</dt>
 						<dd>
 							{#each profile.socialLinks ?? [] as link (link.url)}
-								<button
-									class="button"
-									type="button"
-									aria-label={`Open ${link.title || link.type} (${link.url})`}
-									data-tooltip={link.url}
-									onclick={() => void openLink(link.url)}>
-									<Icon
-										svg={arrowSquareOutIcon}
-										size={14}
-										aria-hidden="true" />
-									{link.title || link.type}
-								</button>
+								<LinkButton
+									label={link.title || link.type}
+									url={link.url} />
 							{/each}
 						</dd>
 					</div>

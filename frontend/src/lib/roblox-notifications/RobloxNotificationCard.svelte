@@ -1,5 +1,4 @@
 <script lang="ts">
-	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import bellIcon from "@phosphor-icons/core/regular/bell.svg?raw"
 	import chatsIcon from "@phosphor-icons/core/regular/chats.svg?raw"
 	import gameControllerIcon from "@phosphor-icons/core/regular/game-controller.svg?raw"
@@ -7,6 +6,7 @@
 	import userIcon from "@phosphor-icons/core/regular/user.svg?raw"
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import Icon from "../shared/Icon.svelte"
+	import LinkButton from "../shared/LinkButton.svelte"
 	import ProfileImage from "../shared/ProfileImage.svelte"
 	import { RobloxNotificationImageKind } from "../backend/bridge"
 	import type {
@@ -22,7 +22,6 @@
 		isDismissAllRunning,
 		onDismiss,
 		onOpenChat,
-		onOpenLink,
 		onFollowUser,
 	}: {
 		notification: RobloxNotificationView
@@ -30,7 +29,6 @@
 		isDismissAllRunning: boolean
 		onDismiss: () => void
 		onOpenChat: (userId: number) => void
-		onOpenLink: (url: string) => void
 		onFollowUser: (user: RobloxNotificationUser) => void
 	} = $props()
 
@@ -129,13 +127,7 @@
 					</button>
 				{:else if action?.linkUrl}
 					{@const url = action.linkUrl}
-					<button
-						class="button"
-						type="button"
-						onclick={() => onOpenLink(url)}>
-						<Icon svg={arrowSquareOutIcon} size={14} aria-hidden="true" />
-						{action.label || "Open"}
-					</button>
+					<LinkButton label={action.label || "Link"} {url} />
 				{/if}
 			</div>
 		{/if}

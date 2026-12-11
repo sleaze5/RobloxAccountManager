@@ -5,7 +5,6 @@
 	import bellIcon from "@phosphor-icons/core/regular/bell.svg?raw"
 	import broomIcon from "@phosphor-icons/core/regular/broom.svg?raw"
 	import funnelIcon from "@phosphor-icons/core/regular/funnel.svg?raw"
-	import { Browser } from "@wailsio/runtime"
 	import Icon from "../shared/Icon.svelte"
 	import SkeletonList from "../shared/SkeletonList.svelte"
 	import ProfilePageHeader from "../shared/ProfilePageHeader.svelte"
@@ -15,7 +14,6 @@
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import { RobloxNotificationCategory } from "../backend/bridge"
 	import type { RobloxNotificationUser } from "../backend/bridge"
-	import { errorMessage } from "../shared/errors"
 	import DismissAllRobloxNotificationsDialog from "./DismissAllRobloxNotificationsDialog.svelte"
 	import RobloxNotificationCard from "./RobloxNotificationCard.svelte"
 	import { RobloxNotificationState } from "./roblox-notification-state.svelte"
@@ -74,14 +72,6 @@
 		)
 
 	let isDismissAllOpen = $state(false)
-
-	async function openLink(url: string): Promise<void> {
-		try {
-			await Browser.OpenURL(url)
-		} catch (error) {
-			stream.error = errorMessage(error, "Could not open the link. Try again.")
-		}
-	}
 
 	onMount(() => {
 		if (!stream.isFresh) void stream.refresh()
@@ -195,7 +185,6 @@
 								isDismissAllRunning={stream.dismissingAll}
 								onDismiss={() => void stream.dismiss(notification)}
 								{onOpenChat}
-								onOpenLink={(url) => void openLink(url)}
 								{onFollowUser} />
 						{/each}
 					</ul>

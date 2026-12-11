@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/sleaze5/RobloxAccountManager/internal/games"
@@ -21,6 +22,7 @@ const (
 	// maxCountedGameEvents bounds the count requests, one per event.
 	maxCountedGameEvents    = 10
 	maxGameEventTextLength  = 200
+	maxGameEventDescription = 4000
 	gameEventTimeLayoutUTC  = "2006-01-02T15:04:05Z"
 	gameEventsOperationName = "game-events"
 )
@@ -30,8 +32,16 @@ var gameEventIDPattern = regexp.MustCompile(`^\d{1,32}$`)
 // listedGameEvent is an event as the virtual-events API lists it. Roblox
 // calls an event a virtual event or an experience event.
 type listedGameEvent struct {
-	ID        string `json:"id"`
-	Title     string `json:"title"`
+	ID          string `json:"id"`
+	Title       string `json:"title"`
+	Subtitle    string `json:"subtitle"`
+	Description string `json:"description"`
+	Host        *struct {
+		HostName         string `json:"hostName"`
+		HasVerifiedBadge bool   `json:"hasVerifiedBadge"`
+		HostType         string `json:"hostType"`
+		HostID           int64  `json:"hostId"`
+	} `json:"host"`
 	EventTime struct {
 		StartUtc string `json:"startUtc"`
 		EndUtc   string `json:"endUtc"`
@@ -114,6 +124,14 @@ func gameEventsFromListed(listedEvents []listedGameEvent, now time.Time) []games
 		}
 		event := games.Event{
 			EventID: listedEvent.ID, Title: title, StartsAtMs: startsAtMs, EndsAtMs: endsAtMs,
+			Subtitle:    boundedText(listedEvent.Subtitle, maxGameEventTextLength),
+			Description: boundedText(listedEvent.Description, maxGameEventDescription),
+		}
+		if host := listedEvent.Host; host != nil {
+			hostType := map[string]string{"user": "User", "group": "Group"}[strings.ToLower(host.HostType)]
+			if validGameCreator(host.HostID, hostType) {
+				event.Host = &games.EventHost{ID: host.HostID, Type: hostType, Name: boundedText(host.HostName, maxGameEventTextLength), HasVerifiedBadge: host.HasVerifiedBadge}
+			}
 		}
 		// Roblox ranks the images of an event from 0, the first.
 		imageRank := 0

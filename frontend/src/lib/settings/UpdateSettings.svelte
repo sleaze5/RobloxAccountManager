@@ -1,18 +1,20 @@
 <script lang="ts">
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import arrowCounterClockwiseIcon from "@phosphor-icons/core/regular/arrow-counter-clockwise.svg?raw"
-	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import arrowsClockwiseIcon from "@phosphor-icons/core/regular/arrows-clockwise.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
+	import copyIcon from "@phosphor-icons/core/regular/copy.svg?raw"
 	import downloadSimpleIcon from "@phosphor-icons/core/regular/download-simple.svg?raw"
-	import { Browser } from "@wailsio/runtime"
 	import Icon from "../shared/Icon.svelte"
 	import { repository } from "../../../package.json"
 	import { UpdateStatus } from "../backend/bridge"
+	import { getNotificationCenter } from "../notifications/notification-center.svelte"
 	import { formatCompactBytes } from "../shared/bytes"
+	import { copyValue } from "../shared/clipboard"
 	import { updateStore } from "../updates/update-store.svelte"
 
-	const update = $derived(updateStore.state),
+	const notifications = getNotificationCenter(),
+		update = $derived(updateStore.state),
 		error = $derived(updateStore.error || update.error || ""),
 		version = $derived(update.availableVersion ?? ""),
 		releaseURL = $derived(
@@ -64,11 +66,14 @@
 				{#if version && update.status !== UpdateStatus.StatusUpToDate}<button
 						class="button"
 						type="button"
-						onclick={() => void Browser.OpenURL(releaseURL)}
-						><Icon
-							svg={arrowSquareOutIcon}
-							size={14}
-							aria-hidden="true" />What's new</button
+						onclick={() =>
+							void copyValue(
+								notifications,
+								releaseURL,
+								"Release notes link",
+							)}
+						><Icon svg={copyIcon} size={14} aria-hidden="true" />Copy
+						release notes link</button
 					>{/if}
 				{#if update.status === UpdateStatus.StatusAvailable}<button
 						class="button"

@@ -30,6 +30,7 @@
 	import { AccountScope } from "../accounts/account-scope"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import Icon from "../shared/Icon.svelte"
+	import LinkButton from "../shared/LinkButton.svelte"
 	import Skeleton from "../shared/Skeleton.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import { untrack } from "svelte"
@@ -643,8 +644,7 @@
 					universeId={place.universeId}
 					gameName={store.displayName(place)}
 					accountId={accounts.selectedAccount.id}
-					refreshCount={detailsRefreshCount}
-					onOpenLink={(url) => void store.openLink(url)} />
+					refreshCount={detailsRefreshCount} />
 			{/if}
 
 			<div
@@ -719,19 +719,9 @@
 									<dd>
 										{#if socialLinks?.links?.length}
 											{#each socialLinks.links as link (link.url)}
-												<button
-													class="button"
-													type="button"
-													aria-label={`Open ${link.title || link.type} (${link.url})`}
-													data-tooltip={link.url}
-													onclick={() =>
-														void store.openLink(link.url)}>
-													<Icon
-														svg={arrowSquareOutIcon}
-														size={14}
-														aria-hidden="true" />
-													{link.title || link.type}
-												</button>
+												<LinkButton
+													label={link.title || link.type}
+													url={link.url} />
 											{/each}
 										{:else if socialLinks?.isHiddenByAge}
 											<span class="text-fg-muted"
@@ -784,8 +774,8 @@
 			{#if !rootPlace}
 				<GameEvents
 					universeId={place.universeId}
-					refreshCount={detailsRefreshCount}
-					onOpenLink={(url) => void store.openLink(url)} />
+					gameName={store.displayName(place)}
+					refreshCount={detailsRefreshCount} />
 				<GameSubplaces universeId={place.universeId} />
 				<GameRecommendations
 					{accounts}

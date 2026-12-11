@@ -574,7 +574,6 @@
 								AccountProfileSection.ProfileSectionAbout,
 							) ||
 							!store.vault.unlocked}
-						{notifications}
 						{onEditDescription} />
 				{:else if profileVisible && profileState?.sections.isSectionPending(AccountProfileSection.ProfileSectionAbout)}
 					<section

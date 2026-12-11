@@ -54,7 +54,7 @@
 	<section class="settings-section" aria-labelledby="rovalra-title">
 		<h3 class="flex items-center justify-between gap-2">
 			<span id="rovalra-title">RoValra API</span>
-			<SectionLink label="Open RoValra website" url="https://www.rovalra.com/" />
+			<SectionLink label="RoValra website" url="https://www.rovalra.com/" />
 		</h3>
 		<div class="settings-rows">
 			<div class="settings-row">
@@ -124,9 +124,7 @@
 	<section class="settings-section" aria-labelledby="rbxservers-title">
 		<h3 class="flex items-center justify-between gap-2">
 			<span id="rbxservers-title">RBXServers</span>
-			<SectionLink
-				label="Open RBXServers website"
-				url="https://rbxservers.xyz/" />
+			<SectionLink label="RBXServers website" url="https://rbxservers.xyz/" />
 		</h3>
 		<div class="settings-rows">
 			<div class="settings-row">

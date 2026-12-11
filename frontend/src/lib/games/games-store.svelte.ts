@@ -1,4 +1,4 @@
-import { Browser, Events } from "@wailsio/runtime"
+import { Events } from "@wailsio/runtime"
 import {
 	copyFailureMessage,
 	copyLines,
@@ -287,19 +287,6 @@ export class GamesStore {
 			))
 		) {
 			this.setError("Not copied", copyFailureMessage(label))
-		}
-	}
-
-	async openLink(url: string): Promise<void> {
-		this.closeMenu()
-		this.error = ""
-		try {
-			await Browser.OpenURL(url)
-		} catch (error) {
-			this.setError(
-				"Link not opened",
-				errorMessage(error, "Could not open the link. Try again."),
-			)
 		}
 	}
 

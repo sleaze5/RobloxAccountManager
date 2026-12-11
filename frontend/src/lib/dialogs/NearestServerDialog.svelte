@@ -1,13 +1,16 @@
 <script lang="ts">
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
-	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
+	import copyIcon from "@phosphor-icons/core/regular/copy.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
-	import { Browser } from "@wailsio/runtime"
+	import { getNotificationCenter } from "../notifications/notification-center.svelte"
+	import { copyValue } from "../shared/clipboard"
 	import { tick } from "svelte"
 	import Dialog from "../shared/Dialog.svelte"
 	import Icon from "../shared/Icon.svelte"
 	import NearestServerRoute from "../layout/NearestServerRoute.svelte"
 	import type { NearestServerSearch } from "../layout/nearest-server-search.svelte"
+
+	const notifications = getNotificationCenter()
 
 	let {
 		search,
@@ -81,13 +84,15 @@
 			<button
 				class="inline-flex items-center gap-1 rounded-sm font-medium text-fg underline-offset-2 hover:underline"
 				type="button"
-				aria-label="Powered by RoValra, open RoValra website"
-				data-tooltip="Open RoValra website"
-				onclick={() => void Browser.OpenURL("https://www.rovalra.com/")}
-				>RoValra<Icon
-					svg={arrowSquareOutIcon}
-					size={12}
-					aria-hidden="true" /></button>
+				aria-label="Powered by RoValra, copy RoValra website link"
+				data-tooltip="Copy RoValra website link"
+				onclick={() =>
+					void copyValue(
+						notifications,
+						"https://www.rovalra.com/",
+						"RoValra website link",
+					)}
+				>RoValra<Icon svg={copyIcon} size={12} aria-hidden="true" /></button>
 		</p>
 		{#if search.phase === "exhausted"}
 			<button class="button" type="button" onclick={onClose}>Close</button>

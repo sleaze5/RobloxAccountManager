@@ -1,46 +1,22 @@
 <script lang="ts">
-	import { Browser } from "@wailsio/runtime"
-	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import pencilSimpleIcon from "@phosphor-icons/core/regular/pencil-simple.svg?raw"
 	import Icon from "../shared/Icon.svelte"
-	import type { AccountProfileSnapshot, UserSocialLink } from "../backend/bridge"
-	import type { NotificationCenter } from "../notifications/notification-center.svelte"
-	import { errorMessage } from "../shared/errors"
+	import LinkButton from "../shared/LinkButton.svelte"
+	import type { AccountProfileSnapshot } from "../backend/bridge"
 
 	let {
 		snapshot,
 		isDescriptionUnavailable,
 		disabled,
-		notifications,
 		onEditDescription,
 	}: {
 		snapshot: AccountProfileSnapshot
 		isDescriptionUnavailable: boolean
 		disabled: boolean
-		notifications: NotificationCenter
 		onEditDescription: (description: string) => void
 	} = $props()
-
-	let opening = $state("")
-
-	async function openLink(link: UserSocialLink): Promise<void> {
-		if (opening) return
-		opening = link.name
-		try {
-			await Browser.OpenURL(link.url)
-		} catch (error) {
-			notifications.show({
-				id: `profile-social-link-${snapshot.accountId}-${link.name}`,
-				title: "Link not opened",
-				message: errorMessage(error, "Try opening the link again."),
-				tone: "error",
-			})
-		} finally {
-			opening = ""
-		}
-	}
 </script>
 
 <section
@@ -74,20 +50,7 @@
 					</dt>
 					<dd>
 						{#each snapshot.socialLinks as link (link.name)}
-							<button
-								class="button"
-								type="button"
-								aria-label={`Open ${link.name} (${link.url})`}
-								data-tooltip={link.url}
-								aria-busy={opening === link.name}
-								disabled={opening !== ""}
-								onclick={() => void openLink(link)}>
-								<Icon
-									svg={arrowSquareOutIcon}
-									size={14}
-									aria-hidden="true" />
-								{link.name}
-							</button>
+							<LinkButton label={link.name} url={link.url} />
 						{/each}
 					</dd>
 				</div>

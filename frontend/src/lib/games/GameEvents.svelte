@@ -4,21 +4,22 @@
 	import type { GameEvent } from "../backend/bridge"
 	import ItemTile from "../shared/ItemTile.svelte"
 	import TileCarousel from "../shared/TileCarousel.svelte"
-	import { relativeTime } from "../shared/timestamp"
+	import GameEventDialog from "./GameEventDialog.svelte"
+	import { eventTiming } from "./game-events"
 
 	// GameEvents shows the live and upcoming events of a game, then its recent
-	// ended events. Each event opens its page on Roblox. A game without events
-	// shows nothing.
+	// ended events. Each event opens its details. A game without events shows
+	// nothing.
 	let {
 		universeId,
+		gameName,
 		refreshCount,
-		onOpenLink,
 	}: {
 		universeId: number
+		gameName: string
 		// refreshCount changes when the game details refresh, which reads the
 		// events again.
 		refreshCount: number
-		onOpenLink: (url: string) => void
 	} = $props()
 
 	const headingId = $props.id(),
@@ -27,12 +28,14 @@
 			maximumFractionDigits: 1,
 		})
 	let events = $state.raw<GameEvent[]>([]),
-		loadedAtMs = $state(0)
+		loadedAtMs = $state(0),
+		openedEvent = $state.raw<GameEvent | null>(null)
 
 	$effect(() => {
 		const requestedUniverseId = universeId
 		void refreshCount
 		events = []
+		openedEvent = null
 		let isCurrent = true
 		const request = accountBackend.ListGameEvents(requestedUniverseId)
 		void (async () => {
@@ -52,22 +55,12 @@
 		}
 	})
 
-	// eventTiming says whether the event is live, upcoming, or ended, and when
-	// that changes, as of the last read.
-	function eventTiming(event: GameEvent): string {
-		if (event.endsAtMs <= loadedAtMs)
-			return `Ended ${relativeTime(event.endsAtMs, loadedAtMs)}`
-		if (event.startsAtMs <= loadedAtMs)
-			return `Live · Ends ${relativeTime(event.endsAtMs, loadedAtMs)}`
-		return `Starts ${relativeTime(event.startsAtMs, loadedAtMs)}`
-	}
-
 	function eventDetail(event: GameEvent): string {
 		const going =
 			event.goingCount == null
 				? ""
 				: `${compactNumbers.format(event.goingCount)} going`
-		return [eventTiming(event), going].filter(Boolean).join(" · ")
+		return [eventTiming(event, loadedAtMs), going].filter(Boolean).join(" · ")
 	}
 </script>
 
@@ -85,13 +78,18 @@
 						fallbackIcon={calendarStarIcon}
 						detail={eventDetail(event)}
 						isWide
-						actionLabel="Open in browser"
-						onOpen={() =>
-							onOpenLink(
-								`https://www.roblox.com/events/${event.eventId}`,
-							)} />
+						actionLabel="Show details"
+						onOpen={() => (openedEvent = event)} />
 				</li>
 			{/each}
 		</TileCarousel>
 	</div>
+{/if}
+
+{#if openedEvent}
+	<GameEventDialog
+		event={openedEvent}
+		{gameName}
+		{loadedAtMs}
+		onClose={() => (openedEvent = null)} />
 {/if}

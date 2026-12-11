@@ -1,15 +1,18 @@
 <script lang="ts">
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
-	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
+	import copyIcon from "@phosphor-icons/core/regular/copy.svg?raw"
 	import eyeIcon from "@phosphor-icons/core/regular/eye.svg?raw"
 	import eyeSlashIcon from "@phosphor-icons/core/regular/eye-slash.svg?raw"
 	import lockKeyIcon from "@phosphor-icons/core/regular/lock-key.svg?raw"
-	import { Browser } from "@wailsio/runtime"
+	import { getNotificationCenter } from "../notifications/notification-center.svelte"
+	import { copyValue } from "../shared/clipboard"
 	import Icon from "../shared/Icon.svelte"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import { replayValidationNudge } from "../shared/transitions"
 	import Dialog from "../shared/Dialog.svelte"
 	import { repository } from "../../../package.json"
+
+	const notifications = getNotificationCenter()
 
 	let { store }: { store: AccountStore } = $props(),
 		password = $state(""),
@@ -110,9 +113,10 @@
 		<button
 			class="mt-3 button w-full"
 			type="button"
-			onclick={() => void Browser.OpenURL(bridgeReleaseURL)}>
-			<Icon svg={arrowSquareOutIcon} size={14} aria-hidden="true" />
-			Download version 0.9.2
+			onclick={() =>
+				void copyValue(notifications, bridgeReleaseURL, "Version 0.9.2 link")}>
+			<Icon svg={copyIcon} size={14} aria-hidden="true" />
+			Copy version 0.9.2 link
 		</button>
 		<div class="mt-3 notice-warning">
 			Set the old vault aside only if you have an export file. The app moves it to

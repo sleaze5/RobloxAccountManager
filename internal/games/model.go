@@ -158,14 +158,28 @@ type RecommendedGame struct {
 // app did not read it, and ImageURL is empty when Roblox has not rendered the
 // image.
 type Event struct {
-	EventID    string `json:"eventId"`
-	Title      string `json:"title"`
-	StartsAtMs int64  `json:"startsAtMs"`
-	EndsAtMs   int64  `json:"endsAtMs"`
-	GoingCount *int64 `json:"goingCount"`
-	ImageURL   string `json:"imageUrl"`
+	EventID     string `json:"eventId"`
+	Title       string `json:"title"`
+	Subtitle    string `json:"subtitle"`
+	Description string `json:"description"`
+	// Host is the user or the group that runs the event, or nil when Roblox
+	// names neither.
+	Host       *EventHost `json:"host"`
+	StartsAtMs int64      `json:"startsAtMs"`
+	EndsAtMs   int64      `json:"endsAtMs"`
+	GoingCount *int64     `json:"goingCount"`
+	ImageURL   string     `json:"imageUrl"`
 	// ImageID is the asset of the event image, which the backend renders.
 	ImageID int64 `json:"-"`
+}
+
+// EventHost is the user or the group that runs an event. Type is "User" or
+// "Group".
+type EventHost struct {
+	ID               int64  `json:"id"`
+	Type             string `json:"type"`
+	Name             string `json:"name"`
+	HasVerifiedBadge bool   `json:"hasVerifiedBadge"`
 }
 
 // CreatorStats sums the public games of a user or a group. HasMoreGames

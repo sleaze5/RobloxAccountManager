@@ -101,7 +101,7 @@
 		<h3 class="flex items-center justify-between gap-2">
 			<span id="browser-runtime-title">Browser</span>
 			<SectionLink
-				label="Open Chrome for Testing website"
+				label="Chrome for Testing website"
 				url="https://googlechromelabs.github.io/chrome-for-testing/" />
 		</h3>
 		<div class="settings-rows">

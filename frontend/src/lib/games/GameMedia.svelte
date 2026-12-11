@@ -1,5 +1,5 @@
 <script lang="ts">
-	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
+	import youtubeLogoIcon from "@phosphor-icons/core/regular/youtube-logo.svg?raw"
 	import imageIcon from "@phosphor-icons/core/regular/image.svg?raw"
 	import playFillIcon from "@phosphor-icons/core/fill/play-fill.svg?raw"
 	import { accountBackend, GameMediaKind } from "../backend/bridge"
@@ -16,7 +16,6 @@
 		gameName,
 		accountId,
 		refreshCount,
-		onOpenLink,
 	}: {
 		universeId: number
 		gameName: string
@@ -25,7 +24,6 @@
 		// refreshCount changes when the game details refresh, which reads the
 		// media again.
 		refreshCount: number
-		onOpenLink: (url: string) => void
 	} = $props()
 
 	const headingId = $props.id(),
@@ -60,26 +58,9 @@
 		}
 	})
 
-	// The dialog steps through the images and Roblox videos. YouTube videos
-	// open in the browser instead.
-	const viewableMedia = $derived(
-		(media ?? []).filter(
-			(entry) => entry.kind !== GameMediaKind.MediaKindYouTubeVideo,
-		),
-	)
-
-	function tileLabel(entry: GameMedia): string {
-		if (entry.kind === GameMediaKind.MediaKindYouTubeVideo)
-			return `Open ${entry.videoTitle || "video"} on YouTube`
-		const position = viewableMedia.indexOf(entry) + 1,
-			noun = entry.kind === GameMediaKind.MediaKindVideo ? "video" : "image"
-		return `Show ${noun} ${position} of ${viewableMedia.length}`
-	}
-
-	function openEntry(entry: GameMedia): void {
-		if (entry.kind === GameMediaKind.MediaKindYouTubeVideo)
-			onOpenLink(entry.videoPageUrl)
-		else openedIndex = viewableMedia.indexOf(entry)
+	function tileLabel(entry: GameMedia, index: number): string {
+		const noun = entry.kind === GameMediaKind.MediaKindImage ? "image" : "video"
+		return `Show ${noun} ${index + 1} of ${media?.length ?? 0}`
 	}
 </script>
 
@@ -93,9 +74,9 @@
 				<button
 					class="group/tile relative grid aspect-video w-full place-items-center overflow-hidden rounded-lg border border-line-strong bg-raised text-fg-faint transition-colors duration-100 hover:border-line-focus"
 					type="button"
-					aria-label={tileLabel(entry)}
-					data-tooltip={tileLabel(entry)}
-					onclick={() => openEntry(entry)}>
+					aria-label={tileLabel(entry, index)}
+					data-tooltip={tileLabel(entry, index)}
+					onclick={() => (openedIndex = index)}>
 					{#if entry.imageUrl}
 						<img
 							class="size-full object-cover transition-transform duration-150 ease-out motion-safe:group-hover/tile:scale-105"
@@ -119,7 +100,7 @@
 							aria-hidden="true">
 							{#if entry.kind === GameMediaKind.MediaKindYouTubeVideo}
 								<Icon
-									svg={arrowSquareOutIcon}
+									svg={youtubeLogoIcon}
 									size={12}
 									aria-hidden="true" />
 								<span class="truncate"
@@ -152,11 +133,11 @@
 	</section>
 {/if}
 
-{#if openedIndex !== null && viewableMedia.length}
+{#if openedIndex !== null && media?.length}
 	<GameMediaDialog
 		{gameName}
 		{accountId}
-		media={viewableMedia}
+		{media}
 		initialIndex={openedIndex}
 		onClose={() => (openedIndex = null)} />
 {/if}

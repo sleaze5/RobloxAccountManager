@@ -9,6 +9,7 @@
 	import speakerLowIcon from "@phosphor-icons/core/regular/speaker-low.svg?raw"
 	import speakerSlashIcon from "@phosphor-icons/core/regular/speaker-slash.svg?raw"
 	import downloadSimpleIcon from "@phosphor-icons/core/regular/download-simple.svg?raw"
+	import youtubeLogoIcon from "@phosphor-icons/core/regular/youtube-logo.svg?raw"
 	import { accountBackend, GameMediaKind } from "../backend/bridge"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import { getNotificationCenter } from "../notifications/notification-center.svelte"
@@ -17,10 +18,11 @@
 	import { formatClock } from "../shared/duration"
 	import ExpandedImageDialog from "../shared/ExpandedImageDialog.svelte"
 	import Icon from "../shared/Icon.svelte"
+	import LinkButton from "../shared/LinkButton.svelte"
 
-	// GameMediaDialog shows the images and Roblox videos of a game one at a
-	// time, as large as the window allows. A video plays with the app's own
-	// controls below the frame.
+	// GameMediaDialog shows the media of a game one at a time, as large as the
+	// window allows. A Roblox video plays with the app's own controls below the
+	// frame. A YouTube video shows its preview and offers its link to copy.
 	let {
 		gameName,
 		accountId,
@@ -57,7 +59,10 @@
 
 	const current = $derived(media[index]),
 		isVideo = $derived(current?.kind === GameMediaKind.MediaKindVideo),
-		noun = $derived(isVideo ? "Video" : "Image"),
+		isYouTubeVideo = $derived(
+			current?.kind === GameMediaKind.MediaKindYouTubeVideo,
+		),
+		noun = $derived(isVideo || isYouTubeVideo ? "Video" : "Image"),
 		// The app serves each video from its own address, so that the player
 		// can seek in it. Roblox keeps the file gzipped and cannot serve parts
 		// of it.
@@ -229,6 +234,14 @@ uses them to seek. -->
 					alt={current.altText}
 					draggable="false"
 					referrerpolicy="no-referrer" />
+				{#if isYouTubeVideo}
+					<span
+						class="absolute bottom-2 left-2 inline-flex h-6 max-w-4/5 items-center gap-1 rounded-sm bg-scrim px-2 text-xs font-medium text-fg-bright">
+						<Icon svg={youtubeLogoIcon} size={14} aria-hidden="true" />
+						<span class="truncate"
+							>{current.videoTitle || "YouTube video"}</span>
+					</span>
+				{/if}
 			{:else}
 				<div class="empty-state">
 					<Icon svg={imageIcon} size={28} aria-hidden="true" />
@@ -346,27 +359,32 @@ uses them to seek. -->
 				class="mx-1 h-4 w-px shrink-0 bg-line-strong"
 				aria-hidden="true"></span
 			>{/if}
-		<button
-			class={[
-				"button-icon aria-disabled:cursor-not-allowed aria-disabled:opacity-45",
-				!isVideo && "ml-auto",
-			]}
-			type="button"
-			aria-label={downloadUnavailableReason
-				? `${downloadLabel}: ${downloadUnavailableReason}`
-				: isDownloading
-					? "Downloading…"
-					: downloadLabel}
-			aria-busy={isDownloading}
-			aria-disabled={downloadUnavailableReason ? true : undefined}
-			data-tooltip={downloadUnavailableReason || downloadLabel}
-			disabled={isDownloading}
-			onclick={() => void downloadShownMedia()}>
-			<Icon
-				svg={isDownloading ? circleNotchIcon : downloadSimpleIcon}
-				class={isDownloading ? "spinner" : undefined}
-				size={16}
-				aria-hidden="true" />
-		</button>
+		{#if isYouTubeVideo}
+			<span class="ml-auto"
+				><LinkButton label="YouTube" url={current.videoPageUrl} /></span>
+		{:else}
+			<button
+				class={[
+					"button-icon aria-disabled:cursor-not-allowed aria-disabled:opacity-45",
+					!isVideo && "ml-auto",
+				]}
+				type="button"
+				aria-label={downloadUnavailableReason
+					? `${downloadLabel}: ${downloadUnavailableReason}`
+					: isDownloading
+						? "Downloading…"
+						: downloadLabel}
+				aria-busy={isDownloading}
+				aria-disabled={downloadUnavailableReason ? true : undefined}
+				data-tooltip={downloadUnavailableReason || downloadLabel}
+				disabled={isDownloading}
+				onclick={() => void downloadShownMedia()}>
+				<Icon
+					svg={isDownloading ? circleNotchIcon : downloadSimpleIcon}
+					class={isDownloading ? "spinner" : undefined}
+					size={16}
+					aria-hidden="true" />
+			</button>
+		{/if}
 	{/snippet}
 </ExpandedImageDialog>

@@ -193,7 +193,10 @@ Color:
     - `CreatorByline` for a creator or owner
     - `facts` for details
 - Do not box information into cards, tiles, or grids of cells only to group it.
-- A link to a user, a group, or a game opens its preview through `getProfilePreviews().show`, not another page. The preview opens the full profile on its own page on request.
+- A card, a tile, or a link that stands for something with details, such as a user, a group, a game, an item, or an event, opens only its details in a dialog. A user, a group, or a game opens its preview through `getProfilePreviews().show`. Another thing opens its details dialog. A click on it never opens another page, never opens a browser, and never starts an action, such as Join or Buy.
+- When the app has a page with more details about the thing, such as the profile of a user, a group, or a game, its dialog offers a button that opens that page.
+- Never open a link in the system browser. Only the Discord and GitHub buttons in the title bar open the system browser. A Roblox page opens through Open in browser. Offer any other link, such as a social link or a link in a description, as a link to copy.
+- Give every details dialog and every profile page a More actions menu, through `MoreActionsMenu`, with Open in browser and, in its Copy section, the link of the page, such as "Game link". Open in browser opens the Roblox page of the thing through `getRobloxPageOpener`, in the browser of the selected account, signed in. The link copies the address of that page.
 
 ### Lists
 
@@ -413,6 +416,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `lib/shared/ProfileTabs.svelte`: the tabs of the pages of a profile. `lib/shared/ProfilePageHeader.svelte` heads a page of a profile with these tabs.
 - `lib/shared/CreatorByline.svelte`: the creator or owner of a game, an item, or a group, in one line with a link to their preview.
 - `lib/shared/MoreActionsMenu.svelte`: the More actions button at the top right of a profile or a details dialog, with its menu.
+- `lib/shared/LinkButton.svelte`: a link that a page shows, such as a social link. It opens a Roblox page through Open in browser, and copies any other link.
 - `lib/shared/ProfileCard.svelte`: the card of a user, a group, or a game, with its image, its name, a line below the name, and badges. With an action, the whole card is a button that ends in a caret. `lib/shared/CreatorCard.svelte` shows a user or a group by ID, `lib/games/GameCard.svelte` shows a place by ID, and `lib/shared/ProfileCardSkeleton.svelte` stands in for a card while it loads.
 - `lib/shared/SavedAccountRelations.svelte`: the Saved accounts section of a user, a game, or an item, with badges that name how each other saved account relates to it.
 - `lib/shared/AccountConfirmationActions.svelte`: the bottom row of a confirmation that changes Roblox or spends Robux, with the saved account that acts on the left and the actions on the right.
