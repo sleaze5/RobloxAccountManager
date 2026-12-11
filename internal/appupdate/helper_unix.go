@@ -39,7 +39,7 @@ func helperCopiedUpdate() bool {
 	if err != nil {
 		return false
 	}
-	staged, _ := filepath.Glob(filepath.Join(filepath.Dir(installTarget(executable)), stagingPrefix+"*"))
+	staged := updateFiles(filepath.Dir(installTarget(executable)), stagingPrefix, os.ModeDir)
 	return len(staged) > 0
 }
 

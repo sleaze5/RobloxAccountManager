@@ -150,6 +150,9 @@ func (helper *Helper) waitForStoppedLocked(ctx context.Context) error {
 // in Task Manager.
 func (helper *Helper) sendLocked(ctx context.Context, encodedRequest []byte) error {
 	if helper.connection != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		if _, err := helper.connection.requests.Write(encodedRequest); err == nil {
 			return nil
 		}
@@ -161,6 +164,11 @@ func (helper *Helper) sendLocked(ctx context.Context, encodedRequest []byte) err
 	}
 	helper.connection = connection
 	helper.logger.Info("elevated helper started", "operation", "elevated-helper")
+	// The request may have expired during the administrator prompt.
+	if err := ctx.Err(); err != nil {
+		helper.stopLocked()
+		return err
+	}
 	if _, err := connection.requests.Write(encodedRequest); err != nil {
 		helper.stopLocked()
 		return fmt.Errorf("send task to the elevated helper: %w", err)
