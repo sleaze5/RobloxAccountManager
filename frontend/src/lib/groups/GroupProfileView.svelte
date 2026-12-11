@@ -38,6 +38,10 @@
 	import GroupMembershipFacts from "./GroupMembershipFacts.svelte"
 	import GroupStatusBadges from "./GroupStatusBadges.svelte"
 	import { groupStats } from "./group-stats"
+	import {
+		CreatorStatsLoad,
+		creatorProfileStats,
+	} from "../shared/creator-stats.svelte"
 	import type { GroupsStore, GroupSubpage } from "./groups-store.svelte"
 
 	let { store }: { store: GroupsStore } = $props()
@@ -77,7 +81,15 @@
 				? !membership?.isOwner
 				: !membership?.isPendingJoin && !details?.isLocked,
 		),
-		headlineStats = $derived(group ? groupStats(group) : [])
+		creatorStats = new CreatorStatsLoad(),
+		selectedGroupId = $derived(store.selectedGroupId),
+		headlineStats = $derived(
+			group
+				? [...groupStats(group), ...creatorProfileStats(creatorStats.stats)]
+				: [],
+		)
+
+	$effect(() => creatorStats.load("Group", selectedGroupId))
 
 	function startShout(): void {
 		store.clearActionError()

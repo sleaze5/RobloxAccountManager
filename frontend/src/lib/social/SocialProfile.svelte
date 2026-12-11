@@ -44,6 +44,10 @@
 	import FriendConnections from "./FriendConnections.svelte"
 	import SocialBadges from "./SocialBadges.svelte"
 	import ProfileStats from "../shared/ProfileStats.svelte"
+	import {
+		CreatorStatsLoad,
+		creatorProfileStats,
+	} from "../shared/creator-stats.svelte"
 	import { relationshipCountSection, relationshipStats } from "./relationship-stats"
 	import { relationshipActions, requestRelationship } from "./relationship"
 	import RelationshipActionStrip from "./RelationshipActionStrip.svelte"
@@ -97,12 +101,17 @@
 	let showcaseRefreshCount = $state(0),
 		joinability = $state(UserJoinability.UserJoinabilityUnknown)
 
-	const avatarPortrait = new AvatarPortraitLoad()
+	const avatarPortrait = new AvatarPortraitLoad(),
+		creatorStats = new CreatorStatsLoad()
 
-	// A profile refresh also reads the portrait again.
+	// A profile refresh also reads the portrait and the creator sums again.
 	$effect(() => {
 		void showcaseRefreshCount
 		return avatarPortrait.load(store.accountId, person.userId)
+	})
+	$effect(() => {
+		void showcaseRefreshCount
+		return creatorStats.load("User", person.userId)
 	})
 
 	const isInGame = $derived(
@@ -236,17 +245,22 @@
 			{/if}
 			{#if sections}
 				<ProfileStats
-					label="Relationship counts"
-					stats={relationshipStats(
-						{
-							friends: profile?.friendCount ?? null,
-							followers: profile?.followerCount ?? null,
-							following: profile?.followingCount ?? null,
-						},
-						(list) =>
-							sections.isSectionPending(relationshipCountSection(list)),
-						(list) => store.explore(person, list),
-					)} />
+					label="Profile numbers"
+					stats={[
+						...relationshipStats(
+							{
+								friends: profile?.friendCount ?? null,
+								followers: profile?.followerCount ?? null,
+								following: profile?.followingCount ?? null,
+							},
+							(list) =>
+								sections.isSectionPending(
+									relationshipCountSection(list),
+								),
+							(list) => store.explore(person, list),
+						),
+						...creatorProfileStats(creatorStats.stats),
+					]} />
 			{/if}
 			{#if profile}<SocialBadges
 					{profile}

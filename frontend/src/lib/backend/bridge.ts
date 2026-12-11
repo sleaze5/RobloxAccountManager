@@ -211,6 +211,7 @@ export const accountBackend = Service
 
 export type {
 	Badge as GameBadge,
+	CreatorStats,
 	Datacenter as GameDatacenter,
 	DeveloperProduct,
 	Event as GameEvent,

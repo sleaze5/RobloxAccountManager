@@ -159,6 +159,16 @@ type Event struct {
 	ImageID int64 `json:"-"`
 }
 
+// CreatorStats sums the public games of a user or a group. HasMoreGames
+// reports that the creator has more public games than the app counts, so the
+// sums are a lower bound.
+type CreatorStats struct {
+	GameCount    int   `json:"gameCount"`
+	HasMoreGames bool  `json:"hasMoreGames"`
+	Visits       int64 `json:"visits"`
+	Playing      int64 `json:"playing"`
+}
+
 // JoinOutcome is how Roblox's join service expects a join to end for an
 // account. It is only a prediction: the app never stops a launch because of it.
 type JoinOutcome string
