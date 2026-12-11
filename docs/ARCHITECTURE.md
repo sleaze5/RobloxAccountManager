@@ -109,6 +109,7 @@ These helpers are in `frontend/src/lib/shared/`. The UI components are in the [B
 - `cursor-paged-list.svelte.ts`: a list that loads one page at a time.
 - `profile-preview.ts`: `getProfilePreviews().show` opens the preview of a user, a group, or a game from any page.
 - `text-filter-check.svelte.ts`: Roblox text filter results that apply only while the text is unchanged.
+- `creator-stats.svelte.ts`: the visits and players of the games of a user or a group, as profile numbers.
 
 ## Architecture checklist
 
