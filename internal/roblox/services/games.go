@@ -303,6 +303,31 @@ func (service *Games) avatarRules(ctx context.Context, game *games.Game) error {
 	return nil
 }
 
+// privateServers reads whether players can buy a private server of the
+// game. The games API also reports createVipServersAllowed, which is false
+// even for games that sell private servers. Verified on 2026-12-11.
+func (service *Games) privateServers(ctx context.Context, game *games.Game) error {
+	var payload struct {
+		PrivateServerData *struct {
+			IsAvailable bool  `json:"isAvailable"`
+			Price       int64 `json:"price"`
+		} `json:"privateServerData"`
+	}
+	parameters := url.Values{"universeId": {strconv.FormatInt(game.Place.UniverseID, 10)}}
+	if err := service.get(ctx, "game-private-servers", "apis.roblox.com", "/private-servers-api/Universe-Private-Server-Settings", parameters, &payload); err != nil {
+		return err
+	}
+	if payload.PrivateServerData == nil {
+		return gameDataError("Could not load the private servers of the game. Try again.")
+	}
+	offer := &games.PrivateServerOffer{IsAvailable: payload.PrivateServerData.IsAvailable}
+	if offer.IsAvailable {
+		offer.PriceInRobux = max(payload.PrivateServerData.Price, 0)
+	}
+	game.PrivateServers = offer
+	return nil
+}
+
 // Roblox shows the reason for an unplayable game in one short sentence.
 const maxPlayabilityMessageLength = 300
 
@@ -574,18 +599,17 @@ func (service *Games) details(ctx context.Context, universeIDs []int64) (map[int
 				Type     string `json:"type"`
 				Verified bool   `json:"hasVerifiedBadge"`
 			} `json:"creator"`
-			Price                 *int64    `json:"price"`
-			Playing               int64     `json:"playing"`
-			Visits                int64     `json:"visits"`
-			FavoritedCount        int64     `json:"favoritedCount"`
-			MaxPlayers            int64     `json:"maxPlayers"`
-			Genre                 string    `json:"genre_l1"`
-			Subgenre              string    `json:"genre_l2"`
-			AvatarType            string    `json:"universeAvatarType"`
-			CopyingAllowed        bool      `json:"copyingAllowed"`
-			PrivateServersAllowed bool      `json:"createVipServersAllowed"`
-			Created               time.Time `json:"created"`
-			Updated               time.Time `json:"updated"`
+			Price          *int64    `json:"price"`
+			Playing        int64     `json:"playing"`
+			Visits         int64     `json:"visits"`
+			FavoritedCount int64     `json:"favoritedCount"`
+			MaxPlayers     int64     `json:"maxPlayers"`
+			Genre          string    `json:"genre_l1"`
+			Subgenre       string    `json:"genre_l2"`
+			AvatarType     string    `json:"universeAvatarType"`
+			CopyingAllowed bool      `json:"copyingAllowed"`
+			Created        time.Time `json:"created"`
+			Updated        time.Time `json:"updated"`
 		} `json:"data"`
 	}
 	if err := service.get(ctx, "game-details", "games.roblox.com", "/v1/games", parameters, &payload); err != nil {
@@ -608,8 +632,8 @@ func (service *Games) details(ctx context.Context, universeIDs []int64) (map[int
 			Place: place, Description: universe.Description,
 			Playing: universe.Playing, Visits: universe.Visits, Favorites: universe.FavoritedCount, MaxPlayers: universe.MaxPlayers,
 			Genre: gameGenre(universe.Genre), Subgenre: gameGenre(universe.Subgenre), AvatarType: gameAvatarType(universe.AvatarType),
-			CopyingAllowed: universe.CopyingAllowed, PrivateServersAllowed: universe.PrivateServersAllowed,
-			CreatedAtMs: gameTimestamp(universe.Created), UpdatedAtMs: gameTimestamp(universe.Updated),
+			CopyingAllowed: universe.CopyingAllowed,
+			CreatedAtMs:    gameTimestamp(universe.Created), UpdatedAtMs: gameTimestamp(universe.Updated),
 		}
 		if universe.Price != nil {
 			game.Price = max(*universe.Price, 0)
@@ -856,6 +880,8 @@ func (service *Games) Section(ctx context.Context, universeID, placeID, accountI
 		err = service.avatarRules(ctx, &game)
 	case games.GameSectionLanguages:
 		err = service.languages(ctx, &game)
+	case games.GameSectionPrivateServers:
+		err = service.privateServers(ctx, &game)
 	case games.GameSectionCommunication:
 		if accountID > 0 {
 			err = service.communication(ctx, accountID, &game)

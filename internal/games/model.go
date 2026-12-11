@@ -29,12 +29,13 @@ type Place struct {
 type GameSection string
 
 const (
-	GameSectionVotes         GameSection = "votes"
-	GameSectionMaturity      GameSection = "maturity"
-	GameSectionAvatarRules   GameSection = "avatarRules"
-	GameSectionCommunication GameSection = "communication"
-	GameSectionVersions      GameSection = "versions"
-	GameSectionLanguages     GameSection = "languages"
+	GameSectionVotes          GameSection = "votes"
+	GameSectionMaturity       GameSection = "maturity"
+	GameSectionAvatarRules    GameSection = "avatarRules"
+	GameSectionCommunication  GameSection = "communication"
+	GameSectionVersions       GameSection = "versions"
+	GameSectionLanguages      GameSection = "languages"
+	GameSectionPrivateServers GameSection = "privateServers"
 )
 
 type UserGameList string
@@ -72,16 +73,24 @@ type Game struct {
 	// IsUnlisted reports that the games API no longer lists the game, such
 	// as one that Roblox banned or put under review. Its details come from
 	// the develop API, which lists no player, visit, or favorite counts.
-	IsUnlisted            bool  `json:"isUnlisted"`
-	CopyingAllowed        bool  `json:"copyingAllowed"`
-	PrivateServersAllowed bool  `json:"privateServersAllowed"`
-	CreatedAtMs           int64 `json:"createdAtMs"`
-	UpdatedAtMs           int64 `json:"updatedAtMs"`
+	IsUnlisted     bool `json:"isUnlisted"`
+	CopyingAllowed bool `json:"copyingAllowed"`
+	// PrivateServers is nil until its section loads.
+	PrivateServers *PrivateServerOffer `json:"privateServers"`
+	CreatedAtMs    int64               `json:"createdAtMs"`
+	UpdatedAtMs    int64               `json:"updatedAtMs"`
 }
 
 type AvatarRules struct {
 	CustomAnimationsAllowed bool `json:"customAnimationsAllowed"`
 	ItemOverrides           int  `json:"itemOverrides"`
+}
+
+// PrivateServerOffer tells whether players can buy a private server of the
+// game, and for how much.
+type PrivateServerOffer struct {
+	IsAvailable  bool  `json:"isAvailable"`
+	PriceInRobux int64 `json:"priceInRobux"`
 }
 
 type Communication struct {

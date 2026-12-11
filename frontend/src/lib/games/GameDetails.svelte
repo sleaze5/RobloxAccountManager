@@ -323,11 +323,16 @@
 			{
 				label: "Private servers",
 				icon: hardDrivesIcon,
-				value: game
-					? game.privateServersAllowed
-						? "Allowed"
-						: "Not allowed"
+				value: game?.privateServers
+					? game.privateServers.isAvailable
+						? game.privateServers.priceInRobux > 0
+							? `R$ ${numbers.format(game.privateServers.priceInRobux)}`
+							: "Free"
+						: "Not available"
 					: undefined,
+				isLoading: store.isGameSectionPending(
+					GameSection.GameSectionPrivateServers,
+				),
 			},
 			{
 				label: "Copying",
