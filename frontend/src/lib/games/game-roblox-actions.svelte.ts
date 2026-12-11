@@ -17,6 +17,7 @@ export interface GameCountChange {
 export type GameRobloxChange =
 	| { kind: "favorite"; isFavorite: boolean }
 	| { kind: "vote"; vote: GameVote }
+	| { kind: "follow"; isFollowing: boolean }
 
 // withGameCountChange applies a change that the account made on Roblox to
 // the counts of a game, so that they match before the next refresh.
@@ -36,7 +37,8 @@ function voteCount(vote: GameVote, counted: GameVote): number {
 }
 
 // GameRobloxActions reads how the selected account relates to one game on
-// Roblox and changes it: its favorite and its vote.
+// Roblox and changes it: its favorite, its vote, and whether it follows the
+// game.
 export class GameRobloxActions {
 	status = $state.raw<GameAccountStatus | null>(null)
 	hasFailed = $state(false)
@@ -59,7 +61,7 @@ export class GameRobloxActions {
 		this.#onCountChange = onCountChange
 	}
 
-	isUnavailable(part: "favorite" | "vote" | "manage"): boolean {
+	isUnavailable(part: "favorite" | "vote" | "manage" | "follow"): boolean {
 		return this.hasFailed || !!this.status?.unavailable?.includes(part)
 	}
 
@@ -93,6 +95,14 @@ export class GameRobloxActions {
 						this.#scope.accountId,
 						this.#universeId,
 						change.isFavorite,
+					),
+				)
+			} else if (change.kind === "follow") {
+				await this.#scope.track(
+					accountBackend.SetGameFollow(
+						this.#scope.accountId,
+						this.#universeId,
+						change.isFollowing,
 					),
 				)
 			} else {
@@ -137,6 +147,19 @@ export class GameRobloxActions {
 				title: change.isFavorite
 					? "Added to favorites"
 					: "Removed from favorites",
+				tone: "success",
+				message: `${gameName} on Roblox`,
+			})
+			return
+		}
+		if (change.kind === "follow") {
+			this.status = {
+				...status,
+				follow: { ...status.follow, isFollowing: change.isFollowing },
+			}
+			this.#notifications.show({
+				id: `game-follow-${this.#universeId}`,
+				title: change.isFollowing ? "Game followed" : "Game unfollowed",
 				tone: "success",
 				message: `${gameName} on Roblox`,
 			})

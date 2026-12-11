@@ -252,7 +252,7 @@ Each entry gives a term and its meaning. The words after "Not:" must not name th
 - Download: Copy a file from Roblox or another service to the computer. Not: save (for a remote file), fetch.
 - Open: Show a dialog, a page, a file, or a website. Not: view, launch (for a dialog or page).
 - Quit: Stop the app. Not: exit, close (for the app).
-- Follow and Unfollow: Start or stop following a user. Not: subscribe, unsubscribe.
+- Follow and Unfollow: Start or stop following a user, or a game, whose updates Roblox then sends to the account. Not: subscribe, unsubscribe.
 - Like and Dislike: Vote for or against a game on Roblox. "Remove like" and "Remove dislike" remove the vote. Not: upvote, downvote, thumbs up.
 - Bookmark: Save a place as a bookmark in the app. "Remove bookmark" removes it. It never changes Roblox. Not: favorite (for a saved place), pin.
 - Block and Unblock: Start or stop blocking a user on Roblox. Not: ignore, mute.

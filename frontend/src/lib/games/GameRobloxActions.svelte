@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
+	import bellRingingFillIcon from "@phosphor-icons/core/fill/bell-simple-ringing-fill.svg?raw"
+	import bellRingingIcon from "@phosphor-icons/core/regular/bell-simple-ringing.svg?raw"
 	import gearSixIcon from "@phosphor-icons/core/regular/gear-six.svg?raw"
 	import starFillIcon from "@phosphor-icons/core/fill/star-fill.svg?raw"
 	import starIcon from "@phosphor-icons/core/regular/star.svg?raw"
@@ -41,6 +43,19 @@
 		isWaiting = $derived(!status && !actions.hasFailed),
 		isFavoriteUnavailable = $derived(actions.isUnavailable("favorite")),
 		isVoteUnavailable = $derived(actions.isUnavailable("vote")),
+		isFollowing = $derived(status?.follow.isFollowing ?? false),
+		isFollowUnavailable = $derived(actions.isUnavailable("follow")),
+		// Roblox limits how many games an account follows.
+		followRefusal = $derived(
+			status && !isFollowing && !status.follow.canFollow
+				? "This account follows as many games as Roblox allows"
+				: "",
+		),
+		followLabel = $derived(
+			isFollowUnavailable
+				? "Follow unavailable"
+				: followRefusal || (isFollowing ? "Unfollow game" : "Follow game"),
+		),
 		voteRefusal = $derived(
 			status && !status.vote.canVote ? status.vote.voteRefusal : "",
 		),
@@ -65,6 +80,21 @@
 	function confirmationFor(change: GameRobloxChange): ConfirmationText {
 		if (change.kind === "favorite")
 			return favoriteConfirmation(gameName, change.isFavorite)
+		if (change.kind === "follow") {
+			return change.isFollowing
+				? {
+						title: "Follow this game on Roblox?",
+						description: `Roblox notifies this account about updates to ${gameName}.`,
+						confirmLabel: "Follow game",
+						progressLabel: "Following…",
+					}
+				: {
+						title: "Unfollow this game on Roblox?",
+						description: `Roblox stops notifying this account about updates to ${gameName}.`,
+						confirmLabel: "Unfollow game",
+						progressLabel: "Unfollowing…",
+					}
+		}
 		if (change.vote === GameVote.GameVoteLike) {
 			return {
 				title: "Like this game on Roblox?",
@@ -121,6 +151,29 @@
 				aria-hidden="true" />
 		{:else}
 			<Icon svg={starIcon} size={14} aria-hidden="true" />
+		{/if}
+	</button>
+	<!-- A refused follow stays focusable, so that the keyboard reaches the
+	tooltip that tells why. -->
+	<button
+		type="button"
+		aria-label={followLabel}
+		aria-pressed={isFollowing}
+		aria-disabled={followRefusal ? true : undefined}
+		data-tooltip={followLabel}
+		disabled={isWaiting || isFollowUnavailable || actions.isSaving}
+		onclick={() => {
+			if (!followRefusal)
+				pendingChange = { kind: "follow", isFollowing: !isFollowing }
+		}}>
+		{#if isFollowing}
+			<Icon
+				svg={bellRingingFillIcon}
+				class="animate-pop text-accent-strong"
+				size={14}
+				aria-hidden="true" />
+		{:else}
+			<Icon svg={bellRingingIcon} size={14} aria-hidden="true" />
 		{/if}
 	</button>
 	{#each [GameVote.GameVoteLike, GameVote.GameVoteDislike] as target (target)}

@@ -21,6 +21,13 @@ func (service *Service) SetGameFavorite(ctx context.Context, accountID, universe
 	return service.core.SetGameFavorite(ctx, accountID, universeID, isFavorite)
 }
 
+func (service *Service) SetGameFollow(ctx context.Context, accountID, universeID int64, isFollowing bool) error {
+	if err := validateAccountAndTargetIDs(accountID, universeID, "game-follow-update"); err != nil {
+		return err
+	}
+	return service.core.SetGameFollow(ctx, accountID, universeID, isFollowing)
+}
+
 func (service *Service) SetGameVote(ctx context.Context, accountID, universeID int64, vote robloxservices.GameVote) error {
 	if err := validateAccountAndTargetIDs(accountID, universeID, "game-vote-update"); err != nil {
 		return err
