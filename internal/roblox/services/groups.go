@@ -179,6 +179,9 @@ type listedGroupRole struct {
 	Name        string `json:"name"`
 	Rank        int64  `json:"rank"`
 	MemberCount int64  `json:"memberCount"`
+	// IsBase marks the base role that Roblox lists beside the member role
+	// under the same name, and that the website hides.
+	IsBase bool `json:"isBase"`
 }
 
 func (listedRole listedGroupRole) role() GroupRole {
@@ -409,7 +412,8 @@ func (service *Users) GroupMembership(ctx context.Context, accountID, version, g
 }
 
 // GroupRoles lists the roles of the group from the lowest rank, without the
-// guest role, which no member holds.
+// guest role, which no member holds, and without the base role, which
+// repeats the member role.
 func (service *Users) GroupRoles(ctx context.Context, accountID, version, groupID int64) ([]GroupRole, error) {
 	const endpoint = "group-roles"
 	var payload struct {
@@ -423,7 +427,7 @@ func (service *Users) GroupRoles(ctx context.Context, accountID, version, groupI
 	}
 	roles := make([]GroupRole, 0, len(*payload.Roles))
 	for _, listedRole := range *payload.Roles {
-		if listedRole.ID > 0 && listedRole.Rank > 0 {
+		if listedRole.ID > 0 && listedRole.Rank > 0 && !listedRole.IsBase {
 			roles = append(roles, listedRole.role())
 		}
 	}
