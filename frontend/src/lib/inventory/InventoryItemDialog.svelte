@@ -52,6 +52,7 @@
 	import type { MenuAction } from "../shared/AnchoredActionMenu.svelte"
 	import MoreActionsMenu from "../shared/MoreActionsMenu.svelte"
 	import ExpandedImageDialog from "../shared/ExpandedImageDialog.svelte"
+	import ItemResaleChart from "./ItemResaleChart.svelte"
 	import ItemExplorerDialog from "../explorer/ItemExplorerDialog.svelte"
 	import AccountConfirmationActions from "../shared/AccountConfirmationActions.svelte"
 	import RobloxActionStrip from "../shared/RobloxActionStrip.svelte"
@@ -206,6 +207,9 @@
 		detailsKey = $derived(categoryItemKey(category.id, item.itemId)),
 		// undefined while the details load, and null when they failed.
 		details = $derived(inventory.detailsByItemKey.get(detailsKey)),
+		recentAveragePrice = $derived(
+			item.recentAveragePrice ?? details?.resale?.recentAveragePrice ?? null,
+		),
 		isOwnedByAccount = $derived(inventory.isOwnedByItemKey.get(detailsKey)),
 		imageUrl = $derived(details?.largeImageUrl || item.imageUrl),
 		hasModelView = $derived(!!details?.hasModelView),
@@ -428,14 +432,14 @@
 							description: `${exactNumbers.format(market.favoriteCount)} ${market.favoriteCount === 1 ? "favorite" : "favorites"}`,
 						},
 					]),
-			...(item.recentAveragePrice === null
+			...(recentAveragePrice == null
 				? []
 				: [
 						{
 							id: "recentAveragePrice",
-							value: formatRobux(item.recentAveragePrice, true),
+							value: formatRobux(recentAveragePrice, true),
 							label: "average price",
-							description: `${formatRobux(item.recentAveragePrice, false)} recent average price`,
+							description: `${formatRobux(recentAveragePrice, false)} recent average price`,
 						},
 					]),
 			...(market?.lowestResalePriceInRobux == null
@@ -1305,6 +1309,19 @@
 									</div>
 								{/if}
 							</dl>
+						</section>
+					{/if}
+
+					{#if details?.resale?.points?.length}
+						<section
+							class="flex flex-col gap-1"
+							aria-labelledby={`${elementIdPrefix}-inventory-item-resale`}>
+							<h3
+								id={`${elementIdPrefix}-inventory-item-resale`}
+								class="section-heading">
+								Resale prices
+							</h3>
+							<ItemResaleChart points={details.resale.points} />
 						</section>
 					{/if}
 

@@ -177,6 +177,7 @@ export type {
 	UserGroup,
 	InventoryItem,
 	InventoryItemDetails,
+	ItemResalePoint,
 	InventoryItemLook,
 	InventoryItemMarket,
 	ItemInstanceTree,

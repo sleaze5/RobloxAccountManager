@@ -159,6 +159,14 @@ func (service *Service) GetInventoryItemDetails(ctx context.Context, accountID i
 	if details.Availability == robloxservices.ItemDeleted {
 		return details, nil
 	}
+	if details.CollectibleItemID != "" {
+		resale, err := service.users.ItemResale(ctx, accountID, version, details.CollectibleItemID)
+		if err != nil {
+			logger.WarnContext(ctx, "item resale prices unavailable", "error", err)
+		} else {
+			details.Resale = &resale
+		}
+	}
 	target, isLargeImage := robloxservices.LargeImageTarget(category, itemID)
 	size := robloxservices.LargeThumbnailSize
 	if !isLargeImage {
