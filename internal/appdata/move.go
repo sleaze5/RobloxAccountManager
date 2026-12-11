@@ -91,56 +91,117 @@ func copyStorage(source, destination Paths) error {
 	if err := restrictDirectory(staging); err != nil {
 		return moveError("Could not create the storage folder.", err)
 	}
+	if err := stageAndPublishStorage(staging, source, destination); err != nil {
+		return moveError(notMoved, err)
+	}
+	return nil
+}
+
+func stageAndPublishStorage(staging string, source, destination Paths) error {
 	stagedSettings := filepath.Join(staging, filepath.Base(source.Settings))
 	stagedVault := filepath.Join(staging, filepath.Base(source.VaultRoot))
 	stagedBackups := filepath.Join(staging, filepath.Base(source.BackupsRoot))
-	for _, copyStep := range []struct{ from, to string }{
-		{source.Settings, stagedSettings},
-		{source.VaultRoot, stagedVault},
-		{source.BackupsRoot, stagedBackups},
-	} {
-		if err := copyVerified(copyStep.from, copyStep.to); err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return moveError(notMoved, err)
-		}
+	if err := copyVerified(source.VaultRoot, stagedVault); err != nil {
+		return err
+	}
+	if !regularFile(filepath.Join(stagedVault, filepath.Base(source.Vault))) ||
+		!regularFile(filepath.Join(stagedVault, filepath.Base(source.VaultKey))) {
+		return errors.New("incomplete staged vault")
+	}
+	hasSettings, err := copyOptional(source.Settings, stagedSettings)
+	if err != nil {
+		return err
+	}
+	if hasSettings && !regularFile(stagedSettings) {
+		return errors.New("invalid staged settings file")
+	}
+	hasBackups, err := copyOptional(source.BackupsRoot, stagedBackups)
+	if err != nil {
+		return err
 	}
 	// The vault goes into place last. Until then, the target has no vault files,
 	// so a crash leaves the vault in use in the source root.
-	if err := commitBackups(stagedBackups, destination.BackupsRoot); err != nil {
-		return moveError(notMoved, err)
+	if hasBackups {
+		if err := commitBackups(stagedBackups, destination.BackupsRoot); err != nil {
+			return err
+		}
 	}
-	if regularFile(stagedSettings) {
+	if hasSettings {
 		if err := ReplaceFile(stagedSettings, destination.Settings); err != nil {
-			return moveError(notMoved, err)
+			return err
 		}
 	}
 	if err := os.Remove(destination.VaultRoot); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return moveError(notMoved, err)
+		return fmt.Errorf("remove empty destination vault: %w", err)
 	}
 	if err := os.Rename(stagedVault, destination.VaultRoot); err != nil {
-		return moveError(notMoved, err)
+		return fmt.Errorf("publish staged vault: %w", err)
 	}
 	return nil
 }
 
 func commitBackups(staged, destination string) error {
 	entries, err := os.ReadDir(staged)
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil
-	}
 	if err != nil {
 		return fmt.Errorf("read staged backups: %w", err)
+	}
+	if status, err := os.Lstat(destination); err == nil {
+		if !status.IsDir() {
+			return errors.New("the backup destination is not a directory")
+		}
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("inspect backup destination: %w", err)
 	}
 	if err := PreparePrivateDirectory(destination); err != nil {
 		return err
 	}
 	for _, entry := range entries {
 		target := filepath.Join(destination, entry.Name())
+		source := filepath.Join(staged, entry.Name())
 		if _, err := os.Lstat(target); err == nil {
+			// A previous move may have published this backup before it stopped.
+			if err := verifyExistingBackup(source, target); err != nil {
+				return err
+			}
 			continue
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("inspect existing backup: %w", err)
 		}
-		if err := os.Rename(filepath.Join(staged, entry.Name()), target); err != nil {
+		if err := os.Rename(source, target); err != nil {
 			return fmt.Errorf("publish staged backup: %w", err)
 		}
+	}
+	return nil
+}
+
+func verifyExistingBackup(source, destination string) error {
+	err := filepath.WalkDir(source, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		relative, err := filepath.Rel(source, path)
+		if err != nil {
+			return fmt.Errorf("resolve staged backup path: %w", err)
+		}
+		target := filepath.Join(destination, relative)
+		status, err := os.Lstat(target)
+		if err != nil {
+			return fmt.Errorf("inspect existing backup entry: %w", err)
+		}
+		if status.Mode().Type() != entry.Type() {
+			return errors.New("backup entry types differ")
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		expected, err := fileHash(path)
+		if err != nil {
+			return err
+		}
+		return verifyFileHash(target, expected)
+	})
+	if err != nil {
+		return fmt.Errorf("verify existing backup: %w", err)
 	}
 	return nil
 }
@@ -156,6 +217,21 @@ func removeStorage(source Paths) error {
 	}
 	_ = os.Remove(filepath.Dir(source.VaultRoot))
 	return err
+}
+
+// Only the top-level settings file and backup folder may be absent.
+func copyOptional(source, destination string) (bool, error) {
+	_, err := os.Lstat(source)
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("inspect optional source: %w", err)
+	}
+	if err := copyVerified(source, destination); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 func copyVerified(source, destination string) error {
@@ -208,12 +284,16 @@ func copyFile(source, destination string) error {
 	if err := RestrictFile(destination); err != nil {
 		return err
 	}
+	return verifyFileHash(destination, expected.Sum(nil))
+}
+
+func verifyFileHash(destination string, expected []byte) error {
 	actual, err := fileHash(destination)
 	if err != nil {
 		return err
 	}
-	if !bytes.Equal(actual, expected.Sum(nil)) {
-		return fmt.Errorf("copy of %q does not match", filepath.Base(source))
+	if !bytes.Equal(actual, expected) {
+		return fmt.Errorf("copy of %q does not match", filepath.Base(destination))
 	}
 	return nil
 }
