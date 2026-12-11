@@ -199,91 +199,93 @@
 {/snippet}
 
 <Dialog
-	class="max-w-lg text-left"
+	class="max-w-4xl text-left"
 	aria-labelledby={`${id}-title`}
 	onBackdropClick={onClose}>
 	<div class="flex flex-col gap-4">
-		<div class="flex flex-col gap-1">
-			<div class="flex items-start gap-3">
-				<h2
-					id={`${id}-title`}
-					class="min-w-0 flex-1 leading-7 tracking-tight wrap-anywhere">
-					{event.title}
-				</h2>
-				<div class="flex shrink-0 items-center gap-1">
-					{#if account.id > 0}
-						<RobloxActionStrip username={account.username}>
-							<button
-								type="button"
-								aria-label={answerLabel}
-								aria-pressed={isGoing}
-								aria-busy={isLoadingAttendance || isSaving}
-								data-tooltip={answerLabel}
-								disabled={!hasStatus || isSaving}
-								onclick={() => {
-									saveError = ""
-									isConfirming = true
-								}}>
-								{#if isGoing}
-									<Icon
-										svg={calendarPlusFillIcon}
-										class="animate-pop text-accent-strong"
-										size={14}
-										aria-hidden="true" />
-								{:else}
-									<Icon
-										svg={calendarPlusIcon}
-										size={14}
-										aria-hidden="true" />
-								{/if}
-							</button>
-						</RobloxActionStrip>
-					{/if}
-					<MoreActionsMenu
-						label={`${event.title} actions`}
-						actions={moreActions} />
-					<button
-						class="ml-1 button-close"
-						type="button"
-						aria-label="Close dialog"
-						onclick={onClose}>
-						<Icon svg={xIcon} size={14} aria-hidden="true" />
-					</button>
+		<div class="flex items-start gap-4">
+			<span
+				class="grid aspect-video w-96 shrink-0 place-items-center overflow-hidden rounded-lg border border-line-subtle bg-raised text-fg-faint">
+				{#if event.imageUrl}
+					<img
+						class="size-full object-cover"
+						src={event.imageUrl}
+						alt=""
+						draggable="false"
+						referrerpolicy="no-referrer" />
+				{:else}
+					<Icon svg={calendarStarIcon} size={28} aria-hidden="true" />
+				{/if}
+			</span>
+			<div class="flex min-w-0 flex-1 flex-col gap-1">
+				<div class="flex items-start gap-3">
+					<h2
+						id={`${id}-title`}
+						class="min-w-0 flex-1 leading-7 tracking-tight wrap-anywhere">
+						{event.title}
+					</h2>
+					<div class="flex shrink-0 items-center gap-1">
+						{#if account.id > 0}
+							<RobloxActionStrip username={account.username}>
+								<button
+									type="button"
+									aria-label={answerLabel}
+									aria-pressed={isGoing}
+									aria-busy={isLoadingAttendance || isSaving}
+									data-tooltip={answerLabel}
+									disabled={!hasStatus || isSaving}
+									onclick={() => {
+										saveError = ""
+										isConfirming = true
+									}}>
+									{#if isGoing}
+										<Icon
+											svg={calendarPlusFillIcon}
+											class="animate-pop text-accent-strong"
+											size={14}
+											aria-hidden="true" />
+									{:else}
+										<Icon
+											svg={calendarPlusIcon}
+											size={14}
+											aria-hidden="true" />
+									{/if}
+								</button>
+							</RobloxActionStrip>
+						{/if}
+						<MoreActionsMenu
+							label={`${event.title} actions`}
+							actions={moreActions} />
+						<button
+							class="ml-1 button-close"
+							type="button"
+							aria-label="Close dialog"
+							onclick={onClose}>
+							<Icon svg={xIcon} size={14} aria-hidden="true" />
+						</button>
+					</div>
 				</div>
+				<div class="metadata-line">
+					<span class="select-text">ID: {event.eventId}</span>
+					<span class="text-fg-faint" aria-hidden="true">·</span>
+					<span>Event</span>
+					<span class="text-fg-faint" aria-hidden="true">·</span>
+					<span class="truncate">{gameName}</span>
+				</div>
+				{#if event.host}
+					<CreatorByline
+						kind={event.host.type === "Group" ? "Group" : "User"}
+						creatorId={event.host.id}
+						name={event.host.name}
+						hasVerifiedBadge={event.host.hasVerifiedBadge} />
+				{/if}
+				{#if event.subtitle}
+					<p class="text-sm font-medium wrap-anywhere text-fg">
+						{event.subtitle}
+					</p>
+				{/if}
 			</div>
-			<div class="metadata-line">
-				<span class="select-text">ID: {event.eventId}</span>
-				<span class="text-fg-faint" aria-hidden="true">·</span>
-				<span>Event</span>
-				<span class="text-fg-faint" aria-hidden="true">·</span>
-				<span class="truncate">{gameName}</span>
-			</div>
-			{#if event.host}
-				<CreatorByline
-					kind={event.host.type === "Group" ? "Group" : "User"}
-					creatorId={event.host.id}
-					name={event.host.name}
-					hasVerifiedBadge={event.host.hasVerifiedBadge} />
-			{/if}
 		</div>
-
-		<span
-			class="grid aspect-video w-full place-items-center overflow-hidden rounded-lg border border-line-subtle bg-raised text-fg-faint">
-			{#if event.imageUrl}
-				<img
-					class="size-full object-cover"
-					src={event.imageUrl}
-					alt=""
-					draggable="false"
-					referrerpolicy="no-referrer" />
-			{:else}
-				<Icon svg={calendarStarIcon} size={28} aria-hidden="true" />
-			{/if}
-		</span>
-
-		{#if event.subtitle}
-			<p class="text-sm font-medium wrap-anywhere text-fg">{event.subtitle}</p>
-		{/if}
 
 		<section class="flex flex-col gap-1" aria-labelledby={`${id}-details`}>
 			<h3 id={`${id}-details`} class="section-heading">Details</h3>
