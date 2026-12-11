@@ -608,6 +608,8 @@ func (service *Games) details(ctx context.Context, universeIDs []int64) (map[int
 			Subgenre       string    `json:"genre_l2"`
 			AvatarType     string    `json:"universeAvatarType"`
 			CopyingAllowed bool      `json:"copyingAllowed"`
+			Official       bool      `json:"isOfficiallyLicensed"`
+			Community      bool      `json:"isCommunityLicensed"`
 			Created        time.Time `json:"created"`
 			Updated        time.Time `json:"updated"`
 		} `json:"data"`
@@ -632,8 +634,8 @@ func (service *Games) details(ctx context.Context, universeIDs []int64) (map[int
 			Place: place, Description: universe.Description,
 			Playing: universe.Playing, Visits: universe.Visits, Favorites: universe.FavoritedCount, MaxPlayers: universe.MaxPlayers,
 			Genre: gameGenre(universe.Genre), Subgenre: gameGenre(universe.Subgenre), AvatarType: gameAvatarType(universe.AvatarType),
-			CopyingAllowed: universe.CopyingAllowed,
-			CreatedAtMs:    gameTimestamp(universe.Created), UpdatedAtMs: gameTimestamp(universe.Updated),
+			CopyingAllowed: universe.CopyingAllowed, IsOfficiallyLicensed: universe.Official, IsCommunityLicensed: universe.Community,
+			CreatedAtMs: gameTimestamp(universe.Created), UpdatedAtMs: gameTimestamp(universe.Updated),
 		}
 		if universe.Price != nil {
 			game.Price = max(*universe.Price, 0)

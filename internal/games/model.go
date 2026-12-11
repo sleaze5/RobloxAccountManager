@@ -75,6 +75,10 @@ type Game struct {
 	// the develop API, which lists no player, visit, or favorite counts.
 	IsUnlisted     bool `json:"isUnlisted"`
 	CopyingAllowed bool `json:"copyingAllowed"`
+	// IsOfficiallyLicensed and IsCommunityLicensed report that the game uses
+	// an intellectual property under a license that Roblox lists.
+	IsOfficiallyLicensed bool `json:"isOfficiallyLicensed"`
+	IsCommunityLicensed  bool `json:"isCommunityLicensed"`
 	// PrivateServers is nil until its section loads.
 	PrivateServers *PrivateServerOffer `json:"privateServers"`
 	CreatedAtMs    int64               `json:"createdAtMs"`

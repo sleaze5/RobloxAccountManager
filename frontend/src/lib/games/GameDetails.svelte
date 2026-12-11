@@ -3,6 +3,7 @@
 	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
+	import certificateIcon from "@phosphor-icons/core/regular/certificate.svg?raw"
 	import copyIcon from "@phosphor-icons/core/regular/copy.svg?raw"
 	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
 	import footprintsIcon from "@phosphor-icons/core/regular/footprints.svg?raw"
@@ -337,6 +338,17 @@
 					GameSection.GameSectionPrivateServers,
 				),
 			},
+			...(game?.isOfficiallyLicensed || game?.isCommunityLicensed
+				? [
+						{
+							label: "License",
+							icon: certificateIcon,
+							value: game.isOfficiallyLicensed
+								? "Officially licensed"
+								: "Community licensed",
+						},
+					]
+				: []),
 			{
 				label: "Copying",
 				icon: copyIcon,
