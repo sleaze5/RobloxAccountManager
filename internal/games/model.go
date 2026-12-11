@@ -143,6 +143,22 @@ type RecommendedGame struct {
 	DownVotes int64 `json:"downVotes"`
 }
 
+// Event is a time-limited occasion that a game announces on Roblox, such as
+// an update or a festival. Roblox writes its ID as a string, because the ID is
+// larger than JavaScript numbers hold exactly. GoingCount is nil when the
+// app did not read it, and ImageURL is empty when Roblox has not rendered the
+// image.
+type Event struct {
+	EventID    string `json:"eventId"`
+	Title      string `json:"title"`
+	StartsAtMs int64  `json:"startsAtMs"`
+	EndsAtMs   int64  `json:"endsAtMs"`
+	GoingCount *int64 `json:"goingCount"`
+	ImageURL   string `json:"imageUrl"`
+	// ImageID is the asset of the event image, which the backend renders.
+	ImageID int64 `json:"-"`
+}
+
 // JoinOutcome is how Roblox's join service expects a join to end for an
 // account. It is only a prediction: the app never stops a launch because of it.
 type JoinOutcome string

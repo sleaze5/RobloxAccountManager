@@ -418,7 +418,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `lib/shared/AccountConfirmationActions.svelte`: the bottom row of a confirmation that changes Roblox or spends Robux, with the saved account that acts on the left and the actions on the right.
 - `lib/shared/SettingChangeList.svelte`: the list of changed settings, each with its value before and after, that a confirmation shows before it saves.
 - `tag-pill` and `tag-pill-favorite`: tags. `tag-pill-success` and `tag-pill-warning` are status pills that color only their icon.
-- `lib/shared/ItemTile.svelte`, with `tile`, `tile-image`, and `tile-zoom`: item tiles in a grid. The button carries `group/tile` and `tile`, its image well `tile-image`, and the image inside the well `tile-zoom`.
+- `lib/shared/ItemTile.svelte`, with `tile`, `tile-image`, and `tile-zoom`: item tiles in a grid. The button carries `group/tile` and `tile`, its image well `tile-image`, and the image inside the well `tile-zoom`. Set `isWide` for a 16:9 image, such as the image of an event.
 - `list-row`: a row in a selectable list, with `data-selected` and `data-open`. Show a drop position while dragging with `shadow-drop-before` or `shadow-drop-after`.
 - `list-toolbar`: the row of filters and counts above a list or grid in a pane.
 - `facts`: a list of labels and values, written as a `<dl>`. Set `data-tone` on a row for a success, warning, danger, or muted value.

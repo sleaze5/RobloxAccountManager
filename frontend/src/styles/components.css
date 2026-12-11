@@ -348,7 +348,7 @@
 }
 
 @utility tile-image {
-	@apply relative grid aspect-square w-full place-items-center overflow-hidden rounded-lg border border-line-subtle bg-raised transition-colors duration-100 group-hover/tile:border-line group-hover/tile:bg-raised-hover group-aria-disabled/tile:border-line-subtle group-aria-disabled/tile:bg-raised group-data-selected/tile:border-accent;
+	@apply relative grid aspect-square w-full place-items-center overflow-hidden rounded-lg border border-line-subtle bg-raised transition-colors duration-100 group-hover/tile:border-line group-hover/tile:bg-raised-hover group-aria-disabled/tile:border-line-subtle group-aria-disabled/tile:bg-raised group-data-selected/tile:border-accent data-[shape=wide]:aspect-video;
 }
 
 @utility tile-zoom {

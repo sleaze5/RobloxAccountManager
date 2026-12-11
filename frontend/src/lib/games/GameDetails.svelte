@@ -40,6 +40,7 @@
 	import ProfileStats from "../shared/ProfileStats.svelte"
 	import ProfileTabs from "../shared/ProfileTabs.svelte"
 	import BookmarkRemovalDialog from "./BookmarkRemovalDialog.svelte"
+	import GameEvents from "./GameEvents.svelte"
 	import GameMedia from "./GameMedia.svelte"
 	import GameSavedAccounts from "./GameSavedAccounts.svelte"
 	import GameRecommendations from "./GameRecommendations.svelte"
@@ -776,6 +777,10 @@
 			</div>
 
 			{#if !rootPlace}
+				<GameEvents
+					universeId={place.universeId}
+					refreshCount={detailsRefreshCount}
+					onOpenLink={(url) => void store.openLink(url)} />
 				<GameSubplaces universeId={place.universeId} />
 				<GameRecommendations
 					{accounts}

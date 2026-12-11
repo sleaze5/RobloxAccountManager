@@ -213,6 +213,7 @@ export type {
 	Badge as GameBadge,
 	Datacenter as GameDatacenter,
 	DeveloperProduct,
+	Event as GameEvent,
 	FriendInServer,
 	FriendPlace,
 	FriendsInGame,

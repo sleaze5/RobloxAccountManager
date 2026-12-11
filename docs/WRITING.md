@@ -208,6 +208,7 @@ Each entry gives a term and its meaning. The words after "Not:" must not name th
 - public game: A game that anyone can find and play. Roblox API: `activate` and `deactivate`. Not: active game, published game.
 - vote: A like or dislike that an account gives a game on Roblox. Not: rating (for one vote).
 - song: An audio asset that players hear in a game, as Roblox ranks it in the Top songs of the game. Not: track, music (for one song).
+- event: A time-limited occasion that a game announces on Roblox, such as an update or a festival, with a start and an end. Roblox API: `virtual-events`. Not: virtual event, experience event.
 - Place ID: The unique number of a place. Roblox API: `placeId`. Not: game ID.
 - Server ID: The unique ID of a server. Roblox API: `jobId` or `gameId`. Not: job ID, instance ID, game ID.
 - Universe ID: The unique number of the universe of a game. Roblox API: `universeId`. Not: game ID, experience ID.

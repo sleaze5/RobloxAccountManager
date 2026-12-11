@@ -24,6 +24,7 @@
 		isPriceMuted = false,
 		isSelected = false,
 		isDisabled = false,
+		isWide = false,
 		actionLabel,
 		onOpen,
 	}: {
@@ -47,6 +48,9 @@
 		// isDisabled keeps the tile focusable, so that its tooltip can say why
 		// the action is unavailable.
 		isDisabled?: boolean
+		// isWide shows a 16:9 image, such as an event image, instead of a
+		// square one.
+		isWide?: boolean
 		actionLabel: string
 		onOpen: () => void
 	} = $props()
@@ -62,7 +66,7 @@
 	onclick={() => {
 		if (!isDisabled) onOpen()
 	}}>
-	<span class="tile-image">
+	<span class="tile-image" data-shape={isWide ? "wide" : undefined}>
 		<span class="tile-zoom" aria-hidden="true">
 			<ProfileImage url={imageUrl} {fallbackIcon} />
 		</span>
