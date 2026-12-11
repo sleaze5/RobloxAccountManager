@@ -13,6 +13,7 @@
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import diamondIcon from "@phosphor-icons/core/regular/diamond.svg?raw"
 	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
+	import hourglassIcon from "@phosphor-icons/core/regular/hourglass.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import textTIcon from "@phosphor-icons/core/regular/text-t.svg?raw"
@@ -31,6 +32,7 @@
 	import packageIcon from "@phosphor-icons/core/regular/package.svg?raw"
 	import shoppingCartIcon from "@phosphor-icons/core/regular/shopping-cart.svg?raw"
 	import shapesIcon from "@phosphor-icons/core/regular/shapes.svg?raw"
+	import tagIcon from "@phosphor-icons/core/regular/tag.svg?raw"
 	import storefrontIcon from "@phosphor-icons/core/regular/storefront.svg?raw"
 	import tShirtIcon from "@phosphor-icons/core/regular/t-shirt.svg?raw"
 	import timerIcon from "@phosphor-icons/core/regular/timer.svg?raw"
@@ -421,6 +423,7 @@
 		),
 		hasMarketSection = $derived(
 			item.serialNumber !== null ||
+				item.originalPriceInRobux !== null ||
 				!!stockLabel ||
 				(isCatalogItem && !!market) ||
 				!!saleLocationLabel ||
@@ -1239,6 +1242,15 @@
 									<span>Worn</span>
 								</li>
 							{/if}
+							{#if item.isOnHold}
+								<li class="tag-pill-warning">
+									<Icon
+										svg={hourglassIcon}
+										size={12}
+										aria-hidden="true" />
+									<span>On hold</span>
+								</li>
+							{/if}
 							{#if badge && !badge.isEnabled}
 								<li class="tag-pill">
 									<span>Disabled</span>
@@ -1264,6 +1276,11 @@
 							<p class="text-xs text-fg-muted">
 								Roblox deleted this item. Only the name and type from
 								the list remain.
+							</p>
+						{:else if item.isOnHold}
+							<p class="text-xs text-fg-muted">
+								Roblox holds this copy after a purchase or a trade. It
+								cannot be traded or resold yet.
 							</p>
 						{:else if badge && !badge.isEnabled}
 							<p class="text-xs text-fg-muted">
@@ -1309,6 +1326,13 @@
 										barcodeIcon,
 										"Serial number",
 										`#${exactNumbers.format(item.serialNumber)}`,
+									)}
+								{/if}
+								{#if item.originalPriceInRobux !== null}
+									{@render fact(
+										tagIcon,
+										"Original price",
+										formatRobux(item.originalPriceInRobux, false),
 									)}
 								{/if}
 								{#if stockLabel}

@@ -69,9 +69,15 @@ type InventoryItem struct {
 	Name   string `json:"name"`
 	// TypeName is the Roblox asset type of an asset, such as HairAccessory, or
 	// the Roblox bundle type of a bundle, such as DynamicHead.
-	TypeName                string `json:"typeName"`
-	SerialNumber            *int64 `json:"serialNumber"`
-	RecentAveragePrice      *int64 `json:"recentAveragePrice"`
+	TypeName           string `json:"typeName"`
+	SerialNumber       *int64 `json:"serialNumber"`
+	RecentAveragePrice *int64 `json:"recentAveragePrice"`
+	// OriginalPriceInRobux is what Roblox first sold a collectible for, or nil
+	// when Roblox does not list it.
+	OriginalPriceInRobux *int64 `json:"originalPriceInRobux"`
+	// IsOnHold is true for a copy of a collectible that Roblox holds after a
+	// purchase or a trade, which cannot be traded or resold yet.
+	IsOnHold                bool   `json:"isOnHold"`
 	ImageURL                string `json:"imageUrl"`
 	Description             string `json:"description"`
 	CreatorName             string `json:"creatorName"`
@@ -249,6 +255,10 @@ func (service *Users) collectiblesPage(ctx context.Context, accountID, version i
 			Name               string `json:"name"`
 			SerialNumber       *int64 `json:"serialNumber"`
 			RecentAveragePrice *int64 `json:"recentAveragePrice"`
+			// OriginalPrice is 0 when Roblox does not know it. Verified on
+			// 2026-12-11.
+			OriginalPrice *int64 `json:"originalPrice"`
+			IsOnHold      bool   `json:"isOnHold"`
 		} `json:"data"`
 	}
 	address := &url.URL{Scheme: "https", Host: "inventory.roblox.com", Path: "/v1/users/" + user + "/assets/collectibles", RawQuery: newestFirstPageQuery(inventoryPageSize, cursor).Encode()}
@@ -262,7 +272,10 @@ func (service *Users) collectiblesPage(ctx context.Context, accountID, version i
 	for _, listedCollectible := range *payload.Data {
 		inventoryItem := InventoryItem{
 			ItemID: listedCollectible.AssetID, Name: boundedText(listedCollectible.Name, maxInventoryItemNameLength),
-			thumbnailType: "Asset", CatalogItemType: CatalogAsset,
+			thumbnailType: "Asset", CatalogItemType: CatalogAsset, IsOnHold: listedCollectible.IsOnHold,
+		}
+		if listedCollectible.OriginalPrice != nil && *listedCollectible.OriginalPrice > 0 {
+			inventoryItem.OriginalPriceInRobux = listedCollectible.OriginalPrice
 		}
 		if listedCollectible.SerialNumber != nil && *listedCollectible.SerialNumber > 0 {
 			inventoryItem.SerialNumber = listedCollectible.SerialNumber
