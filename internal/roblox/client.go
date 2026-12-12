@@ -385,7 +385,9 @@ func (client *Client) forbiddenResponse(ctx context.Context, request Request, sn
 		if strings.EqualFold(challengeType, "captcha") {
 			message = CaptchaRequiredMessage
 		}
-		client.setState(ctx, snapshot, accounts.StateChallenged, message)
+		if request.Authenticated {
+			client.setState(ctx, snapshot, accounts.StateChallenged, message)
+		}
 		return &Error{Kind: KindChallengeRequired, Endpoint: request.Endpoint, Status: response.Status, Message: message}
 	}
 	kind := KindForbidden
@@ -588,24 +590,28 @@ func (client *Client) processSetCookie(ctx context.Context, request Request, sna
 }
 
 func (client *Client) confirmSessionInvalid(ctx context.Context, snapshot SessionSnapshot) bool {
-	probeOutcome, err := client.sessions.Validate(ctx, snapshot.AccountID, func(probeContext context.Context, current SessionSnapshot) (any, error) {
-		status, err := client.probeAuthenticated(probeContext, current)
+	session := client.sessions.get(snapshot.AccountID)
+	if session == nil || snapshot.Context.Err() != nil {
+		return false
+	}
+	// A replacement cookie must not share the probe of the previous cookie.
+	version := strconv.FormatInt(snapshot.SecretVersion, 10)
+	outcome, err, _ := session.validationGroup.Do(version, func() (any, error) {
+		status, err := client.probeAuthenticated(ctx, snapshot)
 		if err != nil {
 			return false, err
 		}
-		return status == http.StatusUnauthorized, nil
-	})
-	if err != nil {
-		return false
-	}
-	invalid, _ := probeOutcome.(bool)
-	if invalid {
-		current, err := client.sessions.Snapshot(snapshot.AccountID)
-		if err == nil {
-			client.setState(ctx, current, accounts.StateReauthRequired, "Roblox rejected the session.")
+		if err := snapshot.Context.Err(); err != nil {
+			return false, err
 		}
-	}
-	return invalid
+		if status != http.StatusUnauthorized {
+			return false, nil
+		}
+		client.setState(ctx, snapshot, accounts.StateReauthRequired, "Roblox rejected the session.")
+		return true, nil
+	})
+	isInvalid, _ := outcome.(bool)
+	return err == nil && isInvalid && snapshot.Context.Err() == nil
 }
 
 func (client *Client) probeAuthenticated(ctx context.Context, snapshot SessionSnapshot) (int, error) {
@@ -643,7 +649,6 @@ func (client *Client) setState(ctx context.Context, snapshot SessionSnapshot, st
 		client.logStoreFailure(ctx, "Roblox session state could not be saved", snapshot, err)
 		return
 	}
-	client.sessions.UpdateState(snapshot.AccountID, snapshot.SecretVersion, state)
 	client.logger.WarnContext(ctx, "account state changed", "operation", "session-state", "account_id", snapshot.AccountID, "state", state)
 	client.observer.SessionChanged(snapshot.AccountID)
 }
@@ -656,9 +661,7 @@ func (client *Client) recordSuccess(ctx context.Context, snapshot SessionSnapsho
 	}
 	if err := client.store.RecordSuccess(ctx, snapshot.AccountID, snapshot.SecretVersion); err != nil {
 		client.logStoreFailure(ctx, "Roblox session success could not be saved", snapshot, err)
-		return
 	}
-	client.sessions.UpdateState(snapshot.AccountID, snapshot.SecretVersion, accounts.StateActive)
 }
 
 func (client *Client) logStoreFailure(ctx context.Context, message string, snapshot SessionSnapshot, err error) {

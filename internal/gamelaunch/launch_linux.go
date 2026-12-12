@@ -4,7 +4,6 @@ package gamelaunch
 
 import (
 	"context"
-	"io"
 	"os/exec"
 )
 
@@ -24,8 +23,6 @@ func openLinuxClient(ctx context.Context, preferred, protocolURL string) error {
 		return &ClientError{Message: "Could not find gio. Install gio to launch Roblox."}
 	}
 	command := exec.CommandContext(ctx, gioPath, "launch", desktop, protocolURL)
-	command.Stdout = io.Discard
-	command.Stderr = io.Discard
 	if err := command.Run(); err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()

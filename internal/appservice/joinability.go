@@ -85,7 +85,11 @@ func (service *Service) GetUserJoinability(ctx context.Context, accountID, userI
 		return games.UserJoinabilityUnknown, err
 	}
 	defer done()
-	joinability, err := service.users.UserJoinability(ctx, accountID, version, userID)
+	session, isCurrent := service.sessions.SessionKey(accountID, version)
+	if !isCurrent || ctx.Err() != nil {
+		return games.UserJoinabilityUnknown, &roblox.Error{Kind: roblox.KindCanceled, Endpoint: "user-joinability", Message: "The request ended or the account changed. Refresh to try again."}
+	}
+	joinability, err := service.users.UserJoinability(ctx, session, userID)
 	if err != nil {
 		return games.UserJoinabilityUnknown, socialFailure(logger, err)
 	}

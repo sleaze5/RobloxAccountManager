@@ -205,13 +205,11 @@ func (service *Service) Install(ctx context.Context) error {
 func (service *Service) download(ctx context.Context, current *updater.Updater) {
 	err := current.DownloadAndInstall(ctx)
 	service.mutex.Lock()
-	service.cancel()
-	service.cancel = nil
 	switch {
 	case err == nil:
 		service.logger.Info("update downloaded and checked", "operation", "update-install", "version", service.state.AvailableVersion)
 		service.state.Status = StatusReady
-	case ctx.Err() != nil:
+	case errors.Is(ctx.Err(), context.Canceled):
 		service.logger.Info("update download canceled", "operation", "update-install", "version", service.state.AvailableVersion)
 		service.state.Status = StatusAvailable
 	default:
@@ -219,6 +217,8 @@ func (service *Service) download(ctx context.Context, current *updater.Updater) 
 		service.state.Status = StatusAvailable
 		service.state.Error = "Could not download or check the update. Try again."
 	}
+	service.cancel()
+	service.cancel = nil
 	service.mutex.Unlock()
 	service.changed()
 }

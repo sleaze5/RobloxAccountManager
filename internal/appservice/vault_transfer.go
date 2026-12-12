@@ -244,6 +244,11 @@ func (service *Service) transferPreview(ctx context.Context, payload transfersto
 }
 
 func (service *Service) ImportVaultExport(ctx context.Context, transferID string, request TransferRequest) (TransferResult, error) {
+	if !service.vaultChangeMutex.TryLock() {
+		return TransferResult{}, vaultBusyError()
+	}
+	defer service.vaultChangeMutex.Unlock()
+
 	for _, section := range request.SettingsSections {
 		if !slices.Contains(appsettings.Sections, section) {
 			return TransferResult{}, transferError("The selected settings are invalid.", nil)

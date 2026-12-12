@@ -25,7 +25,7 @@ func helperLogPath() string {
 func (service *Service) removeLeftovers() {
 	var paths []string
 	if executable, err := os.Executable(); err == nil {
-		paths, _ = filepath.Glob(executable + ".old.*")
+		paths = updateFiles(filepath.Dir(executable), filepath.Base(executable)+".old.", 0)
 		service.removeStaging(filepath.Dir(installTarget(executable)))
 	}
 	if log := os.Getenv(helperLogVariable); log != "" {
@@ -46,8 +46,24 @@ func (service *Service) removeLeftovers() {
 	}
 }
 
+// The installation path can contain glob characters. Match names only in this folder.
+func updateFiles(directory, prefix string, kind os.FileMode) []string {
+	entries, err := os.ReadDir(directory)
+	if err != nil {
+		// Cleanup can wait until the next launch.
+		return nil
+	}
+	var paths []string
+	for _, entry := range entries {
+		if entry.Type() == kind && hasNumericSuffix(entry.Name(), prefix) {
+			paths = append(paths, filepath.Join(directory, entry.Name()))
+		}
+	}
+	return paths
+}
+
 func (service *Service) removeStaging(directory string) {
-	staged, _ := filepath.Glob(filepath.Join(directory, stagingPrefix+"*"))
+	staged := updateFiles(directory, stagingPrefix, os.ModeDir)
 	for _, path := range staged {
 		if stagingStatus, err := os.Lstat(path); err != nil || !stagingStatus.IsDir() {
 			continue
@@ -58,10 +74,15 @@ func (service *Service) removeStaging(directory string) {
 	}
 }
 
+func hasNumericSuffix(name, prefix string) bool {
+	suffix, ok := strings.CutPrefix(name, prefix)
+	return ok && suffix != "" && strings.Trim(suffix, "0123456789") == ""
+}
+
 func isHelperLog(path string) bool {
-	name := filepath.Base(path)
-	return filepath.Dir(path) == filepath.Clean(os.TempDir()) &&
-		strings.HasPrefix(name, wailsUpdatePrefix) && strings.HasSuffix(name, ".log")
+	name, ok := strings.CutSuffix(filepath.Base(path), ".log")
+	return ok && filepath.Dir(path) == filepath.Clean(os.TempDir()) &&
+		hasNumericSuffix(name, wailsUpdatePrefix)
 }
 
 func (service *Service) removeAll(paths []string, last bool) []string {

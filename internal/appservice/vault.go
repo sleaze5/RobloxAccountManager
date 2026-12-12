@@ -48,6 +48,11 @@ func (service *Service) GetVaultState() VaultState {
 }
 
 func (service *Service) CreateVault(ctx context.Context, password, confirmation, hint string, automaticUnlock bool) error {
+	if !service.vaultChangeMutex.TryLock() {
+		return vaultBusyError()
+	}
+	defer service.vaultChangeMutex.Unlock()
+
 	if password != confirmation {
 		return errors.New("master passwords do not match")
 	}
@@ -67,6 +72,11 @@ func (service *Service) CreateVault(ctx context.Context, password, confirmation,
 }
 
 func (service *Service) UnlockVault(ctx context.Context, password string) error {
+	if !service.vaultChangeMutex.TryLock() {
+		return vaultBusyError()
+	}
+	defer service.vaultChangeMutex.Unlock()
+
 	if service.vault.Unlocked() {
 		return nil
 	}
@@ -116,6 +126,9 @@ func (service *Service) finishUnlock(automatic bool) {
 }
 
 func (service *Service) LockVault() error {
+	service.vaultChangeMutex.Lock()
+	defer service.vaultChangeMutex.Unlock()
+
 	service.cancelLaunchConfirmation()
 	service.cancelPendingValidations()
 	service.browser.ForceShutdown()
@@ -170,6 +183,11 @@ func (service *Service) DismissPasswordReminder() error {
 }
 
 func (service *Service) ChangeVaultPassword(ctx context.Context, currentPassword, newPassword, confirmation, hint string, automaticUnlock bool) error {
+	if !service.vaultChangeMutex.TryLock() {
+		return vaultBusyError()
+	}
+	defer service.vaultChangeMutex.Unlock()
+
 	recovering := service.vault.FileState() == vault.FileStateIncomplete
 	if err := service.vault.ChangePassword(ctx, currentPassword, newPassword, confirmation, hint, automaticUnlock); err != nil {
 		return err
@@ -191,6 +209,11 @@ func (service *Service) SetPasswordCheckIntervalDays(days int) error {
 }
 
 func (service *Service) SetAutomaticUnlock(enabled bool) error {
+	if !service.vaultChangeMutex.TryLock() {
+		return vaultBusyError()
+	}
+	defer service.vaultChangeMutex.Unlock()
+
 	if err := service.vault.SetAutomaticUnlock(enabled); err != nil {
 		service.logger.Error("could not update automatic unlock", "operation", "automatic-unlock", "enabled", enabled, "error", err)
 		message := "Could not turn off automatic unlock. Try again."
@@ -209,6 +232,11 @@ func (service *Service) SetAutomaticUnlock(enabled bool) error {
 func (service *Service) ListBackups() ([]vault.Backup, error) { return service.vault.ListBackups() }
 
 func (service *Service) RestoreBackup(ctx context.Context, name, password string) error {
+	if !service.vaultChangeMutex.TryLock() {
+		return vaultBusyError()
+	}
+	defer service.vaultChangeMutex.Unlock()
+
 	if err := service.vault.RestoreBackup(ctx, name, password); err != nil {
 		if errors.Is(err, vault.ErrLegacyVault) {
 			return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "vault-restore", Message: legacyVaultMessage, Cause: err}
@@ -220,6 +248,11 @@ func (service *Service) RestoreBackup(ctx context.Context, name, password string
 }
 
 func (service *Service) ResetVault() error {
+	if !service.vaultChangeMutex.TryLock() {
+		return vaultBusyError()
+	}
+	defer service.vaultChangeMutex.Unlock()
+
 	service.clearPendingImports()
 	if err := service.vault.ResetVault(); err != nil {
 		return err
@@ -229,6 +262,11 @@ func (service *Service) ResetVault() error {
 }
 
 func (service *Service) SetAsideLegacyVault() error {
+	if !service.vaultChangeMutex.TryLock() {
+		return vaultBusyError()
+	}
+	defer service.vaultChangeMutex.Unlock()
+
 	if err := service.vault.SetAsideLegacyVault(); err != nil {
 		service.logger.Error("could not set the legacy vault aside", "operation", "vault-legacy", "error", err)
 		return errors.New("the old vault could not be set aside")
@@ -239,6 +277,11 @@ func (service *Service) SetAsideLegacyVault() error {
 // MigrateLegacyVault imports the data that 0.9.2 saved before the update into
 // a new vault, with the same master password as the old vault.
 func (service *Service) MigrateLegacyVault(ctx context.Context, password string) error {
+	if !service.vaultChangeMutex.TryLock() {
+		return vaultBusyError()
+	}
+	defer service.vaultChangeMutex.Unlock()
+
 	var payload transferstore.Payload
 	err := service.vault.MigrateLegacyVault(ctx, password, func(payloadJSON []byte) error {
 		var err error

@@ -14,21 +14,25 @@ export function loadCreatorImage(
 	const key = `${kind}:${creatorId}`,
 		cachedRequest = imageRequestsByCreatorKey.get(key)
 	if (cachedRequest) return cachedRequest
-	const request = (async () => {
-		try {
-			if (kind === "Group") {
-				const icons = await accountBackend.GetGroupIcons([creatorId])
-				return icons?.[0]?.imageUrl ?? ""
-			}
-			const headshots = await accountBackend.GetAvatarHeadshots([creatorId])
-			return headshots?.[0]?.imageUrl ?? ""
-		} catch {
-			// The card shows the creator without an image, and the backend logs
-			// the failure.
-			imageRequestsByCreatorKey.delete(key)
-			return ""
-		}
-	})()
+	const request = readCreatorImage(kind, creatorId).then((imageUrl) => {
+		// Roblox omits an image while it renders it.
+		if (!imageUrl) imageRequestsByCreatorKey.delete(key)
+		return imageUrl
+	})
 	imageRequestsByCreatorKey.set(key, request)
 	return request
+}
+
+async function readCreatorImage(kind: CreatorKind, creatorId: number): Promise<string> {
+	try {
+		const images =
+			kind === "Group"
+				? await accountBackend.GetGroupIcons([creatorId])
+				: await accountBackend.GetAvatarHeadshots([creatorId])
+		return images?.[0]?.imageUrl ?? ""
+	} catch {
+		// The card shows the creator without an image, and the backend logs
+		// the failure.
+		return ""
+	}
 }

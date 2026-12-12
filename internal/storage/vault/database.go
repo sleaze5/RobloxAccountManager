@@ -103,6 +103,13 @@ func (manager *Manager) Unlocked() bool {
 	return manager.database != nil && !manager.closing
 }
 
+// A vault under exclusive access cannot accept leases, but its files are still in use.
+func (manager *Manager) canReplaceVault() bool {
+	manager.mutex.Lock()
+	defer manager.mutex.Unlock()
+	return manager.database == nil && !manager.closing
+}
+
 func (manager *Manager) UnlockedAutomatically() bool {
 	manager.mutex.Lock()
 	defer manager.mutex.Unlock()
@@ -340,8 +347,8 @@ func (manager *Manager) close(manual bool) error {
 	if err != nil {
 		return err
 	}
+	defer finish()
 	manager.dropDatabase()
-	finish()
 	if err := database.Close(); err != nil {
 		return fmt.Errorf("close vault: %w", err)
 	}
@@ -374,7 +381,7 @@ func (manager *Manager) CheckPassword(ctx context.Context, password string) erro
 }
 
 func (manager *Manager) ResetVault() error {
-	if manager.Unlocked() {
+	if !manager.canReplaceVault() {
 		return errors.New("lock the vault before resetting it")
 	}
 	for _, path := range []string{manager.paths.Vault, manager.paths.VaultKey, manager.paths.AutoUnlockKey, manager.paths.Migration, manager.paths.Vault + ".next", manager.paths.VaultKey + ".next", manager.paths.AutoUnlockKey + ".next"} {

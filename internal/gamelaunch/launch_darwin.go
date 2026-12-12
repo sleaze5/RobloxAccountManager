@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -34,8 +33,6 @@ func openRoblox(ctx context.Context, protocolURL string) error {
 		arguments = []string{"-a", app, protocolURL}
 	}
 	command := exec.CommandContext(ctx, "/usr/bin/open", arguments...)
-	command.Stdout = io.Discard
-	command.Stderr = io.Discard
 	if err := command.Run(); err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()

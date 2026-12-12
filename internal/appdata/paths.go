@@ -124,11 +124,11 @@ func RestrictFile(path string) error {
 }
 
 func WritePrivateFile(path string, contents []byte) error {
-	temporary := path + ".tmp"
-	file, err := os.OpenFile(temporary, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+	file, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*.tmp")
 	if err != nil {
 		return fmt.Errorf("create %q: %w", filepath.Base(path), err)
 	}
+	temporary := file.Name()
 	ok := false
 	defer func() {
 		_ = file.Close()

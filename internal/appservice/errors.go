@@ -16,6 +16,8 @@ func mapRepositoryError(err error) error {
 		return &roblox.Error{Kind: roblox.KindVaultLocked, Message: "The vault is locked. Unlock it first."}
 	case errors.Is(err, accounts.ErrNotFound):
 		return &roblox.Error{Kind: roblox.KindAccountNotFound, Message: "Could not find the account. Refresh to try again."}
+	case errors.Is(err, accounts.ErrStaleSecret):
+		return &roblox.Error{Kind: roblox.KindCanceled, Message: "The cookie of this account changed. Refresh to continue.", Cause: err}
 	case errors.Is(err, accounts.ErrDuplicateAccount):
 		return &roblox.Error{
 			Kind:     roblox.KindProtocol,
@@ -102,4 +104,8 @@ func operationFailure(ctx context.Context, logger *slog.Logger, err error, endpo
 		return err
 	}
 	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: endpoint, Message: fallback, Cause: err}
+}
+
+func vaultBusyError() error {
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "vault-change", Message: "The vault is busy with another action. Try again later."}
 }

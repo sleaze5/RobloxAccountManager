@@ -37,27 +37,22 @@ func resolveLinuxClient(preferred string) (knownClient, string, error) {
 		path   string
 	}
 	installed := make([]found, 0, len(knownLinuxClients))
-	byID := map[string]found{}
 	for _, client := range knownLinuxClients {
-		path, ok := findDesktop(client.desktop)
-		if !ok {
+		if preferred != "" && client.id != preferred {
 			continue
 		}
-		match := found{client: client, path: path}
-		installed = append(installed, match)
-		byID[client.id] = match
-	}
-	if preferred != "" {
-		for _, client := range knownLinuxClients {
-			if client.id != preferred {
-				continue
-			}
-			match, ok := byID[client.id]
-			if !ok {
+		path, isInstalled := findDesktop(client.desktop)
+		if preferred != "" {
+			if !isInstalled {
 				return knownClient{}, "", &ClientError{Message: client.name + " is not installed. Select another client in Settings under Roblox."}
 			}
-			return match.client, match.path, nil
+			return client, path, nil
 		}
+		if isInstalled {
+			installed = append(installed, found{client: client, path: path})
+		}
+	}
+	if preferred != "" {
 		return knownClient{}, "", &ClientError{Message: "The selected client is not supported. Select another client in Settings under Roblox."}
 	}
 	switch len(installed) {
@@ -90,7 +85,7 @@ func applicationDirectories() []string {
 	seen := map[string]struct{}{}
 	directories := make([]string, 0, 6)
 	add := func(directory string) {
-		if directory == "" {
+		if !filepath.IsAbs(directory) {
 			return
 		}
 		directory = filepath.Clean(directory)
@@ -101,7 +96,7 @@ func applicationDirectories() []string {
 		directories = append(directories, directory)
 	}
 	home, _ := os.UserHomeDir()
-	if dataHome := os.Getenv("XDG_DATA_HOME"); dataHome != "" {
+	if dataHome := os.Getenv("XDG_DATA_HOME"); filepath.IsAbs(dataHome) {
 		add(filepath.Join(dataHome, "applications"))
 	} else if home != "" {
 		add(filepath.Join(home, ".local", "share", "applications"))

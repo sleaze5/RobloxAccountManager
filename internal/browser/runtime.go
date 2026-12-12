@@ -348,27 +348,22 @@ func (manager *RuntimeManager) replaceRuntime(extracted, stage string) error {
 
 func (manager *RuntimeManager) finishDownload(downloadError error) {
 	manager.mutex.Lock()
-	done := manager.done
+	manager.cancel()
 	manager.cancel = nil
-	manager.done = nil
-	manager.state.CanCancel = false
-	if downloadError != nil {
-		manager.refreshLocked()
-		if errors.Is(downloadError, context.Canceled) {
-			manager.state.Error = ""
-			manager.logger.Info("Chrome for Testing download canceled", "operation", "browser-runtime-download", "version", manager.manifest.Version)
-		} else {
-			manager.state.Error = "Could not install the browser. Try again."
-			manager.logger.Error("could not install Chrome for Testing", "operation", "browser-runtime-download", "error", downloadError)
-		}
-	} else {
-		manager.refreshLocked()
+	manager.refreshLocked()
+	switch {
+	case downloadError == nil:
 		manager.logger.Info("Chrome for Testing installed", "operation", "browser-runtime-download", "version", manager.manifest.Version)
+	case errors.Is(downloadError, context.Canceled):
+		manager.state.Error = ""
+		manager.logger.Info("Chrome for Testing download canceled", "operation", "browser-runtime-download", "version", manager.manifest.Version)
+	default:
+		manager.state.Error = "Could not install the browser. Try again."
+		manager.logger.Error("could not install Chrome for Testing", "operation", "browser-runtime-download", "error", downloadError)
 	}
+	close(manager.done)
+	manager.done = nil
 	manager.mutex.Unlock()
-	if done != nil {
-		close(done)
-	}
 	manager.notify()
 }
 

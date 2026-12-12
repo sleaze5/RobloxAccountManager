@@ -44,9 +44,7 @@ export interface GroupMenu {
 	isFromProfile: boolean
 }
 
-// GroupCopyField names a detail of a group that its menu and the selection
-// copy.
-export type GroupCopyField = "name" | "groupId" | "link"
+type GroupCopyField = "name" | "groupId" | "link"
 
 const groupCopyLabels: Record<GroupCopyField, string> = {
 	name: "Group name",

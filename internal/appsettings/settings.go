@@ -180,14 +180,10 @@ type Store struct {
 }
 
 func ReadLogging(path string) (LoggingSettings, error) {
-	settingsJSON, err := os.ReadFile(path)
+	loaded, err := load(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return defaults().Logging, nil
 	}
-	if err != nil {
-		return defaults().Logging, fmt.Errorf("read logging settings: %w", err)
-	}
-	loaded, err := decode(settingsJSON)
 	if err != nil {
 		return defaults().Logging, err
 	}
@@ -219,7 +215,7 @@ func Open(path string) (*Store, error) {
 		}
 		store.settings = defaults()
 	}
-	if err := store.saveLocked(); err != nil {
+	if err := saveSettings(store.path, store.settings); err != nil {
 		return nil, err
 	}
 	return store, nil
@@ -252,8 +248,11 @@ func decode(settingsJSON []byte) (loadResult, error) {
 		return loadResult{}, errors.New("settings file has no version")
 	}
 	var version int
-	if err := json.Unmarshal(raw, &version); err != nil || version < 1 || version > FormatVersion {
-		return loadResult{}, fmt.Errorf("unsupported settings version %s; supported versions are 1 to %d", raw, FormatVersion)
+	if err := json.Unmarshal(raw, &version); err != nil {
+		return loadResult{}, errors.New("settings version must be an integer")
+	}
+	if version < 1 || version > FormatVersion {
+		return loadResult{}, fmt.Errorf("unsupported settings version %d; supported versions are 1 to %d", version, FormatVersion)
 	}
 	for from := version; from < FormatVersion; from++ {
 		var err error
@@ -580,21 +579,18 @@ func (store *Store) set(change func(*Settings)) error {
 	})
 }
 
-// update saves the changed settings, or keeps the previous settings if the
-// change or the save fails.
 func (store *Store) update(change func(*Settings) error) error {
 	store.mutex.Lock()
 	defer store.mutex.Unlock()
-	previous := store.settings
-	previous.Logging.EnabledLevels = cloneLoggingLevels(previous.Logging.EnabledLevels)
-	if err := change(&store.settings); err != nil {
-		store.settings = previous
+	next := store.settings
+	next.Logging.EnabledLevels = cloneLoggingLevels(next.Logging.EnabledLevels)
+	if err := change(&next); err != nil {
 		return err
 	}
-	if err := store.saveLocked(); err != nil {
-		store.settings = previous
+	if err := saveSettings(store.path, next); err != nil {
 		return err
 	}
+	store.settings = next
 	return nil
 }
 
@@ -652,12 +648,12 @@ func archiveSettingsBackup(backup string) error {
 	return nil
 }
 
-func (store *Store) saveLocked() error {
-	settingsJSON, err := json.MarshalIndent(store.settings, "", "  ")
+func saveSettings(path string, settings Settings) error {
+	settingsJSON, err := json.MarshalIndent(settings, "", "  ")
 	if err != nil {
 		return fmt.Errorf("encode settings file: %w", err)
 	}
-	if err := appdata.WritePrivateFile(store.path, append(settingsJSON, '\n')); err != nil {
+	if err := appdata.WritePrivateFile(path, append(settingsJSON, '\n')); err != nil {
 		return fmt.Errorf("save settings file: %w", err)
 	}
 	return nil
@@ -678,7 +674,7 @@ func decodeJSON(encoded []byte, target any) error {
 
 func (store *Store) SourceVersion() int { return store.sourceVersion }
 
-func (store *Store) ReplacedFields() []string { return store.replacedFields }
+func (store *Store) ReplacedFields() []string { return slices.Clone(store.replacedFields) }
 
 func (store *Store) RecoveryError() error { return store.recoveryError }
 

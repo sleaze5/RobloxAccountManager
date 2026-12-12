@@ -19,8 +19,8 @@ const (
 )
 
 type accountUser struct {
-	accountID int64
-	userID    int64
+	session roblox.SessionKey
+	userID  int64
 }
 
 type keptUserJoinability struct {
@@ -31,8 +31,8 @@ type keptUserJoinability struct {
 // UserJoinability reads whether the user's profile offers the account to join
 // them, from the JoinUserActions component that RoValra reads. It is lighter
 // than a join check, and it gives no reason.
-func (service *Users) UserJoinability(ctx context.Context, accountID, version, userID int64) (games.UserJoinability, error) {
-	key := accountUser{accountID: accountID, userID: userID}
+func (service *Users) UserJoinability(ctx context.Context, session roblox.SessionKey, userID int64) (games.UserJoinability, error) {
+	key := accountUser{session: session, userID: userID}
 	now := time.Now()
 	service.joinabilityMutex.Lock()
 	kept, isKept := service.keptJoinabilityByAccountUser[key]
@@ -41,7 +41,7 @@ func (service *Users) UserJoinability(ctx context.Context, accountID, version, u
 		return kept.joinability, nil
 	}
 	userIDText := strconv.FormatInt(userID, 10)
-	response, err := service.writeAccount(ctx, accountID, version, userJoinabilityEndpoint, http.MethodPost, "https://apis.roblox.com/profile-platform-api/v1/profiles/batch/get", map[string]any{
+	response, err := service.writeAccount(ctx, session.AccountID, session.SecretVersion, userJoinabilityEndpoint, http.MethodPost, "https://apis.roblox.com/profile-platform-api/v1/profiles/batch/get", map[string]any{
 		"profileType": "User",
 		"profileIds":  []string{userIDText},
 		"components":  []map[string]string{{"component": "JoinUserActions"}},

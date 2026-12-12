@@ -170,7 +170,7 @@
 				accountId: account.id,
 			}
 			changeNotice = ""
-			void universeGamePasses.loadRobuxBalance()
+			void universeGamePasses.robuxBalance.load()
 		}
 		view = shownView
 		await tick()
@@ -262,7 +262,7 @@
 		<PurchaseAccountActions
 			{account}
 			priceInRobux={price}
-			robuxBalance={universeGamePasses.robuxBalance}
+			robuxBalance={universeGamePasses.robuxBalance.amount}
 			isBuying={universeGamePasses.isBuying}
 			onCancel={close}
 			onBuy={() => void buy()} />

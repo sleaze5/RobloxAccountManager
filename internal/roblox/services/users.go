@@ -58,11 +58,12 @@ func (service *Users) ValidateCookie(ctx context.Context, cookie, browserID stri
 	return validation, err
 }
 
-func (service *Users) Authenticated(ctx context.Context, accountID int64) (accounts.Identity, error) {
+func (service *Users) Authenticated(ctx context.Context, accountID, version int64) (accounts.Identity, int64, error) {
 	response, err := service.client.Do(ctx, roblox.Request{
 		Endpoint:               "authenticated-user",
 		CanUseModeratedSession: true,
 		AccountID:              accountID,
+		ExpectedSecretVersion:  version,
 		Authenticated:          true,
 		Method:                 http.MethodGet,
 		URL:                    service.authenticated,
@@ -74,17 +75,17 @@ func (service *Users) Authenticated(ctx context.Context, accountID int64) (accou
 		},
 	})
 	if err != nil {
-		return accounts.Identity{}, err
+		return accounts.Identity{}, 0, err
 	}
 	identity, ok := roblox.DecodeAuthenticatedUser(response.Body)
 	if !ok {
-		return accounts.Identity{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "authenticated-user", Status: response.Status, Message: "Could not load the account details. Try again later.", Cause: errors.New("invalid authenticated-user response")}
+		return accounts.Identity{}, 0, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "authenticated-user", Status: response.Status, Message: "Could not load the account details. Try again later.", Cause: errors.New("invalid authenticated-user response")}
 	}
 	profile, err := service.Profile(ctx, identity.RobloxUserID)
 	if err != nil {
-		return accounts.Identity{}, err
+		return accounts.Identity{}, 0, err
 	}
-	return profile, nil
+	return profile, max(version, response.RotatedSecretVersion), nil
 }
 
 func (service *Users) Profile(ctx context.Context, userID int64) (accounts.Identity, error) {
