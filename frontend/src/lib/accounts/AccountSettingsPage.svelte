@@ -100,6 +100,9 @@
 			case Key.SettingPartyVoice:
 				return friendsPlaceholders
 			case Key.SettingOnlineStatus:
+			case Key.SettingFriendsVisibility:
+			case Key.SettingPreviousUsernamesVisibility:
+			case Key.SettingDescriptionVisibility:
 				return visibilityPlaceholders
 			case Key.SettingGameJoins:
 				return visibilityPlaceholders.map((option) => ({
@@ -249,7 +252,7 @@
 		{
 			id: "visibility-private-servers",
 			label: "Visibility and private servers",
-			search: "visibility privacy online status offline appear offline current game join me follow activity updates social links who can add private servers invites friend suggestions recommendations contacts phone number discovery",
+			search: "visibility privacy online status offline appear offline current game join me follow activity updates social links profile friend list friends list previous usernames past usernames description bio about who can add private servers invites friend suggestions recommendations contacts phone number discovery",
 			sections: [
 				{
 					id: "visibility-section",
@@ -280,6 +283,33 @@
 							label: "Social links",
 							description:
 								"Select who can see the social links on your profile.",
+							type: "radio",
+						},
+					],
+				},
+				{
+					id: "profile-visibility-section",
+					title: "Profile visibility",
+					fields: [
+						{
+							key: Key.SettingFriendsVisibility,
+							label: "Friends",
+							description:
+								"Select who can see your friends on your profile.",
+							type: "radio",
+						},
+						{
+							key: Key.SettingPreviousUsernamesVisibility,
+							label: "Previous usernames",
+							description:
+								"Select who can see your previous usernames on your profile.",
+							type: "radio",
+						},
+						{
+							key: Key.SettingDescriptionVisibility,
+							label: "Description",
+							description:
+								"Select who can see your description on your profile.",
 							type: "radio",
 						},
 					],

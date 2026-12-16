@@ -9,7 +9,10 @@ import (
 	"github.com/sleaze5/RobloxAccountManager/internal/roblox"
 )
 
-const userSettingsURL = "https://apis.roblox.com/user-settings-api/v1/user-settings"
+const (
+	userSettingsURL           = "https://apis.roblox.com/user-settings-api/v1/user-settings"
+	userSettingsVersionTwoURL = "https://apis.roblox.com/user-settings-api/v2/user-settings"
+)
 
 type AccountSettings struct {
 	client *roblox.Client
@@ -45,7 +48,7 @@ func (service *AccountSettings) ReadVoice(ctx context.Context, accountID, versio
 }
 
 func (service *AccountSettings) ReadOptionsV2(ctx context.Context, accountID, version int64) (SettingsDocument, error) {
-	return service.read(ctx, accountID, version, "account-settings-options-v2", "https://apis.roblox.com/user-settings-api/v2/user-settings/settings-and-options-subset?requestedUserSettings=whoCanChatWithMeInExperiences,whoCanWhisperChatWithMeInExperiences,whoCanPartyWithMe,whoCanUsePartyChatWithMe,whoCanUsePartyVoiceWithMe,allowPresetChat")
+	return service.read(ctx, accountID, version, "account-settings-options-v2", userSettingsVersionTwoURL+"/settings-and-options-subset?requestedUserSettings=whoCanChatWithMeInExperiences,whoCanWhisperChatWithMeInExperiences,whoCanPartyWithMe,whoCanUsePartyChatWithMe,whoCanUsePartyVoiceWithMe,allowPresetChat,whoCanSeeMyFriendsList,whoCanSeeMyPastUsernames,whoCanSeeMyAboutSection")
 }
 
 func (service *AccountSettings) read(ctx context.Context, accountID, version int64, endpoint, address string) (SettingsDocument, error) {
@@ -71,7 +74,10 @@ func (service *AccountSettings) read(ctx context.Context, accountID, version int
 // updateUserSettingValue posts one string field to v1, including maturity.
 // Game chat and quick words require v2 option requiredActions checks,
 // but still use this v1 POST. No response fields are used. Require GET read-back.
+// Verified against Roblox's ProfileVisibilityControls source on 2026-12-16:
+// profile visibility exists only in v2, so its POST goes to v2 with the same body.
 func (service *AccountSettings) Update(ctx context.Context, accountID, version int64, key, value string) error {
+	address := userSettingsURL
 	switch key {
 	case "contentAgeRestriction", "allowSensitiveIssues", "whoCanSeeMyInventory",
 		"whoCanChatWithMeInExperiences",
@@ -81,6 +87,8 @@ func (service *AccountSettings) Update(ctx context.Context, accountID, version i
 		"whoCanPartyWithMe", "whoCanUsePartyChatWithMe", "whoCanUsePartyVoiceWithMe",
 		"allowVoiceDataUsage", "allowPersonalizedAdvertising", "allowSellShareData",
 		"phoneNumberDiscoverability", "friendSuggestions", "whoCanSeeMySocialNetworks":
+	case "whoCanSeeMyFriendsList", "whoCanSeeMyPastUsernames", "whoCanSeeMyAboutSection":
+		address = userSettingsVersionTwoURL
 	default:
 		return &roblox.Error{Kind: roblox.KindForbidden, Endpoint: "account-settings-update", Message: "This setting cannot be changed in this app yet."}
 	}
@@ -88,7 +96,7 @@ func (service *AccountSettings) Update(ctx context.Context, accountID, version i
 	if err != nil {
 		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "account-settings-update", Message: "Could not change the setting. Try again."}
 	}
-	return service.update(ctx, accountID, version, userSettingsURL, body)
+	return service.update(ctx, accountID, version, address, body)
 }
 
 func (service *AccountSettings) UpdateBool(ctx context.Context, accountID, version int64, key string, value bool) error {

@@ -1,34 +1,38 @@
 package appservice
 
 // AccountSettingKey values are the Roblox setting names. Roblox calls games
-// experiences in these names.
+// experiences, previous usernames past usernames, and the description the About
+// section in these names.
 type AccountSettingKey string
 
 const (
-	SettingContentMaturity         AccountSettingKey = "contentAgeRestriction"
-	SettingSensitiveIssues         AccountSettingKey = "allowSensitiveIssues"
-	SettingGameChat                AccountSettingKey = "whoCanChatWithMeInExperiences"
-	SettingDirectGameChat          AccountSettingKey = "whoCanWhisperChatWithMeInExperiences"
-	SettingParty                   AccountSettingKey = "whoCanPartyWithMe"
-	SettingPartyChat               AccountSettingKey = "whoCanUsePartyChatWithMe"
-	SettingPartyVoice              AccountSettingKey = "whoCanUsePartyVoiceWithMe"
-	SettingCamera                  AccountSettingKey = "isAvatarVideoOptIn"
-	SettingQuickWords              AccountSettingKey = "allowPresetChat"
-	SettingVoiceOptIn              AccountSettingKey = "isUserOptIn"
-	SettingVoiceDataUsage          AccountSettingKey = "allowVoiceDataUsage"
-	SettingOnlineStatus            AccountSettingKey = "whoCanSeeMyOnlineStatus"
-	SettingGameJoins               AccountSettingKey = "whoCanJoinMeInExperiences"
-	SettingPrivateServerAdditions  AccountSettingKey = "privateServerPrivacy"
-	SettingPhoneDiscovery          AccountSettingKey = "phoneNumberDiscoverability"
-	SettingContactPermission       AccountSettingKey = "canUploadContacts"
-	SettingFriendSuggestions       AccountSettingKey = "friendSuggestions"
-	SettingActivityUpdates         AccountSettingKey = "updateFriendsAboutMyActivity"
-	SettingTradeAudience           AccountSettingKey = "whoCanTradeWithMe"
-	SettingTradeQuality            AccountSettingKey = "tradeQualityFilter"
-	SettingInventoryVisibility     AccountSettingKey = "whoCanSeeMyInventory"
-	SettingPersonalizedAdvertising AccountSettingKey = "allowPersonalizedAdvertising"
-	SettingDataSharing             AccountSettingKey = "allowSellShareData"
-	SettingSocialNetworks          AccountSettingKey = "whoCanSeeMySocialNetworks"
+	SettingContentMaturity             AccountSettingKey = "contentAgeRestriction"
+	SettingSensitiveIssues             AccountSettingKey = "allowSensitiveIssues"
+	SettingGameChat                    AccountSettingKey = "whoCanChatWithMeInExperiences"
+	SettingDirectGameChat              AccountSettingKey = "whoCanWhisperChatWithMeInExperiences"
+	SettingParty                       AccountSettingKey = "whoCanPartyWithMe"
+	SettingPartyChat                   AccountSettingKey = "whoCanUsePartyChatWithMe"
+	SettingPartyVoice                  AccountSettingKey = "whoCanUsePartyVoiceWithMe"
+	SettingCamera                      AccountSettingKey = "isAvatarVideoOptIn"
+	SettingQuickWords                  AccountSettingKey = "allowPresetChat"
+	SettingVoiceOptIn                  AccountSettingKey = "isUserOptIn"
+	SettingVoiceDataUsage              AccountSettingKey = "allowVoiceDataUsage"
+	SettingOnlineStatus                AccountSettingKey = "whoCanSeeMyOnlineStatus"
+	SettingGameJoins                   AccountSettingKey = "whoCanJoinMeInExperiences"
+	SettingPrivateServerAdditions      AccountSettingKey = "privateServerPrivacy"
+	SettingPhoneDiscovery              AccountSettingKey = "phoneNumberDiscoverability"
+	SettingContactPermission           AccountSettingKey = "canUploadContacts"
+	SettingFriendSuggestions           AccountSettingKey = "friendSuggestions"
+	SettingActivityUpdates             AccountSettingKey = "updateFriendsAboutMyActivity"
+	SettingTradeAudience               AccountSettingKey = "whoCanTradeWithMe"
+	SettingTradeQuality                AccountSettingKey = "tradeQualityFilter"
+	SettingInventoryVisibility         AccountSettingKey = "whoCanSeeMyInventory"
+	SettingPersonalizedAdvertising     AccountSettingKey = "allowPersonalizedAdvertising"
+	SettingDataSharing                 AccountSettingKey = "allowSellShareData"
+	SettingSocialNetworks              AccountSettingKey = "whoCanSeeMySocialNetworks"
+	SettingFriendsVisibility           AccountSettingKey = "whoCanSeeMyFriendsList"
+	SettingPreviousUsernamesVisibility AccountSettingKey = "whoCanSeeMyPastUsernames"
+	SettingDescriptionVisibility       AccountSettingKey = "whoCanSeeMyAboutSection"
 )
 
 type AccountSettingChange struct {
@@ -107,6 +111,9 @@ var accountSettingDefinitions = []accountSettingDefinition{
 	{key: SettingPersonalizedAdvertising},
 	{key: SettingDataSharing},
 	{key: SettingSocialNetworks},
+	{key: SettingFriendsVisibility, optionsV2: true},
+	{key: SettingPreviousUsernamesVisibility, optionsV2: true},
+	{key: SettingDescriptionVisibility, optionsV2: true},
 }
 
 func accountSettingDefinitionFor(key AccountSettingKey) (accountSettingDefinition, bool) {
