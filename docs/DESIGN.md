@@ -380,7 +380,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `field`: a text field. `search-field` wraps a search input with a leading icon and a clear button.
 - `lib/shared/Select.svelte`: a dropdown. Use it instead of `<select>`. Pass its width with `className`. Set `variant="status-strip"` for its compact, borderless form in a status strip.
 - `lib/shared/NumberStepper.svelte`: a numeric input.
-- `lib/shared/TimeField.svelte`: a time of day or a duration in hours and minutes, as one dropdown for each part. Do not use a calendar or a text field for a time.
+- `lib/shared/TimeField.svelte`: a time of day or a duration in hours, minutes, and optionally seconds, as one dropdown for each part. `lib/shared/DateField.svelte` is a date, as one dropdown each for the month, the day, and the year. Do not use a calendar or a text field for a time or a date.
 - `range`: a slider. Set `--range-fill` to the filled share of the track, such as `40%`, because the track cannot read the value of its input. Set `--range-fill-start` where the fill begins when it grows from a value inside the range, such as `50%`.
 - `checkbox`: a checkbox. `check-option` is a checkbox with a label and an optional description. Render the check mark with `lib/shared/CheckboxMark.svelte`, and set `isIndeterminate` for a partial selection.
 - `switch`: a switch. Its input has `role="switch"`.

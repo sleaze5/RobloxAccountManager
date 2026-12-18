@@ -130,27 +130,27 @@
 		{#if type === "duration"}
 			<TimeField
 				{label}
-				minutes={draftMinutes}
+				seconds={draftMinutes * 60}
 				kind="duration"
 				disabled={controlDisabled}
-				onChange={(minutes) => (draftMinutes = minutes)} />
+				onChange={(seconds) => (draftMinutes = seconds / 60)} />
 			{#if draftMinutes === noLimit}<span class="text-xs text-fg-muted"
 					>No limit</span
 				>{/if}
 		{:else}
 			<TimeField
 				label="Start time"
-				minutes={draftStart}
+				seconds={draftStart * 60}
 				kind="clock"
 				disabled={controlDisabled}
-				onChange={(minutes) => (draftStart = minutes)} />
+				onChange={(seconds) => (draftStart = seconds / 60)} />
 			<span class="text-xs text-fg-muted">to</span>
 			<TimeField
 				label="End time"
-				minutes={draftEnd}
+				seconds={draftEnd * 60}
 				kind="clock"
 				disabled={controlDisabled}
-				onChange={(minutes) => (draftEnd = minutes)} />
+				onChange={(seconds) => (draftEnd = seconds / 60)} />
 		{/if}
 		<button
 			class="button"
