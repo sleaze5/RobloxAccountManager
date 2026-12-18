@@ -41,6 +41,7 @@
 	import AccountSettingRow from "./AccountSettingRow.svelte"
 	import type { SettingRadioOption } from "../shared/SettingRow.svelte"
 	import { AccountSettingsState } from "./account-settings-state.svelte"
+	import type { AccountSettingValue } from "./account-settings-state.svelte"
 	import BlockedUsersList from "./BlockedUsersList.svelte"
 	import { BlockedUsersState } from "./blocked-users-state.svelte"
 	import OwnedPrivateServersList from "./OwnedPrivateServersList.svelte"
@@ -50,7 +51,7 @@
 		key: Key
 		label: string
 		description: string
-		type: "toggle" | "radio"
+		type: "toggle" | "radio" | "duration" | "time-window"
 	}
 
 	interface SettingSection {
@@ -116,6 +117,34 @@
 							} as Record<string, string>
 						)[option.value] ?? option.value,
 				}))
+			case Key.SettingAgeRating:
+				return [
+					{ label: "Everyone", value: "ESRB_AGE_E" },
+					{ label: "Everyone 10+", value: "ESRB_AGE_E10" },
+					{ label: "Teen", value: "ESRB_AGE_T" },
+					{ label: "Mature 17+", value: "ESRB_AGE_M" },
+					{ label: "Adults only 18+", value: "ESRB_AGE_AO" },
+				]
+			case Key.SettingPreviewGames:
+				return [
+					{ label: "All age groups", value: "AllAgeGroups" },
+					{
+						label: "Similar age groups and trusted friends",
+						value: "SimilarAgeGroupsAndTrustedFriends",
+					},
+					{ label: "Trusted friends", value: "TrustedFriends" },
+					{ label: "No one", value: "NoOne" },
+				]
+			case Key.SettingStudioCollaboration:
+				return [
+					{ label: "All age groups", value: "OlderAgeGroupsAllowed" },
+					{ label: "Similar age groups", value: "SimilarAgeGroupsOnly" },
+					{
+						label: "Similar age groups or trusted friends",
+						value: "SimilarOrTrustedConnections",
+					},
+					{ label: "No one", value: "NoOne" },
+				]
 			case Key.SettingWebsiteTheme:
 				return [
 					{ label: "Light", value: "Light" },
@@ -135,7 +164,7 @@
 		{
 			id: "content-maturity",
 			label: "Content maturity",
-			search: "content maturity rating age restrictions parental controls mature minimal mild moderate restricted sensitive issues themes",
+			search: "content maturity rating age rating regional iarc esrb acb restrictions parental controls mature minimal mild moderate restricted sensitive issues themes preview games playtests early access",
 			sections: [
 				{
 					id: "maturity-section",
@@ -155,6 +184,20 @@
 								"Allow games with sensitive themes and topics.",
 							type: "toggle",
 						},
+						{
+							key: Key.SettingAgeRating,
+							label: "Age rating",
+							description:
+								"Select the age rating of the games allowed on this account, in regions where Roblox uses age ratings.",
+							type: "radio",
+						},
+						{
+							key: Key.SettingPreviewGames,
+							label: "Preview games",
+							description:
+								"Who can invite you to test their games before Roblox rates or publishes them.",
+							type: "radio",
+						},
 					],
 				},
 			],
@@ -162,7 +205,7 @@
 		{
 			id: "communication",
 			label: "Communication",
-			search: "communication chat messages messaging game chat direct chat rephrasing rephrase filter filtered words hashtags ai party voice microphone mic data product improvements camera face tracking input gameplay coordination quick words quick chat",
+			search: "communication chat messages messaging game chat direct chat rephrasing rephrase filter filtered words hashtags ai party voice microphone mic data product improvements camera face tracking input gameplay coordination quick words quick chat outside games roblox chat group chats studio live collaboration age groups",
 			sections: [
 				{
 					id: "game-chat-section",
@@ -259,12 +302,43 @@
 						},
 					],
 				},
+				{
+					id: "roblox-chat-section",
+					title: "Chat outside games",
+					fields: [
+						{
+							key: Key.SettingDirectChat,
+							label: "Direct chat",
+							description:
+								"Who can chat with you directly outside games.",
+							type: "radio",
+						},
+						{
+							key: Key.SettingGroupChat,
+							label: "Group chats",
+							description: "Who can chat with you in group chats.",
+							type: "radio",
+						},
+					],
+				},
+				{
+					id: "studio-section",
+					title: "Roblox Studio",
+					fields: [
+						{
+							key: Key.SettingStudioCollaboration,
+							label: "Live collaboration",
+							description: "Who you can work with live in Studio.",
+							type: "radio",
+						},
+					],
+				},
 			],
 		},
 		{
 			id: "visibility-private-servers",
 			label: "Visibility and private servers",
-			search: "visibility privacy online status offline appear offline current game join me follow activity updates social links profile friend list friends list previous usernames past usernames description bio about creators developers third party access who can add private servers invites friend suggestions recommendations contacts phone number discovery",
+			search: "visibility privacy online status offline appear offline current game join me follow activity updates social links profile friend list friends list previous usernames past usernames description bio about creators developers third party access who can add private servers invites joins friend suggestions recommendations contacts phone number discovery",
 			sections: [
 				{
 					id: "visibility-section",
@@ -343,6 +417,18 @@
 								"Select who can add you to their private servers.",
 							type: "radio",
 						},
+						{
+							key: Key.SettingPrivateServerInvites,
+							label: "Who can invite me to private servers",
+							description: "Who can invite you to their private servers.",
+							type: "radio",
+						},
+						{
+							key: Key.SettingPrivateServerJoins,
+							label: "Who can join me in private servers",
+							description: "Who can join you in private servers.",
+							type: "radio",
+						},
 					],
 				},
 				{
@@ -409,7 +495,7 @@
 		{
 			id: "notifications",
 			label: "Notifications",
-			search: "notifications alerts push desktop browser do not disturb dnd quiet hours mute email emails news offers updates announcements marketing",
+			search: "notifications alerts push desktop browser do not disturb dnd quiet hours schedule start end time mute email emails news offers updates announcements marketing",
 			sections: [
 				{
 					id: "notifications-section",
@@ -426,8 +512,15 @@
 							key: Key.SettingDoNotDisturb,
 							label: "Do not disturb",
 							description:
-								"Mute notifications on your devices during the daily hours that you set on Roblox.",
+								"Mute notifications on your devices during the Do not disturb hours.",
 							type: "toggle",
+						},
+						{
+							key: Key.SettingDoNotDisturbHours,
+							label: "Do not disturb hours",
+							description:
+								"Select the daily hours when Do not disturb mutes notifications.",
+							type: "time-window",
 						},
 						{
 							key: Key.SettingNewsEmails,
@@ -455,6 +548,58 @@
 							description:
 								"Select the theme of the Roblox website for this account.",
 							type: "radio",
+						},
+					],
+				},
+			],
+		},
+		{
+			id: "screen-time-spending",
+			label: "Screen time and spending",
+			search: "screen time daily limit hours minutes playtime parental controls spending purchases buy robux payments",
+			sections: [
+				{
+					id: "screen-time-section",
+					title: "Screen time",
+					fields: [
+						{
+							key: Key.SettingScreenTimeLimit,
+							label: "Daily screen time limit",
+							description:
+								"Limit how long you can use Roblox each day. 24 h means no limit.",
+							type: "duration",
+						},
+					],
+				},
+				{
+					id: "spending-section",
+					title: "Spending",
+					fields: [
+						{
+							key: Key.SettingPurchases,
+							label: "Purchases",
+							description: "Allow purchases on Roblox.",
+							type: "toggle",
+						},
+					],
+				},
+			],
+		},
+		{
+			id: "security",
+			label: "Security",
+			search: "security session protection cookie theft device signed in bound auth tokens",
+			sections: [
+				{
+					id: "security-section",
+					title: "Security",
+					fields: [
+						{
+							key: Key.SettingSessionProtection,
+							label: "Session protection",
+							description:
+								"Link the cookie to the device that signed in, so that a stolen cookie is harder to use.",
+							type: "toggle",
 						},
 					],
 				},
@@ -512,7 +657,7 @@
 				id: "privacy",
 				label: "Privacy and preferences",
 				icon: lockKeyIcon,
-				search: "privacy content restrictions parental controls preferences notifications appearance",
+				search: "privacy content restrictions parental controls preferences notifications appearance screen time spending security",
 			},
 			{
 				id: "servers",
@@ -840,7 +985,20 @@
 	function computeRadioOptions(field: SettingField): SettingRadioOption[] {
 		const view = getSettingView(field.key)
 		if (!view?.options?.length) {
-			return radioPlaceholders(field.key).map((option) => ({
+			const placeholders = [...radioPlaceholders(field.key)]
+			// A read-only setting shows its current value even when it is not
+			// among the placeholders.
+			if (
+				view?.valueState === "known" &&
+				view.stringValue &&
+				!placeholders.some((option) => option.value === view.stringValue)
+			) {
+				placeholders.splice(-1, 0, {
+					label: view.valueLabel,
+					value: view.stringValue,
+				})
+			}
+			return placeholders.map((option) => ({
 				label: option.label,
 				value: option.value,
 				disabled: true,
@@ -932,6 +1090,15 @@
 			)
 		if (!view?.editable || !option?.enabled || !settingsState) return
 		await settingsState.save(view, option)
+	}
+
+	async function handleSaveValue(
+		key: Key,
+		value: AccountSettingValue,
+	): Promise<void> {
+		const view = getSettingView(key)
+		if (!view?.editable || !settingsState) return
+		await settingsState.save(view, value)
 	}
 
 	function filterFields(
@@ -1174,6 +1341,11 @@
 													)}
 												onRadioSelect={(value) =>
 													void handleRadioSelect(
+														field.key,
+														value,
+													)}
+												onSaveValue={(value) =>
+													void handleSaveValue(
 														field.key,
 														value,
 													)} />

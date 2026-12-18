@@ -380,6 +380,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `field`: a text field. `search-field` wraps a search input with a leading icon and a clear button.
 - `lib/shared/Select.svelte`: a dropdown. Use it instead of `<select>`. Pass its width with `className`. Set `variant="status-strip"` for its compact, borderless form in a status strip.
 - `lib/shared/NumberStepper.svelte`: a numeric input.
+- `lib/shared/TimeField.svelte`: a time of day or a duration in hours and minutes, as one dropdown for each part. Do not use a calendar or a text field for a time.
 - `range`: a slider. Set `--range-fill` to the filled share of the track, such as `40%`, because the track cannot read the value of its input. Set `--range-fill-start` where the fill begins when it grows from a value inside the range, such as `50%`.
 - `checkbox`: a checkbox. `check-option` is a checkbox with a label and an optional description. Render the check mark with `lib/shared/CheckboxMark.svelte`, and set `isIndeterminate` for a partial selection.
 - `switch`: a switch. Its input has `role="switch"`.
@@ -448,7 +449,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `lib/layout/AccountSwitcher.svelte`: the account switcher at the left of the status strip of Social, Groups, Games, Marketplace, and Logs Explorer.
 - `settings-page`, `settings-header`, `settings-layout`, `settings-sidebar`, `settings-nav` with `nav-item`, and `settings-content`: Settings, account settings, chats, and other sub-pages with a navigation sidebar.
 - `settings-section`, `settings-rows`, `settings-row`, and `settings-row-copy`: groups of settings. The `h3` of a `settings-section` shows above its bordered group. Put a setting that refines the setting before it, such as an update interval under its switch, in `settings-suboptions`.
-- `lib/shared/SettingRow.svelte`: one setting in `settings-rows`, as a switch or a list of options, that shows the saved value until the change saves.
+- `lib/shared/SettingRow.svelte`: one setting in `settings-rows`, as a switch, a list of options, or a control that the page passes, such as a `TimeField` with a Save button. It shows the saved value until the change saves.
 - `lib/shared/NoMatchingSettings.svelte`: the no-matches state of a settings search, with a Clear search button.
 - `scrollbar-stable`: reserves the scrollbar gutter in a scrolling list.
 

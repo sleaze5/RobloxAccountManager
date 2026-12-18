@@ -15,8 +15,8 @@ import (
 type accountSettingsReads struct {
 	settings, options, voice                robloxservices.SettingsDocument
 	settingsError, optionsError, voiceError error
-	optionsV2                               robloxservices.SettingsDocument
-	optionsV2Error                          error
+	optionsV2, policy                       robloxservices.SettingsDocument
+	optionsV2Error, policyError             error
 }
 
 type accountSettingsLock struct {
@@ -39,7 +39,7 @@ func (service *Service) readAccountSettings(ctx context.Context, accountID, vers
 	started := time.Now()
 	var reads accountSettingsReads
 	var group sync.WaitGroup
-	group.Add(4)
+	group.Add(5)
 	go func() {
 		defer group.Done()
 		reads.settings, reads.settingsError = service.accountSettings.Read(ctx, accountID, version)
@@ -56,6 +56,10 @@ func (service *Service) readAccountSettings(ctx context.Context, accountID, vers
 		defer group.Done()
 		reads.optionsV2, reads.optionsV2Error = service.accountSettings.ReadOptionsV2(ctx, accountID, version)
 	}()
+	go func() {
+		defer group.Done()
+		reads.policy, reads.policyError = service.accountSettings.ReadPolicy(ctx, accountID, version)
+	}()
 	group.Wait()
 	if ctx.Err() != nil || !service.sessions.VersionCurrent(accountID, version) {
 		return AccountSettingsSnapshot{}, accountSettingsError(roblox.KindCanceled, "The settings request ended or the account session changed. Refresh to continue.")
@@ -68,7 +72,7 @@ func (service *Service) readAccountSettings(ctx context.Context, accountID, vers
 		source string
 		err    error
 	}{
-		{"settings", reads.settingsError}, {"options", reads.optionsError}, {"communication", reads.optionsV2Error}, {"voice", reads.voiceError},
+		{"settings", reads.settingsError}, {"options", reads.optionsError}, {"communication", reads.optionsV2Error}, {"voice", reads.voiceError}, {"policy", reads.policyError},
 	} {
 		if section.err == nil {
 			continue
@@ -139,18 +143,29 @@ func validateAccountSettingChange(change AccountSettingChange) error {
 	if !found {
 		return accountSettingsError(roblox.KindProtocol, "This account setting is not supported.")
 	}
-	if definition.boolean {
-		if change.BoolValue == nil || change.ExpectedBoolValue == nil || change.StringValue != nil || change.ExpectedStringValue != nil {
-			return accountSettingsError(roblox.KindProtocol, "This setting requires a boolean value and its last confirmed value.")
-		}
-	} else if change.StringValue == nil || change.ExpectedStringValue == nil || change.BoolValue != nil || change.ExpectedBoolValue != nil {
-		return accountSettingsError(roblox.KindProtocol, "This setting requires a string value and its last confirmed value.")
+	// The order of these values follows accountSettingKind.
+	given := [4]bool{change.StringValue != nil, change.BoolValue != nil, change.MinutesValue != nil, change.TimeWindowValue != nil}
+	expected := [4]bool{change.ExpectedStringValue != nil, change.ExpectedBoolValue != nil, change.ExpectedMinutesValue != nil, change.ExpectedTimeWindowValue != nil}
+	var want [4]bool
+	want[definition.kind] = true
+	if given != want || expected != want {
+		return accountSettingsError(roblox.KindProtocol, "This setting requires a value of its type and its last confirmed value.")
 	}
 	if change.StringValue != nil && !supportedSettingToken(change.Key, *change.StringValue) {
 		return accountSettingsError(roblox.KindProtocol, "This value is not supported for this setting.")
 	}
-
+	if change.MinutesValue != nil && (*change.MinutesValue < 1 || *change.MinutesValue > noScreenTimeLimit) {
+		return accountSettingsError(roblox.KindProtocol, "Select a limit from 1 minute to 24 hours.")
+	}
+	if window := change.TimeWindowValue; window != nil && !validTimeWindow(*window) {
+		return accountSettingsError(roblox.KindProtocol, "Select a start time and a different end time.")
+	}
 	return nil
+}
+
+func validTimeWindow(window AccountSettingTimeWindow) bool {
+	inDay := func(minutes int) bool { return minutes >= 0 && minutes < 24*60 }
+	return inDay(window.StartMinutes) && inDay(window.EndMinutes) && window.StartMinutes != window.EndMinutes
 }
 
 func (service *Service) UpdateAccountSetting(ctx context.Context, accountID int64, change AccountSettingChange) (AccountSettingUpdateResult, error) {
@@ -174,29 +189,45 @@ func (service *Service) UpdateAccountSetting(ctx context.Context, accountID int6
 		return AccountSettingUpdateResult{}, err
 	}
 	current := findAccountSetting(before, change.Key)
-	expected := AccountSettingView{ValueState: "known", StringValue: change.ExpectedStringValue, BoolValue: change.ExpectedBoolValue}
+	expected := AccountSettingView{
+		ValueState: "known", StringValue: change.ExpectedStringValue, BoolValue: change.ExpectedBoolValue,
+		MinutesValue: change.ExpectedMinutesValue, TimeWindowValue: change.ExpectedTimeWindowValue,
+	}
 	if current.UnavailableReason == conflictingSettingReason || !sameSettingValue(current, expected) {
 		logger.InfoContext(ctx, "account setting update finished", "outcome", "conflict")
 		return AccountSettingUpdateResult{Snapshot: before, Outcome: "conflict", Message: "This setting changed on Roblox. Check the current value, then save again."}, nil
 	}
-	desired := AccountSettingView{ValueState: "known", StringValue: change.StringValue, BoolValue: change.BoolValue}
+	desired := AccountSettingView{
+		ValueState: "known", StringValue: change.StringValue, BoolValue: change.BoolValue,
+		MinutesValue: change.MinutesValue, TimeWindowValue: change.TimeWindowValue,
+	}
 	if sameSettingValue(current, desired) {
 		logger.InfoContext(ctx, "account setting update finished", "outcome", "unchanged")
 		return AccountSettingUpdateResult{Snapshot: before, Outcome: "unchanged", Message: "This value is already applied."}, nil
 	}
-	if !current.Editable || !accountSettingAllows(current, desired) {
+	if !current.Editable || (!settingFreeValue(current) && !accountSettingAllows(current, desired)) {
 		return AccountSettingUpdateResult{}, accountSettingsError(roblox.KindForbidden, "Roblox does not allow this change. Refresh to see the available options.")
 	}
 	if ctx.Err() != nil || !service.sessions.VersionCurrent(accountID, version) {
 		return AccountSettingUpdateResult{}, accountSettingsError(roblox.KindCanceled, "The account session changed before saving. Refresh to continue.")
 	}
-	var writeError error
-	if change.BoolValue != nil {
-		writeError = service.accountSettings.UpdateBool(ctx, accountID, version, string(change.Key), *change.BoolValue)
-	} else {
-		writeError = service.accountSettings.Update(ctx, accountID, version, string(change.Key), *change.StringValue)
-	}
+	writeError := service.writeAccountSetting(ctx, accountID, version, change)
 	return service.confirmAccountSetting(ctx, accountID, version, before, change.Key, desired, writeError, logger)
+}
+
+func (service *Service) writeAccountSetting(ctx context.Context, accountID, version int64, change AccountSettingChange) error {
+	key := string(change.Key)
+	switch {
+	case change.BoolValue != nil:
+		return service.accountSettings.UpdateBool(ctx, accountID, version, key, *change.BoolValue)
+	case change.MinutesValue != nil:
+		return service.accountSettings.Update(ctx, accountID, version, key, *change.MinutesValue)
+	case change.TimeWindowValue != nil:
+		window := robloxservices.TimeWindow{StartTimeMinutes: change.TimeWindowValue.StartMinutes, EndTimeMinutes: change.TimeWindowValue.EndMinutes}
+		return service.accountSettings.Update(ctx, accountID, version, key, window)
+	default:
+		return service.accountSettings.Update(ctx, accountID, version, key, *change.StringValue)
+	}
 }
 
 func findAccountSetting(snapshot AccountSettingsSnapshot, key AccountSettingKey) AccountSettingView {

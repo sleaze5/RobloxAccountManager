@@ -12,6 +12,7 @@ import (
 const (
 	userSettingsURL           = "https://apis.roblox.com/user-settings-api/v1/user-settings"
 	userSettingsVersionTwoURL = "https://apis.roblox.com/user-settings-api/v2/user-settings"
+	settingsPolicyURL         = "https://apis.roblox.com/universal-app-configuration/v1/behaviors/account-settings-ui/content"
 )
 
 type AccountSettings struct {
@@ -19,6 +20,13 @@ type AccountSettings struct {
 }
 
 type SettingsDocument map[string]json.RawMessage
+
+// TimeWindow is the Roblox value of a daily time range, in minutes after
+// midnight.
+type TimeWindow struct {
+	StartTimeMinutes int `json:"startTimeMinutes"`
+	EndTimeMinutes   int `json:"endTimeMinutes"`
+}
 
 type SettingOptions struct {
 	CurrentValue json.RawMessage `json:"currentValue"`
@@ -48,7 +56,14 @@ func (service *AccountSettings) ReadVoice(ctx context.Context, accountID, versio
 }
 
 func (service *AccountSettings) ReadOptionsV2(ctx context.Context, accountID, version int64) (SettingsDocument, error) {
-	return service.read(ctx, accountID, version, "account-settings-options-v2", userSettingsVersionTwoURL+"/settings-and-options-subset?requestedUserSettings=whoCanChatWithMeInExperiences,whoCanWhisperChatWithMeInExperiences,whoCanPartyWithMe,whoCanUsePartyChatWithMe,whoCanUsePartyVoiceWithMe,allowPresetChat,whoCanSeeMyFriendsList,whoCanSeeMyPastUsernames,whoCanSeeMyAboutSection,aggregatedDesktopNotifications,allowThirdPartyFriendAccess")
+	return service.read(ctx, accountID, version, "account-settings-options-v2", userSettingsVersionTwoURL+"/settings-and-options-subset?requestedUserSettings=whoCanChatWithMeInExperiences,whoCanWhisperChatWithMeInExperiences,whoCanPartyWithMe,whoCanUsePartyChatWithMe,whoCanUsePartyVoiceWithMe,allowPresetChat,whoCanSeeMyFriendsList,whoCanSeeMyPastUsernames,whoCanSeeMyAboutSection,aggregatedDesktopNotifications,allowThirdPartyFriendAccess,iarcAgeRating,privatePlaytest")
+}
+
+// ReadPolicy reads the settings page policy of Roblox for the account, such
+// as isIarcAgeRatingEnabled, which is true only in regions that use age
+// ratings.
+func (service *AccountSettings) ReadPolicy(ctx context.Context, accountID, version int64) (SettingsDocument, error) {
+	return service.read(ctx, accountID, version, "account-settings-policy", settingsPolicyURL)
 }
 
 func (service *AccountSettings) read(ctx context.Context, accountID, version int64, endpoint, address string) (SettingsDocument, error) {
@@ -80,7 +95,14 @@ func (service *AccountSettings) read(ctx context.Context, accountID, version int
 // news emails, do not disturb, and the theme. Desktop notifications save only
 // in v2. v1 accepts allowEnablePushNotifications but ignores it for an account
 // without a parent, so this app does not offer it.
-func (service *AccountSettings) Update(ctx context.Context, accountID, version int64, key, value string) error {
+// Verified with a signed-in account on 2026-12-18: v1 saves the screen time
+// limit as minutes, and 1440 clears it, but null does not. v1 saves the do not
+// disturb hours as a TimeWindow and also turns on do not disturb. The age
+// rating saves only in v2. Roblox ignores a change of session protection
+// without a signature from the device that signed in, so this app does not
+// offer it.
+// value is a string, an int for minutes, or a TimeWindow.
+func (service *AccountSettings) Update(ctx context.Context, accountID, version int64, key string, value any) error {
 	address := userSettingsURL
 	switch key {
 	case "contentAgeRestriction", "allowSensitiveIssues", "whoCanSeeMyInventory",
@@ -98,7 +120,7 @@ func (service *AccountSettings) Update(ctx context.Context, accountID, version i
 	default:
 		return &roblox.Error{Kind: roblox.KindForbidden, Endpoint: "account-settings-update", Message: "This setting cannot be changed in this app yet."}
 	}
-	body, err := json.Marshal(map[string]string{key: value})
+	body, err := json.Marshal(map[string]any{key: value})
 	if err != nil {
 		return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "account-settings-update", Message: "Could not change the setting. Try again."}
 	}

@@ -2,7 +2,6 @@ import { accountBackend } from "../backend/bridge"
 import type {
 	AccountSettingChange,
 	AccountSettingKey,
-	AccountSettingOption,
 	AccountSettingsSnapshot,
 	AccountSettingUpdateResult,
 	AccountSettingView,
@@ -14,6 +13,12 @@ import { errorMessage } from "../shared/errors"
 import { isFresh } from "../shared/freshness"
 
 const keptPageName = "account-settings"
+
+// AccountSettingValue is the new value of a setting, in the field of its kind.
+export type AccountSettingValue = Pick<
+	AccountSettingChange,
+	"stringValue" | "boolValue" | "minutesValue" | "timeWindowValue"
+>
 
 export class AccountSettingsState {
 	snapshot = $state<AccountSettingsSnapshot | null>(null)
@@ -86,14 +91,12 @@ export class AccountSettingsState {
 		}
 	}
 
-	async save(
-		current: AccountSettingView,
-		option: AccountSettingOption,
-	): Promise<void> {
+	// The caller checks that Roblox allows value, such as through an enabled
+	// option of current.
+	async save(current: AccountSettingView, value: AccountSettingValue): Promise<void> {
 		if (
 			!this.#scope.isCurrent ||
 			!current.editable ||
-			!option.enabled ||
 			this.loading ||
 			this.saving !== null ||
 			this.refreshRequired
@@ -107,10 +110,14 @@ export class AccountSettingsState {
 		const generation = ++this.#generation,
 			change: AccountSettingChange = {
 				key: current.key,
-				stringValue: option.stringValue,
-				boolValue: option.boolValue,
+				stringValue: value.stringValue,
+				boolValue: value.boolValue,
+				minutesValue: value.minutesValue,
+				timeWindowValue: value.timeWindowValue,
 				expectedStringValue: current.stringValue,
 				expectedBoolValue: current.boolValue,
+				expectedMinutesValue: current.minutesValue,
+				expectedTimeWindowValue: current.timeWindowValue,
 			}
 		this.saving = current.key
 		this.feedback = null
