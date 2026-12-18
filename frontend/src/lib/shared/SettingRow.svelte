@@ -8,11 +8,12 @@
 </script>
 
 <script lang="ts">
+	import type { Snippet } from "svelte"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import Icon from "./Icon.svelte"
 
-	// SettingRow shows one setting as a switch or as a list of options, with
-	// its label, description, and notes. The controls show the saved value
+	// SettingRow shows one setting as a switch, as a list of options, or as the
+	// control that a page passes, with its label, description, and notes. The controls show the saved value
 	// until the page saves a new one, so a canceled change does not stay. A
 	// page of settings marks each row with data-setting, so that it can keep
 	// the scroll position of a row.
@@ -31,11 +32,12 @@
 		saving = false,
 		onToggle,
 		onRadioSelect,
+		control,
 	}: {
 		id: string
 		label: string
 		description: string
-		type: "toggle" | "radio"
+		type: "toggle" | "radio" | "control"
 		isChecked?: boolean
 		radioValue?: string
 		radioOptions?: SettingRadioOption[]
@@ -48,6 +50,8 @@
 		saving?: boolean
 		onToggle?: (checked: boolean) => void
 		onRadioSelect?: (value: string) => void
+		// control renders the input of a "control" row below its details.
+		control?: Snippet
 	} = $props()
 
 	const shownNotes = $derived(isLoading ? [] : notes),
@@ -105,6 +109,19 @@
 					}} />
 				<span aria-hidden="true"></span>
 			</label>
+		{/if}
+	</div>
+{:else if type === "control"}
+	<div
+		class="flex flex-col gap-2 border-b border-line-subtle px-3 py-2.5 last:border-b-0"
+		data-setting={id}>
+		<div class="settings-row-copy">
+			{@render details()}
+		</div>
+		{#if isLoading}
+			<span class="h-7 w-48 skeleton rounded-md" aria-hidden="true"></span>
+		{:else}
+			{@render control?.()}
 		{/if}
 	</div>
 {:else}

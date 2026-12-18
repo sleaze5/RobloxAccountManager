@@ -3,6 +3,7 @@ package appservice
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"slices"
 	"strings"
 
@@ -31,16 +32,20 @@ func normalizeAccountSetting(definition accountSettingDefinition, reads accountS
 	view := settingValueView(definition, current)
 	view.Options = []AccountSettingOption{}
 	view.UnavailableReason = settingReadOnlyReason(view)
-	if !definition.optionsV2 && !settingHasIndependentChoices(definition.key) && reads.optionsError != nil {
-		view.UnavailableReason = "Could not refresh some settings. Refresh before you change this setting."
+	if reason := settingOptionsReadReason(definition, reads); reason != "" {
+		view.UnavailableReason = reason
 	}
-	if definition.optionsV2 && reads.optionsV2Error != nil {
-		view.UnavailableReason = "Could not refresh the communication permissions. Refresh before you change this setting."
-	}
-	if metadataOK {
+	switch {
+	case definition.kind == settingKindMinutes || definition.kind == settingKindTimeWindow:
+		if view.UnavailableReason == "" {
+			view.UnavailableReason = freeValueReason(definition, view, metadata)
+		}
+	case metadataOK:
 		appendSettingOptions(definition, metadata, &view)
 	}
-	if settingValuesConflict(definition, plain, metadata.CurrentValue) {
+	// A read-only setting shows the current value of the options, as the
+	// Roblox settings page does, because no change depends on it.
+	if definition.readOnlyReason == "" && settingValuesConflict(definition, plain, metadata.CurrentValue) {
 		view.ValueState = "unavailable"
 		view.UnavailableReason = conflictingSettingReason
 	}
@@ -48,8 +53,63 @@ func normalizeAccountSetting(definition accountSettingDefinition, reads accountS
 	slices.SortStableFunc(view.Options, func(left, right AccountSettingOption) int {
 		return settingOptionOrder(definition.key, left) - settingOptionOrder(definition.key, right)
 	})
-	finishSettingCapability(&view)
+	finishDefinedSetting(definition, reads, &view)
 	return view, true
+}
+
+// settingOptionsReadReason returns why a setting cannot change after its
+// options failed to load, or "".
+func settingOptionsReadReason(definition accountSettingDefinition, reads accountSettingsReads) string {
+	if !definition.optionsV2 && !settingHasIndependentChoices(definition.key) && reads.optionsError != nil {
+		return "Could not refresh some settings. Refresh before you change this setting."
+	}
+	if definition.optionsV2 && reads.optionsV2Error != nil {
+		return "Could not refresh the communication permissions. Refresh before you change this setting."
+	}
+	return ""
+}
+
+// finishDefinedSetting decides if a setting is editable, and then applies the
+// region policy and the read-only reason of its definition.
+func finishDefinedSetting(definition accountSettingDefinition, reads accountSettingsReads, view *AccountSettingView) {
+	if definition.key == SettingAgeRating && view.UnavailableReason == "" {
+		// The region decides first, so the age checks of single options do not
+		// matter when it does not allow a change.
+		if reason := ageRatingPolicyReason(reads); reason != "" {
+			view.UnavailableReason = reason
+			for index := range view.Options {
+				view.Options[index].Reason = reason
+			}
+		}
+	}
+	finishSettingCapability(view)
+	if view.Editable && definition.readOnlyReason != "" {
+		view.UnavailableReason = definition.readOnlyReason
+		finishSettingCapability(view)
+	}
+}
+
+// freeValueReason returns why a setting that takes any valid value cannot
+// change, or "". Roblox lists one option without a value for such a setting,
+// with the requirement for a change.
+func freeValueReason(definition accountSettingDefinition, view AccountSettingView, metadata robloxservices.SettingOptions) string {
+	if len(metadata.Options) == 0 {
+		return "Roblox does not let this account change this setting."
+	}
+	return settingOptionReason(definition, view, metadata.Options[0].Requirement)
+}
+
+// ageRatingPolicyReason returns why the age rating cannot change, or "" when
+// Roblox uses age ratings in the region of the account. Roblox then uses the
+// age rating instead of the content maturity.
+func ageRatingPolicyReason(reads accountSettingsReads) string {
+	if reads.policyError != nil {
+		return "Could not check if Roblox uses age ratings in your region. Refresh to try again."
+	}
+	if !settingBool(reads.policy["isIarcAgeRatingEnabled"]) {
+		return "Roblox uses age ratings only in some regions. This account uses content maturity."
+	}
+	return ""
 }
 
 func accountSettingDocuments(settingKey AccountSettingKey, reads accountSettingsReads) (json.RawMessage, json.RawMessage, bool) {
@@ -72,11 +132,26 @@ func settingValueView(definition accountSettingDefinition, raw json.RawMessage) 
 	if len(raw) == 0 {
 		return view
 	}
+	if definition.kind == settingKindMinutes {
+		return minutesValueView(view, raw)
+	}
 	if isNullSetting(raw) {
 		view.ValueState, view.ValueLabel = "unset", "Not set"
 		return view
 	}
-	if definition.boolean {
+	if definition.kind == settingKindTimeWindow {
+		var window robloxservices.TimeWindow
+		value := AccountSettingTimeWindow{StartMinutes: -1, EndMinutes: -1}
+		if json.Unmarshal(raw, &window) == nil {
+			value = AccountSettingTimeWindow{StartMinutes: window.StartTimeMinutes, EndMinutes: window.EndTimeMinutes}
+		}
+		if validTimeWindow(value) {
+			view.ValueState, view.TimeWindowValue = "known", &value
+			view.ValueLabel = formatClockMinutes(value.StartMinutes) + " to " + formatClockMinutes(value.EndMinutes)
+		}
+		return view
+	}
+	if definition.kind == settingKindBool {
 		var isOn bool
 		if json.Unmarshal(raw, &isOn) == nil {
 			view.ValueState, view.BoolValue, view.ValueLabel = "known", &isOn, "Off"
@@ -94,6 +169,36 @@ func settingValueView(definition accountSettingDefinition, raw json.RawMessage) 
 	return view
 }
 
+// minutesValueView reads a screen time limit. Roblox returns null for no
+// limit, which this app shows as noScreenTimeLimit, the value that clears it.
+func minutesValueView(view AccountSettingView, raw json.RawMessage) AccountSettingView {
+	minutes := noScreenTimeLimit
+	if !isNullSetting(raw) && (json.Unmarshal(raw, &minutes) != nil || minutes < 1) {
+		return view
+	}
+	minutes = min(minutes, noScreenTimeLimit)
+	view.ValueState, view.MinutesValue, view.ValueLabel = "known", &minutes, formatDurationMinutes(minutes)
+	return view
+}
+
+func formatDurationMinutes(minutes int) string {
+	hours, rest := minutes/60, minutes%60
+	switch {
+	case minutes >= noScreenTimeLimit:
+		return "No limit"
+	case hours == 0:
+		return fmt.Sprintf("%d min", rest)
+	case rest == 0:
+		return fmt.Sprintf("%d h", hours)
+	default:
+		return fmt.Sprintf("%d h %d min", hours, rest)
+	}
+}
+
+func formatClockMinutes(minutes int) string {
+	return fmt.Sprintf("%02d:%02d", minutes/60, minutes%60)
+}
+
 var accountSettingLabels = map[string]string{
 	"NoOne": "No one", "Friends": "Friends", "AllUsers": "Everyone", "All": "Everyone",
 	"Following": "Following", "Followers": "Followers", "FriendsAndFollowing": "Friends and following",
@@ -104,6 +209,12 @@ var accountSettingLabels = map[string]string{
 	"None": "None", "Low": "Low", "Medium": "Medium", "High": "High",
 	"Unset": "Unset", "NotDiscoverable": "Not discoverable", "Discoverable": "Discoverable",
 	"Enabled": "On", "Disabled": "Off", "Yes": "On", "No": "Off", "Default": "Default",
+	"Light": "Light", "Dark": "Dark",
+	"OlderAgeGroupsAllowed": "All age groups", "SimilarAgeGroupsOnly": "Similar age groups",
+	"SimilarOrTrustedConnections": "Similar age groups or trusted friends",
+	"AllAgeGroups":                "All age groups", "SimilarAgeGroupsAndTrustedFriends": "Similar age groups and trusted friends",
+	"ESRB_AGE_E": "Everyone", "ESRB_AGE_E10": "Everyone 10+", "ESRB_AGE_T": "Teen", "ESRB_AGE_M": "Mature 17+", "ESRB_AGE_AO": "Adults only 18+",
+	"ACB_AGE_G": "General", "ACB_AGE_PG": "Parental guidance", "ACB_AGE_M": "Mature", "ACB_AGE_MA15": "Mature 15+", "ACB_AGE_R18": "Restricted 18+",
 }
 
 func settingValueLabel(key AccountSettingKey, token string) (string, bool) {
@@ -131,33 +242,55 @@ func settingValueLabel(key AccountSettingKey, token string) (string, bool) {
 	return label, true
 }
 
+var (
+	switchSettingTokens   = []string{"Enabled", "Disabled"}
+	audienceSettingTokens = []string{"All", "Friends", "NoOne", "Following", "Followers", "FriendsAndFollowing", "FriendsFollowingAndFollowers"}
+)
+
+// settingTokens lists the values of each setting that are not in
+// defaultSettingTokens.
+var settingTokens = map[AccountSettingKey][]string{
+	SettingContentMaturity:         {"AllAges", "NinePlus", "ThirteenPlus", "SeventeenPlus", "EighteenPlus"},
+	SettingParty:                   {"AllConnections", "NoOne"},
+	SettingPartyChat:               {"AllConnections", "TrustedConnectionsOnly", "NoOne"},
+	SettingPartyVoice:              {"AllConnections", "TrustedConnectionsOnly", "NoOne"},
+	SettingGameChat:                {"NoOne", "AllUsers"},
+	SettingDirectGameChat:          {"NoOne", "AllUsers"},
+	SettingTradeQuality:            {"None", "Low", "Medium", "High"},
+	SettingPhoneDiscovery:          {"Unset", "NotDiscoverable", "Discoverable"},
+	SettingSensitiveIssues:         switchSettingTokens,
+	SettingVoiceDataUsage:          switchSettingTokens,
+	SettingFriendSuggestions:       switchSettingTokens,
+	SettingPersonalizedAdvertising: switchSettingTokens,
+	SettingDataSharing:             switchSettingTokens,
+	SettingQuickWords:              switchSettingTokens,
+	SettingCreatorFriendsAccess:    switchSettingTokens,
+	SettingChatRephrasing:          switchSettingTokens,
+	SettingDesktopNotifications:    switchSettingTokens,
+	SettingNewsEmails:              switchSettingTokens,
+	SettingDoNotDisturb:            switchSettingTokens,
+	SettingSessionProtection:       switchSettingTokens,
+	SettingPurchases:               switchSettingTokens,
+	SettingAgeRating: {
+		"ESRB_AGE_E", "ESRB_AGE_E10", "ESRB_AGE_T", "ESRB_AGE_M", "ESRB_AGE_AO",
+		"ACB_AGE_G", "ACB_AGE_PG", "ACB_AGE_M", "ACB_AGE_MA15", "ACB_AGE_R18",
+	},
+	SettingStudioCollaboration:    {"OlderAgeGroupsAllowed", "SimilarAgeGroupsOnly", "SimilarOrTrustedConnections", "NoOne"},
+	SettingPreviewGames:           {"AllAgeGroups", "SimilarAgeGroupsAndTrustedFriends", "TrustedFriends", "NoOne"},
+	SettingPrivateServerInvites:   {"NoOne", "Friends", "FriendsAndFollowing", "FriendsFollowingAndFollowers", "AllAuthenticatedUsers", "AllUsers"},
+	SettingWebsiteTheme:           {"Light", "Dark"},
+	SettingActivityUpdates:        {"Yes", "No"},
+	SettingGameJoins:              append(slices.Clone(audienceSettingTokens), "TrustedFriends"),
+	SettingTradeAudience:          append(slices.Clone(audienceSettingTokens), "AllUsers"),
+	SettingPrivateServerAdditions: {"NoOne", "Friends", "FriendsAndFollowing", "FriendsFollowingAndFollowers", "AllUsers", "Default"},
+}
+
+var defaultSettingTokens = []string{"NoOne", "Friends", "FriendsAndFollowing", "FriendsFollowingAndFollowers", "AllUsers", "TrustedFriends"}
+
 func supportedSettingToken(key AccountSettingKey, token string) bool {
-	var tokens []string
-	switch key {
-	case SettingContentMaturity:
-		tokens = []string{"AllAges", "NinePlus", "ThirteenPlus", "SeventeenPlus", "EighteenPlus"}
-	case SettingParty:
-		tokens = []string{"AllConnections", "NoOne"}
-	case SettingPartyChat, SettingPartyVoice:
-		tokens = []string{"AllConnections", "TrustedConnectionsOnly", "NoOne"}
-	case SettingGameChat, SettingDirectGameChat:
-		tokens = []string{"NoOne", "AllUsers"}
-	case SettingTradeQuality:
-		tokens = []string{"None", "Low", "Medium", "High"}
-	case SettingPhoneDiscovery:
-		tokens = []string{"Unset", "NotDiscoverable", "Discoverable"}
-	case SettingSensitiveIssues, SettingVoiceDataUsage, SettingFriendSuggestions, SettingPersonalizedAdvertising, SettingDataSharing, SettingQuickWords:
-		tokens = []string{"Enabled", "Disabled"}
-	case SettingActivityUpdates:
-		tokens = []string{"Yes", "No"}
-	case SettingGameJoins:
-		tokens = []string{"All", "Friends", "NoOne", "Following", "Followers", "FriendsAndFollowing", "FriendsFollowingAndFollowers", "TrustedFriends"}
-	case SettingTradeAudience:
-		tokens = []string{"All", "Friends", "NoOne", "Following", "Followers", "FriendsAndFollowing", "FriendsFollowingAndFollowers", "AllUsers"}
-	case SettingPrivateServerAdditions:
-		tokens = []string{"NoOne", "Friends", "FriendsAndFollowing", "FriendsFollowingAndFollowers", "AllUsers", "Default"}
-	default:
-		tokens = []string{"NoOne", "Friends", "FriendsAndFollowing", "FriendsFollowingAndFollowers", "AllUsers", "TrustedFriends"}
+	tokens, listed := settingTokens[key]
+	if !listed {
+		tokens = defaultSettingTokens
 	}
 	return slices.Contains(tokens, token)
 }
@@ -166,7 +299,7 @@ func settingKnownValue(view AccountSettingView) bool {
 	if view.ValueState != "known" {
 		return false
 	}
-	if view.BoolValue != nil {
+	if view.BoolValue != nil || settingFreeValue(view) {
 		return true
 	}
 	if view.StringValue == nil {
@@ -268,7 +401,19 @@ func sameSettingValue(left, right AccountSettingView) bool {
 	if left.StringValue != nil && right.StringValue != nil {
 		return *left.StringValue == *right.StringValue
 	}
+	if left.MinutesValue != nil && right.MinutesValue != nil {
+		return *left.MinutesValue == *right.MinutesValue
+	}
+	if left.TimeWindowValue != nil && right.TimeWindowValue != nil {
+		return *left.TimeWindowValue == *right.TimeWindowValue
+	}
 	return left.BoolValue != nil && right.BoolValue != nil && *left.BoolValue == *right.BoolValue
+}
+
+// settingFreeValue reports whether a setting takes any valid value of its
+// kind instead of one of its options.
+func settingFreeValue(view AccountSettingView) bool {
+	return view.MinutesValue != nil || view.TimeWindowValue != nil
 }
 
 func settingValuesConflict(definition accountSettingDefinition, plain, options json.RawMessage) bool {
@@ -307,7 +452,7 @@ func completeSettingOptions(definition accountSettingDefinition, reads accountSe
 	if len(view.Options) != 0 || !settingHasIndependentChoices(definition.key) {
 		return
 	}
-	if definition.boolean {
+	if definition.kind == settingKindBool {
 		view.Options = []AccountSettingOption{
 			{BoolValue: new(true), Label: "On", Enabled: true},
 			{BoolValue: new(false), Label: "Off", Enabled: true},
@@ -346,27 +491,8 @@ func settingBool(raw json.RawMessage) bool {
 }
 
 func finishSettingCapability(view *AccountSettingView) {
-	currentReturned, alternative := false, false
-	for _, option := range view.Options {
-		optionView := AccountSettingView{ValueState: "known", StringValue: option.StringValue, BoolValue: option.BoolValue}
-		if sameSettingValue(*view, optionView) {
-			currentReturned = true
-		} else if option.Enabled {
-			alternative = true
-		}
-	}
-	if view.UnavailableReason == "" && !currentReturned {
-		view.UnavailableReason = "The current value is not among Roblox's available choices."
-	}
-	if view.UnavailableReason == "" && !alternative {
-		view.UnavailableReason = "Roblox has not provided an alternative that can be selected here."
-		for _, option := range view.Options {
-			optionView := AccountSettingView{ValueState: "known", StringValue: option.StringValue, BoolValue: option.BoolValue}
-			if !sameSettingValue(*view, optionView) && option.Reason != "" {
-				view.UnavailableReason = option.Reason
-				break
-			}
-		}
+	if view.UnavailableReason == "" && !settingFreeValue(*view) {
+		view.UnavailableReason = settingChoiceReason(*view)
 	}
 	view.Editable = view.UnavailableReason == ""
 	if !view.Editable {
@@ -377,6 +503,36 @@ func finishSettingCapability(view *AccountSettingView) {
 			}
 		}
 	}
+}
+
+// settingChoiceReason returns why the options of a setting allow no change,
+// or "" when the user can select another option.
+func settingChoiceReason(view AccountSettingView) string {
+	if len(view.Options) == 0 {
+		return "Roblox does not let this account change this setting."
+	}
+	currentReturned, alternative := false, false
+	for _, option := range view.Options {
+		optionView := AccountSettingView{ValueState: "known", StringValue: option.StringValue, BoolValue: option.BoolValue}
+		if sameSettingValue(view, optionView) {
+			currentReturned = true
+		} else if option.Enabled {
+			alternative = true
+		}
+	}
+	if !currentReturned {
+		return "The current value is not among Roblox's available choices."
+	}
+	if alternative {
+		return ""
+	}
+	for _, option := range view.Options {
+		optionView := AccountSettingView{ValueState: "known", StringValue: option.StringValue, BoolValue: option.BoolValue}
+		if !sameSettingValue(view, optionView) && option.Reason != "" {
+			return option.Reason
+		}
+	}
+	return "Roblox has not provided an alternative that can be selected here."
 }
 
 func appendSettingOptions(definition accountSettingDefinition, metadata robloxservices.SettingOptions, view *AccountSettingView) {

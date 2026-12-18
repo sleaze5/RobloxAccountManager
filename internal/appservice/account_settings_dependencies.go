@@ -16,6 +16,8 @@ func applyAccountSettingDependencies(snapshot *AccountSettingsSnapshot) {
 			}
 		case SettingGameJoins:
 			capAccountSettingAudience(snapshot, view, SettingOnlineStatus, "Select a broader Online status audience first.")
+		case SettingDoNotDisturbHours:
+			requireAccountSetting(snapshot, view, SettingDoNotDisturb, "Enabled", "Turn on Do not disturb before you change its hours.")
 		case SettingActivityUpdates:
 			parent := findAccountSetting(*snapshot, SettingGameJoins)
 			if settingAudienceRank(parent.StringValue) < 2 || !settingKnownValue(parent) || parent.UnavailableReason == conflictingSettingReason {

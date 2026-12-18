@@ -8,6 +8,7 @@ export type {
 	AccountSettingChange,
 	AccountSettingOption,
 	AccountSettingsSnapshot,
+	AccountSettingTimeWindow,
 	AccountSettingUpdateResult,
 	AccountSettingView,
 	AccountStanding,

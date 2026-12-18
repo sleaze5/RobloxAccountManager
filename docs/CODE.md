@@ -55,6 +55,7 @@ A name tells the reader what the code does without its implementation. A name th
 ## Simplicity
 
 - Do not add abstractions, options, or parameters for hypothetical future needs. Add a parameter only when two callers pass different values.
+- A shared input in `frontend/src/lib/shared/` may offer every part of the value that it selects before a caller uses each part, such as the seconds of `TimeField` and the parts of `DateField`.
 - Do not choose behavior by comparing a string, such as an endpoint name. Pass the difference as a parameter.
 - Search for an existing helper before you write one, and reuse or extend it. Never leave two implementations of the same behavior.
 - Define a type or value that several modules need once, in `frontend/src/lib/shared/` or in the Go package that owns it.
@@ -70,7 +71,7 @@ A name tells the reader what the code does without its implementation. A name th
 - [ ] The code explains itself. Each comment states, in as few words as possible, a fact that the code cannot show.
 - [ ] Every error is handled, and every Go error has context.
 - [ ] No lint or type error is suppressed, and no test was added.
-- [ ] No abstraction, option, or parameter serves only a hypothetical need.
+- [ ] No abstraction, option, or parameter serves only a hypothetical need, except a part of a shared input.
 - [ ] The change reuses existing helpers and leaves one implementation of each behavior.
 - [ ] No dead code, commented-out code, or debug output remains. Nothing that the change made unused remains.
 - [ ] The code follows the style of the surrounding code.
