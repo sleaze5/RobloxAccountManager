@@ -48,7 +48,7 @@ func (service *AccountSettings) ReadVoice(ctx context.Context, accountID, versio
 }
 
 func (service *AccountSettings) ReadOptionsV2(ctx context.Context, accountID, version int64) (SettingsDocument, error) {
-	return service.read(ctx, accountID, version, "account-settings-options-v2", userSettingsVersionTwoURL+"/settings-and-options-subset?requestedUserSettings=whoCanChatWithMeInExperiences,whoCanWhisperChatWithMeInExperiences,whoCanPartyWithMe,whoCanUsePartyChatWithMe,whoCanUsePartyVoiceWithMe,allowPresetChat,whoCanSeeMyFriendsList,whoCanSeeMyPastUsernames,whoCanSeeMyAboutSection")
+	return service.read(ctx, accountID, version, "account-settings-options-v2", userSettingsVersionTwoURL+"/settings-and-options-subset?requestedUserSettings=whoCanChatWithMeInExperiences,whoCanWhisperChatWithMeInExperiences,whoCanPartyWithMe,whoCanUsePartyChatWithMe,whoCanUsePartyVoiceWithMe,allowPresetChat,whoCanSeeMyFriendsList,whoCanSeeMyPastUsernames,whoCanSeeMyAboutSection,aggregatedDesktopNotifications,allowThirdPartyFriendAccess")
 }
 
 func (service *AccountSettings) read(ctx context.Context, accountID, version int64, endpoint, address string) (SettingsDocument, error) {
@@ -76,6 +76,10 @@ func (service *AccountSettings) read(ctx context.Context, accountID, version int
 // but still use this v1 POST. No response fields are used. Require GET read-back.
 // Verified against Roblox's ProfileVisibilityControls source on 2026-12-16:
 // profile visibility exists only in v2, so its POST goes to v2 with the same body.
+// Verified with a signed-in account on 2026-12-18: v1 saves chat rephrasing,
+// news emails, do not disturb, and the theme. Desktop notifications save only
+// in v2. v1 accepts allowEnablePushNotifications but ignores it for an account
+// without a parent, so this app does not offer it.
 func (service *AccountSettings) Update(ctx context.Context, accountID, version int64, key, value string) error {
 	address := userSettingsURL
 	switch key {
@@ -86,8 +90,10 @@ func (service *AccountSettings) Update(ctx context.Context, accountID, version i
 		"updateFriendsAboutMyActivity", "whoCanTradeWithMe", "tradeQualityFilter", "allowPresetChat",
 		"whoCanPartyWithMe", "whoCanUsePartyChatWithMe", "whoCanUsePartyVoiceWithMe",
 		"allowVoiceDataUsage", "allowPersonalizedAdvertising", "allowSellShareData",
-		"phoneNumberDiscoverability", "friendSuggestions", "whoCanSeeMySocialNetworks":
-	case "whoCanSeeMyFriendsList", "whoCanSeeMyPastUsernames", "whoCanSeeMyAboutSection":
+		"phoneNumberDiscoverability", "friendSuggestions", "whoCanSeeMySocialNetworks",
+		"allowAIRephrase", "allowMarketingEmailNotifications", "doNotDisturb", "themeType":
+	case "whoCanSeeMyFriendsList", "whoCanSeeMyPastUsernames", "whoCanSeeMyAboutSection",
+		"aggregatedDesktopNotifications", "allowThirdPartyFriendAccess":
 		address = userSettingsVersionTwoURL
 	default:
 		return &roblox.Error{Kind: roblox.KindForbidden, Endpoint: "account-settings-update", Message: "This setting cannot be changed in this app yet."}

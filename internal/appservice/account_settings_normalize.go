@@ -104,6 +104,7 @@ var accountSettingLabels = map[string]string{
 	"None": "None", "Low": "Low", "Medium": "Medium", "High": "High",
 	"Unset": "Unset", "NotDiscoverable": "Not discoverable", "Discoverable": "Discoverable",
 	"Enabled": "On", "Disabled": "Off", "Yes": "On", "No": "Off", "Default": "Default",
+	"Light": "Light", "Dark": "Dark",
 }
 
 func settingValueLabel(key AccountSettingKey, token string) (string, bool) {
@@ -146,8 +147,11 @@ func supportedSettingToken(key AccountSettingKey, token string) bool {
 		tokens = []string{"None", "Low", "Medium", "High"}
 	case SettingPhoneDiscovery:
 		tokens = []string{"Unset", "NotDiscoverable", "Discoverable"}
-	case SettingSensitiveIssues, SettingVoiceDataUsage, SettingFriendSuggestions, SettingPersonalizedAdvertising, SettingDataSharing, SettingQuickWords:
+	case SettingSensitiveIssues, SettingVoiceDataUsage, SettingFriendSuggestions, SettingPersonalizedAdvertising, SettingDataSharing, SettingQuickWords,
+		SettingCreatorFriendsAccess, SettingChatRephrasing, SettingDesktopNotifications, SettingNewsEmails, SettingDoNotDisturb:
 		tokens = []string{"Enabled", "Disabled"}
+	case SettingWebsiteTheme:
+		tokens = []string{"Light", "Dark"}
 	case SettingActivityUpdates:
 		tokens = []string{"Yes", "No"}
 	case SettingGameJoins:
@@ -346,27 +350,8 @@ func settingBool(raw json.RawMessage) bool {
 }
 
 func finishSettingCapability(view *AccountSettingView) {
-	currentReturned, alternative := false, false
-	for _, option := range view.Options {
-		optionView := AccountSettingView{ValueState: "known", StringValue: option.StringValue, BoolValue: option.BoolValue}
-		if sameSettingValue(*view, optionView) {
-			currentReturned = true
-		} else if option.Enabled {
-			alternative = true
-		}
-	}
-	if view.UnavailableReason == "" && !currentReturned {
-		view.UnavailableReason = "The current value is not among Roblox's available choices."
-	}
-	if view.UnavailableReason == "" && !alternative {
-		view.UnavailableReason = "Roblox has not provided an alternative that can be selected here."
-		for _, option := range view.Options {
-			optionView := AccountSettingView{ValueState: "known", StringValue: option.StringValue, BoolValue: option.BoolValue}
-			if !sameSettingValue(*view, optionView) && option.Reason != "" {
-				view.UnavailableReason = option.Reason
-				break
-			}
-		}
+	if view.UnavailableReason == "" {
+		view.UnavailableReason = settingChoiceReason(*view)
 	}
 	view.Editable = view.UnavailableReason == ""
 	if !view.Editable {
@@ -377,6 +362,36 @@ func finishSettingCapability(view *AccountSettingView) {
 			}
 		}
 	}
+}
+
+// settingChoiceReason returns why the options of a setting allow no change,
+// or "" when the user can select another option.
+func settingChoiceReason(view AccountSettingView) string {
+	if len(view.Options) == 0 {
+		return "Roblox does not let this account change this setting."
+	}
+	currentReturned, alternative := false, false
+	for _, option := range view.Options {
+		optionView := AccountSettingView{ValueState: "known", StringValue: option.StringValue, BoolValue: option.BoolValue}
+		if sameSettingValue(view, optionView) {
+			currentReturned = true
+		} else if option.Enabled {
+			alternative = true
+		}
+	}
+	if !currentReturned {
+		return "The current value is not among Roblox's available choices."
+	}
+	if alternative {
+		return ""
+	}
+	for _, option := range view.Options {
+		optionView := AccountSettingView{ValueState: "known", StringValue: option.StringValue, BoolValue: option.BoolValue}
+		if !sameSettingValue(view, optionView) && option.Reason != "" {
+			return option.Reason
+		}
+	}
+	return "Roblox has not provided an alternative that can be selected here."
 }
 
 func appendSettingOptions(definition accountSettingDefinition, metadata robloxservices.SettingOptions, view *AccountSettingView) {

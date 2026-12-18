@@ -1,8 +1,9 @@
 package appservice
 
 // AccountSettingKey values are the Roblox setting names. Roblox calls games
-// experiences, previous usernames past usernames, and the description the About
-// section in these names.
+// experiences, previous usernames past usernames, the description the About
+// section, creators third parties, and news emails marketing emails in these
+// names.
 type AccountSettingKey string
 
 const (
@@ -33,6 +34,12 @@ const (
 	SettingFriendsVisibility           AccountSettingKey = "whoCanSeeMyFriendsList"
 	SettingPreviousUsernamesVisibility AccountSettingKey = "whoCanSeeMyPastUsernames"
 	SettingDescriptionVisibility       AccountSettingKey = "whoCanSeeMyAboutSection"
+	SettingCreatorFriendsAccess        AccountSettingKey = "allowThirdPartyFriendAccess"
+	SettingChatRephrasing              AccountSettingKey = "allowAIRephrase"
+	SettingDesktopNotifications        AccountSettingKey = "aggregatedDesktopNotifications"
+	SettingNewsEmails                  AccountSettingKey = "allowMarketingEmailNotifications"
+	SettingDoNotDisturb                AccountSettingKey = "doNotDisturb"
+	SettingWebsiteTheme                AccountSettingKey = "themeType"
 )
 
 type AccountSettingChange struct {
@@ -114,6 +121,12 @@ var accountSettingDefinitions = []accountSettingDefinition{
 	{key: SettingFriendsVisibility, optionsV2: true},
 	{key: SettingPreviousUsernamesVisibility, optionsV2: true},
 	{key: SettingDescriptionVisibility, optionsV2: true},
+	{key: SettingCreatorFriendsAccess, optionsV2: true},
+	{key: SettingChatRephrasing},
+	{key: SettingDesktopNotifications, optionsV2: true},
+	{key: SettingNewsEmails},
+	{key: SettingDoNotDisturb},
+	{key: SettingWebsiteTheme},
 }
 
 func accountSettingDefinitionFor(key AccountSettingKey) (accountSettingDefinition, bool) {

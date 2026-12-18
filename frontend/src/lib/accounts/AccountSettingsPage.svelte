@@ -116,6 +116,11 @@
 							} as Record<string, string>
 						)[option.value] ?? option.value,
 				}))
+			case Key.SettingWebsiteTheme:
+				return [
+					{ label: "Light", value: "Light" },
+					{ label: "Dark", value: "Dark" },
+				]
 			case Key.SettingTradeQuality:
 				return ["None", "Low", "Medium", "High"].map((value) => ({
 					label: value,
@@ -157,7 +162,7 @@
 		{
 			id: "communication",
 			label: "Communication",
-			search: "communication chat messages messaging game chat direct chat party voice microphone mic data product improvements camera face tracking input gameplay coordination quick words quick chat",
+			search: "communication chat messages messaging game chat direct chat rephrasing rephrase filter filtered words hashtags ai party voice microphone mic data product improvements camera face tracking input gameplay coordination quick words quick chat",
 			sections: [
 				{
 					id: "game-chat-section",
@@ -174,6 +179,13 @@
 							label: "Direct chat",
 							description:
 								"Allow direct messages with other players in games.",
+							type: "toggle",
+						},
+						{
+							key: Key.SettingChatRephrasing,
+							label: "Chat rephrasing",
+							description:
+								"Let Roblox rewrite filtered words in game chat instead of hiding them.",
 							type: "toggle",
 						},
 					],
@@ -252,7 +264,7 @@
 		{
 			id: "visibility-private-servers",
 			label: "Visibility and private servers",
-			search: "visibility privacy online status offline appear offline current game join me follow activity updates social links profile friend list friends list previous usernames past usernames description bio about who can add private servers invites friend suggestions recommendations contacts phone number discovery",
+			search: "visibility privacy online status offline appear offline current game join me follow activity updates social links profile friend list friends list previous usernames past usernames description bio about creators developers third party access who can add private servers invites friend suggestions recommendations contacts phone number discovery",
 			sections: [
 				{
 					id: "visibility-section",
@@ -311,6 +323,12 @@
 							description:
 								"Select who can see your description on your profile.",
 							type: "radio",
+						},
+						{
+							key: Key.SettingCreatorFriendsAccess,
+							label: "Creator access to friends",
+							description: "Allow game creators to see your friends.",
+							type: "toggle",
 						},
 					],
 				},
@@ -389,6 +407,60 @@
 			],
 		},
 		{
+			id: "notifications",
+			label: "Notifications",
+			search: "notifications alerts push desktop browser do not disturb dnd quiet hours mute email emails news offers updates announcements marketing",
+			sections: [
+				{
+					id: "notifications-section",
+					title: "Notifications",
+					fields: [
+						{
+							key: Key.SettingDesktopNotifications,
+							label: "Desktop notifications",
+							description:
+								"Allow push notifications from Roblox on your computer.",
+							type: "toggle",
+						},
+						{
+							key: Key.SettingDoNotDisturb,
+							label: "Do not disturb",
+							description:
+								"Mute notifications on your devices during the daily hours that you set on Roblox.",
+							type: "toggle",
+						},
+						{
+							key: Key.SettingNewsEmails,
+							label: "News and offers",
+							description:
+								"Receive emails from Roblox about news, updates, and offers.",
+							type: "toggle",
+						},
+					],
+				},
+			],
+		},
+		{
+			id: "appearance",
+			label: "Appearance",
+			search: "appearance theme website light dark mode colors",
+			sections: [
+				{
+					id: "appearance-section",
+					title: "Appearance",
+					fields: [
+						{
+							key: Key.SettingWebsiteTheme,
+							label: "Website theme",
+							description:
+								"Select the theme of the Roblox website for this account.",
+							type: "radio",
+						},
+					],
+				},
+			],
+		},
+		{
 			id: "ads-preferences",
 			label: "Ads preferences",
 			search: "ads advertising preferences personalized ads tracking data selling sharing partners privacy",
@@ -422,7 +494,7 @@
 			label: "Blocked users",
 			search: "blocked users block unblock blocklist ignore",
 		},
-		privacyLabel = "Privacy and content restrictions",
+		privacyLabel = "Privacy, content restrictions, and preferences",
 		pages = [
 			{
 				id: "details",
@@ -438,9 +510,9 @@
 			},
 			{
 				id: "privacy",
-				label: "Privacy and content",
+				label: "Privacy and preferences",
 				icon: lockKeyIcon,
-				search: "privacy content restrictions parental controls",
+				search: "privacy content restrictions parental controls preferences notifications appearance",
 			},
 			{
 				id: "servers",
