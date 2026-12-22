@@ -9,7 +9,12 @@ import (
 )
 
 type protocolLauncher struct {
-	open func(context.Context, string) error
+	requirePlayer func() error
+	open          func(context.Context, string) error
+}
+
+func (launcher protocolLauncher) RequirePlayer(Request) error {
+	return launcher.requirePlayer()
 }
 
 func (launcher protocolLauncher) Launch(ctx context.Context, ticket, browserTrackerID string, request Request) error {

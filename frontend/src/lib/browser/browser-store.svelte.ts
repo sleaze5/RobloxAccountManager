@@ -304,6 +304,7 @@ export class BrowserStore {
 
 	async save(selected: string[]): Promise<SaveResult | null> {
 		this.loading = true
+		this.error = ""
 		try {
 			const saveResult = await accountBackend.SaveBrowserCandidates(selected)
 			await this.refresh()
@@ -345,6 +346,7 @@ export class BrowserStore {
 	}
 
 	async cancelDownload(): Promise<void> {
+		this.error = ""
 		try {
 			await accountBackend.CancelBrowserRuntimeDownload()
 		} catch (error) {
@@ -375,6 +377,7 @@ export class BrowserStore {
 		failureTitle: string,
 		action: () => Promise<unknown>,
 	): Promise<boolean> {
+		this.error = ""
 		try {
 			await action()
 			await this.refresh()

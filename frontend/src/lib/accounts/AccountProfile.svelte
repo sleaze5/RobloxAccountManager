@@ -176,7 +176,7 @@
 				!profileState.sections.isSectionUnavailable(
 					AccountProfileSection.ProfileSectionRobux,
 				) &&
-				!profileState.error,
+				!profileState.sections.error,
 		),
 		unreadNotifications = $derived(
 			moderated ? 0 : (profile?.unreadNotificationCount ?? 0),
@@ -266,7 +266,7 @@
 	}
 
 	notifyErrors("Profile not loaded", () =>
-		profileVisible ? (profileState?.error ?? "") : "",
+		profileVisible ? (profileState?.refreshError ?? "") : "",
 	)
 </script>
 

@@ -3,6 +3,7 @@ import * as Service from "../../../bindings/github.com/sleaze5/RobloxAccountMana
 export type {
 	AccountDetailsSnapshot,
 	AccountJoinCheck,
+	AccountLaunchFailure,
 	AccountProfileSnapshot,
 	AccountSession,
 	AccountSettingChange,

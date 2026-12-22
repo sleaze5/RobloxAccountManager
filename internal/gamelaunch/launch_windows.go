@@ -33,6 +33,14 @@ func prepareLaunch(ctx context.Context, ticket, browserTrackerID string, request
 	return preparedLaunch{protocolURL: protocolURL}, err
 }
 
+func (windowsLauncher) RequirePlayer(request Request) error {
+	if request.DirectLaunch {
+		_, err := playerExecutable(request.PlayerPath)
+		return err
+	}
+	return requireProtocolHandler()
+}
+
 func (windowsLauncher) Launch(ctx context.Context, ticket, browserTrackerID string, request Request) error {
 	prepared, err := prepareLaunch(ctx, ticket, browserTrackerID, request)
 	if err != nil {
