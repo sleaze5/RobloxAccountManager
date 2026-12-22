@@ -80,10 +80,13 @@ func (service *Service) LaunchBrowserGame(ctx context.Context, sessionID, protoc
 		return
 	}
 	err := service.serializeLaunch(ctx, func() error {
+		if err := service.launcher.RequirePlayer(gamelaunch.Request{}); err != nil {
+			return browserGameStartError(err)
+		}
 		shouldClean := service.shouldCleanBeforeLaunch()
 		return service.executeLaunch(ctx, shouldClean, service.replacementConfirmation(shouldClean), func() error {
 			if err := service.launcher.LaunchProtocol(ctx, protocolURL); err != nil {
-				return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "browser-game-launch", Message: userLaunchMessage(err, "Could not start Roblox. Check that Roblox is installed and try joining again."), Cause: err}
+				return browserGameStartError(err)
 			}
 			return nil
 		})
@@ -103,4 +106,8 @@ func (service *Service) LaunchBrowserGame(ctx context.Context, sessionID, protoc
 		return
 	}
 	logger.InfoContext(ctx, "browser game launched")
+}
+
+func browserGameStartError(err error) error {
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "browser-game-launch", Message: userLaunchMessage(err, "Could not start Roblox. Check that Roblox is installed and try joining again."), Cause: err}
 }

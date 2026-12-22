@@ -10,6 +10,7 @@ import {
 } from "../backend/bridge"
 import type {
 	AccountCursor,
+	AccountLaunchFailure,
 	AccountView,
 	AvatarHeadshotView,
 	Backup,
@@ -33,6 +34,25 @@ import { detailsKeepMs } from "../shared/freshness"
 import { robloxUserProfileUrl } from "../shared/roblox-pages"
 
 const operationError = "The operation failed."
+
+// launchFailureText gives each reason once, after the accounts that it stopped.
+// A reason that stopped every account needs no names.
+function launchFailureText(
+	failures: AccountLaunchFailure[],
+	selected: Account[],
+): string {
+	const usernames = new Map(
+			selected.map((account) => [account.id, `@${account.username}`]),
+		),
+		accountsByMessage = Map.groupBy(failures, (failure) => failure.message)
+	return [...accountsByMessage]
+		.map(([message, stopped]) =>
+			stopped.length === selected.length
+				? message
+				: `${stopped.map((failure) => usernames.get(failure.accountId)).join(", ")}: ${message}`,
+		)
+		.join("\n")
+}
 
 export class AccountStore {
 	accounts = $state<Account[]>([])
@@ -1083,18 +1103,9 @@ export class AccountStore {
 	private showLaunchResult(launchResult: LaunchResult, selected: Account[]): boolean {
 		const failures = launchResult.failures ?? [],
 			launched = launchResult.launched?.length ?? 0
-		this.#setError(
-			"Roblox not launched",
-			failures
-				.map((failure) => {
-					const account = selected.find(
-						(selectedAccount) => selectedAccount.id === failure.accountId,
-					)
-					return `${account ? `@${account.username}: ` : ""}${failure.message}`
-				})
-				.join("\n"),
-		)
-		if (selected.length > 1 && (launched > 0 || failures.length > 0)) {
+		this.#setError("Roblox not launched", launchFailureText(failures, selected))
+		// When no account launched, the error already says everything.
+		if (selected.length > 1 && launched > 0) {
 			this.notifications.show({
 				id: "batch-launch",
 				title: launchResult.canceled
