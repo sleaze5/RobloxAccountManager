@@ -58,6 +58,12 @@ type AccountDetailsSnapshot struct {
 }
 
 func (service *Service) GetAccountInfo(ctx context.Context, accountID int64, section AccountDetailsSection) (AccountDetailsSnapshot, error) {
+	return readAcrossRotation(ctx, service, accountID, func() (AccountDetailsSnapshot, error) {
+		return service.readAccountInfo(ctx, accountID, section)
+	})
+}
+
+func (service *Service) readAccountInfo(ctx context.Context, accountID int64, section AccountDetailsSection) (AccountDetailsSnapshot, error) {
 	ctx, version, done, err := service.beginAccountSession(ctx, accountID, "account-info")
 	if err != nil {
 		return AccountDetailsSnapshot{}, err

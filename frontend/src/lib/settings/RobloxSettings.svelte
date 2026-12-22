@@ -69,10 +69,7 @@
 	})
 
 	notifyErrors("Roblox Cleaner not run", () => options.cleanerError)
-	notifyErrors(
-		"Multi-client not changed",
-		() => options.multiClientError || options.multiClientStatusError,
-	)
+	notifyErrors("Multi-client not changed", () => options.multiClientError)
 	notifyErrors("Roblox clients not loaded", () => clientsError)
 </script>
 
@@ -101,7 +98,7 @@
 				onToggle={(enabled) => void options.setMultiClientEnabled(enabled)} />
 		</div>
 	</div>
-	{#if options.multiClientStatusError && !snapshot}
+	{#if options.hasMultiClientStatusFailed && !snapshot}
 		<div class="flex justify-end gap-2">
 			<button
 				class="button"

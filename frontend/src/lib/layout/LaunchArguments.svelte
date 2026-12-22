@@ -41,7 +41,13 @@
 				: "Additional launch options",
 		)
 	async function loadClients(): Promise<void> {
-		clients = await accountBackend.GetRobloxClients()
+		try {
+			clients = await accountBackend.GetRobloxClients()
+		} catch {
+			// Without the clients, the options stay as they are on Windows, and
+			// the launch reports an option that the system does not support.
+			return
+		}
 		if (!clients.directLaunch) store.launchInput.directLaunch = false
 	}
 	onMount(() => void loadClients())

@@ -34,7 +34,7 @@ class RobloxClientOptions {
 	isSavingDeleteLogs = $state(false)
 	isSavingAdministratorRights = $state(false)
 	multiClientError = $state("")
-	multiClientStatusError = $state("")
+	hasMultiClientStatusFailed = $state(false)
 	cleanerError = $state("")
 	#isCheckingMultiClient = false
 	#multiClientRevision = 0
@@ -45,7 +45,8 @@ class RobloxClientOptions {
 		const snapshot = this.multiClient
 		if (this.isLoadingMultiClient) return { text: "Checking…", tone: "neutral" }
 		if (this.isSavingMultiClient) return { text: "Saving…", tone: "neutral" }
-		if (!snapshot) return { text: "Not checked", tone: "neutral" }
+		if (!snapshot || this.hasMultiClientStatusFailed)
+			return { text: "Unavailable", tone: "neutral" }
 		if (!snapshot.supported) return { text: "Windows only", tone: "neutral" }
 		if (!snapshot.enabled) return { text: "Off", tone: "neutral" }
 		if (snapshot.ready) return { text: "Ready", tone: "success" }
@@ -59,6 +60,7 @@ class RobloxClientOptions {
 	}
 
 	async load(): Promise<void> {
+		this.multiClientError = this.cleanerError = ""
 		await Promise.all([this.refreshMultiClient(), this.refreshCleaner()])
 	}
 
@@ -79,11 +81,10 @@ class RobloxClientOptions {
 			const state = await accountBackend.GetMultiClientState()
 			if (requestRevision !== this.#multiClientRevision) return
 			this.multiClient = state
-			this.multiClientStatusError = ""
+			this.hasMultiClientStatusFailed = false
 		} catch {
 			if (requestRevision !== this.#multiClientRevision) return
-			this.multiClientStatusError =
-				"Could not check the status of Multi-client. Try again."
+			this.hasMultiClientStatusFailed = true
 		} finally {
 			this.#isCheckingMultiClient = false
 			if (requestRevision === this.#multiClientRevision) {
@@ -114,7 +115,7 @@ class RobloxClientOptions {
 		this.multiClientError = ""
 		try {
 			this.multiClient = await accountBackend.SetMultiClientEnabled(enabled)
-			this.multiClientStatusError = ""
+			this.hasMultiClientStatusFailed = false
 		} catch (error) {
 			this.multiClient = previous
 			this.multiClientError = errorMessage(
@@ -175,7 +176,10 @@ class RobloxClientOptions {
 		isSave: boolean,
 		failureMessage: string,
 	): Promise<void> {
-		if (isSave) this.#cleanerRevision++
+		if (isSave) {
+			this.#cleanerRevision++
+			this.cleanerError = ""
+		}
 		const revision = this.#cleanerRevision
 		const run = async (): Promise<void> => {
 			try {

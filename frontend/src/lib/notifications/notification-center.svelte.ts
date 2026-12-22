@@ -1,4 +1,4 @@
-import { createContext } from "svelte"
+import { createContext, untrack } from "svelte"
 
 export interface NotificationAction {
 	label: string
@@ -45,7 +45,10 @@ export class NotificationCenter {
 				title: input.title,
 				tone: input.tone ?? "info",
 			}
-		this.items = [...this.items.filter((shown) => shown.id !== id), notification]
+		// An effect that shows or dismisses a notification must not run again when
+		// the list changes, or it would show a dismissed notification again.
+		const others = untrack(() => this.items).filter((shown) => shown.id !== id)
+		this.items = [...others, notification]
 		this.#clearTimer(id)
 		this.#durations.delete(id)
 		if (notification.actions.length === 0 && durationMs > 0) {
@@ -76,10 +79,11 @@ export class NotificationCenter {
 	dismiss(id: string): void {
 		this.#clearTimer(id)
 		this.#durations.delete(id)
-		if (!this.items.some((shown) => shown.id === id)) {
+		const items = untrack(() => this.items)
+		if (!items.some((shown) => shown.id === id)) {
 			return
 		}
-		this.items = this.items.filter((shown) => shown.id !== id)
+		this.items = items.filter((shown) => shown.id !== id)
 	}
 
 	dispose(): void {

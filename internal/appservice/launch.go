@@ -32,6 +32,11 @@ func (service *Service) LaunchAccounts(ctx context.Context, accountIDs []int64, 
 	if _, err := gamelaunch.Parse(input); err != nil {
 		return launchResult, launchPreparationError(err)
 	}
+	if err := service.launcher.RequirePlayer(gamelaunch.Request{DirectLaunch: input.DirectLaunch, PlayerPath: input.PlayerPath}); err != nil {
+		err = playerStartError(err)
+		logLaunchResult(ctx, service.logger.With("operation", "game-launch", "account_count", len(accountIDs)), "game-launch", "find-player", err)
+		return launchResult, err
+	}
 	err := service.serializeLaunch(ctx, func() error {
 		shouldClean := service.shouldCleanBeforeLaunch()
 		if len(accountIDs) > 1 {
@@ -137,7 +142,7 @@ func (service *Service) launchAccount(ctx context.Context, accountID int64, inpu
 				return err
 			}
 			if err := service.launcher.Launch(ctx, authenticationTicket, browserID, target); err != nil {
-				return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-launch", Message: userLaunchMessage(err, "Could not start Roblox Player. Check that Roblox is installed and try again."), Cause: err}
+				return playerStartError(err)
 			}
 			return nil
 		})
@@ -300,6 +305,10 @@ func userLaunchMessage(err error, fallback string) string {
 		return "Could not launch Roblox without administrator permissions. Restart Windows Explorer normally and try again."
 	}
 	return fallback
+}
+
+func playerStartError(err error) error {
+	return &roblox.Error{Kind: roblox.KindProtocol, Endpoint: "game-launch", Message: userLaunchMessage(err, "Could not start Roblox Player. Check that Roblox is installed and try again."), Cause: err}
 }
 
 func launchError(kind roblox.ErrorKind, message string) error {

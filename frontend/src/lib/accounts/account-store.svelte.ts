@@ -10,6 +10,7 @@ import {
 } from "../backend/bridge"
 import type {
 	AccountCursor,
+	AccountLaunchFailure,
 	AccountView,
 	AvatarHeadshotView,
 	Backup,
@@ -32,8 +33,26 @@ import { errorMessage } from "../shared/errors"
 import { detailsKeepMs } from "../shared/freshness"
 import { robloxUserProfileUrl } from "../shared/roblox-pages"
 
-const operationError = "The operation failed.",
-	onlineStatusRefreshError = "Could not refresh online status."
+const operationError = "The operation failed."
+
+// launchFailureText gives each reason once, after the accounts that it stopped.
+// A reason that stopped every account needs no names.
+function launchFailureText(
+	failures: AccountLaunchFailure[],
+	selected: Account[],
+): string {
+	const usernames = new Map(
+			selected.map((account) => [account.id, `@${account.username}`]),
+		),
+		accountsByMessage = Map.groupBy(failures, (failure) => failure.message)
+	return [...accountsByMessage]
+		.map(([message, stopped]) =>
+			stopped.length === selected.length
+				? message
+				: `${stopped.map((failure) => usernames.get(failure.accountId)).join(", ")}: ${message}`,
+		)
+		.join("\n")
+}
 
 export class AccountStore {
 	accounts = $state<Account[]>([])
@@ -625,9 +644,15 @@ export class AccountStore {
 	async refreshAccountList(): Promise<void> {
 		if (!this.vault.unlocked || this.refreshing) return
 		this.refreshing = true
+		this.error = ""
 		try {
 			await this.refreshAccounts()
-			await this.refreshOnlineStatuses()
+			if (!(await this.refreshOnlineStatuses())) {
+				this.#setError(
+					"Online status not updated",
+					"Could not refresh online status. Try again.",
+				)
+			}
 		} finally {
 			this.refreshing = false
 		}
@@ -1078,18 +1103,9 @@ export class AccountStore {
 	private showLaunchResult(launchResult: LaunchResult, selected: Account[]): boolean {
 		const failures = launchResult.failures ?? [],
 			launched = launchResult.launched?.length ?? 0
-		this.#setError(
-			"Roblox not launched",
-			failures
-				.map((failure) => {
-					const account = selected.find(
-						(selectedAccount) => selectedAccount.id === failure.accountId,
-					)
-					return `${account ? `@${account.username}: ` : ""}${failure.message}`
-				})
-				.join("\n"),
-		)
-		if (selected.length > 1 && (launched > 0 || failures.length > 0)) {
+		this.#setError("Roblox not launched", launchFailureText(failures, selected))
+		// When no account launched, the error already says everything.
+		if (selected.length > 1 && launched > 0) {
 			this.notifications.show({
 				id: "batch-launch",
 				title: launchResult.canceled
@@ -1115,14 +1131,17 @@ export class AccountStore {
 		)
 	}
 
-	async refreshOnlineStatuses(accountId: number | null = null): Promise<void> {
-		if (!this.vault.unlocked) return
+	// refreshOnlineStatuses returns false when the read fails. The app also
+	// refreshes on its own, so only a caller that the user started reports it.
+	async refreshOnlineStatuses(accountId: number | null = null): Promise<boolean> {
+		if (!this.vault.unlocked) return true
 		const key = accountId ?? 0,
 			pending = this.#onlineStatusRequests.get(key)
 		if (pending) {
-			// The call that started the request reports its failure.
-			await pending.catch(() => undefined)
-			return
+			return pending.then(
+				() => true,
+				() => false,
+			)
 		}
 		const version = this.#remoteDataVersion,
 			sequence = ++this.#onlineStatusRequest,
@@ -1130,22 +1149,17 @@ export class AccountStore {
 		this.#onlineStatusRequests.set(key, request)
 		try {
 			const onlineStatuses = (await request) ?? []
-			if (version !== this.#remoteDataVersion || !this.vault.unlocked) return
+			if (version !== this.#remoteDataVersion || !this.vault.unlocked) return true
 			this.installOnlineStatuses(onlineStatuses, sequence)
-			this.#onlineStatusRefreshed(accountId)
+			if (accountId === null) this.onlineStatusesRefreshedAt = Date.now()
+			return true
 		} catch {
-			if (version !== this.#remoteDataVersion || !this.vault.unlocked) return
-			this.#setError("Online status not updated", onlineStatusRefreshError)
+			return version !== this.#remoteDataVersion || !this.vault.unlocked
 		} finally {
 			if (this.#onlineStatusRequests.get(key) === request) {
 				this.#onlineStatusRequests.delete(key)
 			}
 		}
-	}
-
-	#onlineStatusRefreshed(accountId: number | null): void {
-		if (accountId === null) this.onlineStatusesRefreshedAt = Date.now()
-		if (this.error === onlineStatusRefreshError) this.error = ""
 	}
 
 	private installOnlineStatuses(

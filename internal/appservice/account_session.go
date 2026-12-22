@@ -43,6 +43,23 @@ func (service *Service) beginAccountSession(parent context.Context, accountID in
 	return ctx, snapshot.SecretVersion, func() { stop(); cancel() }, nil
 }
 
+// Roblox can rotate the cookie several times in a row, such as when many
+// requests start at once.
+const maximumReadsAcrossRotations = 3
+
+// readAcrossRotation runs read again when the cookie rotated during it, because
+// a rotation ends the requests of the previous session.
+func readAcrossRotation[Snapshot any](ctx context.Context, service *Service, accountID int64, read func() (Snapshot, error)) (Snapshot, error) {
+	for attempt := 1; ; attempt++ {
+		session, sessionError := service.sessions.Snapshot(accountID)
+		snapshot, err := read()
+		if err == nil || sessionError != nil || attempt == maximumReadsAcrossRotations || ctx.Err() != nil ||
+			!service.vault.Unlocked() || session.Context.Err() == nil && service.sessions.VersionCurrent(accountID, session.SecretVersion) {
+			return snapshot, err
+		}
+	}
+}
+
 type accountRead struct {
 	source string
 	fetch  func() error
