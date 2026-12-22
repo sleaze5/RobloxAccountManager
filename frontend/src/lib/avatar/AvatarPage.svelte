@@ -304,7 +304,7 @@
 	notifyErrors("Avatar not loaded", () => avatar.error)
 	notifyErrors("Avatar not saved", () => avatar.saveError)
 	notifyErrors("Avatar limits not loaded", () =>
-		avatar.isEditable && avatar.rules === null
+		!avatar.error && avatar.isEditable && avatar.rules === null
 			? "Could not load the avatar limits. You cannot edit the avatar. Refresh to try again."
 			: "",
 	)

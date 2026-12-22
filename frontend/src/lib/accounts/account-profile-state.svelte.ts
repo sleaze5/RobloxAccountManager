@@ -154,7 +154,9 @@ const expiryRecheckMs = 60_000
 export class AccountProfileState {
 	readonly sections: SectionLoad<AccountProfileSnapshot, AccountProfileSection>
 	isCheckingIdentity = $state(false)
-	identityError = $state("")
+	// refreshError is the failure of a refresh that the user started. A load on
+	// its own fails silently, because the facts show what is unavailable.
+	refreshError = $state("")
 	#active = true
 	#fetchedAt = 0
 	#expiryTimer = 0
@@ -180,22 +182,19 @@ export class AccountProfileState {
 		return this.sections.isLoading || this.isCheckingIdentity
 	}
 
-	get error(): string {
-		return this.sections.error || this.identityError
-	}
-
 	#current(): boolean {
 		return this.#active && this.#store.vault.unlocked
 	}
 
 	enter(): void {
+		this.refreshError = ""
 		if (isFresh(this.#fetchedAt)) return
 		void this.refresh()
 	}
 
 	async refresh(shouldCheckIdentity = false): Promise<void> {
 		if (!this.#current() || this.loading) return
-		this.identityError = ""
+		this.refreshError = ""
 		this.isCheckingIdentity = shouldCheckIdentity
 		const [identity, sectionLoad] = await Promise.allSettled([
 			shouldCheckIdentity ? this.#refreshIdentity() : null,
@@ -208,13 +207,16 @@ export class AccountProfileState {
 		this.isCheckingIdentity = false
 		this.#identityCheckRequest = null
 		this.#scheduleExpiry(detailsKeepMs)
-		if (identity.status === "rejected") {
-			this.identityError = errorMessage(
-				identity.reason,
-				"Could not refresh profile details. Refresh to try again.",
-			)
-		}
-		if (sectionLoad.status === "fulfilled" && sectionLoad.value && !this.error) {
+		const error =
+			this.sections.error ||
+			(identity.status === "rejected"
+				? errorMessage(
+						identity.reason,
+						"Could not refresh profile details. Refresh to try again.",
+					)
+				: "")
+		if (shouldCheckIdentity) this.refreshError = error
+		if (sectionLoad.status === "fulfilled" && sectionLoad.value && !error) {
 			this.#fetchedAt = Date.now()
 		}
 	}
@@ -224,10 +226,16 @@ export class AccountProfileState {
 		const results = await Promise.allSettled([
 			this.#identityCheckRequest,
 			this.#store.refreshAccountAvatar(this.#accountId),
-			this.#store.refreshOnlineStatuses(this.#accountId),
+			this.#refreshOnlineStatus(),
 		])
 		for (const settled of results) {
 			if (settled.status === "rejected") throw settled.reason
+		}
+	}
+
+	async #refreshOnlineStatus(): Promise<void> {
+		if (!(await this.#store.refreshOnlineStatuses(this.#accountId))) {
+			throw new Error("Could not refresh online status. Try again.")
 		}
 	}
 
@@ -255,6 +263,6 @@ export class AccountProfileState {
 		void this.#identityCheckRequest?.cancel()
 		this.#identityCheckRequest = null
 		this.isCheckingIdentity = false
-		this.identityError = ""
+		this.refreshError = ""
 	}
 }

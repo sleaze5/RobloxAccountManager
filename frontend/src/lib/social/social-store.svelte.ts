@@ -188,8 +188,6 @@ export function personName(person: SocialSubject): string {
 	)
 }
 
-const onlineStatusRefreshError = "Could not refresh online status."
-
 type BulkRemovalList =
 	| SocialList.SocialFriends
 	| SocialList.SocialFollowing
@@ -680,10 +678,9 @@ export class SocialStore {
 			const onlineStatuses = (await request) ?? []
 			if (request !== this.#onlineStatusRequest || epoch !== this.#epoch) return
 			if (this.page === page) this.#installOnlineStatuses(page, onlineStatuses)
-			if (this.error === onlineStatusRefreshError) this.error = ""
 		} catch {
-			if (request !== this.#onlineStatusRequest || epoch !== this.#epoch) return
-			this.#setError("Online status not updated", onlineStatusRefreshError)
+			// The backend logs the failure. The list keeps the last statuses until
+			// the next refresh.
 		} finally {
 			if (request === this.#onlineStatusRequest) this.#onlineStatusRequest = null
 		}

@@ -50,6 +50,9 @@ func (request Request) HasDestination() bool {
 }
 
 type Launcher interface {
+	// RequirePlayer returns an error when the system has no Roblox to launch, so
+	// that a launch can stop before it closes clients or requests tickets.
+	RequirePlayer(Request) error
 	Launch(context.Context, string, string, Request) error
 	LaunchProtocol(context.Context, string) error
 	CommandLine(context.Context, string, string, Request) (string, error)

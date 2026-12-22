@@ -16,7 +16,12 @@ import (
 const robloxBundleID = "com.roblox.RobloxPlayer"
 
 func New(func() string) Launcher {
-	return protocolLauncher{open: openRoblox}
+	return protocolLauncher{
+		// Without the Roblox app, a bootstrapper elsewhere can still handle
+		// roblox-player:, so only opening the URL shows whether one exists.
+		requirePlayer: func() error { return nil },
+		open:          openRoblox,
+	}
 }
 
 func openRoblox(ctx context.Context, protocolURL string) error {

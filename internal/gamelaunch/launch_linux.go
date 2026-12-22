@@ -8,9 +8,15 @@ import (
 )
 
 func New(preferred func() string) Launcher {
-	return protocolLauncher{open: func(ctx context.Context, protocolURL string) error {
-		return openLinuxClient(ctx, preferred(), protocolURL)
-	}}
+	return protocolLauncher{
+		requirePlayer: func() error {
+			_, _, err := resolveLinuxClient(preferred())
+			return err
+		},
+		open: func(ctx context.Context, protocolURL string) error {
+			return openLinuxClient(ctx, preferred(), protocolURL)
+		},
+	}
 }
 
 func openLinuxClient(ctx context.Context, preferred, protocolURL string) error {

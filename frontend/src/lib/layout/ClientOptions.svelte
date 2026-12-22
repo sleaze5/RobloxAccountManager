@@ -29,10 +29,7 @@
 
 	notifyErrors(
 		"Roblox option not changed",
-		() =>
-			options.multiClientError ||
-			options.multiClientStatusError ||
-			options.cleanerError,
+		() => options.multiClientError || options.cleanerError,
 	)
 </script>
 

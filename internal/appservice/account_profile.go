@@ -95,6 +95,12 @@ type AccountProfileSnapshot struct {
 }
 
 func (service *Service) GetAccountProfile(ctx context.Context, accountID int64, section AccountProfileSection) (AccountProfileSnapshot, error) {
+	return readAcrossRotation(ctx, service, accountID, func() (AccountProfileSnapshot, error) {
+		return service.readAccountProfile(ctx, accountID, section)
+	})
+}
+
+func (service *Service) readAccountProfile(ctx context.Context, accountID int64, section AccountProfileSection) (AccountProfileSnapshot, error) {
 	if accountID <= 0 {
 		return AccountProfileSnapshot{}, profileError(roblox.KindProtocol, "Select an account first.")
 	}
