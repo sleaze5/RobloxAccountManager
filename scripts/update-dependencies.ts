@@ -17,6 +17,9 @@ const manifestPath = join(frontend, "package.json")
 const goModPaths = [join(root, "go.mod"), join(root, "build", "tools", "go.mod")]
 const wailsRuntime = "@wailsio/runtime"
 const wailsModule = "github.com/wailsapp/wails/v3"
+// From TypeScript 7.1, svelte-check needs @sveltejs/ts-content-mapper, which
+// fails on Bun, and oxlint rejects the tsconfig option that enables it.
+const patchOnlyPackages = new Set(["@typescript/native"])
 
 const { values } = parseArgs({
 	options: {
@@ -112,6 +115,14 @@ function newestCompatible(current: string, candidates: string[]): string | undef
 	return newest
 }
 
+function samePatchLine(current: string, candidates: string[]): string[] {
+	const from = parseVersion(current)
+	return candidates.filter((text) => {
+		const version = parseVersion(text)
+		return version?.major === from?.major && version?.minor === from?.minor
+	})
+}
+
 function goVersions(text: string): Map<string, string> {
 	const versions = new Map<string, string>()
 	for (const [, name, version] of text.matchAll(
@@ -136,7 +147,13 @@ const packageUpdates = await Promise.all(
 			}
 			const name = alias?.[1] ?? key
 			const current = alias?.[2] ?? spec
-			const next = newestCompatible(current, await fetchVersions(name))
+			const versions = await fetchVersions(name)
+			const next = newestCompatible(
+				current,
+				patchOnlyPackages.has(key)
+					? samePatchLine(current, versions)
+					: versions,
+			)
 			return next
 				? {
 						section,
