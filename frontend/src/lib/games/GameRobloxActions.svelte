@@ -177,8 +177,8 @@
 		{/if}
 	</button>
 	{#each [GameVote.GameVoteLike, GameVote.GameVoteDislike] as target (target)}
-		{@const isCurrent = vote === target}
-		{@const label = voteLabel(target)}
+		{const isCurrent = $derived(vote === target)}
+		{const label = $derived(voteLabel(target))}
 		<!-- A refused vote stays focusable, so that the keyboard reaches the
 		tooltip that tells how to vote. -->
 		<button

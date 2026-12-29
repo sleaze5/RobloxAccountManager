@@ -33,8 +33,8 @@
 </script>
 
 {#if summary?.place}
-	{@const place = summary.place}
-	{@const rootPlace = summary.rootPlace}
+	{const place = $derived(summary.place)}
+	{const rootPlace = $derived(summary.rootPlace)}
 	<ProfileCard
 		kind="Game"
 		imageUrl={place.iconUrl}

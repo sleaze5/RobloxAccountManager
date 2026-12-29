@@ -53,7 +53,7 @@
 	<span class="font-mono text-2xs text-fg-muted tabular-nums"
 		>{lineCount === 1 ? "1 line" : `${lineCount} lines`}</span>
 {:else if property.kind === ModelPropertyKind.PropertyBoolean}
-	{@const isChecked = property.text === "true"}
+	{const isChecked = $derived(property.text === "true")}
 	<span
 		class={[
 			"mt-px grid size-3.5 shrink-0 place-items-center rounded-sm border",

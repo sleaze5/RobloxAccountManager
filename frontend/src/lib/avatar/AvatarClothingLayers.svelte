@@ -44,9 +44,9 @@
 		<ul
 			class="flex flex-col overflow-hidden rounded-lg border border-line-subtle bg-surface">
 			{#each layeredAssets as asset (asset.item.itemId)}
-				{@const layer = asset.layer}
+				{const layer = $derived(asset.layer)}
 				{#if layer}
-					{@const puffiness = formatPuffiness(layer)}
+					{const puffiness = $derived(formatPuffiness(layer))}
 					<!-- The right padding keeps the layer in line with the status of
 					     the accessory rows above, which end in a caret. -->
 					<li

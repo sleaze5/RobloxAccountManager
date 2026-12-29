@@ -155,7 +155,7 @@
 				class={[gameGridClass, "animate-enter p-3"]}
 				aria-label={`Games by ${group.name}`}>
 				{#each shownGames as game (game.place.universeId)}
-					{@const name = game.place.name || "Unnamed game"}
+					{const name = $derived(game.place.name || "Unnamed game")}
 					<li class="min-w-0">
 						<button
 							class="group/tile tile"

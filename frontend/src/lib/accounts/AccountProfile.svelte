@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import ProfileShowcase from "./ProfileShowcase.svelte"
 	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
@@ -374,7 +375,7 @@
 							onJoin={onJoinServer} />
 					{/if}
 					{#if profileState}
-						{@const sections = profileState.sections}
+						{const sections = $derived(profileState.sections)}
 						<ProfileStats
 							label="Profile numbers"
 							stats={[
@@ -431,11 +432,11 @@
 								<div
 									class="menu"
 									data-account-menu
-									use:floatMenu={{
+									{@attach fromAction(floatMenu, () => ({
 										anchor: tagsButton,
-										align: "start",
-									}}
-									use:menuKeyboard
+										align: "start" as const,
+									}))}
+									{@attach fromAction(menuKeyboard)}
 									in:menuIn
 									out:menuOut>
 									<TagPicker

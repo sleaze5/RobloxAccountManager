@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import floppyDiskIcon from "@phosphor-icons/core/regular/floppy-disk.svg?raw"
 	import keyIcon from "@phosphor-icons/core/regular/key.svg?raw"
 	import pencilSimpleIcon from "@phosphor-icons/core/regular/pencil-simple.svg?raw"
@@ -103,7 +104,7 @@
 		aria-label="Password options"
 		tabindex="-1"
 		onkeydown={handleKeydown}
-		use:placeMenu
+		{@attach fromAction(placeMenu)}
 		in:menuIn
 		out:menuOut>
 		<MenuItem

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import checkIcon from "@phosphor-icons/core/regular/check.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import copyIcon from "@phosphor-icons/core/regular/copy.svg?raw"
@@ -134,6 +135,7 @@
 							: "Launch"}
 	</button>
 	{#if point}
+		{const menuPoint = $derived(point)}
 		<div
 			class="fixed menu"
 			data-account-menu
@@ -141,7 +143,7 @@
 			role="menu"
 			tabindex="-1"
 			aria-label="Launch actions"
-			use:positionMenu={point}
+			{@attach fromAction(positionMenu, () => menuPoint)}
 			onkeydown={(event) => {
 				if (event.key === "Escape" || event.key === "Tab") {
 					if (event.key === "Escape") event.preventDefault()

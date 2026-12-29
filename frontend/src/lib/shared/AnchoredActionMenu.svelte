@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import { fromAction } from "svelte/attachments"
 	import type { MenuItemTone } from "./menu-tone"
 
 	// MenuAction is one item of a menu. Consecutive actions with the same
@@ -147,7 +148,7 @@
 	aria-label={label}
 	tabindex="-1"
 	onkeydown={handleKeydown}
-	use:positionMenu={anchor}
+	{@attach fromAction(positionMenu, () => anchor)}
 	in:menuIn|global
 	out:menuOut|global>
 	{#if selection}<MenuTitle count={selection.count} noun={selection.noun} />{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import type { Snippet } from "svelte"
 	import type { HTMLAttributes } from "svelte/elements"
 	import {
@@ -45,7 +46,7 @@
 		{role}
 		aria-modal="true"
 		bind:this={card}
-		use:modalFocus
+		{@attach fromAction(modalFocus)}
 		in:modalCardIn
 		out:modalCardOut>
 		<div class={["dialog-content", hasFlexibleBody && "flex flex-col"]}>

@@ -415,8 +415,10 @@
 			{/snippet}
 			{#snippet tools()}
 				{#if subject}
-					{@const previous = store.trail.at(-2)}
-					{@const backLabel = `Back to ${previous ? personName(previous) : `@${account.username}`}`}
+					{const previous = $derived(store.trail.at(-2))}
+					{const backLabel = $derived(
+						`Back to ${previous ? personName(previous) : `@${account.username}`}`,
+					)}
 					<nav
 						class="flex h-7 min-w-0 animate-enter items-center gap-1 text-xs font-medium"
 						aria-label="Browsing trail">
@@ -561,12 +563,16 @@
 						</SkeletonList>
 					{/if}
 					{#each store.people as person (person.userId)}
-						{@const active = store.selectedUserId === person.userId}
-						{@const detail = person.onlineStatus
-							? onlineStatusDetail(person.onlineStatus)
-							: ""}
+						{const active = $derived(
+							store.selectedUserId === person.userId,
+						)}
+						{const detail = $derived(
+							person.onlineStatus
+								? onlineStatusDetail(person.onlineStatus)
+								: "",
+						)}
 						{#if selection.isSelecting}
-							{@const checked = selection.has(person.userId)}
+							{const checked = $derived(selection.has(person.userId))}
 							<label
 								class={[
 									"group/row list-row relative flex w-full cursor-pointer items-center gap-2 border-b border-line-subtle px-3",
@@ -737,7 +743,7 @@
 					</div>
 				{/key}
 			{:else}
-				{@const empty = emptyCopy()}
+				{const empty = $derived(emptyCopy())}
 				<div class="empty-state h-full" role="status">
 					{#if accountModerated}<Icon
 							svg={prohibitIcon}

@@ -61,7 +61,7 @@
 			aria-label="Private servers"
 			aria-busy={owned.loading}>
 			{#each owned.servers as server (server.privateServerId)}
-				{@const name = server.name || "Unnamed server"}
+				{const name = $derived(server.name || "Unnamed server")}
 				<li class="settings-row animate-enter justify-start gap-3">
 					{#await loadGamePlace(server.universeId, server.placeId)}
 						<GameIcon url="" />

@@ -42,8 +42,8 @@
 	role={onTogglePart ? "group" : "img"}
 	aria-label={onTogglePart ? "Body parts" : "Body colors"}>
 	{#each figureOrder as part (part)}
-		{@const hexColor = bodyColors[part]}
-		{@const label = labelByPart.get(part) ?? part}
+		{const hexColor = $derived(bodyColors[part])}
+		{const label = $derived(labelByPart.get(part) ?? part)}
 		{#if onTogglePart}
 			<button
 				class={[

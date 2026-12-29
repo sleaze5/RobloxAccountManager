@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import { untrack } from "svelte"
 	import { CatalogCreatorType, CatalogSalesType } from "../backend/bridge"
 	import type { CatalogSearch } from "../backend/bridge"
@@ -127,7 +128,7 @@
 	class="fixed w-80 rounded-xl border border-line-strong bg-overlay p-3 shadow-menu"
 	role="dialog"
 	aria-label="Marketplace filters"
-	use:floatMenu={{ anchor, align: "end" }}
+	{@attach fromAction(floatMenu, () => ({ anchor, align: "end" as const }))}
 	in:menuIn
 	out:menuOut>
 	<form

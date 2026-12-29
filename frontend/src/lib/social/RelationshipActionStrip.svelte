@@ -24,7 +24,7 @@
 
 <RobloxActionStrip {username}>
 	{#each actions as action (action.id)}
-		{@const isPending = pendingActionId === action.id}
+		{const isPending = $derived(pendingActionId === action.id)}
 		<button
 			class="animate-enter"
 			type="button"

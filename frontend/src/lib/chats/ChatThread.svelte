@@ -380,7 +380,7 @@
 										Not delivered: Roblox moderated this message.
 									</span>
 								{:else if entry.pending?.failed}
-									{@const pending = entry.pending}
+									{const pending = $derived(entry.pending)}
 									<span class={[noteClass, "text-danger-muted"]}>
 										Not sent.
 										<button

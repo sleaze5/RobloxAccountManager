@@ -323,7 +323,7 @@
 </section>
 
 {#if shown}
-	{@const gamePassId = shown.gamePassId}
+	{const gamePassId = $derived(shown.gamePassId)}
 	<GamePassDialog
 		{universeGamePasses}
 		gamePass={shown}

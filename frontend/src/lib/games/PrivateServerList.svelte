@@ -99,8 +99,10 @@
 				</div>
 				<ol aria-label="Private servers" aria-busy={servers.loading}>
 					{#each shown as server (server.privateServerId)}
-						{@const key = String(server.privateServerId)}
-						{@const owner = server.ownerDisplayName || server.ownerName}
+						{const key = $derived(String(server.privateServerId))}
+						{const owner = $derived(
+							server.ownerDisplayName || server.ownerName,
+						)}
 						<li
 							class="server-row"
 							data-open={activeKey === key || undefined}
@@ -224,7 +226,7 @@
 					</div>
 					<ol aria-label="Saved private server links">
 						{#each savedShown as server (server.id)}
-							{@const key = `saved-${server.id}`}
+							{const key = $derived(`saved-${server.id}`)}
 							<li
 								class="server-row animate-enter"
 								data-open={activeKey === key || undefined}

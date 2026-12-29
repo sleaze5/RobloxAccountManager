@@ -486,7 +486,7 @@
 							</div>
 						{/if}
 						{#if profile?.tradeEligibility}
-							{@const trading = profile.tradeEligibility}
+							{const trading = $derived(profile.tradeEligibility)}
 							<div data-tone={trading.canTrade ? undefined : "warning"}>
 								<dt>
 									<Icon

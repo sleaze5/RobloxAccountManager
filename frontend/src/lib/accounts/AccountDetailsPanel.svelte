@@ -465,7 +465,7 @@
 {/if}
 
 {#if any("voiceChat", "voiceOptIn", "voiceVerification")}
-	{@const voice = snapshot.voiceChat}
+	{const voice = $derived(snapshot.voiceChat)}
 	<section class="settings-section" aria-labelledby="account-details-voice">
 		<h3 id="account-details-voice">Voice chat</h3>
 		<dl class="facts">

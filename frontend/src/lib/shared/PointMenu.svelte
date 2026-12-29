@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import type { Snippet } from "svelte"
 	import { floatMenuAtPoint, menuIn, menuKeyboard, menuOut } from "./transitions"
 
@@ -44,8 +45,8 @@
 	onkeydown={(event) => {
 		if (event.key === "Tab") onClose()
 	}}
-	use:floatMenuAtPoint={point}
-	use:menuKeyboard
+	{@attach fromAction(floatMenuAtPoint, () => point)}
+	{@attach fromAction(menuKeyboard)}
 	in:menuIn
 	out:menuOut>
 	{@render children()}

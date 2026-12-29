@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import { getProfilePreviews } from "../shared/profile-preview"
 	import caretRightIcon from "@phosphor-icons/core/regular/caret-right.svg?raw"
 	import signInIcon from "@phosphor-icons/core/regular/sign-in.svg?raw"
@@ -53,7 +54,7 @@
 	role="dialog"
 	tabindex="-1"
 	aria-labelledby={headingId}
-	use:floatMenu={{ anchor, align: "start" }}
+	{@attach fromAction(floatMenu, () => ({ anchor, align: "start" as const }))}
 	onpointerenter={onPointerEnter}
 	onpointerleave={onPointerLeave}
 	in:menuIn

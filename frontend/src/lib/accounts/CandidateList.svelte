@@ -91,9 +91,8 @@
 							>- ID: {candidate.robloxUserId}</span>
 					</span>
 					{#if candidate.moderation}
-						{@const moderation = moderationStatus(
-							candidate.moderation,
-							Date.now(),
+						{const moderation = $derived(
+							moderationStatus(candidate.moderation, Date.now()),
 						)}
 						<span
 							class={[

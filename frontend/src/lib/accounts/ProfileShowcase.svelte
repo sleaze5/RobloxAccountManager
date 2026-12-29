@@ -197,10 +197,10 @@
 {/snippet}
 
 {#if showcase}
-	{@const groups = showcase.groups}
-	{@const favoriteGames = showcase.favoriteGames}
-	{@const createdGames = showcase.createdGames}
-	{@const creations = showcase.creations}
+	{const groups = $derived(showcase.groups)}
+	{const favoriteGames = $derived(showcase.favoriteGames)}
+	{const createdGames = $derived(showcase.createdGames)}
+	{const creations = $derived(showcase.creations)}
 	<div class="flex min-w-0 flex-col gap-4">
 		{#snippet groupTiles()}
 			{#each groups ?? [] as userGroup (userGroup.group.groupId)}

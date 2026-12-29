@@ -79,7 +79,7 @@
 	<section class="settings-section" aria-labelledby="online-status-updates-title">
 		<h3 id="online-status-updates-title">Online status updates</h3>
 		{#each visibleOnlineStatusScopes as scope (scope.id)}
-			{@const settings = store.onlineStatus[scope.id]}
+			{const settings = $derived(store.onlineStatus[scope.id])}
 			<div class="settings-rows">
 				<div class="settings-row">
 					<div class="settings-row-copy">

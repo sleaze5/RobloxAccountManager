@@ -224,8 +224,8 @@
 			{/if}
 			<div class="settings-rows">
 				{#each shownScaleRows as row (row.scale)}
-					{@const scaleFactor = draft.scales[row.scale]}
-					{@const limit = limitOf(row.scale)}
+					{const scaleFactor = $derived(draft.scales[row.scale])}
+					{const limit = $derived(limitOf(row.scale))}
 					<div class="settings-row">
 						<span
 							class="w-24 shrink-0 text-xs text-fg-muted"
@@ -311,8 +311,9 @@
 							class="flex flex-wrap gap-1"
 							aria-label="Roblox body colors">
 							{#each rules?.bodyColorPalette ?? [] as paletteColor (paletteColor.hexColor)}
-								{@const isCurrent =
-									selectedColor === paletteColor.hexColor}
+								{const isCurrent = $derived(
+									selectedColor === paletteColor.hexColor,
+								)}
 								<li>
 									<button
 										class="grid size-6 place-items-center rounded-sm border border-line-strong outline-offset-2 transition-colors duration-100 hover:border-line-focus focus-visible:outline-2 focus-visible:outline-focus aria-pressed:ring-2 aria-pressed:ring-fg-bright aria-pressed:ring-offset-1 aria-pressed:ring-offset-surface"

@@ -153,7 +153,7 @@
 
 {#snippet quickActions()}
 	{#if place}
-		{@const bookmarkPlace = place}
+		{const bookmarkPlace = $derived(place)}
 		<button
 			class="button-icon"
 			type="button"

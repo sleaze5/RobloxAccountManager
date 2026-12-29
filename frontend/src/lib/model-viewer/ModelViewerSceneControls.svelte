@@ -115,7 +115,7 @@
 				aria-label={group.label}>
 				<div class="menu-heading mx-0" aria-hidden="true">{group.label}</div>
 				{#each group.sliders as slider (slider.setting)}
-					{@const settingValue = modelViewerScene[slider.setting]}
+					{const settingValue = $derived(modelViewerScene[slider.setting])}
 					<label class="flex flex-col gap-0.5 text-xs">
 						<span class="flex items-center justify-between gap-2">
 							<span class="text-fg-muted">{slider.label}</span>

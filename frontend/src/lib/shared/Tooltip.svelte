@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import { onDestroy } from "svelte"
 	import { liftToTopLayer, tooltipIn, tooltipOut } from "./transitions"
 
@@ -215,7 +216,7 @@
 		class="pointer-events-none fixed top-0 left-0"
 		role="tooltip"
 		bind:this={tip}
-		use:liftToTopLayer
+		{@attach fromAction(liftToTopLayer)}
 		style="top: 0; left: 0; transform: translate({left}px, {top}px);">
 		<span
 			class={[

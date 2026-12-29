@@ -170,15 +170,21 @@
 	aria-busy={store.loadingAccounts || store.loadingMore}
 	data-load-more-root>
 	{#each store.accounts as account (account.id)}
-		{@const moderated = account.state === SessionState.StateModerated}
-		{@const attention = moderated ? "" : sessionAttentionLabel(account.state)}
-		{@const hasStandingWarning =
-			!moderated && !attention && isStandingBelowAllGood(account.standing)}
-		{@const detail =
+		{const moderated = $derived(account.state === SessionState.StateModerated)}
+		{const attention = $derived(
+			moderated ? "" : sessionAttentionLabel(account.state),
+		)}
+		{const hasStandingWarning = $derived(
+			!moderated && !attention && isStandingBelowAllGood(account.standing),
+		)}
+		{const detail = $derived(
 			moderated || attention || hasStandingWarning
 				? ""
-				: onlineStatusDetail(account.onlineStatus)}
-		{@const tall = moderated || !!attention || hasStandingWarning || !!detail}
+				: onlineStatusDetail(account.onlineStatus),
+		)}
+		{const tall = $derived(
+			moderated || !!attention || hasStandingWarning || !!detail,
+		)}
 		<div
 			class={[
 				"group/row list-row relative flex w-full items-center gap-2 border-b border-line-subtle text-left",

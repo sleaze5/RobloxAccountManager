@@ -138,7 +138,9 @@
 		{:else}
 			<ul class="animate-enter" aria-label="Join requests">
 				{#each requests.items as request (request.user.userId)}
-					{@const isAnswering = answeringUserId === request.user.userId}
+					{const isAnswering = $derived(
+						answeringUserId === request.user.userId,
+					)}
 					<li
 						class="flex h-12 animate-enter items-center gap-2 border-b border-line-subtle px-3 transition-colors duration-100 hover:bg-hover">
 						<button

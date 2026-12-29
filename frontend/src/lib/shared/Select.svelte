@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends string | number">
+	import { fromAction } from "svelte/attachments"
 	import caretDownIcon from "@phosphor-icons/core/regular/caret-down.svg?raw"
 	import caretUpIcon from "@phosphor-icons/core/regular/caret-up.svg?raw"
 	import checkIcon from "@phosphor-icons/core/regular/check.svg?raw"
@@ -183,7 +184,7 @@
 		<div
 			class="overflow-hidden rounded-xl border border-line-strong bg-overlay shadow-menu"
 			bind:this={menu}
-			use:liftToTopLayer
+			{@attach fromAction(liftToTopLayer)}
 			style={menuPosition}
 			id={menuID}
 			role="listbox"

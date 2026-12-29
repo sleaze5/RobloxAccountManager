@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import clipboardTextIcon from "@phosphor-icons/core/regular/clipboard-text.svg?raw"
 	import fileArrowDownIcon from "@phosphor-icons/core/regular/file-arrow-down.svg?raw"
 	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
@@ -26,8 +27,8 @@
 	role="menu"
 	aria-label="Add account"
 	tabindex="-1"
-	use:floatMenu={{ anchor, align: "center" }}
-	use:menuKeyboard
+	{@attach fromAction(floatMenu, () => ({ anchor, align: "center" as const }))}
+	{@attach fromAction(menuKeyboard)}
 	in:menuIn
 	out:menuOut>
 	<MenuItem

@@ -147,9 +147,9 @@
 					<Icon svg={signOutIcon} size={14} aria-hidden="true" />
 				</button>
 			{:else}
-				{@const joinLabel = group?.isPublicEntryAllowed
-					? "Join group"
-					: "Request to join"}
+				{const joinLabel = $derived(
+					group?.isPublicEntryAllowed ? "Join group" : "Request to join",
+				)}
 				<button
 					type="button"
 					aria-label={pendingAction === "join" ? "Joining…" : joinLabel}

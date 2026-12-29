@@ -39,7 +39,7 @@
 		class="grid auto-rows-fr grid-cols-4 gap-2 @2xl:grid-cols-8"
 		aria-label="Emote slots">
 		{#each slots as slot (slot)}
-			{@const emote = emoteBySlot.get(slot)}
+			{const emote = $derived(emoteBySlot.get(slot))}
 			<li class="relative min-w-0">
 				{#if emote}
 					<InventoryItemTile

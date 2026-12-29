@@ -199,7 +199,7 @@
 			{/if}
 			<ol aria-label="Badges" aria-busy={universeBadges.loading}>
 				{#each shownBadges as badge (badge.badgeId)}
-					{@const awardedAtMs = awards?.get(badge.badgeId)}
+					{const awardedAtMs = $derived(awards?.get(badge.badgeId))}
 					<li>
 						<button
 							class="list-row flex min-h-16 w-full items-center gap-3 border-b border-line-subtle px-3 py-2 text-left"

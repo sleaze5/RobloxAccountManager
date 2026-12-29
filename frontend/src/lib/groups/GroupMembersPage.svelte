@@ -247,7 +247,7 @@
 		{:else}
 			<ul class="animate-enter" aria-label="Members">
 				{#each members.items as member (member.user.userId)}
-					{@const isManaged = canManage(member)}
+					{const isManaged = $derived(canManage(member))}
 					<li
 						class="flex h-12 items-center gap-2 border-b border-line-subtle px-3 transition-colors duration-100 hover:bg-hover">
 						<button

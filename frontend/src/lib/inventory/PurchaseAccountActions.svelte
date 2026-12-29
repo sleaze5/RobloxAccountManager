@@ -34,11 +34,12 @@
 		{:else if robuxBalance === null}
 			<span class="truncate text-2xs text-fg-muted">Robux unavailable</span>
 		{:else}
-			{@const balanceAfterPurchase = robuxBalance - priceInRobux}
-			{@const balanceDescription =
+			{const balanceAfterPurchase = $derived(robuxBalance - priceInRobux)}
+			{const balanceDescription = $derived(
 				priceInRobux === 0
 					? `${formatRobux(robuxBalance, false)} now`
-					: `${formatRobux(robuxBalance, false)} now, ${formatRobux(balanceAfterPurchase, false)} after`}
+					: `${formatRobux(robuxBalance, false)} now, ${formatRobux(balanceAfterPurchase, false)} after`,
+			)}
 			<span
 				class="flex min-w-0 items-center gap-1 font-mono text-2xs text-fg-muted"
 				data-tooltip={balanceDescription}>

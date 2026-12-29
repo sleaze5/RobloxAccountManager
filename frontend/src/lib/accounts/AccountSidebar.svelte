@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import checkIcon from "@phosphor-icons/core/regular/check.svg?raw"
 	import funnelIcon from "@phosphor-icons/core/regular/funnel.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
@@ -188,8 +189,8 @@
 				{#if workspace.activeAccountMenu === "tag-filter"}
 					<div
 						class="absolute top-full right-0 z-10 mt-1 flex max-h-(--tag-filter-height) menu flex-col"
-						use:constrainTagFilter
-						use:menuKeyboard
+						{@attach fromAction(constrainTagFilter)}
+						{@attach fromAction(menuKeyboard)}
 						role="group"
 						aria-label="Filter accounts by tag"
 						in:menuIn

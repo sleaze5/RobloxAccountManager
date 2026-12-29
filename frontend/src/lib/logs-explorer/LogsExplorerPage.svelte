@@ -113,7 +113,7 @@
 				aria-busy={store.refreshing}
 				data-list>
 				{#each sessions as session (session.fileName)}
-					{@const visitCount = session.visits?.length ?? 0}
+					{const visitCount = $derived(session.visits?.length ?? 0)}
 					<button
 						class="list-row flex min-h-12 w-full flex-col justify-center border-b border-line-subtle px-3 py-2 text-left leading-snug"
 						data-selected={store.selectedFile === session.fileName ||

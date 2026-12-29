@@ -845,12 +845,13 @@
 	bind:card
 	onBackdropClick={close}>
 	{#if confirmation}
-		{@const isWorking =
+		{const isWorking = $derived(
 			inventory.isDeletingItem ||
-			inventory.isBuyingItem ||
-			inventory.isSavingFavorite}
-		{@const price = market?.priceInRobux ?? 0}
-		{@const favoriteText = favoriteConfirmation(name, !isFavorite)}
+				inventory.isBuyingItem ||
+				inventory.isSavingFavorite,
+		)}
+		{const price = $derived(market?.priceInRobux ?? 0)}
+		{const favoriteText = $derived(favoriteConfirmation(name, !isFavorite))}
 		<div class="dialog-heading">
 			<div>
 				{#if confirmation === "favorite"}
@@ -993,10 +994,11 @@
 								{#if (canBuy && market) || canFavorite || canDelete}
 									<RobloxActionStrip {username}>
 										{#if canBuy && market}
-											{@const purchaseLabel =
+											{const purchaseLabel = $derived(
 												market.priceInRobux === 0
 													? "Get item"
-													: `Buy for ${formatRobux(market.priceInRobux, false)}`}
+													: `Buy for ${formatRobux(market.priceInRobux, false)}`,
+											)}
 											<button
 												type="button"
 												aria-label={purchaseLabel}
@@ -1013,9 +1015,11 @@
 											</button>
 										{/if}
 										{#if canFavorite}
-											{@const favoriteLabel = isFavorite
-												? "Remove from favorites"
-												: "Add to favorites"}
+											{const favoriteLabel = $derived(
+												isFavorite
+													? "Remove from favorites"
+													: "Add to favorites",
+											)}
 											<button
 												type="button"
 												aria-label={favoriteLabel}
@@ -1114,10 +1118,11 @@
 									</button>
 								{/if}
 								{#if downloadActions.length > 0}
-									{@const onlyDownloadAction =
+									{const onlyDownloadAction = $derived(
 										downloadActions.length === 1
 											? downloadActions[0]
-											: undefined}
+											: undefined,
+									)}
 									<button
 										bind:this={downloadButton}
 										class="button-icon"

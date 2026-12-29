@@ -100,7 +100,7 @@
 Screen readers hear the name of the vector before each axis. -->
 {#snippet componentRows(vectorName: string, components: string[], depth: number)}
 	{#each components as component, componentIndex (componentIndex)}
-		{@const axis = axes[componentIndex]}
+		{const axis = $derived(axes[componentIndex])}
 		<div>
 			<dt style:--property-depth={depth}>
 				<span class="sr-only">{`${vectorName} `}</span>
@@ -115,7 +115,7 @@ Screen readers hear the name of the vector before each axis. -->
 {/snippet}
 
 {#if !instance}
-	{@const model = node.model}
+	{const model = $derived(node.model)}
 	<div class="flex min-h-0 flex-1 animate-enter flex-col gap-4 overflow-y-auto p-3">
 		<header class="flex items-center gap-3">
 			<span
@@ -226,7 +226,9 @@ Screen readers hear the name of the vector before each axis. -->
 					class="flex gap-2 overflow-x-auto px-3 py-3"
 					aria-label="Referenced assets">
 					{#each assetPreviews as property (`${property.group}:${property.name}`)}
-						{@const isOpening = openingAssetId === property.assetId}
+						{const isOpening = $derived(
+							openingAssetId === property.assetId,
+						)}
 						<li class="w-20 shrink-0">
 							<button
 								class="group flex w-full flex-col gap-1 rounded-lg text-left"
@@ -285,9 +287,12 @@ Screen readers hear the name of the vector before each axis. -->
 				{#key node.key}
 					<div class="animate-enter">
 						{#each groups as [group, groupProperties] (group)}
-							{@const isCollapsed =
-								terms.length === 0 && collapsedGroups.has(group)}
-							{@const groupId = `${elementIdPrefix}-group-${group.replaceAll(" ", "-")}`}
+							{const isCollapsed = $derived(
+								terms.length === 0 && collapsedGroups.has(group),
+							)}
+							{const groupId = $derived(
+								`${elementIdPrefix}-group-${group.replaceAll(" ", "-")}`,
+							)}
 							<section aria-labelledby={`${groupId}-heading`}>
 								<h4 id={`${groupId}-heading`} class="sticky top-0 z-10">
 									<button

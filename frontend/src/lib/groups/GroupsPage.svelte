@@ -431,10 +431,13 @@
 						</SkeletonList>
 					{:else if rows.length > 0}
 						{#each rows as row (row.group.groupId)}
-							{@const isSelected =
-								store.selectedGroupId === row.group.groupId}
+							{const isSelected = $derived(
+								store.selectedGroupId === row.group.groupId,
+							)}
 							{#if selection.isSelecting}
-								{@const isChecked = selection.has(row.group.groupId)}
+								{const isChecked = $derived(
+									selection.has(row.group.groupId),
+								)}
 								<label
 									class="list-row relative flex h-12 w-full cursor-pointer items-center gap-2 border-b border-line-subtle px-3"
 									data-selected={isChecked || undefined}>
@@ -654,7 +657,7 @@
 {/if}
 
 {#if primaryChange}
-	{@const { group, isPrimary } = primaryChange}
+	{const { group, isPrimary } = $derived(primaryChange)}
 	<ConfirmationDialog
 		{...primaryGroupConfirmation(group.name, isPrimary)}
 		tone="primary"
@@ -665,7 +668,7 @@
 {/if}
 
 {#if leavingGroupIds}
-	{@const groupIds = leavingGroupIds}
+	{const groupIds = $derived(leavingGroupIds)}
 	<ConfirmationDialog
 		title={groupIds.length > 1
 			? `Leave ${groupIds.length} groups?`

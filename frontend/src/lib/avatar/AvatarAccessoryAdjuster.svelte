@@ -247,10 +247,10 @@
 	fieldFactor: number,
 	range: AxisRange,
 )}
-	{@const axisValue = adjustment[kind][axes[0]]}
-	{@const fill = fillOf(axisValue, defaultAdjustment[kind][axes[0]], range)}
-	{@const accessibleLabel = `${kindLabel} ${axisLabel.toLowerCase()}`}
-	{@const target = axisTargetOf(kind, axes)}
+	{const axisValue = $derived(adjustment[kind][axes[0]])}
+	{const fill = $derived(fillOf(axisValue, defaultAdjustment[kind][axes[0]], range))}
+	{const accessibleLabel = $derived(`${kindLabel} ${axisLabel.toLowerCase()}`)}
+	{const target = $derived(axisTargetOf(kind, axes))}
 	<div
 		class="flex min-h-7 items-center gap-3"
 		role="presentation"
@@ -328,7 +328,7 @@
 <div class="flex flex-col gap-4">
 	<div class="grid gap-x-6 gap-y-4 @4xl:grid-cols-3" bind:this={adjusterControls}>
 		{#each adjustmentKinds as { kind, label, unitLabel, axisLabels, step, fieldFactor } (kind)}
-			{@const headingId = `avatar-adjust-${assetId}-${kind}`}
+			{const headingId = $derived(`avatar-adjust-${assetId}-${kind}`)}
 			<section class="flex min-w-0 flex-col gap-1" aria-labelledby={headingId}>
 				<div class="flex min-h-6 items-center gap-2">
 					<h4 id={headingId} class="section-heading flex-1">

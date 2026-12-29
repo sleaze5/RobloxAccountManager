@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import Icon from "./Icon.svelte"
 	import { loadMoreWhenVisible } from "./load-more-when-visible"
@@ -32,12 +33,12 @@
 
 <div
 	class="flex min-h-12 flex-col items-center justify-center gap-2 p-2"
-	use:loadMoreWhenVisible={{
+	{@attach fromAction(loadMoreWhenVisible, () => ({
 		pageKey,
 		loadMore: () => {
 			if (!hasFailed && !isLoadingMore && !isDisabled) onLoadMore()
 		},
-	}}>
+	}))}>
 	{#if isLoadingMore}
 		<span class="flex items-center gap-2 text-xs text-fg-muted" role="status"
 			><Icon

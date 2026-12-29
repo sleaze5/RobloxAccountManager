@@ -170,7 +170,7 @@
 	}} />
 
 {#snippet personRow(person: SocialUser, note: string)}
-	{@const checked = selectedIds.includes(person.userId)}
+	{const checked = $derived(selectedIds.includes(person.userId))}
 	<label
 		class={[
 			"group/row list-row flex h-12 w-full cursor-pointer items-center gap-2 border-b border-line-subtle px-3 last:border-b-0",

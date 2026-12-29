@@ -183,7 +183,7 @@
 </div>
 
 {#if shown}
-	{@const developerProductId = shown.developerProductId}
+	{const developerProductId = $derived(shown.developerProductId)}
 	<DeveloperProductDialog
 		developerProduct={shown}
 		{gameName}

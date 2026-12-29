@@ -103,9 +103,11 @@
 				<ul
 					class="flex flex-col overflow-hidden rounded-lg border border-line-subtle bg-surface">
 					{#each adjustableAssets as asset (asset.item.itemId)}
-						{@const assetId = asset.item.itemId}
-						{@const limits = avatar.adjustmentLimitsOf(asset.item.typeName)}
-						{@const savedAsset = savedAssetById.get(assetId)}
+						{const assetId = $derived(asset.item.itemId)}
+						{const limits = $derived(
+							avatar.adjustmentLimitsOf(asset.item.typeName),
+						)}
+						{const savedAsset = $derived(savedAssetById.get(assetId))}
 						<AvatarAdjustmentRow
 							{asset}
 							rowId={`${elementIdPrefix}-avatar-adjust-row-${assetId}`}

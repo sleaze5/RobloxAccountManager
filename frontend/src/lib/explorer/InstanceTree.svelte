@@ -257,11 +257,12 @@
 				class="absolute inset-x-0 top-0 translate-y-(--tree-offset)"
 				style:--tree-offset={`${firstShownIndex * rowHeight}px`}>
 				{#each shownRows as row (row.node.key)}
-					{@const instance = row.node.instance}
-					{@const hasChildren = row.node.children.length > 0}
-					{@const name = nodeName(row.node)}
-					{@const isUnavailable =
-						!instance && row.node.model.unavailableMessage !== ""}
+					{const instance = $derived(row.node.instance)}
+					{const hasChildren = $derived(row.node.children.length > 0)}
+					{const name = $derived(nodeName(row.node))}
+					{const isUnavailable = $derived(
+						!instance && row.node.model.unavailableMessage !== "",
+					)}
 					<div
 						id={rowId(row.node)}
 						class="group tree-row"

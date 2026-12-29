@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import type {
 		ImageContextMenu,
 		WorkspaceState,
@@ -47,8 +48,8 @@
 	role="menu"
 	aria-label="Image actions"
 	tabindex="-1"
-	use:floatMenuAtPoint={menu}
-	use:menuKeyboard
+	{@attach fromAction(floatMenuAtPoint, () => menu)}
+	{@attach fromAction(menuKeyboard)}
 	in:menuIn
 	out:menuOut>
 	<MenuItem label="Expand image" icon={imageIcon} onSelect={expandImage} />

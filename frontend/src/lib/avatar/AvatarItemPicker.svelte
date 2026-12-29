@@ -235,10 +235,11 @@
 							class="grid animate-enter grid-cols-3 gap-2 @xl:grid-cols-4"
 							aria-label={category.label}>
 							{#each items as item, index (`${item.itemId}:${index}`)}
-								{@const isWorn =
+								{const isWorn = $derived(
 									emoteSlot === null &&
-									!!draft &&
-									isWornInDraft(draft, item.itemId)}
+										!!draft &&
+										isWornInDraft(draft, item.itemId),
+								)}
 								<li class="min-w-0">
 									<InventoryItemTile
 										{item}

@@ -441,7 +441,7 @@
 {/if}
 
 {#if workspace.viewedImage && store.vault.unlocked}
-	{@const viewedImage = workspace.viewedImage}
+	{const viewedImage = $derived(workspace.viewedImage)}
 	<ExpandedImageDialog
 		label={viewedImage.label}
 		onClose={() => (workspace.viewedImage = null)}>

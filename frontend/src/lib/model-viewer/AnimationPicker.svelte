@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import caretDownIcon from "@phosphor-icons/core/regular/caret-down.svg?raw"
 	import checkIcon from "@phosphor-icons/core/regular/check.svg?raw"
@@ -256,7 +257,10 @@ a press outside the panel and its trigger closes it. -->
 		role="dialog"
 		aria-labelledby={headingId}
 		data-closes-on-escape
-		use:floatMenu={{ anchor: trigger, align: "start" }}
+		{@attach fromAction(floatMenu, () => ({
+			anchor: trigger,
+			align: "start" as const,
+		}))}
 		in:menuIn
 		out:menuOut>
 		<h2 id={headingId} class="sr-only">Select an animation</h2>
@@ -302,7 +306,9 @@ a press outside the panel and its trigger closes it. -->
 				<div role="group" aria-label={section.heading}>
 					<div class="menu-heading" aria-hidden="true">{section.heading}</div>
 					{#each section.choices as choice (choice.id)}
-						{@const isSelected = choice.id === playback?.animationId}
+						{const isSelected = $derived(
+							choice.id === playback?.animationId,
+						)}
 						<button
 							class={[
 								"flex w-full items-center justify-between gap-2 rounded-md px-2 text-left text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg aria-selected:bg-hover aria-selected:text-fg",
@@ -350,7 +356,7 @@ a press outside the panel and its trigger closes it. -->
 						</button>
 					{/each}
 					{#if section.owned && section.choices.length === 0 && terms.length === 0}
-						{@const owned = section.owned}
+						{const owned = $derived(section.owned)}
 						{#if owned.isLoading || (!owned.choices && !owned.error)}
 							<p
 								class="flex h-7 items-center gap-2 px-2 text-xs text-fg-muted"

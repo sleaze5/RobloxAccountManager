@@ -89,7 +89,7 @@
 
 <div class="w-72 max-w-full" aria-busy={!user && !isUserUnavailable}>
 	{#if user}
-		{@const shownUser = user}
+		{const shownUser = $derived(user)}
 		<ProfileCard
 			kind="User"
 			imageUrl={avatarUrl}

@@ -296,10 +296,12 @@
 								<Icon svg={signOutIcon} size={14} aria-hidden="true" />
 							</button>
 						{:else if !isMember && hasMembershipAction}
-							{@const joinLabel = group.isPublicEntryAllowed
-								? "Join group"
-								: "Request to join"}
-							{@const isJoining = store.pendingAction === "join"}
+							{const joinLabel = $derived(
+								group.isPublicEntryAllowed
+									? "Join group"
+									: "Request to join",
+							)}
+							{const isJoining = $derived(store.pendingAction === "join")}
 							<button
 								type="button"
 								aria-label={isJoining ? "Joining…" : joinLabel}
@@ -315,9 +317,11 @@
 							</button>
 						{/if}
 						{#if isMember}
-							{@const primaryLabel = membership.isPrimary
-								? "Remove primary group"
-								: "Make primary group"}
+							{const primaryLabel = $derived(
+								membership.isPrimary
+									? "Remove primary group"
+									: "Make primary group",
+							)}
 							<button
 								type="button"
 								aria-label={primaryLabel}
@@ -648,8 +652,8 @@
 					</div>
 				{/if}
 				{#if profile.settings}
-					{@const settings = profile.settings}
-					{@const rules = profile.nameChangeRules}
+					{const settings = $derived(profile.settings)}
+					{const rules = $derived(profile.nameChangeRules)}
 					<div>
 						<dt>
 							<Icon
@@ -800,7 +804,7 @@
 {/if}
 
 {#if pendingChange && group}
-	{@const confirmation = confirmationFor(pendingChange, group)}
+	{const confirmation = $derived(confirmationFor(pendingChange, group))}
 	<ConfirmationDialog
 		{...confirmation}
 		tone="primary"

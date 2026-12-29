@@ -275,7 +275,7 @@
 					<span class="text-fg-faint" aria-hidden="true">·</span>
 					<span>Event</span>
 					{#if event.game}
-						{@const game = event.game}
+						{const game = $derived(event.game)}
 						<span class="text-fg-faint" aria-hidden="true">·</span>
 						<button
 							class="truncate name-link"

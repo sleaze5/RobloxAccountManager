@@ -1292,9 +1292,8 @@
 						{/if}
 					{:else}
 						{#each activeCategory.sections as section (section.id)}
-							{@const matchingFields = filterFields(
-								activeCategory,
-								section,
+							{const matchingFields = $derived(
+								filterFields(activeCategory, section),
 							)}
 							{#if matchingFields.length > 0}
 								<section
@@ -1310,19 +1309,25 @@
 									{/if}
 									<div class="settings-rows">
 										{#each matchingFields as field (field.key)}
-											{@const view = getSettingView(field.key)}
-											{@const fieldDisabled =
-												computeFieldDisabled(field)}
-											{@const fieldOptions =
-												computeRadioOptions(field)}
-											{@const isSaving =
-												settingsState?.saving === field.key}
-											{@const fieldError =
+											{const view = $derived(
+												getSettingView(field.key),
+											)}
+											{const fieldDisabled = $derived(
+												computeFieldDisabled(field),
+											)}
+											{const fieldOptions = $derived(
+												computeRadioOptions(field),
+											)}
+											{const isSaving = $derived(
+												settingsState?.saving === field.key,
+											)}
+											{const fieldError = $derived(
 												settingsState?.feedback?.key ===
 													field.key &&
-												!settingsState.feedback.success
+													!settingsState.feedback.success
 													? settingsState.feedback.message
-													: ""}
+													: "",
+											)}
 											<AccountSettingRow
 												id={field.key}
 												label={field.label}

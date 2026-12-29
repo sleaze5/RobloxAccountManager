@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import type {
 		AccountContextMenu,
 		WorkspaceState,
@@ -62,8 +63,8 @@
 	aria-label={store.multipleSelected ? "Selected account actions" : "Account actions"}
 	tabindex="-1"
 	data-account-menu
-	use:positionMenu={menu}
-	use:menuKeyboard
+	{@attach fromAction(positionMenu, () => menu)}
+	{@attach fromAction(menuKeyboard)}
 	in:menuIn
 	out:menuOut>
 	{#if store.multipleSelected}

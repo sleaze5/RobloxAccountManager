@@ -56,8 +56,8 @@
 
 <div class="flex flex-col" role="group" aria-label="Account tags">
 	{#if store.favoriteTag}
-		{@const favorite = store.favoriteTag}
-		{@const state = tagState(favorite)}
+		{const favorite = $derived(store.favoriteTag)}
+		{const state = $derived(tagState(favorite))}
 		<button
 			class="menu-item"
 			type="button"
@@ -75,7 +75,7 @@
 	<div class="menu-heading" aria-hidden="true">Tags</div>
 	<div class="max-h-52 overflow-y-auto">
 		{#each store.customTags as tag (tag.id)}
-			{@const state = tagState(tag)}
+			{const state = $derived(tagState(tag))}
 			<button
 				class="menu-item"
 				type="button"

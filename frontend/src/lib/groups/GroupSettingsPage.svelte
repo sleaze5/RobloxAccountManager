@@ -409,10 +409,11 @@
 							aria-label={activeCategory.label}>
 							<div class="settings-rows">
 								{#each matchingFields(activeCategory) as field (field.key)}
-									{@const isUnavailable =
+									{const isUnavailable = $derived(
 										!!settings &&
-										(settings[field.key] === null ||
-											settings[field.key] === undefined)}
+											(settings[field.key] === null ||
+												settings[field.key] === undefined),
+									)}
 									<SettingRow
 										id={`group-${field.key}`}
 										label={field.label}

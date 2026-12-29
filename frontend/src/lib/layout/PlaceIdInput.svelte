@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import { tick } from "svelte"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import type { GamePlace } from "../backend/bridge"
@@ -161,7 +162,7 @@
 {#if shown}
 	<div
 		class="flex max-h-(--place-menu-space) flex-col overflow-hidden rounded-xl border border-line-strong bg-overlay shadow-menu"
-		use:liftToTopLayer
+		{@attach fromAction(liftToTopLayer)}
 		id={listID}
 		role="listbox"
 		aria-label="Bookmarks"

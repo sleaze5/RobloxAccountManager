@@ -623,7 +623,7 @@
 {/if}
 
 {#if deletedOutfit}
-	{@const outfit = deletedOutfit}
+	{const outfit = $derived(deletedOutfit)}
 	<ConfirmationDialog
 		title="Delete outfit?"
 		description={`This deletes ${outfit.name || "this outfit"} from @${username}'s outfits. This cannot be undone.`}

@@ -42,7 +42,7 @@
 		path={dialog.path}
 		onClose={() => dialogs.close()} />
 {:else if dialog?.kind === "edit-description"}
-	{@const profile = dialog.profile}
+	{const profile = $derived(dialog.profile)}
 	<DescriptionEditDialog
 		account={dialog.account}
 		description={dialog.description}
@@ -55,14 +55,14 @@
 		accountId={dialog.accountId}
 		onClose={() => dialogs.close()} />
 {:else if dialog?.kind === "remove-account"}
-	{@const accountId = dialog.accountId}
-	{@const account = store.accounts.find((saved) => saved.id === accountId)}
+	{const accountId = $derived(dialog.accountId)}
+	{const account = $derived(store.accounts.find((saved) => saved.id === accountId))}
 	{#if account}
 		<RemoveAccountDialog {store} {account} onClose={() => dialogs.close()} />
 	{/if}
 {:else if dialog?.kind === "renew-cookie"}
-	{@const accountId = dialog.accountId}
-	{@const account = store.accounts.find((saved) => saved.id === accountId)}
+	{const accountId = $derived(dialog.accountId)}
+	{const account = $derived(store.accounts.find((saved) => saved.id === accountId))}
 	{#if account}
 		<RenewCookieDialog {store} {account} onClose={() => dialogs.close()} />
 	{/if}

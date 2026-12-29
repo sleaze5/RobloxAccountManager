@@ -35,7 +35,7 @@
 		<ul
 			class="flex flex-col overflow-hidden rounded-lg border border-line-subtle bg-surface">
 			{#each adjustedAssets as asset (asset.item.itemId)}
-				{@const assetId = asset.item.itemId}
+				{const assetId = $derived(asset.item.itemId)}
 				<AvatarAdjustmentRow
 					{asset}
 					controlsId={`${headingIdPrefix}-${assetId}`}

@@ -458,9 +458,11 @@
 						</SkeletonList>
 					{/if}
 					{#each store.places as place (place.placeId)}
-						{@const active = store.selected?.placeId === place.placeId}
+						{const active = $derived(
+							store.selected?.placeId === place.placeId,
+						)}
 						{#if selection.isSelecting}
-							{@const isChecked = selection.has(place.placeId)}
+							{const isChecked = $derived(selection.has(place.placeId))}
 							<label
 								class="list-row relative flex h-12 w-full cursor-pointer items-center gap-2 border-b border-line-subtle px-3"
 								data-selected={isChecked || undefined}>

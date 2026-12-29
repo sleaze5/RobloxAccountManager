@@ -17,7 +17,7 @@
 
 <dl class="facts min-w-0 flex-1">
 	{#each bodyParts as { part, label } (part)}
-		{@const hexColor = bodyColors[part]}
+		{const hexColor = $derived(bodyColors[part])}
 		<div>
 			<dt>
 				<span
@@ -28,7 +28,7 @@
 			</dt>
 			<dd>
 				{#if hexColor}
-					{@const paletteColor = paletteColorByHex.get(hexColor)}
+					{const paletteColor = $derived(paletteColorByHex.get(hexColor))}
 					<span class="font-mono select-text">#{hexColor}</span>
 					{#if paletteColor}
 						{#if paletteColor.name}<span>{paletteColor.name}</span>{/if}

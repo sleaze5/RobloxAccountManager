@@ -149,7 +149,7 @@
 			aria-label="Outfits"
 			aria-busy={avatar.outfitsLoading}>
 			{#each outfits as outfit (outfit.outfitId)}
-				{@const isWearing = avatar.wearingOutfitId === outfit.outfitId}
+				{const isWearing = $derived(avatar.wearingOutfitId === outfit.outfitId)}
 				<li class="relative min-w-0">
 					<button
 						class="group/tile tile"

@@ -119,7 +119,7 @@
 					</button>
 				{/if}
 				{#if action?.join && user}
-					{@const inviter = user}
+					{const inviter = $derived(user)}
 					<button
 						class="button"
 						type="button"
@@ -129,7 +129,7 @@
 						{action.label || "Join"}
 					</button>
 				{:else if action?.chatUserId}
-					{@const userId = action.chatUserId}
+					{const userId = $derived(action.chatUserId)}
 					<button
 						class="button"
 						type="button"
@@ -138,7 +138,7 @@
 						{action.label || "Chat"}
 					</button>
 				{:else if action?.linkUrl}
-					{@const url = action.linkUrl}
+					{const url = $derived(action.linkUrl)}
 					<LinkButton label={action.label || "Link"} {url} />
 				{/if}
 			</div>

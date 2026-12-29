@@ -276,7 +276,7 @@
 				</label>
 			</div>
 			{#each cameraRows as row (row.setting)}
-				{@const cameraSettingValue = camera[row.setting]}
+				{const cameraSettingValue = $derived(camera[row.setting])}
 				<div class="settings-row">
 					<span
 						class="w-24 shrink-0 text-xs text-fg-muted"
@@ -350,7 +350,7 @@
 			<div>
 				<dt>Pose</dt>
 				{#if customization.emote}
-					{@const emote = customization.emote}
+					{const emote = $derived(customization.emote)}
 					<dd class="flex min-w-0 flex-col items-start gap-1">
 						<button
 							class="group/row list-row flex h-12 w-full max-w-sm min-w-0 items-center gap-2 rounded-lg border border-line-subtle bg-surface px-3 text-left"

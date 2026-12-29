@@ -232,7 +232,7 @@
 </ol>
 
 {#if activeMenu?.open}
-	{@const { visit } = activeMenu}
+	{const { visit } = $derived(activeMenu)}
 	<AnchoredActionMenu
 		id={menuID}
 		label="Event actions"

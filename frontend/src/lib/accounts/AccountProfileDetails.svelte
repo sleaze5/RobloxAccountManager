@@ -190,7 +190,7 @@
 	<h3 id="profile-account-heading" class="section-heading">Account</h3>
 	<dl class="facts">
 		{#if account.state === SessionState.StateActive}
-			{@const tone = standingTone(account.standing)}
+			{const tone = $derived(standingTone(account.standing))}
 			<div data-tone={tone === "success" ? undefined : tone}>
 				<dt>
 					<Icon svg={gavelIcon} size={16} aria-hidden="true" />Standing
@@ -332,7 +332,7 @@
 			</div>
 		{/if}
 		{#if snapshot?.premiumSubscription && isLoaded(AccountProfileSection.ProfileSectionPremium)}
-			{@const subscription = snapshot.premiumSubscription}
+			{const subscription = $derived(snapshot.premiumSubscription)}
 			<div>
 				<dt>
 					<Icon

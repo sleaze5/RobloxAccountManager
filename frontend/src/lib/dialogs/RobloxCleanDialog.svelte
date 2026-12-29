@@ -232,7 +232,9 @@
 				aria-label={isUninstall ? "Uninstall steps" : "Cleaning steps"}
 				aria-busy={isCleaning}>
 				{#each phases as phase, index (phase.phase)}
-					{@const hasFailed = phase.state === "running" && error !== ""}
+					{const hasFailed = $derived(
+						phase.state === "running" && error !== "",
+					)}
 					<li class="relative flex gap-3 pb-3 last:pb-0">
 						{#if index < phases.length - 1}
 							<span

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from "svelte/attachments"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
@@ -500,7 +501,7 @@
 										aria-label="Nickname"
 										maxlength={50}
 										bind:value={draft}
-										use:focusInput
+										{@attach fromAction(focusInput)}
 										onblur={saveNickname}
 										onkeydown={(event) => {
 											if (event.key === "Enter") saveNickname()

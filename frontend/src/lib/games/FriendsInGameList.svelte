@@ -111,8 +111,8 @@
 		</p>
 	{:else}
 		{#each places as friendPlace (friendPlace.placeId)}
-			{@const groupID = `${headingID}-place-${friendPlace.placeId}`}
-			{@const hidden = friendPlace.friendsInHiddenServers ?? []}
+			{const groupID = $derived(`${headingID}-place-${friendPlace.placeId}`)}
+			{const hidden = $derived(friendPlace.friendsInHiddenServers ?? [])}
 			<section class="flex flex-col gap-2" aria-labelledby={groupID}>
 				{@render placeHeading(
 					groupID,
@@ -129,10 +129,11 @@
 						class="flex flex-col gap-2"
 						aria-label={`Servers in ${friendPlace.name}`}>
 						{#each friendPlace.servers as server (server.serverId)}
-							{@const listed =
+							{const listed = $derived(
 								friendPlace.placeId === placeId
 									? listedServerById.get(server.serverId)
-									: undefined}
+									: undefined,
+							)}
 							<ServerTile
 								serverId={server.serverId}
 								menuKey={friendServerKey(
@@ -170,7 +171,7 @@
 			</section>
 		{/each}
 		{#if friendsInHiddenPlaces.length > 0}
-			{@const groupID = `${headingID}-hidden-places`}
+			{const groupID = $derived(`${headingID}-hidden-places`)}
 			<section class="flex flex-col gap-2" aria-labelledby={groupID}>
 				{@render placeHeading(
 					groupID,
