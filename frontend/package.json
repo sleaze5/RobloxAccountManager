@@ -30,7 +30,7 @@
 	},
 	"dependencies": {
 		"@wailsio/runtime": "3.1.0",
-		"roavatar-renderer": "1.11.0",
+		"roavatar-renderer": "1.11.1",
 		"three": "0.187.0"
 	},
 	"devDependencies": {
@@ -40,16 +40,16 @@
 		"@tailwindcss/oxide": "4.3.5",
 		"@tailwindcss/vite": "4.3.5",
 		"@tsconfig/svelte": "5.0.9",
-		"@types/bun": "1.4.5",
+		"@types/bun": "1.5.0",
 		"@types/three": "0.187.0",
 		"@typescript/native": "npm:typescript@7.0.2",
-		"oxlint": "1.97.0",
-		"oxlint-tsgolint": "7.0.2009",
+		"oxlint": "1.98.0",
+		"oxlint-tsgolint": "7.1.2000",
 		"svelte": "5.61.0",
-		"svelte-check": "4.8.0",
+		"svelte-check": "4.8.1",
 		"tailwindcss": "4.3.5",
 		"typescript": "6.0.3",
-		"vite": "8.4.2"
+		"vite": "8.4.4"
 	},
 	"devEngines": {
 		"packageManager": {
