@@ -6,16 +6,14 @@ export function coalesce(load: () => Promise<void>): () => Promise<void> {
 	const run = async (pending: Promise<void>): Promise<void> => {
 		try {
 			await pending
-			if (isQueued) {
+			while (isQueued) {
 				isQueued = false
-				return run(load())
+				await load()
 			}
-		} catch (error) {
+		} finally {
 			isQueued = false
 			running = null
-			throw error
 		}
-		running = null
 	}
 	return async () => {
 		if (running) isQueued = true
