@@ -29,7 +29,7 @@
 		"format:check": "bun fmt --check && bun fmt --config .oxfmtrc.json --check ../scripts"
 	},
 	"dependencies": {
-		"@wailsio/runtime": "3.1.0",
+		"@wailsio/runtime": "3.2.0",
 		"roavatar-renderer": "1.11.1",
 		"three": "0.187.0"
 	},
@@ -54,7 +54,7 @@
 	"devEngines": {
 		"packageManager": {
 			"name": "bun",
-			"version": "1.4.5",
+			"version": "1.5.0",
 			"onFail": "download"
 		}
 	}
