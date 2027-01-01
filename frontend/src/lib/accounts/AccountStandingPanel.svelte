@@ -76,7 +76,7 @@
 						<span>Whole account</span>
 					</div>
 					{#if standing.suspension.endsAtMs}<span
-							class="ml-auto flex shrink-0 flex-col items-end gap-0.5 text-2xs">
+							class="ml-auto flex shrink-0 flex-col items-end gap-0.5 text-2xs text-fg-muted">
 							<Timestamp value={standing.suspension.endsAtMs} />
 							<span
 								>Ends {relativeTime(
@@ -92,7 +92,7 @@
 						<span>Feature restricted</span>
 					</div>
 					{#if restriction.endsAtMs}<span
-							class="ml-auto flex shrink-0 flex-col items-end gap-0.5 text-2xs">
+							class="ml-auto flex shrink-0 flex-col items-end gap-0.5 text-2xs text-fg-muted">
 							<Timestamp value={restriction.endsAtMs} />
 							<span>Ends {relativeTime(restriction.endsAtMs)}</span>
 						</span>{/if}

@@ -90,7 +90,8 @@
 							>{transaction.amount > 0 ? "+" : ""}{numbers.format(
 								transaction.amount,
 							)} R$</span>
-						{#if transaction.createdAtMs}<span class="text-2xs"
+						{#if transaction.createdAtMs}<span
+								class="text-2xs text-fg-muted"
 								><Timestamp value={transaction.createdAtMs} /></span
 							>{/if}
 					</span>

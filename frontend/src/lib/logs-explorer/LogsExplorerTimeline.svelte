@@ -222,7 +222,7 @@
 					</button>
 				</div>
 				<LogsExplorerVisitDetails {visit} />
-				<div class="flex justify-end text-2xs">
+				<div class="flex justify-end text-2xs text-fg-muted">
 					{#if visit.startedAtMs}<Timestamp
 							value={visit.startedAtMs} />{:else}Time unavailable{/if}
 				</div>

@@ -172,7 +172,7 @@
 							<span class="font-semibold text-fg-muted"
 								>{component.module}</span>
 							<span>{component.message}</span>
-							<span class="ml-auto"
+							<span class="ml-auto text-fg-muted"
 								><Timestamp value={component.recordedAt} /></span>
 						</div>
 						{#if component.attributes?.length}

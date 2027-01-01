@@ -62,7 +62,7 @@
 				<span class="truncate">{summary}</span>
 			</span>
 		</button>
-		{#if violation.createdAtMs}<span class="shrink-0 text-2xs"
+		{#if violation.createdAtMs}<span class="shrink-0 text-2xs text-fg-muted"
 				><Timestamp value={violation.createdAtMs} /></span
 			>{/if}
 	</div>

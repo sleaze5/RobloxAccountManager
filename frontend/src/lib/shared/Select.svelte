@@ -118,7 +118,7 @@
 		class={variant === "status-strip"
 			? "group flex h-5 max-w-full items-center gap-1.5 rounded-md px-1.5 text-2xs transition-colors duration-100 hover:bg-hover aria-expanded:bg-hover"
 			: [
-					"flex w-full items-center justify-between gap-2 rounded-md border border-line bg-transparent px-2 text-xs font-medium text-fg-muted transition-colors duration-100 hover:border-line-strong hover:bg-hover hover:text-fg focus-visible:border-line-focus aria-expanded:border-line-strong aria-expanded:bg-hover aria-expanded:text-fg",
+					"flex w-full items-center justify-between gap-2 rounded-md border border-line bg-transparent px-2 text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:border-line-focus aria-expanded:bg-hover aria-expanded:text-fg",
 					selected?.image === undefined ? "h-7" : "h-10 pl-1.5",
 				]}
 		type="button"
