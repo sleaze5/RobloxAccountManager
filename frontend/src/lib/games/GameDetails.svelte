@@ -475,7 +475,7 @@
 					label={`${store.displayName(place)} icon`}>
 					<GameIcon url={place.iconUrl} size="xl" />
 				</ImageMenuTarget>
-				<div class="flex min-w-0 flex-1 flex-col gap-1">
+				<div class="flex min-w-0 flex-1 flex-col gap-1 pt-1">
 					<div class="min-w-0 leading-6">
 						<h2
 							class="mr-1 inline text-lg font-semibold tracking-tight wrap-anywhere text-fg">

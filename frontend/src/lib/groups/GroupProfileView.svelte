@@ -253,7 +253,7 @@
 			<div class="flex min-w-0 flex-1 flex-col gap-1 pt-1">
 				<h2
 					id="group-name"
-					class="inline-flex min-w-0 items-center gap-1 text-lg font-semibold text-fg">
+					class="inline-flex min-w-0 items-center gap-1 text-lg font-semibold tracking-tight text-fg">
 					<span class="wrap-anywhere select-text">{group.name}</span>
 					{#if group.hasVerifiedBadge}<Icon
 							svg={sealCheckIcon}
