@@ -532,7 +532,7 @@
 		</WorkbenchSidebar>
 		<div
 			class={[
-				"@container min-w-0 flex-1 border-l border-line-subtle",
+				"@container min-w-0 flex-1",
 				store.subpage ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto",
 			]}
 			bind:this={detailPane}>

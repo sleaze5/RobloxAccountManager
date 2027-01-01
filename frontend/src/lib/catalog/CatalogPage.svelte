@@ -243,7 +243,7 @@
 		</WorkbenchSidebar>
 
 		<section
-			class="@container flex min-h-0 min-w-0 flex-1 flex-col border-l border-line-subtle"
+			class="@container flex min-h-0 min-w-0 flex-1 flex-col"
 			aria-labelledby="catalog-category-title">
 			<div
 				class="flex h-11 shrink-0 items-center gap-3 border-b border-line-subtle px-3">

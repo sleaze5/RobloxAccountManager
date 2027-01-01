@@ -324,7 +324,7 @@
 			<div class="flex min-w-0 flex-1 flex-col gap-1 pt-1">
 				<h2
 					id="account-name"
-					class="flex min-w-0 items-center gap-1 text-lg leading-tight font-semibold tracking-tight text-fg">
+					class="flex min-w-0 items-center gap-1 text-lg font-semibold tracking-tight text-fg">
 					<span class="truncate select-text"
 						>{selectedAccount.displayName}</span>
 					{#if selectedAccount.favorite}<Icon
@@ -580,7 +580,7 @@
 					<section
 						class="flex flex-col gap-1 @4xl:col-span-2"
 						aria-busy="true">
-						<h3 class="section-heading">About</h3>
+						<h3 class="section-heading">Description</h3>
 						<p class="text-block" data-variant="prose">
 							<Skeleton className="w-72" label="Loading description…" />
 						</p>

@@ -85,6 +85,10 @@
 @utility search-field {
 	@apply flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-line bg-transparent px-2 text-fg-faint transition-colors duration-100 focus-within:border-line-focus;
 
+	& > svg {
+		@apply shrink-0;
+	}
+
 	& input {
 		@apply w-full min-w-0 bg-transparent text-xs text-fg outline-0 placeholder:text-fg-faint;
 	}
