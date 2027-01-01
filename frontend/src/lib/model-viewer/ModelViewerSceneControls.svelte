@@ -113,7 +113,7 @@
 				class="flex flex-col gap-1.5 first:-mt-2"
 				role="group"
 				aria-label={group.label}>
-				<div class="menu-heading mx-0" aria-hidden="true">{group.label}</div>
+				<div class="menu-heading px-0" aria-hidden="true">{group.label}</div>
 				{#each group.sliders as slider (slider.setting)}
 					{const settingValue = $derived(modelViewerScene[slider.setting])}
 					<label class="flex flex-col gap-0.5 text-xs">

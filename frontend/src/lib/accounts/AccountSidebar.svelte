@@ -196,22 +196,19 @@
 						in:menuIn
 						out:menuOut>
 						<div
-							class="flex h-8 shrink-0 items-center justify-between gap-2 px-2 py-1">
+							class="flex h-7 shrink-0 items-center justify-between gap-2 px-3">
 							<strong class="text-xs font-semibold text-fg"
 								>Filter by tags</strong>
 							{#if store.selectedTagIds.length > 0}
 								<button
-									class="button"
+									class="button-text"
 									type="button"
 									aria-label="Clear filters"
 									onclick={() => {
 										store.clearSelectedTags()
 										filterTrigger?.focus()
 									}}>
-									<Icon
-										svg={xIcon}
-										size={14}
-										aria-hidden="true" /><span>Clear</span>
+									Clear
 								</button>
 							{/if}
 						</div>
@@ -255,7 +252,7 @@
 											class="ml-auto shrink-0 animate-bloom" />{/if}
 								</button>
 							{:else}
-								<div class="p-2 text-xs text-fg-faint">
+								<div class="px-3 py-1.5 text-xs text-fg-faint">
 									No custom tags
 								</div>
 							{/each}

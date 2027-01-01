@@ -169,10 +169,10 @@
 		style={listStyle}
 		in:menuIn
 		out:menuOut>
-		<div class="flex min-h-0 flex-col gap-0.5 overflow-y-auto p-1" bind:this={list}>
+		<div class="flex min-h-0 flex-col overflow-y-auto py-1" bind:this={list}>
 			{#each suggestions as place, index (place.placeId)}
 				<div
-					class="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-sm py-1 pr-2 pl-1 text-xs font-semibold text-fg-muted aria-selected:bg-hover aria-selected:text-fg"
+					class="menu-item min-h-11 shrink-0 cursor-pointer"
 					id={`${listID}-${index}`}
 					role="option"
 					tabindex="-1"
@@ -183,7 +183,7 @@
 						accept(place)
 					}}>
 					<GameIcon url={place.iconUrl} size="sm" />
-					<span class="flex min-w-0 flex-1 flex-col">
+					<span class="flex flex-1 flex-col">
 						<span class="truncate">{place.nickname || place.name}</span>
 						<small class="font-mono text-2xs font-normal text-fg-faint"
 							>{place.placeId}</small>
@@ -194,7 +194,7 @@
 						>{/if}
 				</div>
 			{:else}
-				<div class="p-2 text-xs text-fg-muted" role="status">
+				<div class="px-3 py-1.5 text-xs text-fg-muted" role="status">
 					{games.loadingBookmarks
 						? "Loading bookmarks…"
 						: games.bookmarksLoaded

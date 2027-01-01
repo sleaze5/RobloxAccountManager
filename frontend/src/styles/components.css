@@ -384,11 +384,13 @@
 }
 
 @utility menu {
-	@apply w-48 overflow-visible popover p-1;
+	@apply w-48 overflow-visible popover py-1;
 }
 
+/* menu-item is one row of anything that opens as a list: a menu, a dropdown, or
+   suggestions below a field. */
 @utility menu-item {
-	@apply flex h-7 w-full items-center gap-2 rounded-sm px-2 text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg disabled:bg-transparent aria-pressed:bg-active aria-pressed:text-fg;
+	@apply flex min-h-7 w-full items-center gap-2 px-3 text-left text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg disabled:bg-transparent aria-pressed:bg-active aria-pressed:text-fg aria-selected:bg-active aria-selected:text-fg;
 
 	& > span {
 		@apply min-w-0 truncate;
@@ -408,7 +410,7 @@
 }
 
 @utility menu-heading {
-	@apply mx-1 mt-2 mb-1 flex items-center gap-2 text-2xs font-semibold text-fg-faint before:h-px before:w-2 before:bg-line-subtle after:h-px after:flex-1 after:bg-line-subtle;
+	@apply flex items-center px-3 pt-3 pb-1 text-2xs font-semibold text-fg-faint;
 }
 
 @utility submenu {
@@ -435,7 +437,7 @@
 }
 
 @utility menu-separator {
-	@apply mx-1 my-1 h-px bg-line-subtle;
+	@apply my-1 h-px bg-line-subtle;
 }
 
 @utility dialog-backdrop {

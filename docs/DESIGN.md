@@ -217,7 +217,7 @@ Color:
 - Open a menu from its trigger on click. Open a context menu on right-click, `Shift+F10`, and the `ContextMenu` key.
 - Move between menu items with the arrow keys, `Home`, and `End`. `Escape` closes the menu and returns focus to the trigger.
 - Do not make right-click the only way to reach an important action. Also offer the action from a visible control, such as a More actions button.
-- Build menus from `menu` and `menu-item`: 28px items with `text-xs` medium text, a 16px icon on the left, and a check on the right for a toggled item.
+- Build menus from `menu` and `menu-item`: 28px items across the full width, with `text-xs` medium text, a 16px icon on the left, and a check on the right for a chosen or toggled item. The options of a dropdown and the suggestions below a field are the same rows.
 - Put destructive items last, after a `menu-separator`, with `text-danger`.
 
 ### Dialogs
@@ -390,7 +390,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 ### Surfaces and feedback
 
 - `popover`: the surface of everything that floats over a page beside its trigger, such as the list of a `Select` or the Filters panel. `menu` uses it.
-- `menu`, `menu-item`, `menu-item-danger`, `menu-item-warning`, `menu-heading`, and `menu-separator`: menus and context menus. `submenu` opens beside a menu item on hover or focus.
+- `menu`, `menu-item`, `menu-item-danger`, `menu-item-warning`, `menu-heading`, and `menu-separator`: menus and context menus. `menu-item` is also an option of a dropdown or a suggestion, and `menu-heading` also heads a group in a sidebar navigation list. `submenu` opens beside a menu item on hover or focus.
 - `lib/shared/Dialog.svelte`, with `dialog-backdrop`, `dialog-card`, `dialog-heading`, `dialog-field`, and `dialog-actions`: dialogs, as [Dialogs](#dialogs) describes.
 - `lib/shared/ConfirmationDialog.svelte`: every confirmation that needs only a title, a description, and one action, and optionally the account that acts on Roblox and a list of the changes.
 - `notice-warning` and `notice-note`: inline notices. Never show an error in a notice.

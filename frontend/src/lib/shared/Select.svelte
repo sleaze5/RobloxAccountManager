@@ -193,20 +193,15 @@
 			in:menuIn
 			out:menuOut>
 			<div
-				class="max-h-(--select-menu-height) overflow-y-auto overscroll-contain p-1">
+				class="max-h-(--select-menu-height) overflow-y-auto overscroll-contain py-1">
 				{#each options as option, index (option.value)}
 					{#if option.group && option.group !== options[index - 1]?.group}
-						<div
-							class="px-2 pt-2 pb-1 text-2xs font-semibold text-fg-faint"
-							aria-hidden="true">
+						<div class="menu-heading" aria-hidden="true">
 							{option.group}
 						</div>
 					{/if}
 					<button
-						class={[
-							"flex w-full items-center justify-between gap-2 rounded-sm px-2 text-left text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg aria-selected:bg-hover aria-selected:text-fg",
-							option.description ? "py-2" : "h-7",
-						]}
+						class={["menu-item", option.description && "py-2"]}
 						type="button"
 						role="option"
 						aria-label={option.group
@@ -221,7 +216,7 @@
 							onChange(option.value)
 							close(true)
 						}}>
-						<span class="flex min-w-0 items-center gap-2">
+						<span class="flex items-center gap-2">
 							{#if option.image !== undefined}<span
 									class="thumbnail size-7"
 									aria-hidden="true"
@@ -230,14 +225,14 @@
 							<span class="flex min-w-0 flex-col gap-1">
 								<span class="truncate">{option.label}</span>
 								{#if option.description}<small
-										class="text-2xs leading-snug font-normal text-fg-muted"
+										class="text-2xs leading-snug font-normal whitespace-normal text-fg-muted"
 										id={`${menuID}-${index}-description`}
 										>{option.description}</small
 									>{/if}
 							</span>
 						</span>{#if option.value === value}<Icon
 								svg={checkIcon}
-								class="shrink-0"
+								class="ml-auto"
 								size={16}
 								aria-hidden="true" />{/if}
 					</button>
