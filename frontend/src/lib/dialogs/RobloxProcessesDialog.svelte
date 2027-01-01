@@ -155,7 +155,7 @@
 				</span>
 				<span>{allSelected ? "Clear selection" : "Select all"}</span>
 			</label>
-			<span class="font-mono text-fg-muted" role="status"
+			<span class="count-line" role="status"
 				>{selectedProcesses.length} of {processes.length} selected</span>
 		</div>
 		<div class="max-h-60 overflow-auto">

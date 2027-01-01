@@ -684,6 +684,16 @@
 	@apply font-mono text-2xs font-normal text-fg-faint;
 }
 
+/* count-line says how much a list shows, such as "0 of 26 owned". Wrap the
+   number that matters in strong. */
+@utility count-line {
+	@apply text-2xs text-fg-muted tabular-nums;
+
+	& strong {
+		@apply font-semibold text-fg;
+	}
+}
+
 /* The heading of a section sits above its bordered group, in a row the
    section reserves for it, so that the heading stays first in the document
    for screen readers. The row fits one line and controls up to h-8. */

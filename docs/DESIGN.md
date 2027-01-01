@@ -414,6 +414,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `empty-state`: empty, loading, and unavailable states for a page or pane.
 - `section-heading`: the heading of a section inside a page, pane, or dialog. `settings-section` uses it for its `h3`.
 - `heading-count`: the count beside a section heading or a sidebar title.
+- `count-line`: how much a list shows, as a sentence, such as "0 of 26 owned". A bare number beside a heading uses `heading-count`.
 - `metadata-line`: the technical line under the title of a profile, preview, or details dialog, such as the username and the IDs.
 - `lib/shared/ProfileStats.svelte`: the headline numbers of a profile, as one line of numbers with their labels.
 - `lib/shared/ProfileTabs.svelte`: the tabs of the pages of a profile. `lib/shared/ProfilePageHeader.svelte` heads a page of a profile with these tabs.

@@ -240,9 +240,8 @@
 				{/each}
 			</div>
 			{#if hasOwnership && gamePasses.length > 0}
-				<p class="ml-auto font-mono text-2xs text-fg-muted" role="status">
-					<strong class="font-semibold text-fg"
-						>{numbers.format(ownedCount)}</strong>
+				<p class="ml-auto count-line" role="status">
+					<strong>{numbers.format(ownedCount)}</strong>
 					of {numbers.format(gamePasses.length)} owned
 				</p>
 			{/if}

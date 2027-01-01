@@ -107,9 +107,8 @@
 			Show hidden items
 		</label>
 		{#if groupCatalog.hasResults && groupCatalog.items.length > 0}
-			<span
-				class="animate-enter font-mono text-2xs text-fg-muted"
-				aria-live="polite">{itemCountLabel}</span>
+			<span class="animate-enter count-line" aria-live="polite"
+				>{itemCountLabel}</span>
 		{/if}
 		<button
 			class="ml-auto button"

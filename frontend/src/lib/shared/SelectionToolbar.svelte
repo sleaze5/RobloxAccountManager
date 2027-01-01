@@ -45,7 +45,7 @@
 		<CheckboxMark isIndeterminate={isPartlySelected} />
 	</span>
 	<span class="min-w-0 flex-1 truncate text-xs text-fg-muted" aria-live="polite"
-		><strong class="font-mono font-medium text-fg">{selectedCount}</strong>
+		><strong class="font-semibold text-fg tabular-nums">{selectedCount}</strong>
 		selected</span>
 	{@render children()}
 	<button

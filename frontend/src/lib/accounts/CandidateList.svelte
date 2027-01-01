@@ -46,8 +46,7 @@
 			</span>
 			<span>{allSelected ? "Clear selection" : "Select all"}</span>
 		</label>
-		<span class="font-mono text-fg-faint"
-			>{selected.length} of {selectableCount} selected</span>
+		<span class="count-line">{selected.length} of {selectableCount} selected</span>
 	</div>
 	<ol class="flex max-h-44 flex-col overflow-x-hidden overflow-y-auto">
 		{#each items as candidate (candidate.id)}

@@ -83,8 +83,7 @@
 	<h3 {id} class="flex min-w-0 items-center gap-2 text-2xs text-fg-muted">
 		<span class="min-w-0 truncate font-semibold text-fg">{name}</span>
 		{#if detail}<span class="shrink-0">{detail}</span>{/if}
-		<span class="ml-auto shrink-0 font-mono text-fg-faint"
-			>{friendCountLabel(count)}</span>
+		<span class="ml-auto shrink-0 count-line">{friendCountLabel(count)}</span>
 	</h3>
 {/snippet}
 
@@ -96,7 +95,7 @@
 		<Icon svg={usersIcon} class="text-fg-faint" size={14} aria-hidden="true" />
 		Friends in this game
 		{#if friendCount > 0}
-			<span class="heading-count">{friendCountLabel(friendCount)}</span>
+			<span class="count-line font-normal">{friendCountLabel(friendCount)}</span>
 		{/if}
 	</h2>
 	{#if !friends}

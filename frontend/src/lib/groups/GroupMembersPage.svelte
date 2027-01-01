@@ -213,9 +213,8 @@
 			className="w-56"
 			disabled={roles.length === 0}
 			onChange={showRole} />
-		<span class="ml-auto font-mono text-2xs text-fg-muted"
-			><strong class="font-semibold text-fg"
-				>{exactNumbers.format(group.memberCount)}</strong> members in total</span>
+		<span class="ml-auto count-line"
+			><strong>{exactNumbers.format(group.memberCount)}</strong> members in total</span>
 	</div>
 	<div
 		class="min-h-0 flex-1 scrollbar-stable overflow-y-auto"

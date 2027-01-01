@@ -44,9 +44,7 @@
 			<p>Nobody has shared a private server of this place on RBXServers.</p>
 		</div>
 	{:else}
-		<p
-			class="flex flex-wrap gap-x-1 px-3 pt-2 font-mono text-2xs text-fg-faint"
-			role="status">
+		<p class="flex flex-wrap gap-x-1 px-3 pt-2 count-line" role="status">
 			<span
 				>{numbers.format(shown.length)}
 				{shown.length === 1 ? "server" : "servers"}</span>

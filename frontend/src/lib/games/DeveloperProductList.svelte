@@ -111,9 +111,8 @@
 		{/if}
 	</div>
 	{#if developerProducts.length > 0}
-		<p class="ml-auto font-mono text-2xs text-fg-muted" role="status">
-			<strong class="font-semibold text-fg"
-				>{numbers.format(forSaleCount)}</strong>
+		<p class="ml-auto count-line" role="status">
+			<strong>{numbers.format(forSaleCount)}</strong>
 			of {numbers.format(developerProducts.length)} for sale
 		</p>
 	{/if}

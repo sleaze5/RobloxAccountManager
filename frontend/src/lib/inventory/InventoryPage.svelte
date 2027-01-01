@@ -242,7 +242,7 @@
 					<span class="truncate">{category.label}</span>
 					{#if items.length > 0}
 						<span
-							class="shrink-0 animate-enter font-mono text-2xs font-normal text-fg-muted"
+							class="shrink-0 animate-enter count-line font-normal"
 							aria-live="polite">{itemCountLabel}</span>
 					{/if}
 				</h2>

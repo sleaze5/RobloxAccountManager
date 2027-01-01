@@ -103,11 +103,8 @@
 			{/each}
 		</div>
 		{#if games.hasLoaded}
-			<span
-				class="ml-auto animate-enter font-mono text-2xs text-fg-muted"
-				aria-live="polite"
-				><strong class="font-semibold text-fg"
-					>{games.items.length}{games.nextCursor ? "+" : ""}</strong>
+			<span class="ml-auto animate-enter count-line" aria-live="polite"
+				><strong>{games.items.length}{games.nextCursor ? "+" : ""}</strong>
 				loaded · {privateCount}
 				private</span>
 		{/if}
@@ -188,7 +185,7 @@
 									>{name}</span>
 								<span
 									class="flex min-w-0 items-baseline justify-between gap-2 text-2xs">
-									<span class="shrink-0 font-mono text-fg"
+									<span class="shrink-0 text-fg tabular-nums"
 										>{compactNumbers.format(game.visits)}
 										{game.visits === 1 ? "visit" : "visits"}</span>
 									{#if game.updatedAtMs}
