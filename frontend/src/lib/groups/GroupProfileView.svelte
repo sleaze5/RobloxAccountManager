@@ -227,7 +227,7 @@
 {/snippet}
 
 {#if !profile && store.profileError}
-	<div class="empty-state h-full py-16">
+	<div class="empty-state h-full">
 		<Icon svg={warningIcon} size={28} aria-hidden="true" />
 		<h2>Group unavailable</h2>
 		<button class="button" type="button" onclick={() => void store.refreshProfile()}
@@ -378,7 +378,7 @@
 									aria-hidden="true" />
 								{#if announcement.title}
 									<strong
-										class="truncate text-xs font-semibold text-fg"
+										class="truncate text-sm font-semibold text-fg"
 										>{announcement.title}</strong>
 								{/if}
 								{#if announcement.postedAtMs}
@@ -396,7 +396,7 @@
 							{/if}
 							{#if announcement.imageUrl}
 								<img
-									class="aspect-video w-full rounded-sm border border-line-subtle bg-raised object-cover"
+									class="aspect-video w-full rounded-sm border border-line-strong bg-raised object-cover"
 									src={announcement.imageUrl}
 									alt=""
 									loading="lazy"

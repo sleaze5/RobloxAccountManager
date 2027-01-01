@@ -236,7 +236,7 @@
 										>{badge.description}</span>
 								{/if}
 								<span
-									class="flex flex-wrap items-center gap-x-1 font-mono text-2xs text-fg-faint">
+									class="flex flex-wrap items-center gap-x-1 font-mono text-2xs text-fg-muted">
 									<span
 										>Won by {percent.format(
 											badge.pastDayWinFraction,

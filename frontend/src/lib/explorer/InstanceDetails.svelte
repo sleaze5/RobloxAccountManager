@@ -277,7 +277,7 @@ Screen readers hear the name of the vector before each axis. -->
 					This instance has no properties.
 				</p>
 			{:else if groups.length === 0}
-				<div class="empty-state animate-enter py-6">
+				<div class="empty-state animate-enter">
 					<Icon svg={funnelSimpleIcon} size={28} aria-hidden="true" />
 					<h2>No matching properties</h2>
 					<p>Filter by the name or the value of a property.</p>

@@ -115,7 +115,7 @@
 	</div>
 
 	{#if servers.error}
-		<div class="empty-state">
+		<div class="empty-state flex-1">
 			<Icon svg={warningIcon} size={28} aria-hidden="true" />
 			<h2>RoValra servers unavailable</h2>
 			<button class="button" type="button" onclick={() => void servers.load()}
@@ -124,7 +124,7 @@
 	{:else if !servers.page}
 		<ServerTileSkeleton label="Loading RoValra servers…" isRecorded />
 	{:else if !shown.length}
-		<div class="empty-state" role="status">
+		<div class="empty-state flex-1" role="status">
 			<Icon svg={hardDrivesIcon} size={28} aria-hidden="true" />
 			{#if servers.region}
 				<h2>No servers in this region</h2>

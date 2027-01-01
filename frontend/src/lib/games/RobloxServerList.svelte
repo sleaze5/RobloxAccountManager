@@ -289,7 +289,7 @@
 			{/if}
 		</div>
 	{:else}
-		<p class="flex flex-wrap gap-x-1 px-3 pt-2 count-line" role="status">
+		<p class="flex flex-wrap gap-x-1 px-3 py-2 count-line" role="status">
 			<span
 				>{shown.length === loaded.length
 					? numbers.format(loaded.length)

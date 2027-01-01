@@ -430,7 +430,7 @@
 			{:else if fact.isLoading || isWaitingForGame}
 				<Skeleton className="w-28" />
 			{:else}
-				<span class="text-fg-faint">Unavailable</span>
+				<span class="text-fg-muted">Unavailable</span>
 			{/if}
 		</dd>
 	</div>
@@ -448,7 +448,7 @@
 			{:else if isWaitingForGame}
 				<Skeleton className="w-28" />
 			{:else}
-				<span class="text-fg-faint">Unavailable</span>
+				<span class="text-fg-muted">Unavailable</span>
 			{/if}
 		</dd>
 	</div>
@@ -742,7 +742,7 @@
 											{:else if socialLinks}
 												<span class="text-fg-muted">None</span>
 											{:else if socialLinksFailed}
-												<span class="text-fg-faint"
+												<span class="text-fg-muted"
 													>Unavailable</span>
 											{:else}
 												<Skeleton

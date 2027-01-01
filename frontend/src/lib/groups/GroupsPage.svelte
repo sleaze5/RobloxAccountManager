@@ -587,7 +587,13 @@
 								onclick={() => {
 									store.show("search")
 									searchInput?.focus()
-								}}>Search groups</button>
+								}}>
+								<Icon
+									svg={magnifyingGlassIcon}
+									size={14}
+									aria-hidden="true" />
+								Search groups
+							</button>
 						{/if}
 					</div>
 				{/if}

@@ -114,7 +114,7 @@
 	</div>
 
 	{#if outfits === null && avatar.outfitsError}
-		<div class="empty-state py-10">
+		<div class="empty-state">
 			<Icon svg={warningIcon} size={28} aria-hidden="true" />
 			<h2>Outfits unavailable</h2>
 			<button
@@ -134,7 +134,7 @@
 			</ul>
 		</div>
 	{:else if outfits.length === 0}
-		<div class="empty-state py-10" role="status">
+		<div class="empty-state" role="status">
 			<Icon svg={coatHangerIcon} size={28} aria-hidden="true" />
 			<h2>No outfits</h2>
 			<p>

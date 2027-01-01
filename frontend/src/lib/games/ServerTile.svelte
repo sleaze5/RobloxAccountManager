@@ -213,7 +213,7 @@
 				</div>
 			</div>
 			<p
-				class="flex min-w-0 flex-1 items-center font-mono text-2xs text-fg-faint">
+				class="flex min-w-0 flex-1 items-center font-mono text-2xs text-fg-muted">
 				{#if metaParts.length}
 					<span class="truncate">{metaParts.join(" · ")}</span>
 				{:else if isDetailsLoading}
@@ -227,7 +227,7 @@
 		{#if health}
 			<span class="server-health" data-tone={health.tone}>{health.label}</span>
 		{/if}
-		<div class="flex shrink-0 items-center gap-0.5">
+		<div class="flex shrink-0 items-center gap-1">
 			<button
 				class="button-ghost"
 				type="button"
@@ -437,7 +437,7 @@
 				</div>
 			{/if}
 			<span
-				class="ml-auto min-w-0 truncate font-mono text-2xs text-fg-faint select-text"
+				class="ml-auto min-w-0 truncate font-mono text-2xs text-fg-muted select-text"
 				data-tooltip="Server ID">{serverId}</span>
 		</div>
 	{/if}

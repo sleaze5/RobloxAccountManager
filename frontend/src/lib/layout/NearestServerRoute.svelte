@@ -237,7 +237,7 @@
 				? "Finding servers…"
 				: `Checking ${currentCheck.servers.length} ${currentCheck.servers.length === 1 ? "server" : "servers"}…`}
 		</div>
-		<p class="mt-2 h-4 text-2xs leading-4 text-fg-faint">
+		<p class="mt-2 h-4 text-2xs leading-4 text-fg-muted">
 			{#if nextCheck}Next: {nextCheck.nearbyRegion.region.name}, {distanceLabel(
 					nextCheck,
 				)}{/if}

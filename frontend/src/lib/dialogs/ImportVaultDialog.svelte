@@ -359,7 +359,7 @@
 						accepts it. Otherwise they keep their current cookie.
 					</p>
 					{#if accounts.length === 0}
-						<p class="mt-3 text-xs text-fg-faint">
+						<p class="mt-3 text-xs text-fg-muted">
 							The export has no accounts.
 						</p>
 					{:else}

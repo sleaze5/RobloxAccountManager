@@ -204,15 +204,15 @@
 						</div>
 					</div>
 				{:else}
-					<div class="flex min-h-8 items-center gap-2 pr-1 pl-3 text-fg">
+					<div class="flex min-h-9 items-center gap-2 pr-1.5 pl-3 text-fg">
 						<Icon
 							svg={hashIcon}
 							class="shrink-0 text-fg-faint"
-							size={16}
+							size={14}
 							aria-hidden="true" />
 						<span class="min-w-0 flex-1 truncate">{tag.name}</span>
 						<button
-							class="button-ghost-sm hover:bg-danger/10 hover:text-danger"
+							class="button-ghost-sm hover:bg-danger/5 hover:text-danger"
 							type="button"
 							aria-label={`Delete ${tag.name} tag`}
 							data-tooltip={`Delete ${tag.name}`}
@@ -220,12 +220,12 @@
 							data-delete-tag={tag.id}
 							disabled={store.busy}
 							onclick={() => void confirmDelete(tag.id)}>
-							<Icon svg={trashIcon} size={16} aria-hidden="true" />
+							<Icon svg={trashIcon} size={14} aria-hidden="true" />
 						</button>
 					</div>
 				{/if}
 			{:else}
-				<div class="px-2 py-3 text-center text-xs text-fg-faint">
+				<div class="px-2 py-3 text-center text-xs text-fg-muted">
 					No custom tags
 				</div>
 			{/each}

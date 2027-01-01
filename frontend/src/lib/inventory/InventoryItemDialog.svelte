@@ -933,10 +933,7 @@
 			<div class="flex items-start gap-4">
 				<div class="flex w-96 shrink-0 flex-col gap-2">
 					<div
-						class={[
-							"relative grid size-96 place-items-center overflow-hidden rounded-sm border border-line-subtle",
-							isModelShown ? "bg-canvas" : "bg-raised",
-						]}
+						class={["thumbnail size-96", isModelShown && "bg-canvas"]}
 						aria-hidden={isModelShown || isTryOnShown ? undefined : true}>
 						{@render imageFrame(false)}
 					</div>

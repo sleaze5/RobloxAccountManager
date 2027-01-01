@@ -2,11 +2,10 @@
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import ProfileImage from "../shared/ProfileImage.svelte"
 
-	type Size = "sm" | "md" | "xl"
+	type Size = "md" | "xl"
 	let { url, size = "md" }: { url: string; size?: Size } = $props()
 
 	const sizes: Record<Size, string> = {
-		sm: "size-8",
 		md: "size-9",
 		xl: "size-24",
 	}

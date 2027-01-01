@@ -252,7 +252,7 @@
 											class="ml-auto shrink-0 animate-bloom" />{/if}
 								</button>
 							{:else}
-								<div class="px-3 py-1.5 text-xs text-fg-faint">
+								<div class="px-3 py-1.5 text-xs text-fg-muted">
 									No custom tags
 								</div>
 							{/each}

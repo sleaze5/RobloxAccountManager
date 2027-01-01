@@ -312,7 +312,7 @@
 			</SkeletonList>
 		{:else}
 			<div
-				class="flex h-24 flex-col items-center justify-center gap-0.5 text-xs text-fg-faint">
+				class="flex h-24 flex-col items-center justify-center gap-0.5 text-xs text-fg-muted">
 				{#if !store.vault.unlocked}
 					<span>Unlock the vault to see accounts.</span>
 				{:else if !store.accountListError && (store.query || store.selectedTagIds.length > 0)}

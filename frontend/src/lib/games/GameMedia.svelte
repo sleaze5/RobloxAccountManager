@@ -72,8 +72,9 @@
 		{#each media as entry, index (index)}
 			<li class={["shrink-0", tileWidthClass]}>
 				<button
-					class="group/tile relative grid aspect-video w-full place-items-center overflow-hidden rounded-sm border border-line-strong bg-raised text-fg-faint transition-colors duration-100 hover:border-line-focus"
+					class="group/tile tile-image text-fg-faint"
 					type="button"
+					data-shape="wide"
 					aria-label={tileLabel(entry, index)}
 					data-tooltip={tileLabel(entry, index)}
 					onclick={() => (openedIndex = index)}>
@@ -96,7 +97,7 @@
 							<Icon svg={playFillIcon} size={18} aria-hidden="true" />
 						</span>
 						<span
-							class="absolute bottom-1.5 left-1.5 inline-flex h-5 max-w-4/5 items-center gap-1 rounded-sm bg-scrim px-1.5 text-2xs font-medium text-fg-bright"
+							class="absolute bottom-1 left-1 inline-flex h-5 max-w-4/5 items-center gap-1 rounded-sm bg-scrim px-1.5 text-2xs font-medium text-fg-bright"
 							aria-hidden="true">
 							{#if entry.kind === GameMediaKind.MediaKindYouTubeVideo}
 								<Icon

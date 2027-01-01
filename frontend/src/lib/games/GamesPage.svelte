@@ -369,7 +369,7 @@
 							aria-hidden="true" /><input
 							type="search"
 							placeholder={bookmarksMode
-								? "Search bookmarks"
+								? "Filter bookmarks"
 								: "Search Roblox"}
 							aria-label={bookmarksMode
 								? "Filter bookmarks by nickname, name, or creator"

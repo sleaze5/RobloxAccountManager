@@ -57,13 +57,13 @@
 		data-load-more-root
 		bind:this={list}>
 		{#if account.id === 0}
-			<div class="empty-state" role="status">
+			<div class="empty-state flex-1" role="status">
 				<Icon svg={userPlusIcon} size={28} aria-hidden="true" />
 				<h2>No accounts yet</h2>
 				<p>Add an account on the Accounts page to see its private servers.</p>
 			</div>
 		{:else if servers.error}
-			<div class="empty-state">
+			<div class="empty-state flex-1">
 				<Icon svg={warningIcon} size={28} aria-hidden="true" />
 				<h2>Private servers unavailable</h2>
 				<button class="button" type="button" onclick={() => void servers.load()}
@@ -72,7 +72,7 @@
 		{:else if !servers.page}
 			<ServerListSkeleton label="Loading private servers…" />
 		{:else if !shown.length}
-			<div class="empty-state" role="status">
+			<div class="empty-state flex-1" role="status">
 				<Icon svg={lockKeyIcon} size={28} aria-hidden="true" />
 				<h2>No private servers</h2>
 				<p>
@@ -81,7 +81,7 @@
 				</p>
 			</div>
 		{:else}
-			<p class="flex gap-1 px-3 pt-2 count-line" role="status">
+			<p class="flex gap-1 px-3 py-2 count-line" role="status">
 				<span
 					>{numbers.format(shown.length)}{servers.hasNext ? "+" : ""}
 					{shown.length === 1 ? "server" : "servers"}</span>
@@ -120,15 +120,12 @@
 								<span class="flex min-w-0 items-baseline gap-1 text-xs">
 									<span class="truncate text-fg">{owner}</span>
 									{#if server.ownerName && server.ownerName !== owner}
-										<span class="truncate text-2xs text-fg-faint"
+										<span class="truncate text-2xs text-fg-muted"
 											>@{server.ownerName}</span>
 									{/if}
 								</span>
 							{:else}
-								<span
-									class="text-fg-faint"
-									role="img"
-									aria-label="Unknown owner">-</span>
+								<span class="text-xs text-fg-muted">Unknown</span>
 							{/if}
 							<span
 								class="justify-self-end font-mono text-2xs whitespace-nowrap text-fg-muted"
@@ -183,7 +180,7 @@
 								>{savedShown.length}</span
 							>{/if}
 					</h3>
-					<p class="text-2xs text-fg-faint">
+					<p class="text-xs text-fg-muted">
 						Private server links saved in the vault for this game.
 					</p>
 				</div>
@@ -212,7 +209,7 @@
 					Loading saved links…
 				</p>
 			{:else if !savedShown.length}
-				<p class="px-3 pb-3 text-xs text-fg-faint">
+				<p class="px-3 pb-3 text-xs text-fg-muted">
 					No saved links. Add a private server link to keep it here.
 				</p>
 			{:else}
@@ -236,7 +233,7 @@
 									data-tooltip={server.name || undefined}
 									>{server.name || "Saved server"}</span>
 								<span
-									class="truncate font-mono text-2xs text-fg-faint select-text"
+									class="truncate font-mono text-2xs text-fg-muted select-text"
 									data-tooltip={server.linkCode
 										? `Link code ${server.linkCode}`
 										: `Access code ${server.accessCode}`}

@@ -370,7 +370,7 @@
 		{/if}
 		{#if avatar.isEditable}
 			<button
-				class="button-primary"
+				class="button"
 				type="button"
 				aria-busy={avatar.isSaving}
 				aria-keyshortcuts="Control+S"

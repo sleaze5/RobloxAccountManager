@@ -114,7 +114,7 @@
 				Message from Roblox
 			</figcaption>
 			<blockquote
-				class="text-xs leading-relaxed whitespace-pre-line text-fg select-text">
+				class="text-xs leading-snug whitespace-pre-line text-fg select-text">
 				{moderation.message}
 			</blockquote>
 		</figure>

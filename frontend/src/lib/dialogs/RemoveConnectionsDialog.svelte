@@ -81,7 +81,7 @@
 			{/each}
 			{#if count > previewLimit}
 				<li
-					class="flex h-8 items-center border-t border-line-subtle text-xs text-fg-muted">
+					class="flex h-9 items-center border-t border-line-subtle text-xs text-fg-muted">
 					and {count - previewLimit} more
 				</li>
 			{/if}

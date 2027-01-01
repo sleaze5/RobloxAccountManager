@@ -109,7 +109,7 @@
 			type="button"
 			aria-describedby={isNotJoinable ? `${id}-not-joinable` : undefined}
 			onclick={onFillLaunch}>
-			<Icon svg={signInIcon} size={16} aria-hidden="true" />
+			<Icon svg={signInIcon} size={14} aria-hidden="true" />
 			Fill launch options
 		</button>
 	{:else if onFollowUser}

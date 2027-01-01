@@ -172,7 +172,7 @@
 
 {#snippet unavailableValue(section: AccountDetailsSection)}
 	{#if details.sections.isSectionPending(section)}<Skeleton
-			className="w-28" />{:else}<span class="text-fg-faint">Unavailable</span
+			className="w-28" />{:else}<span class="text-fg-muted">Unavailable</span
 		>{/if}
 {/snippet}
 
@@ -185,7 +185,7 @@
 					<SavedPasswordValue accountId={account.id} />
 				{/key}
 			{:else}
-				<span class="text-fg-faint">Not saved</span>
+				<span class="text-fg-muted">Not saved</span>
 			{/if}
 			<AccountPasswordMenu
 				hasSavedPassword={account.hasSavedPassword}
@@ -266,7 +266,7 @@
 						{:else if genders[snapshot.gender]}
 							<span>{genders[snapshot.gender]}</span>
 						{:else}
-							<span class="text-fg-faint">None</span>
+							<span class="text-fg-muted">None</span>
 						{/if}
 					</dd>
 				</div>
@@ -362,7 +362,7 @@
 									? "Verified"
 									: "Not verified"}</small>
 						{:else}
-							<span class="text-fg-faint">None</span>
+							<span class="text-fg-muted">None</span>
 						{/if}
 						{#if !missing(AccountDetailsSection.DetailsSectionEmail)}
 							{@render edit("email", "Change email")}
@@ -389,7 +389,7 @@
 									? "Verified"
 									: "Not verified"}</small>
 						{:else}
-							<span class="text-fg-faint">None</span>
+							<span class="text-fg-muted">None</span>
 						{/if}
 					</dd>
 				</div>
@@ -455,7 +455,7 @@
 							<SensitiveValue label="Account location"
 								>{snapshot.location}</SensitiveValue>
 						{:else}
-							<span class="text-fg-faint">None</span>
+							<span class="text-fg-muted">None</span>
 						{/if}
 					</dd>
 				</div>

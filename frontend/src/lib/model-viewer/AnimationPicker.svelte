@@ -215,10 +215,7 @@ a press outside the panel and its trigger closes it. -->
 
 <button
 	bind:this={trigger}
-	class={[
-		"flex h-7 items-center justify-between gap-2 rounded-sm border border-line bg-transparent px-2 text-xs font-medium text-fg-muted transition-colors duration-100 hover:border-line-strong hover:bg-hover hover:text-fg focus-visible:border-line-focus aria-expanded:border-line-strong aria-expanded:bg-hover aria-expanded:text-fg",
-		className,
-	]}
+	class={["select-trigger", className]}
 	type="button"
 	aria-label={triggerLabel}
 	aria-haspopup="dialog"
@@ -238,7 +235,7 @@ a press outside the panel and its trigger closes it. -->
 	<span class="flex min-w-0 items-baseline gap-1.5">
 		<span class="truncate">{selectedChoice?.label ?? "Animation"}</span>
 		{#if selectedChoice?.detail}
-			<span class="truncate text-2xs font-normal text-fg-faint"
+			<span class="truncate text-2xs font-normal text-fg-muted"
 				>{selectedChoice.detail}</span>
 		{/if}
 	</span>

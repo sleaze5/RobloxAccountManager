@@ -185,7 +185,7 @@
 					<GameIcon url={place.iconUrl} size="sm" />
 					<span class="flex flex-1 flex-col">
 						<span class="truncate">{place.nickname || place.name}</span>
-						<small class="font-mono text-2xs font-normal text-fg-faint"
+						<small class="font-mono text-2xs font-normal text-fg-muted"
 							>{place.placeId}</small>
 					</span>
 					{#if index === activeIndex}<kbd class="badge font-mono">Tab</kbd

@@ -253,7 +253,7 @@
 			</div>
 
 			{#if !settings && !isLoading}
-				<div class="empty-state py-8">
+				<div class="empty-state">
 					<Icon svg={warningIcon} size={28} aria-hidden="true" />
 					<h2>Game settings unavailable</h2>
 					<button class="button" type="button" onclick={() => void load()}

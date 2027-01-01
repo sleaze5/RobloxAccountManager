@@ -186,12 +186,12 @@
 							</td>
 							<td class="font-mono font-medium">{process.name}</td>
 							<td
-								class="text-right font-mono text-2xs whitespace-nowrap text-fg-faint"
+								class="text-right font-mono text-2xs whitespace-nowrap text-fg-muted"
 								>PID: {process.pid}</td>
 						</tr>
 					{:else}
 						<tr
-							><td colspan="3" class="p-4 text-center text-fg-faint">
+							><td colspan="3" class="p-4 text-center text-fg-muted">
 								<span role="status">
 									{#if loading}Loading processes…
 									{:else if snapshot?.supported === false}Not

@@ -277,8 +277,7 @@
 				{wornCount === 1 ? "item" : "items"} on the avatar. Save the avatar to keep
 				changes.
 			</p>
-			<button class="button-primary" type="button" onclick={onClose}
-				>Close</button>
+			<button class="button" type="button" onclick={onClose}>Close</button>
 		</div>
 	{/if}
 </Dialog>

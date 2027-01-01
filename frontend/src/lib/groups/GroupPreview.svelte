@@ -207,7 +207,7 @@
 	{/snippet}
 
 	{#if loadError}
-		<div class="empty-state py-6">
+		<div class="empty-state">
 			<Icon svg={warningIcon} size={28} aria-hidden="true" />
 			<h3>Group unavailable</h3>
 			<button class="button" type="button" onclick={() => loadCount++}

@@ -55,7 +55,7 @@
 	</div>
 
 	{#if assets.length === 0}
-		<div class="empty-state py-10" role="status">
+		<div class="empty-state" role="status">
 			<Icon svg={tShirtIcon} size={28} aria-hidden="true" />
 			<h2>Nothing worn</h2>
 			<p>

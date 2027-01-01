@@ -102,8 +102,8 @@
 		<input
 			bind:this={searchInput}
 			type="search"
-			placeholder="Search developer products"
-			aria-label="Search developer products by name or description"
+			placeholder="Filter developer products"
+			aria-label="Filter developer products by name or description"
 			autocomplete="off"
 			spellcheck="false"
 			disabled={!universeDeveloperProducts.developerProducts}

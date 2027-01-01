@@ -82,7 +82,7 @@
 	</p>
 
 	{#if isEmpty}
-		<div class="empty-state py-10" role="status">
+		<div class="empty-state" role="status">
 			<Icon svg={slidersHorizontalIcon} size={28} aria-hidden="true" />
 			<h2>{canEdit ? "No adjustable accessories" : "No adjustments"}</h2>
 			<p>
