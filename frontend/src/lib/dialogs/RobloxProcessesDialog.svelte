@@ -140,9 +140,9 @@
 				><Icon svg={xIcon} size={14} aria-hidden="true" /></button>
 		</div>
 	</div>
-	<div class="overflow-hidden rounded-sm border border-line">
+	<div class="dialog-list">
 		<div
-			class="flex min-h-8 items-center justify-between gap-2 border-b border-line-subtle bg-fill px-2 text-xs text-fg-muted">
+			class="flex min-h-8 items-center justify-between gap-2 bg-fill px-3 text-fg-muted">
 			<label class="flex cursor-pointer items-center gap-1 font-medium">
 				<span class="checkbox">
 					<input
@@ -166,7 +166,7 @@
 				<tbody>
 					{#each processes as process (processKey(process))}
 						<tr
-							class="*:p-2 not-first:*:border-t not-first:*:border-line-subtle data-selected:*:bg-active"
+							class="*:px-3 *:py-2 not-first:*:border-t not-first:*:border-line-subtle data-selected:*:bg-active"
 							data-selected={selected.includes(processKey(process)) ||
 								undefined}>
 							<td class="w-8">

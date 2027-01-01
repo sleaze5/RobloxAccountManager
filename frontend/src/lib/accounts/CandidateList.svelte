@@ -1,6 +1,6 @@
 <script lang="ts">
 	import CheckboxMark from "../shared/CheckboxMark.svelte"
-	import ProfileImage from "../shared/ProfileImage.svelte"
+	import ProfileSummary from "../shared/ProfileSummary.svelte"
 	import type { CandidateListItem } from "./candidate-model"
 	import { moderationStatus } from "./moderation.svelte"
 
@@ -29,11 +29,9 @@
 		someSelected = $derived(selected.length > 0 && !allSelected)
 </script>
 
-<div
-	class="mt-3 overflow-hidden rounded-sm border border-line bg-fill"
-	aria-live="polite">
+<div class="mt-3 dialog-list" aria-live="polite">
 	<div
-		class="flex min-h-8 items-center justify-between gap-2 border-b border-line-subtle bg-fill px-2 text-xs text-fg-muted">
+		class="flex min-h-8 items-center justify-between gap-2 bg-fill px-3 text-fg-muted">
 		<label class="flex cursor-pointer items-center gap-1 font-medium">
 			<span class="checkbox">
 				<input
@@ -52,7 +50,7 @@
 		{#each items as candidate (candidate.id)}
 			<li
 				class={[
-					"flex min-h-9 items-center gap-2 px-2 py-1 text-xs leading-snug not-first:border-t not-first:border-line-subtle",
+					"flex min-h-10 items-center gap-2 px-3 py-1 leading-snug not-first:border-t not-first:border-line-subtle",
 					candidate.error ? "text-danger-muted" : "text-fg-muted",
 				]}>
 				<label class="checkbox">
@@ -75,18 +73,12 @@
 				{:else if candidate.error}
 					<span class="min-w-0 flex-1 wrap-anywhere">{candidate.error}</span>
 				{:else}
-					<span class="thumbnail size-6" aria-hidden="true">
-						<ProfileImage url={candidate.avatarUrl ?? ""} />
-					</span>
-					<span
-						class="flex min-w-0 flex-1 items-baseline gap-1 overflow-hidden whitespace-nowrap">
-						<span class="min-w-0 truncate font-medium text-fg"
-							>{candidate.displayName}</span>
-						<span class="shrink-0 text-fg-faint"
-							>@{candidate.username}</span>
-						<span class="shrink-0 font-mono text-fg-faint"
-							>- ID: {candidate.robloxUserId}</span>
-					</span>
+					<ProfileSummary
+						kind="User"
+						imageUrl={candidate.avatarUrl ?? ""}
+						title={candidate.displayName ?? ""}
+						subtitle={`@${candidate.username} · ID: ${candidate.robloxUserId}`}
+						isCompact />
 					{#if candidate.moderation}
 						{const moderation = $derived(
 							moderationStatus(candidate.moderation, Date.now()),

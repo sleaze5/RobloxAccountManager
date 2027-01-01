@@ -53,7 +53,7 @@
 	} from "../backend/bridge"
 	import type { LabeledBadge } from "../shared/labeled-badge"
 	import CreatorByline from "../shared/CreatorByline.svelte"
-	import ProfileCard from "../shared/ProfileCard.svelte"
+	import ProfileRow from "../shared/ProfileRow.svelte"
 	import ProfileStats from "../shared/ProfileStats.svelte"
 	import type { ProfileStat } from "../shared/ProfileStats.svelte"
 	import Dialog from "../shared/Dialog.svelte"
@@ -1410,10 +1410,10 @@
 								class="section-heading">
 								Resellers
 							</h3>
-							<ul class="grid grid-cols-2 gap-2">
+							<ul class="profile-rows">
 								{#each details.resellers as reseller, index (index)}
-									<li class="min-w-0">
-										<ProfileCard
+									<li>
+										<ProfileRow
 											kind="User"
 											imageUrl={reseller.imageUrl}
 											title={reseller.displayName ||

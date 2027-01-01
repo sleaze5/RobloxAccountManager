@@ -290,12 +290,10 @@
 	</div>
 
 	{#if importResult}
-		<div
-			class="animate-enter overflow-hidden rounded-sm border border-line bg-fill text-xs"
-			role="status">
+		<div class="animate-enter border-y border-line-subtle text-xs" role="status">
 			{#each resultRows as row (row.label)}
 				<div
-					class="flex min-h-8 items-center justify-between gap-3 px-3 not-first:border-t not-first:border-line-subtle">
+					class="flex min-h-8 items-center justify-between gap-3 not-first:border-t not-first:border-line-subtle">
 					<span class={row.changed ? "text-fg" : "text-fg-faint"}
 						>{row.label}</span>
 					<span
@@ -304,7 +302,7 @@
 				</div>
 			{/each}
 			<div
-				class="flex min-h-8 items-center justify-between gap-3 border-t border-line-subtle px-3">
+				class="flex min-h-8 items-center justify-between gap-3 border-t border-line-subtle">
 				<span
 					class={importResult.settings ===
 					TransferSettingsStatus.TransferSettingsSkipped
@@ -473,8 +471,7 @@
 				event.preventDefault()
 				void openExport()
 			}}>
-			<div
-				class="flex items-center gap-2 rounded-sm border border-line bg-fill p-2">
+			<div class="flex items-center gap-2 border-y border-line-subtle py-2">
 				<span class="text-fg-faint">
 					<Icon svg={fileArrowDownIcon} size={16} aria-hidden="true" />
 				</span>

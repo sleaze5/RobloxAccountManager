@@ -2,7 +2,6 @@
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import LoadMore from "../shared/LoadMore.svelte"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
-	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
 	import userMinusIcon from "@phosphor-icons/core/regular/user-minus.svg?raw"
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
@@ -14,6 +13,7 @@
 	import { CursorPagedList } from "../shared/cursor-paged-list.svelte"
 	import { errorMessage } from "../shared/errors"
 	import Icon from "../shared/Icon.svelte"
+	import ProfileSummary from "../shared/ProfileSummary.svelte"
 	import ProfileImage from "../shared/ProfileImage.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import Select from "../shared/Select.svelte"
@@ -257,25 +257,13 @@
 								member.user.username}
 							onclick={() =>
 								previews.show({ kind: "User", ...member.user })}>
-							<span class="thumbnail size-9" aria-hidden="true">
-								<ProfileImage
-									url={imageUrlByUserId.get(member.user.userId) ??
-										""} />
-							</span>
-							<span class="flex min-w-0 flex-col leading-snug">
-								<strong
-									class="inline-flex min-w-0 items-center gap-1 text-xs font-semibold text-fg"
-									><span class="truncate"
-										>{member.user.displayName ||
-											member.user.username}</span
-									>{#if member.user.hasVerifiedBadge}<Icon
-											svg={sealCheckIcon}
-											class="shrink-0 text-fg-muted"
-											size={12}
-											aria-label="Verified user" />{/if}</strong>
-								<span class="truncate text-2xs text-fg-muted"
-									>@{member.user.username}</span>
-							</span>
+							<ProfileSummary
+								kind="User"
+								imageUrl={imageUrlByUserId.get(member.user.userId) ??
+									""}
+								title={member.user.displayName || member.user.username}
+								subtitle={`@${member.user.username}`}
+								hasVerifiedBadge={member.user.hasVerifiedBadge} />
 						</button>
 						{#if isManaged && membership.permissions.canChangeRank && assignableRoles.length > 0}
 							<Select

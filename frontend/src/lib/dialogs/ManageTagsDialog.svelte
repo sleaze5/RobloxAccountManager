@@ -174,13 +174,13 @@
 		<strong class="font-semibold">Tags</strong>
 		<span class="font-mono text-2xs text-fg-faint">{store.customTags.length}</span>
 	</div>
-	<div class="overflow-hidden rounded-sm border border-line bg-fill">
+	<div class="dialog-list">
 		<div
 			class="max-h-48 min-h-0 overflow-y-auto *:not-first:border-t *:not-first:border-line-subtle">
 			{#each store.customTags as tag (tag.id)}
 				{#if confirmingTagId === tag.id}
 					<div
-						class="flex animate-enter flex-col gap-2 bg-danger/5 p-2 text-xs text-fg"
+						class="flex animate-enter flex-col gap-2 bg-danger/5 px-3 py-2 text-fg"
 						role="group"
 						aria-labelledby="delete-tag-prompt">
 						<p id="delete-tag-prompt">
@@ -205,7 +205,7 @@
 						</div>
 					</div>
 				{:else}
-					<div class="flex min-h-8 items-center gap-2 pl-2 text-xs text-fg">
+					<div class="flex min-h-8 items-center gap-2 pr-1 pl-3 text-fg">
 						<Icon
 							svg={hashIcon}
 							class="shrink-0 text-fg-faint"
@@ -213,7 +213,7 @@
 							aria-hidden="true" />
 						<span class="min-w-0 flex-1 truncate">{tag.name}</span>
 						<button
-							class="grid size-8 shrink-0 place-items-center text-fg-faint transition-colors duration-100 hover:bg-danger/10 hover:text-danger"
+							class="button-ghost-sm hover:bg-danger/10 hover:text-danger"
 							type="button"
 							aria-label={`Delete ${tag.name} tag`}
 							data-tooltip={`Delete ${tag.name}`}

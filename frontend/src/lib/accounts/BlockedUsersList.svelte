@@ -39,7 +39,7 @@
 		<ul class="settings-rows" aria-label="Blocked users">
 			{#each blocked.users as user (user.userId)}
 				<li class="settings-row justify-start gap-3">
-					<span class="thumbnail size-7" aria-hidden="true">
+					<span class="thumbnail size-9" aria-hidden="true">
 						<ProfileImage url={user.imageUrl} />
 					</span>
 					<div class="settings-row-copy">

@@ -17,14 +17,14 @@
 	} = $props()
 </script>
 
-<div class="flex items-center gap-3 rounded-sm border border-line-subtle bg-fill p-2">
-	<span class="thumbnail size-12" aria-hidden="true">
+<div class="flex items-center gap-2 border-y border-line-subtle py-1.5">
+	<span class="thumbnail size-9" aria-hidden="true">
 		<ProfileImage url={imageUrl} {fallbackIcon} />
 	</span>
 	<div class="min-w-0 flex-1">
-		<p class="truncate text-sm font-medium text-fg">{name}</p>
-		<p class="truncate text-xs text-fg-muted">{detail}</p>
+		<p class="truncate text-sm font-semibold text-fg">{name}</p>
+		<p class="truncate text-2xs text-fg-muted">{detail}</p>
 	</div>
-	<span class="shrink-0 pr-1 font-mono text-sm font-semibold text-fg"
+	<span class="shrink-0 font-mono text-sm font-semibold text-fg"
 		>{priceInRobux === 0 ? "Free" : formatRobux(priceInRobux, false)}</span>
 </div>

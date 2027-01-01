@@ -66,7 +66,7 @@ The user must never see UI that looks or behaves like an exposed embedded browse
 - Use `bg-overlay` for dialogs, menus, popovers, and other floating surfaces, which sit one step above the content. Use `bg-raised` for compact opaque controls. Inputs have no fill of their own.
 - Separate regions with a background step and a 1px border, not with large shadows. The lines get stronger with what they enclose: `border-line-subtle` between rows and shell regions, `border-line` around controls, and `border-line-strong` around floating surfaces, small images, and selected controls. Avoid bright outlines.
 - Draw a full border only around something that the user can press or type in, an image, a badge, a notice, a scrolling list in a dialog, or a floating surface. Group information with a heading, space, and hairlines between rows. Do not box it into cards, tiles, or grids of cells.
-- Start each row at the edge of its heading. Extend a row that highlights under the pointer to the edges of the pane, with the padding of the pane inside the row.
+- Start each row at the edge of its heading. A row that highlights under the pointer extends its fill past that edge: to the edges of the pane, or by 8px with `link-row`.
 - Keep the shell flat. The title bar and every `tab-bar` are `h-9`, and the status strip is `h-6`. A page sidebar is 248px wide by default, so that its title fits a three-digit count beside four icon actions.
 - Show each value once per screen. For example, do not show the same count in a sidebar header and in the status strip.
 - Offer each destination and action once per screen. Do not add a button for a page that a tab already opens. A More actions menu leaves out what the profile already shows as a button, a tab, or a link. A context menu on a list row keeps every action, because the row is where the pointer is.
@@ -105,7 +105,7 @@ Menus, context menus, dropdowns, and tooltips open in the top layer of the brows
 - Bundle both fonts as local, normal-style WOFF2 variable fonts from the pinned release of Vercel, with weights 100 through 900. Preload Geist in `frontend/index.html`. Do not fetch fonts at runtime. Keep the pinned upstream sources in `THIRD_PARTY_NOTICES.md` and the font license in `THIRD_PARTY_LICENSES.txt`.
 - Use the text scale: `text-2xs` (11px), `text-xs` (12px), `text-sm` (13px), `text-base` (15px), and `text-lg` (16px).
 - Use `text-sm` for body text and list-row titles, and `text-xs` for controls, compact labels, and helper text. Use `text-2xs` for status-strip text, tooltips, badges, and compact technical text. Use `text-2xs` or `text-xs` monospace for technical text.
-- Use `text-base font-semibold` for page, pane, and dialog titles. Use `text-sm font-semibold text-fg` for subheadings: sub-page titles, card titles, chat thread titles, and empty-state titles. Use `text-xs font-semibold text-fg-muted` for section headings inside a page or pane. Use `text-lg font-semibold` only for the name of the selected account or game in its detail header. Do not use other heading sizes.
+- Use `text-base font-semibold` for page, pane, and dialog titles. Use `text-sm font-semibold text-fg` for subheadings: sub-page titles, chat thread titles, and empty-state titles. Use `text-xs font-semibold text-fg-muted` for section headings inside a page or pane. Use `text-lg font-semibold` only for the name of the selected account or game in its detail header. Do not use other heading sizes.
 - Use `font-normal` for body text. Use `font-medium` for buttons, menu items, control labels, selected navigation, and compact emphasis. Use `font-semibold` for headings, names, and strong labels. Use `font-bold` only for numeric count badges.
 - Create hierarchy with weight, color, spacing, and grouping, not oversized text.
 
@@ -192,13 +192,14 @@ Color:
     - `ProfileTabs` for the pages of a profile
     - `CreatorByline` for a creator or owner
     - `facts` for details
-- A card, a tile, or a link that stands for something with details, such as a user, a group, a game, an item, or an event, opens only its details in a dialog. A user, a group, or a game opens its preview through `getProfilePreviews().show`. Another thing opens its details dialog. A click on it never opens another page, never opens a browser, and never starts an action, such as Join or Buy.
+- A row, a tile, or a link that stands for something with details, such as a user, a group, a game, an item, or an event, opens only its details in a dialog. A user, a group, or a game opens its preview through `getProfilePreviews().show`. Another thing opens its details dialog. A click on it never opens another page, never opens a browser, and never starts an action, such as Join or Buy.
 - When the app has a page with more details about the thing, such as the profile of a user, a group, or a game, its dialog offers a button that opens that page.
 - Never open a link in the system browser. Only the Discord and GitHub buttons in the title bar open the system browser. A Roblox page opens through Open in browser. Offer any other link, such as a social link or a link in a description, as a link to copy.
 - Give every details dialog and every profile page a More actions menu, through `MoreActionsMenu`, with Open in browser and, in its Copy section, the link of the page, such as "Game link". Open in browser opens the Roblox page of the thing through `getRobloxPageOpener`, in the browser of the selected account, signed in. The link copies the address of that page.
 
 ### Lists
 
+- Show every user, group, and game in a list with the same row: a picture, the name in `text-sm font-semibold`, a second line in `text-2xs`, badges, and a caret when the row opens something. `ProfileSummary` draws it.
 - Give list rows the `list-row` building block, `h-12` with `size-9` thumbnails, and a 1px `border-line-subtle` separator. A row whose online status names a game or place is `h-16`, with three lines: name, username, and online status.
 - Set `aria-selected="true"` or `data-selected` on the selected row, and `data-open` while its menu is open. `list-row` draws the hover and selection treatment.
 - Make a list one tab stop. Give the selected row `tabindex="0"`, or the first row when no row is selected, and every other row `tabindex="-1"`. Mark the list container with `data-list` and its rows with `data-list-item`, and move between them with `ArrowUp`, `ArrowDown`, `Home`, and `End` through `moveListFocus`.
@@ -420,7 +421,10 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `lib/shared/CreatorByline.svelte`: the creator or owner of a game, an item, or a group, in one line with a link to their preview.
 - `lib/shared/MoreActionsMenu.svelte`: the More actions button at the top right of a profile or a details dialog, with its menu.
 - `lib/shared/LinkButton.svelte`: a link that a page shows, such as a social link. It opens a Roblox page through Open in browser, and copies any other link.
-- `lib/shared/ProfileCard.svelte`: the card of a user, a group, or a game, with its image, its name, a line below the name, and badges. With an action, the whole card is a button that ends in a caret. `lib/shared/CreatorCard.svelte` shows a user or a group by ID, `lib/games/GameCard.svelte` shows a place by ID, and `lib/shared/ProfileCardSkeleton.svelte` stands in for a card while it loads.
+- `lib/shared/ProfileSummary.svelte`: the content of every row that shows a user, a group, or a game: its image, its name, a line below the name, and badges. Set `isCompact` in a list inside a dialog or another row.
+- `lib/shared/ProfileRow.svelte`: a `ProfileSummary` outside a selectable list. With an action, the whole row is a button that ends in a caret. List the rows in `profile-rows`. `lib/shared/CreatorRow.svelte` shows a user or a group by ID, `lib/games/GameRow.svelte` shows a place by ID, and `lib/shared/ProfileRowSkeleton.svelte` stands in for a row while it loads.
+- `link-row`: a row outside a selectable list that opens something. Its hover fill reaches 8px past both ends, so that the row lines up with its heading.
+- `dialog-list`: the frame of a list in a dialog that scrolls or that the user selects from.
 - `lib/shared/SavedAccountRelations.svelte`: the Saved accounts section of a user, a game, or an item, with badges that name how each other saved account relates to it.
 - `lib/shared/AccountConfirmationActions.svelte`: the bottom row of a confirmation that changes Roblox or spends Robux, with the saved account that acts on the left and the actions on the right.
 - `lib/shared/SettingChangeList.svelte`: the list of changed settings, each with its value before and after, that a confirmation shows before it saves.
@@ -436,7 +440,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `timeline`: a two-column timeline of markers and events.
 - `server-table`, `server-columns`, `server-row`, and `server-tag`: the game server tables. Set `data-tone` on a `server-tag` for a success, warning, or danger status.
 - `lib/games/ServerTile.svelte`, with `server-tiles`, `server-tile`, `server-stats`, and `server-health`: the Roblox, RoValra, and friends' server lists, one block per server, split by hairlines, with its location, status tags, friends, headline numbers, and expandable details. Set `data-density="compact"` on `server-stats` for the details, `data-tone` on a cell for a warning or danger value, and `data-font="sans"` on a value that is interface text.
-- `lib/games/ServerFriend.svelte`: a friend in a server, as a button that opens their preview.
+- `lib/games/ServerFriend.svelte`: a friend in a server, as a compact `ProfileRow` that opens their preview.
 - `text-block`: a longer text. Code and raw values sit on a `bg-fill` block. With `data-variant="prose"`, a description or another text that people write has no fill and no border.
 - `lib/shared/Timestamp.svelte`, `lib/shared/CompactNumber.svelte`, and `lib/shared/SensitiveValue.svelte`: formatted dates, compact numbers, and hidden secrets.
 - `lib/model-viewer/ModelFrame.svelte`: the one 3D viewer, with its toolbar for coordinates, reset view, and camera and lighting. Show every 3D model through it.

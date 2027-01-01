@@ -6,7 +6,7 @@
 	import Icon from "../shared/Icon.svelte"
 	import { OnlineStatusType, UserJoinability } from "../backend/bridge"
 	import type { OnlineStatus } from "../backend/bridge"
-	import GameCard from "../games/GameCard.svelte"
+	import GameRow from "../games/GameRow.svelte"
 	import { floatMenu, menuIn, menuOut } from "../shared/transitions"
 	import {
 		onlineStatusIcon,
@@ -70,7 +70,7 @@
 			size={14}
 			aria-hidden="true" />{onlineStatusLabel(onlineStatus)}
 	</h2>
-	{#if universeId > 0 && placeId > 0}<GameCard {universeId} {placeId} />{/if}
+	{#if universeId > 0 && placeId > 0}<GameRow {universeId} {placeId} />{/if}
 	<dl class="detail-grid" aria-label="Game IDs">
 		{#if placeId > 0}<div>
 				<dt>Place ID</dt>

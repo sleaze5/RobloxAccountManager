@@ -357,7 +357,7 @@
 									<ul aria-label="Allowed users">
 										{#each users as user (user.userId)}
 											<li
-												class="settings-row justify-start gap-3 py-2">
+												class="settings-row justify-start gap-3 py-1.5">
 												<span
 													class="thumbnail size-6"
 													aria-hidden="true">

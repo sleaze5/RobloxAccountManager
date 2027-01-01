@@ -283,7 +283,7 @@
 		</div>
 
 		<div
-			class="overflow-hidden rounded-sm border border-line bg-fill"
+			class="dialog-list"
 			aria-busy={chat.friendsLoading || lookupStatus === "loading"}>
 			<div class="max-h-64 min-h-24 overflow-y-auto">
 				{#if lookupStatus === "waiting" || lookupStatus === "loading"}

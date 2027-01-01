@@ -69,10 +69,10 @@
 			{reason}
 		</p>
 		<ul
-			class="flex min-w-0 flex-wrap gap-1.5"
+			class="flex min-w-0 flex-wrap gap-x-4 gap-y-0.5"
 			aria-label={friendCountLabel(hidden.length)}>
 			{#each hidden as friend (friend.userId)}
-				<li class="min-w-0"><ServerFriend {friend} /></li>
+				<ServerFriend {friend} />
 			{/each}
 		</ul>
 	</div>

@@ -16,7 +16,7 @@
 <SkeletonList {label} {rowCount} className="settings-rows">
 	{#snippet row(index)}
 		<div class="settings-row justify-start gap-3">
-			{#if hasIcon}<span class="size-7 shrink-0 skeleton rounded-sm"></span>{/if}
+			{#if hasIcon}<span class="size-9 shrink-0 skeleton rounded-sm"></span>{/if}
 			<div class="settings-row-copy">
 				<span class="text-sm"
 					><span

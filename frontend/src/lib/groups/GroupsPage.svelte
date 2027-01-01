@@ -4,8 +4,6 @@
 	import arrowRightIcon from "@phosphor-icons/core/regular/arrow-right.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import magnifyingGlassIcon from "@phosphor-icons/core/regular/magnifying-glass.svg?raw"
-	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
-	import starFillIcon from "@phosphor-icons/core/fill/star-fill.svg?raw"
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
 	import signOutIcon from "@phosphor-icons/core/regular/sign-out.svg?raw"
@@ -22,6 +20,7 @@
 	import CheckboxMark from "../shared/CheckboxMark.svelte"
 	import ConfirmationDialog from "../shared/ConfirmationDialog.svelte"
 	import Icon from "../shared/Icon.svelte"
+	import ProfileSummary from "../shared/ProfileSummary.svelte"
 	import { isMultiSelectGesture } from "../shared/list-selection.svelte"
 	import { moveListFocus } from "../shared/move-shortcut"
 	import SelectionActionsMenu from "../shared/SelectionActionsMenu.svelte"
@@ -277,21 +276,13 @@
 </script>
 
 {#snippet groupSummary(group: GroupSummary, detail: string)}
-	<GroupIcon url={group.iconUrl} />
-	<span class="flex min-w-0 flex-col leading-snug">
-		<strong
-			class="inline-flex min-w-0 items-center gap-1 text-xs font-semibold text-fg"
-			><span class="truncate">{group.name}</span>{#if group.hasVerifiedBadge}<Icon
-					svg={sealCheckIcon}
-					class="shrink-0 text-fg-muted"
-					size={12}
-					aria-label="Verified group" />{/if}{#if store.myGroups?.primaryGroupId === group.groupId}<Icon
-					svg={starFillIcon}
-					class="shrink-0 animate-pop text-accent-strong"
-					size={12}
-					aria-label="Primary group" />{/if}</strong>
-		<span class="truncate text-2xs text-fg-muted">{detail}</span>
-	</span>
+	<ProfileSummary
+		kind="Group"
+		imageUrl={group.iconUrl}
+		title={group.name}
+		subtitle={detail}
+		hasVerifiedBadge={group.hasVerifiedBadge}
+		isFavorite={store.myGroups?.primaryGroupId === group.groupId} />
 {/snippet}
 
 <main class="flex min-h-0 flex-1 flex-col bg-canvas" aria-label="Groups">

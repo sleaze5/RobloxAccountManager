@@ -280,10 +280,9 @@
 				>{browser.loading ? "Opening…" : "Open browser"}</button>
 		</div>
 	{:else}
-		<ul class="overflow-hidden rounded-sm border border-line bg-fill">
+		<ul class="dialog-list">
 			{#each sessions as session, index (session.id)}
-				<li
-					class="flex min-h-12 animate-enter items-center gap-2 border-b border-line-subtle px-2 py-1.5">
+				<li class="flex min-h-12 animate-enter items-center gap-2 px-3 py-1.5">
 					<span
 						class="grid size-6 shrink-0 place-items-center text-fg-faint"
 						aria-hidden="true">
@@ -338,7 +337,7 @@
 			<li>
 				<button
 					type="button"
-					class="flex h-9 w-full items-center gap-2 px-2 text-xs text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg"
+					class="flex h-9 w-full items-center gap-2 px-3 text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg"
 					disabled={browser.loading || saving}
 					onclick={() => void browser.startLogin()}>
 					<span class="grid size-6 place-items-center" aria-hidden="true"

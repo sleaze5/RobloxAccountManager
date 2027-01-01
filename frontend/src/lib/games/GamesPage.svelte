@@ -6,7 +6,6 @@
 	import dotsSixVerticalIcon from "@phosphor-icons/core/regular/dots-six-vertical.svg?raw"
 	import gameControllerIcon from "@phosphor-icons/core/regular/game-controller.svg?raw"
 	import magnifyingGlassIcon from "@phosphor-icons/core/regular/magnifying-glass.svg?raw"
-	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
 	import bookmarkFillIcon from "@phosphor-icons/core/fill/bookmark-simple-fill.svg?raw"
 	import bookmarkIcon from "@phosphor-icons/core/regular/bookmark-simple.svg?raw"
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
@@ -19,6 +18,7 @@
 	import CheckboxMark from "../shared/CheckboxMark.svelte"
 	import ConfirmationDialog from "../shared/ConfirmationDialog.svelte"
 	import Icon from "../shared/Icon.svelte"
+	import ProfileSummary from "../shared/ProfileSummary.svelte"
 	import SelectionActionsMenu from "../shared/SelectionActionsMenu.svelte"
 	import SelectionModeButton from "../shared/SelectionModeButton.svelte"
 	import SearchResultsBar from "../shared/SearchResultsBar.svelte"
@@ -308,24 +308,13 @@
 </script>
 
 {#snippet placeSummary(place: GamePlace)}
-	<GameIcon url={place.iconUrl} />
-	<span class="flex min-w-0 flex-col leading-snug">
-		<strong
-			class="inline-flex min-w-0 items-center gap-1 text-xs font-semibold text-fg"
-			><span class="truncate">{store.displayName(place)}</span
-			>{#if store.isBookmarked(place.placeId)}<Icon
-					svg={bookmarkFillIcon}
-					class="shrink-0 animate-pop text-accent-strong"
-					size={12}
-					aria-label="Bookmarked" />{/if}</strong>
-		<span class="flex min-w-0 items-center gap-1 text-2xs text-fg-muted"
-			><span class="truncate">{creatorByline(place)}</span
-			>{#if place.creatorVerified}<Icon
-					svg={sealCheckIcon}
-					class="shrink-0"
-					size={12}
-					aria-label="Verified creator" />{/if}</span>
-	</span>
+	<ProfileSummary
+		kind="Game"
+		imageUrl={place.iconUrl}
+		title={store.displayName(place)}
+		subtitle={creatorByline(place)}
+		hasVerifiedCreator={place.creatorVerified}
+		isBookmarked={store.isBookmarked(place.placeId)} />
 {/snippet}
 
 <main class="flex min-h-0 flex-1 flex-col bg-canvas" aria-label="Games">

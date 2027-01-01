@@ -432,6 +432,41 @@
 	@apply my-1 h-px bg-line-subtle;
 }
 
+/* link-row is a row outside a selectable list that opens something. Its hover
+   fill reaches past both ends, so that the row lines up with its heading. */
+@utility link-row {
+	@apply relative isolate flex min-w-0 items-center gap-2 text-left;
+
+	&::before {
+		@apply pointer-events-none absolute -inset-x-2 inset-y-0 -z-10 rounded-sm transition-colors duration-100;
+		content: "";
+	}
+
+	&:hover::before {
+		@apply bg-hover;
+	}
+}
+
+/* profile-rows lists ProfileRow components in as many columns as fit. */
+@utility profile-rows {
+	@apply grid gap-x-4;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, --spacing(60)), 1fr));
+
+	:where(&) > li {
+		@apply min-w-0 border-b border-line-subtle;
+	}
+}
+
+/* dialog-list frames the rows of a list in a dialog that scrolls or that the
+   user selects from. Limit the height of the part that scrolls. */
+@utility dialog-list {
+	@apply overflow-hidden rounded-sm border border-line text-xs;
+
+	:where(&) > * + * {
+		@apply border-t border-line-subtle;
+	}
+}
+
 @utility dialog-backdrop {
 	@apply fixed inset-x-0 top-9 bottom-0 z-40 grid place-items-center bg-scrim p-4;
 }

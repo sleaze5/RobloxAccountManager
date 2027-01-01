@@ -218,7 +218,7 @@
 							</span>
 							<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 								<strong
-									class="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-fg">
+									class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-fg">
 									<span class="truncate"
 										>{badge.name || "Unnamed badge"}</span>
 									{#if badge.isModerated}<span

@@ -1,12 +1,12 @@
 <script lang="ts">
 	import type { GamePlaceSummary } from "../backend/bridge"
 	import { getProfilePreviews } from "../shared/profile-preview"
-	import ProfileCard from "../shared/ProfileCard.svelte"
-	import ProfileCardSkeleton from "../shared/ProfileCardSkeleton.svelte"
+	import ProfileRow from "../shared/ProfileRow.svelte"
+	import ProfileRowSkeleton from "../shared/ProfileRowSkeleton.svelte"
 	import { loadGamePlace } from "./game-place-cache"
 	import { creatorByline, getGamesStore } from "./games-store.svelte"
 
-	// GameCard loads a place and shows it as a card that opens its preview.
+	// GameRow loads a place and shows it as a row that opens its preview.
 	// It shows nothing when the place does not load.
 	let { universeId, placeId }: { universeId: number; placeId: number } = $props()
 	const games = getGamesStore(),
@@ -35,7 +35,7 @@
 {#if summary?.place}
 	{const place = $derived(summary.place)}
 	{const rootPlace = $derived(summary.rootPlace)}
-	<ProfileCard
+	<ProfileRow
 		kind="Game"
 		imageUrl={place.iconUrl}
 		cornerImageUrl={rootPlace?.iconUrl ?? ""}
@@ -49,5 +49,5 @@
 			open: () => previews.show({ kind: "Place", placeId: place.placeId }),
 		}} />
 {:else if isLoading}
-	<ProfileCardSkeleton label="Loading game…" />
+	<ProfileRowSkeleton label="Loading game…" />
 {/if}

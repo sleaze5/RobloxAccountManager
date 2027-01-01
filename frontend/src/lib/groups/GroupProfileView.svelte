@@ -21,11 +21,11 @@
 	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
 	import { GroupSource } from "../backend/bridge"
 	import type { GroupSummary } from "../backend/bridge"
-	import CreatorCard from "../shared/CreatorCard.svelte"
+	import CreatorRow from "../shared/CreatorRow.svelte"
 	import CreatorByline from "../shared/CreatorByline.svelte"
 	import ProfileStats from "../shared/ProfileStats.svelte"
 	import ProfileTabs from "../shared/ProfileTabs.svelte"
-	import type { CreatorRole } from "../shared/CreatorCard.svelte"
+	import type { CreatorRole } from "../shared/CreatorRow.svelte"
 	import Icon from "../shared/Icon.svelte"
 	import LinkButton from "../shared/LinkButton.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
@@ -207,10 +207,10 @@
 						)}.
 					</p>
 				{/if}
-				<ul class="grid grid-cols-1 gap-2 @lg:grid-cols-2 @3xl:grid-cols-3">
+				<ul class="profile-rows">
 					{#each summaries as summary (summary.groupId)}
-						<li class="min-w-0">
-							<CreatorCard
+						<li>
+							<CreatorRow
 								kind="Group"
 								creatorId={summary.groupId}
 								name={summary.name}

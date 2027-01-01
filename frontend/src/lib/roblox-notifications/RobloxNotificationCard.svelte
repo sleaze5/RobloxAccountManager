@@ -14,7 +14,7 @@
 		RobloxNotificationUser,
 		RobloxNotificationView,
 	} from "../backend/bridge"
-	import GameCard from "../games/GameCard.svelte"
+	import GameRow from "../games/GameRow.svelte"
 	import { relativeTime } from "../shared/timestamp"
 
 	let {
@@ -99,7 +99,7 @@
 		</div>
 		{#if action?.join && action.join.universeId > 0}
 			<div class="w-72 max-w-full animate-enter">
-				<GameCard
+				<GameRow
 					universeId={action.join.universeId}
 					placeId={action.join.placeId} />
 			</div>

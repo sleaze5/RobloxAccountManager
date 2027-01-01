@@ -255,10 +255,10 @@
 
 	{#if friends.length}
 		<ul
-			class="flex min-w-0 flex-wrap gap-1.5"
+			class="flex min-w-0 flex-wrap gap-x-4 gap-y-0.5"
 			aria-label={`${friends.length} ${friends.length === 1 ? "friend" : "friends"} in this server`}>
 			{#each friends as friend (friend.userId)}
-				<li class="min-w-0"><ServerFriend {friend} /></li>
+				<ServerFriend {friend} />
 			{/each}
 		</ul>
 	{/if}
