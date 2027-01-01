@@ -13,7 +13,7 @@
 </script>
 
 <div
-	class="absolute inset-x-0 bottom-0 flex h-11 animate-enter items-center gap-2 border-t border-line bg-overlay pr-2 pl-3">
+	class="absolute inset-x-0 bottom-0 flex h-10 animate-enter items-center gap-2 border-t border-line-subtle bg-overlay px-3">
 	<span class="min-w-0 flex-1 truncate text-xs text-fg-muted" aria-live="polite"
 		><strong class="font-semibold text-fg tabular-nums"
 			>{count}{hasMore ? "+" : ""}</strong>

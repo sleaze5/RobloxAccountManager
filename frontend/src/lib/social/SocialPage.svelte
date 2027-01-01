@@ -555,7 +555,7 @@
 				<div
 					class={[
 						"min-h-0 scrollbar-stable overflow-y-auto",
-						(hasPlayerSearch || selection.isSelecting) && "pb-12",
+						(hasPlayerSearch || selection.isSelecting) && "pb-10",
 					]}
 					data-load-more-root
 					role="group"

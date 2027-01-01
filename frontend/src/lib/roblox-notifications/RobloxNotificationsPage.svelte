@@ -86,12 +86,6 @@
 		titleId="roblox-notifications-title"
 		title="Notifications"
 		subtitle={`@${account.username}`}>
-		<Select
-			className="w-36"
-			label="Notification type"
-			value={stream.category}
-			options={categories}
-			onChange={(category) => (stream.category = category)} />
 		<button
 			class="button-ghost"
 			type="button"
@@ -115,8 +109,17 @@
 		</button>
 	</ProfilePageHeader>
 
+	<div class="list-toolbar">
+		<Select
+			className="w-36"
+			label="Notification type"
+			value={stream.category}
+			options={categories}
+			onChange={(category) => (stream.category = category)} />
+	</div>
+
 	<div
-		class="min-h-0 flex-1 overflow-y-auto"
+		class="min-h-0 flex-1 scrollbar-stable overflow-y-auto"
 		data-load-more-root
 		aria-busy={stream.loading}>
 		{#if stream.loading && stream.notifications.length === 0}
@@ -163,7 +166,7 @@
 		{:else}
 			<div class="flex flex-col">
 				{#if stream.visibleNotifications.length === 0 && !stream.nextStartIndex}
-					<div class="empty-state py-10">
+					<div class="empty-state">
 						<Icon svg={funnelIcon} size={28} aria-hidden="true" />
 						<h2>No {categoryNoun}</h2>
 						<p>Select All types to see every notification.</p>

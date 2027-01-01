@@ -413,7 +413,7 @@
 				<div
 					class={[
 						"min-h-0 scrollbar-stable overflow-y-auto",
-						(selection.isSelecting || hasSearch) && "pb-12",
+						(selection.isSelecting || hasSearch) && "pb-10",
 					]}
 					role="group"
 					aria-label={isSearchMode ? "Group search results" : "My groups"}

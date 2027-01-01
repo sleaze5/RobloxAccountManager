@@ -164,7 +164,7 @@
 <div
 	class={[
 		"relative min-h-0 scrollbar-stable overflow-y-auto",
-		store.isAccountSelectionShown && "pb-12",
+		store.isAccountSelectionShown && "pb-10",
 	]}
 	data-list
 	aria-busy={store.loadingAccounts || store.loadingMore}

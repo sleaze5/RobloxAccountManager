@@ -68,7 +68,7 @@ The user must never see UI that looks or behaves like an exposed embedded browse
 - Draw each line once. Two lines that touch or sit a few pixels apart read as one thick line, and two `border-line-subtle` lines on top of each other look brighter than the others. Let one of the two regions draw the line.
 - Draw a full border only around something that the user can press or type in, an image, a badge, a notice, a scrolling list in a dialog, or a floating surface. Group information with a heading, space, and hairlines between rows. Do not box it into cards, tiles, or grids of cells.
 - Start each row at the edge of its heading. A row that highlights under the pointer extends its fill past that edge: to the edges of the pane, or by 8px with `link-row`.
-- Keep the shell flat. The title bar and every `tab-bar` are `h-9`, and the status strip is `h-6`. A page sidebar is 248px wide by default, so that its title fits a three-digit count beside four icon actions.
+- Keep the shell flat. The title bar and every `tab-bar` are `h-9`, a `list-toolbar` and a docked bar are `h-10`, and the status strip is `h-6`. A page sidebar is 248px wide by default, so that its title fits a three-digit count beside four icon actions.
 - Show each value once per screen. For example, do not show the same count in a sidebar header and in the status strip.
 - Offer each destination and action once per screen. Do not add a button for a page that a tab already opens. A More actions menu leaves out what the profile already shows as a button, a tab, or a link. A context menu on a list row keeps every action, because the row is where the pointer is.
 - A pane that changes its layout with container variants, such as `@4xl:grid-cols-3`, sits inside an element with `@container`, usually its scroll region. Without one, the wide layout never applies.
@@ -217,7 +217,7 @@ Color:
 - In a grid of item tiles, make every tile in a row the same height. Keep the badges on a tile in one row, so that they never overlap, and let the lower-priority badge truncate.
 - Build an item tile with `ItemTile.svelte`. The image well is the tile: the name and details sit below it, with no card around them. Place controls and badges on the well 4px from its edges.
 - Show the empty, no-matches, and unavailable states of a sidebar list in the detail pane, not in the sidebar.
-- Dock a bar that acts on a sidebar list, such as the selection toolbar, at the bottom of the list. Make it an `h-11` `bg-overlay` strip with a top border.
+- Dock a bar that acts on a sidebar list, such as the selection toolbar, at the bottom of the list. Make it an `h-10` `bg-overlay` strip with a top border.
 - When the user switches a tab or category that replaces the content of a scrolling region, scroll the region back to the top.
 - Give each new setting a search entry in `lib/settings/settings-search.ts`, with its label, its description, and other words that people use for the same thing, and add the entry to its category. The account settings pages keep their search words next to each section.
 

@@ -315,8 +315,8 @@ source viewer closes before the explorer. -->
 			<div class="flex min-h-0 flex-1" aria-busy="true">
 				<div
 					class="flex w-64 shrink-0 flex-col gap-1 border-r border-line-subtle bg-surface lg:w-72">
-					<div class="border-b border-line-subtle p-2">
-						<div class="h-7 skeleton rounded-sm"></div>
+					<div class="list-toolbar">
+						<div class="h-7 w-full skeleton rounded-sm"></div>
 					</div>
 					<div class="flex flex-col py-1">
 						{#each skeletonRows as [indentClass, widthClass], index (index)}

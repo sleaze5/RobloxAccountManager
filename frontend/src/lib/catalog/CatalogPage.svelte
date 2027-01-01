@@ -262,8 +262,7 @@
 		<section
 			class="@container flex min-h-0 min-w-0 flex-1 flex-col"
 			aria-labelledby="catalog-category-title">
-			<div
-				class="flex h-11 shrink-0 items-center gap-1 border-b border-line-subtle px-3">
+			<div class="tab-bar items-center gap-1 px-3">
 				<h2
 					id="catalog-category-title"
 					class="flex min-w-0 items-baseline gap-2 text-sm font-semibold text-fg">

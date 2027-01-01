@@ -442,7 +442,7 @@
 				<div
 					class={[
 						"relative min-h-0 scrollbar-stable overflow-y-auto",
-						(hasSearch || selection.isSelecting) && "pb-12",
+						(hasSearch || selection.isSelecting) && "pb-10",
 					]}
 					role="group"
 					aria-label={bookmarksMode ? "Bookmarks" : "Search results"}

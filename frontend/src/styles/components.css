@@ -280,7 +280,7 @@
 }
 
 @utility list-toolbar {
-	@apply flex min-h-10 shrink-0 items-center gap-2 border-b border-line-subtle px-3 py-1.5;
+	@apply flex min-h-10 shrink-0 items-center gap-2 border-b border-line-subtle px-3 py-1;
 }
 
 @utility list-row {

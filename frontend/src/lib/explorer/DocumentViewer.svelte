@@ -40,8 +40,7 @@
 </script>
 
 <div class="flex min-h-0 flex-1 animate-enter flex-col">
-	<header
-		class="flex h-11 shrink-0 items-center gap-2 border-b border-line-subtle px-2">
+	<header class="list-toolbar">
 		<button
 			class="button-ghost"
 			type="button"
