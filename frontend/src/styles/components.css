@@ -260,10 +260,10 @@
 }
 
 @utility segmented {
-	@apply grid auto-cols-fr grid-flow-col gap-0.5 rounded-sm border border-line bg-transparent p-0.5;
+	@apply grid h-7 auto-cols-fr grid-flow-col overflow-hidden rounded-sm border border-line;
 
 	& > :is(button, label) {
-		@apply flex h-6 cursor-pointer items-center justify-center gap-1 rounded-sm px-2 text-xs font-medium whitespace-nowrap text-fg-faint transition-colors duration-100 hover:text-fg has-checked:bg-raised has-checked:text-fg has-focus-visible:outline-1 has-focus-visible:outline-focus aria-pressed:bg-raised aria-pressed:text-fg;
+		@apply flex cursor-pointer items-center justify-center gap-1 border-line px-2 text-xs font-medium whitespace-nowrap text-fg-muted transition-colors duration-100 not-first:border-l hover:bg-hover hover:text-fg has-checked:bg-raised-hover has-checked:text-fg has-focus-visible:outline-1 has-focus-visible:-outline-offset-1 has-focus-visible:outline-focus aria-pressed:bg-raised-hover aria-pressed:text-fg;
 	}
 
 	& > label > input {
@@ -275,11 +275,7 @@
 	}
 
 	& > button > span {
-		@apply font-mono text-2xs text-fg-faint;
-	}
-
-	& > [aria-pressed="true"] > span {
-		@apply text-fg-muted;
+		@apply font-mono text-2xs text-fg-muted;
 	}
 }
 
@@ -295,7 +291,7 @@
 		content: "";
 	}
 
-	&:is([aria-selected="true"], [data-selected]) {
+	&:is([aria-selected="true"], [aria-current="page"], [data-selected]) {
 		@apply bg-active before:scale-y-100 hover:bg-hover;
 	}
 }
@@ -371,10 +367,6 @@
 
 @utility tab-bar {
 	@apply flex h-9 shrink-0 items-stretch border-b border-line-subtle;
-}
-
-@utility sub-tab {
-	@apply flex h-6 shrink-0 items-center gap-1.5 rounded-sm px-2 text-xs font-medium whitespace-nowrap text-fg-muted transition-colors duration-100 hover:text-fg aria-selected:bg-raised aria-selected:text-fg;
 }
 
 /* popover is the surface of everything that floats over a page beside its
@@ -660,8 +652,9 @@
 	}
 }
 
+/* nav-item is a row of a sidebar navigation list. */
 @utility nav-item {
-	@apply flex min-h-7 w-full items-center gap-2 rounded-sm border border-transparent px-2 text-left text-xs text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg aria-[current=page]:border-line aria-[current=page]:bg-active aria-[current=page]:font-medium aria-[current=page]:text-fg data-current-branch:text-fg;
+	@apply list-row flex min-h-7 w-full items-center gap-2 px-3 text-left text-xs text-fg-muted hover:text-fg aria-[current=page]:font-medium aria-[current=page]:text-fg data-current-branch:text-fg;
 
 	& > span {
 		@apply truncate;
@@ -788,7 +781,7 @@
 }
 
 @utility settings-nav {
-	@apply flex flex-col gap-1 px-3 pb-3;
+	@apply flex flex-col pb-3;
 }
 
 @utility settings-content {

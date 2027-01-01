@@ -158,13 +158,13 @@ Buttons:
 Hover and selection:
 
 - Keep hover and active feedback low contrast, with `bg-hover` and `bg-active`. Do not use large brightness changes, and do not replace hover states with shadows.
+- Show a selection in one way for each kind of control: a bar on the left edge for a list, an underline for tabs, and a filled cell for a choice between two to four values that stay visible.
 - Mark the selected row in a list with a 2px `accent` bar on the left edge that grows in, and a `bg-active` fill. The bar carries the selection. Keep the fill quieter than `bg-hover`, because a brighter fill makes the list heavy.
 - When the pointer is over a selected row, show the `bg-hover` fill and keep the bar.
-- Draw the selection bar the same way in every list, with `list-row`. The bar must not shift the row content.
-- Mark the selected page tab with a 2px `accent` bar on its bottom edge, under its label, which the `tab` building block draws. Do not separate tabs with borders.
-- Mark the selected `sub-tab` with a `bg-raised` fill. Use `tab` for the pages of a page or profile, and `sub-tab` for a second level of tabs inside a pane, so that the two levels never look alike.
+- Draw the selection bar the same way in every list, with `list-row`. A sidebar navigation list is a list too, and its `nav-item` rows draw the same bar. The bar must not shift the row content.
+- Mark the selected tab with a 2px `accent` bar on its bottom edge, under its label, which the `tab` building block draws. Use it for every level of tabs. Do not separate tabs with borders.
+- Mark the chosen option of a `segmented` control with a `bg-raised-hover` fill. Hairlines separate the options.
 - Keep a tab row at the same position, height, and background on every page that shows it, so that it does not move when the user switches tabs.
-- Mark the selected item in a sidebar navigation list with a `bg-active` fill, a `border-line` border, and `font-medium`.
 
 Disabled and other states:
 
@@ -323,7 +323,7 @@ These are examples, not a complete list.
 - Changed content: When the selected account, settings category, or filtered settings result changes, use `animate-enter` on the new content. Do not animate the outgoing content.
 - Added items: Use `animate-enter` on an item added to a list, such as a browser or a tag.
 - Indicators: Use `animate-pop` for an icon that appears in place or a status indicator that changes. Use `animate-bloom` for a check mark, a count badge, or a confirmation icon, such as Copied. Empty-state icons bloom in. Checkbox marks grow from `scale-50`.
-- Selection: The selection bar of a `list-row` and the underline of a page `tab` grow in with `scale`.
+- Selection: The selection bar of a `list-row` and the underline of a `tab` grow in with `scale`.
 - Hover: Mark a refresh icon with `data-turn`, and a directional arrow or caret with `data-nudge="left"` or `data-nudge="right"`. Base styles turn the icon or nudge it 2px while the pointer is over its button.
 - Disclosure: Rotate the caret 180 degrees with `transition-transform`, and use `animate-enter` on the revealed content.
 - Press: An icon-only button may scale to `scale-95` while pressed.
@@ -444,9 +444,8 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 
 ### Layout
 
-- `tab`: a page tab, with `aria-current="page"` on the selected tab.
-- `tab-bar`: the 36px row that holds the page tabs, the tabs of a profile, or a row of `sub-tab` buttons.
-- `sub-tab`: a tab of a second level inside a pane, such as the sections of the avatar editor, with `aria-selected` on the selected tab.
+- `tab`: a tab of any level, with `aria-current="page"` on the selected page tab, or `aria-selected` on the selected tab of a pane, such as a section of the avatar editor.
+- `tab-bar`: the 36px row that holds a row of `tab` elements.
 - The workbench: the sidebar and detail pane layout of Accounts, Social, Groups, Games, Marketplace, and Logs Explorer, with `lib/layout/SidebarResizer.svelte` as the resizer and `lib/layout/StatusBar.svelte` as the status strip of Accounts.
 - `status-strip`: the `h-6` strip at the bottom of a workbench page.
 - `lib/layout/AccountSwitcher.svelte`: the account switcher at the left of the status strip of Social, Groups, Games, Marketplace, and Logs Explorer.

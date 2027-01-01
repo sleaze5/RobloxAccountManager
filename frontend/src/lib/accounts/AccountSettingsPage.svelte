@@ -1214,7 +1214,7 @@
 					</button>
 					{#if page.id === "privacy"}
 						<div
-							class="ml-4 flex flex-col gap-1 border-l border-line-subtle pl-1.5"
+							class="ml-5 flex flex-col border-l border-line-subtle"
 							role="group"
 							aria-label={page.label}>
 							{#each visibleSubpages as subpage (subpage.id)}
