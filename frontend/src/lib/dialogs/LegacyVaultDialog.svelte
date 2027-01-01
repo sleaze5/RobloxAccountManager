@@ -3,7 +3,6 @@
 	import copyIcon from "@phosphor-icons/core/regular/copy.svg?raw"
 	import eyeIcon from "@phosphor-icons/core/regular/eye.svg?raw"
 	import eyeSlashIcon from "@phosphor-icons/core/regular/eye-slash.svg?raw"
-	import lockKeyIcon from "@phosphor-icons/core/regular/lock-key.svg?raw"
 	import { getNotificationCenter } from "../notifications/notification-center.svelte"
 	import { copyValue } from "../shared/clipboard"
 	import Icon from "../shared/Icon.svelte"
@@ -39,22 +38,20 @@
 </script>
 
 <Dialog
-	class="relative max-w-md text-left"
+	class="max-w-md text-left"
 	aria-labelledby="legacy-vault-title"
 	bind:card
 	strong>
-	<div
-		class="mx-auto mb-3 grid size-8 place-items-center rounded-md border border-line-strong bg-raised text-fg">
-		<Icon svg={lockKeyIcon} size={16} aria-hidden="true" />
-	</div>
 	{#if migrating}
-		<h2 id="legacy-vault-title" class="text-center">
-			Move your vault to the new format
-		</h2>
-		<p class="text-center">
-			Version 0.9.2 saved your data before the update. Enter your master password
-			to move it into a new vault.
-		</p>
+		<div class="dialog-heading">
+			<div>
+				<h2 id="legacy-vault-title">Move your vault to the new format</h2>
+				<p>
+					Version 0.9.2 saved your data before the update. Enter your master
+					password to move it into a new vault.
+				</p>
+			</div>
+		</div>
 		<form
 			novalidate
 			onsubmit={(event) => {
@@ -81,12 +78,14 @@
 			{#if store.vault.passwordHint}
 				<div class="mt-3 notice-note">Hint: {store.vault.passwordHint}</div>
 			{/if}
-			<button
-				class="mt-3 button-primary h-8 w-full"
-				type="submit"
-				disabled={!password || store.busy}>
-				{store.busy ? "Moving data…" : "Move data"}
-			</button>
+			<div class="dialog-actions">
+				<button
+					class="button-primary"
+					type="submit"
+					disabled={!password || store.busy}>
+					{store.busy ? "Moving data…" : "Move data"}
+				</button>
+			</div>
 		</form>
 		<button
 			class="mt-2 button-text"
@@ -94,11 +93,15 @@
 			disabled={store.busy}
 			onclick={() => (manual = true)}>Other options</button>
 	{:else}
-		<h2 id="legacy-vault-title" class="text-center">Vault from an older version</h2>
-		<p class="text-center">
-			This vault uses the format from versions before 0.10.0. This version cannot
-			open it.
-		</p>
+		<div class="dialog-heading">
+			<div>
+				<h2 id="legacy-vault-title">Vault from an older version</h2>
+				<p>
+					This vault uses the format from versions before 0.10.0. This version
+					cannot open it.
+				</p>
+			</div>
+		</div>
 		<ul class="mt-3 flex list-disc flex-col gap-1 pl-5 text-xs text-fg-muted">
 			<li>
 				Download version 0.9.2, replace this app with it, and update from
@@ -111,7 +114,7 @@
 			</li>
 		</ul>
 		<button
-			class="mt-3 button w-full"
+			class="mt-3 button"
 			type="button"
 			onclick={() =>
 				void copyValue(notifications, bridgeReleaseURL, "Version 0.9.2 link")}>
@@ -132,12 +135,14 @@
 				<span>Type CONFIRM to confirm</span>
 				<input bind:value={confirmation} autocomplete="off" />
 			</label>
-			<button
-				class="mt-3 button-warning w-full"
-				type="submit"
-				disabled={confirmation !== "CONFIRM" || store.busy}>
-				{store.busy ? "Setting aside…" : "Set aside old vault"}
-			</button>
+			<div class="dialog-actions">
+				<button
+					class="button-warning"
+					type="submit"
+					disabled={confirmation !== "CONFIRM" || store.busy}>
+					{store.busy ? "Setting aside…" : "Set aside old vault"}
+				</button>
+			</div>
 		</form>
 		{#if store.vault.migrationAvailable}
 			<button
