@@ -172,13 +172,6 @@
 		if (accounts.vault.unlocked) store.bindAccount(account.id)
 	})
 
-	// A new group or subpage starts at the top of the detail pane.
-	$effect(() => {
-		void store.selectedGroupId
-		void store.subpage
-		detailPane?.scrollTo({ top: 0 })
-	})
-
 	const groupSubpages: GroupSubpage[] = [
 		"members",
 		"games",
@@ -538,7 +531,9 @@
 		<div
 			class={[
 				"@container min-w-0 flex-1",
-				store.subpage ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto",
+				store.selectedGroupId
+					? "overflow-hidden"
+					: "overflow-x-hidden overflow-y-auto",
 			]}
 			bind:this={detailPane}>
 			{#if !store.selectedGroupId && !isListLoading && rows.length === 0}
@@ -631,7 +626,7 @@
 				{/key}
 			{:else}
 				{#key store.selectedGroupId}
-					<div class="animate-enter">
+					<div class="h-full animate-enter">
 						<GroupProfileView {store} />
 					</div>
 				{/key}

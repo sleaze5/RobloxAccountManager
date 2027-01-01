@@ -25,7 +25,6 @@
 	let heading = $state<HTMLHeadingElement>()
 
 	onMount(() => {
-		heading?.closest("[data-workspace-scroll]")?.scrollTo({ top: 0 })
 		heading?.focus({ preventScroll: true })
 	})
 </script>

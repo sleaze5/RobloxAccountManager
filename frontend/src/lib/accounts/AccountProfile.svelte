@@ -262,7 +262,6 @@
 		const opener = profileSection?.querySelector<HTMLButtonElement>(
 			`[data-subpage-button="${closedPage}"]`,
 		)
-		opener?.closest("[data-workspace-scroll]")?.scrollTo({ top: 0 })
 		opener?.focus({ preventScroll: true })
 	}
 
@@ -299,7 +298,10 @@
 		}}
 		{onFollowUser} />
 {:else}
-	<section bind:this={profileSection} aria-labelledby="account-name">
+	<section
+		bind:this={profileSection}
+		class="flex h-full flex-col"
+		aria-labelledby="account-name">
 		<ProfileToolbar>
 			{#if hasAccount && sessionAttention && !moderated}
 				<button
@@ -367,215 +369,222 @@
 				<RefreshIcon isRefreshing={refreshing} />
 			</button>
 		</ProfileToolbar>
-		<div class="flex flex-col gap-4 p-3">
-			<ProfileHeader titleId="account-name" name={selectedAccount.displayName}>
-				{#snippet picture()}
-					{#if hasAccount}
-						<AvatarPortraitFrame
-							portraitLoad={avatarPortrait}
-							headshotUrl={selectedAccount.avatarUrl}
-							label={`@${selectedAccount.username}'s avatar`}
-							onOpenAvatar={() => {
-								if (!pageUnavailableReason) openPage("avatar")
-							}} />
-					{:else}
-						<ImageMenuTarget
-							imageUrl={selectedAccount.avatarUrl}
-							label={`@${selectedAccount.username}'s profile image`}>
-							<AccountAvatar
-								account={selectedAccount}
-								className="size-20 text-lg" />
-						</ImageMenuTarget>
-					{/if}
-				{/snippet}
-				{#snippet marks()}
-					{#if selectedAccount.favorite}<Icon
-							svg={starFillIcon}
-							class="relative top-px ml-1 inline-block animate-pop text-accent-strong"
-							size={16}
-							aria-label="Favorite" />{/if}{#if profile?.verifiedBadge}<Icon
-							svg={sealCheckIcon}
-							class="relative top-px ml-1 inline-block text-accent-strong"
-							size={16}
-							aria-label="Verified" />{/if}
-				{/snippet}
-				{#if hasAccount}
-					<div class="metadata-line">
-						<span class="select-text">@{selectedAccount.username}</span>
-						<span class="text-fg-faint" aria-hidden="true">·</span>
-						<span class="select-text">ID: {selectedAccount.userId}</span>
-					</div>
-					{#if sessionAttention}
-						<div class="flex items-center gap-2 text-xs text-warning">
-							<Icon
-								svg={warningCircleIcon}
-								size={14}
-								aria-hidden="true" />
-							<span>{sessionAttention}</span>
-						</div>
-					{:else if hasStandingWarning}
-						<div class="flex min-h-6 items-center gap-1 text-xs">
-							<span
-								class={[
-									"inline-flex shrink-0 items-center gap-1 font-medium",
-									standingTone(selectedAccount.standing) === "danger"
-										? "text-danger-muted"
-										: "text-warning",
-								]}
-								><Icon
-									svg={shieldWarningIcon}
-									size={14}
-									aria-hidden="true" />Standing:</span>
-							<span class="truncate"
-								>{standingLabel(selectedAccount.standing)}</span>
-						</div>
-					{/if}
-					{#if store.vault.unlocked && !moderated}
-						<AccountOnlineStatus
-							onlineStatus={selectedAccount.onlineStatus}
-							onJoin={onJoinServer} />
-					{/if}
-					{#if profileState}
-						{const sections = $derived(profileState.sections)}
-						<ProfileStats
-							label="Profile numbers"
-							stats={[
-								...relationshipStats(
-									{
-										friends: profile?.friendCount ?? null,
-										followers: profile?.followerCount ?? null,
-										following: profile?.followingCount ?? null,
-									},
-									(list) =>
-										sections.isSectionPending(
-											list === SocialList.SocialFollowers
-												? AccountProfileSection.ProfileSectionFollowers
-												: list === SocialList.SocialFollowing
-													? AccountProfileSection.ProfileSectionFollowing
-													: AccountProfileSection.ProfileSectionFriends,
-										),
-									onShowSocial,
-								),
-								...creatorProfileStats(creatorStats.stats),
-							]} />
-					{/if}
-					<div class="mt-1 flex min-h-6 flex-wrap items-center gap-2">
-						{#if store.vault.unlocked && !moderated}
-							<AccountProfileBalance
-								snapshot={profile}
-								loading={isBalanceLoading} />
-							{#if profile}<AccountMembershipBadges
-									snapshot={profile} />{/if}
+		<div class="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+			<div class="flex flex-col gap-4 p-3">
+				<ProfileHeader
+					titleId="account-name"
+					name={selectedAccount.displayName}>
+					{#snippet picture()}
+						{#if hasAccount}
+							<AvatarPortraitFrame
+								portraitLoad={avatarPortrait}
+								headshotUrl={selectedAccount.avatarUrl}
+								label={`@${selectedAccount.username}'s avatar`}
+								onOpenAvatar={() => {
+									if (!pageUnavailableReason) openPage("avatar")
+								}} />
+						{:else}
+							<ImageMenuTarget
+								imageUrl={selectedAccount.avatarUrl}
+								label={`@${selectedAccount.username}'s profile image`}>
+								<AccountAvatar
+									account={selectedAccount}
+									className="size-20 text-lg" />
+							</ImageMenuTarget>
 						{/if}
-						{#each selectedCustomTags as tag (tag.id)}
-							<span class="tag-pill">
-								<Icon svg={hashIcon} size={12} aria-hidden="true" />
-								<span>{tag.name}</span>
-							</span>
-						{/each}
-						<div class="relative inline-flex" data-account-menu>
-							<button
-								bind:this={tagsButton}
-								class="button-ghost-sm"
-								type="button"
-								aria-label="Edit tags"
-								aria-expanded={workspace.activeAccountMenu ===
-									"profile-tags"}
-								data-open={workspace.activeAccountMenu ===
-									"profile-tags" || undefined}
-								data-tooltip="Edit tags"
-								disabled={store.busy}
-								onclick={() =>
-									workspace.toggleAccountMenu("profile-tags")}>
-								<Icon svg={tagIcon} size={14} aria-hidden="true" />
-							</button>
-							{#if workspace.activeAccountMenu === "profile-tags"}
-								<div
-									class="menu"
-									data-account-menu
-									{@attach fromAction(floatMenu, () => ({
-										anchor: tagsButton,
-										align: "start" as const,
-									}))}
-									{@attach fromAction(menuKeyboard)}
-									in:menuIn
-									out:menuOut>
-									<TagPicker
-										{store}
-										accounts={[selectedAccount]}
-										onManageTags={() =>
-											onManageTags(selectedAccount.id)} />
-								</div>
-							{/if}
+					{/snippet}
+					{#snippet marks()}
+						{#if selectedAccount.favorite}<Icon
+								svg={starFillIcon}
+								class="relative top-px ml-1 inline-block animate-pop text-accent-strong"
+								size={16}
+								aria-label="Favorite" />{/if}{#if profile?.verifiedBadge}<Icon
+								svg={sealCheckIcon}
+								class="relative top-px ml-1 inline-block text-accent-strong"
+								size={16}
+								aria-label="Verified" />{/if}
+					{/snippet}
+					{#if hasAccount}
+						<div class="metadata-line">
+							<span class="select-text">@{selectedAccount.username}</span>
+							<span class="text-fg-faint" aria-hidden="true">·</span>
+							<span class="select-text"
+								>ID: {selectedAccount.userId}</span>
 						</div>
-					</div>
-				{/if}
-			</ProfileHeader>
-
-			{#if hasAccount && moderated}
-				{#key selectedAccount.id}
-					<AccountModerationPanel
-						moderation={selectedAccount.moderation}
-						onOpenBrowser={() => onOpenBrowser(selectedAccount.id)} />
-					{#if store.vault.unlocked}
-						<ModeratedAccountStanding {store} {notifications} />
+						{#if sessionAttention}
+							<div class="flex items-center gap-2 text-xs text-warning">
+								<Icon
+									svg={warningCircleIcon}
+									size={14}
+									aria-hidden="true" />
+								<span>{sessionAttention}</span>
+							</div>
+						{:else if hasStandingWarning}
+							<div class="flex min-h-6 items-center gap-1 text-xs">
+								<span
+									class={[
+										"inline-flex shrink-0 items-center gap-1 font-medium",
+										standingTone(selectedAccount.standing) ===
+										"danger"
+											? "text-danger-muted"
+											: "text-warning",
+									]}
+									><Icon
+										svg={shieldWarningIcon}
+										size={14}
+										aria-hidden="true" />Standing:</span>
+								<span class="truncate"
+									>{standingLabel(selectedAccount.standing)}</span>
+							</div>
+						{/if}
+						{#if store.vault.unlocked && !moderated}
+							<AccountOnlineStatus
+								onlineStatus={selectedAccount.onlineStatus}
+								onJoin={onJoinServer} />
+						{/if}
+						{#if profileState}
+							{const sections = $derived(profileState.sections)}
+							<ProfileStats
+								label="Profile numbers"
+								stats={[
+									...relationshipStats(
+										{
+											friends: profile?.friendCount ?? null,
+											followers: profile?.followerCount ?? null,
+											following: profile?.followingCount ?? null,
+										},
+										(list) =>
+											sections.isSectionPending(
+												list === SocialList.SocialFollowers
+													? AccountProfileSection.ProfileSectionFollowers
+													: list ===
+														  SocialList.SocialFollowing
+														? AccountProfileSection.ProfileSectionFollowing
+														: AccountProfileSection.ProfileSectionFriends,
+											),
+										onShowSocial,
+									),
+									...creatorProfileStats(creatorStats.stats),
+								]} />
+						{/if}
+						<div class="mt-1 flex min-h-6 flex-wrap items-center gap-2">
+							{#if store.vault.unlocked && !moderated}
+								<AccountProfileBalance
+									snapshot={profile}
+									loading={isBalanceLoading} />
+								{#if profile}<AccountMembershipBadges
+										snapshot={profile} />{/if}
+							{/if}
+							{#each selectedCustomTags as tag (tag.id)}
+								<span class="tag-pill">
+									<Icon svg={hashIcon} size={12} aria-hidden="true" />
+									<span>{tag.name}</span>
+								</span>
+							{/each}
+							<div class="relative inline-flex" data-account-menu>
+								<button
+									bind:this={tagsButton}
+									class="button-ghost-sm"
+									type="button"
+									aria-label="Edit tags"
+									aria-expanded={workspace.activeAccountMenu ===
+										"profile-tags"}
+									data-open={workspace.activeAccountMenu ===
+										"profile-tags" || undefined}
+									data-tooltip="Edit tags"
+									disabled={store.busy}
+									onclick={() =>
+										workspace.toggleAccountMenu("profile-tags")}>
+									<Icon svg={tagIcon} size={14} aria-hidden="true" />
+								</button>
+								{#if workspace.activeAccountMenu === "profile-tags"}
+									<div
+										class="menu"
+										data-account-menu
+										{@attach fromAction(floatMenu, () => ({
+											anchor: tagsButton,
+											align: "start" as const,
+										}))}
+										{@attach fromAction(menuKeyboard)}
+										in:menuIn
+										out:menuOut>
+										<TagPicker
+											{store}
+											accounts={[selectedAccount]}
+											onManageTags={() =>
+												onManageTags(selectedAccount.id)} />
+									</div>
+								{/if}
+							</div>
+						</div>
 					{/if}
-				{/key}
-			{/if}
+				</ProfileHeader>
 
-			{#if hasAccount}
-				<div
-					class="grid min-w-0 items-start gap-4 @4xl:grid-cols-3 @4xl:gap-x-6">
-					{#if profileState && hasAbout}
-						<AccountProfileDescription
-							snapshot={profileState.snapshot}
-							isDescriptionUnavailable={!profileState.sections.hasSection(
-								AccountProfileSection.ProfileSectionAbout,
-							)}
-							disabled={store.busy ||
-								profileState.sections.loadingSections.includes(
+				{#if hasAccount && moderated}
+					{#key selectedAccount.id}
+						<AccountModerationPanel
+							moderation={selectedAccount.moderation}
+							onOpenBrowser={() => onOpenBrowser(selectedAccount.id)} />
+						{#if store.vault.unlocked}
+							<ModeratedAccountStanding {store} {notifications} />
+						{/if}
+					{/key}
+				{/if}
+
+				{#if hasAccount}
+					<div
+						class="grid min-w-0 items-start gap-4 @4xl:grid-cols-3 @4xl:gap-x-6">
+						{#if profileState && hasAbout}
+							<AccountProfileDescription
+								snapshot={profileState.snapshot}
+								isDescriptionUnavailable={!profileState.sections.hasSection(
 									AccountProfileSection.ProfileSectionAbout,
-								) ||
-								!store.vault.unlocked}
-							{onEditDescription} />
-					{:else if profileVisible && profileState?.sections.isSectionPending(AccountProfileSection.ProfileSectionAbout)}
-						<section
-							class="flex flex-col gap-1 @4xl:col-span-2"
-							aria-busy="true">
-							<h3 class="section-heading">Description</h3>
-							<p class="text-block" data-variant="prose">
-								<Skeleton
-									className="w-72"
-									label="Loading description…" />
-							</p>
-						</section>
-					{/if}
+								)}
+								disabled={store.busy ||
+									profileState.sections.loadingSections.includes(
+										AccountProfileSection.ProfileSectionAbout,
+									) ||
+									!store.vault.unlocked}
+								{onEditDescription} />
+						{:else if profileVisible && profileState?.sections.isSectionPending(AccountProfileSection.ProfileSectionAbout)}
+							<section
+								class="flex flex-col gap-1 @4xl:col-span-2"
+								aria-busy="true">
+								<h3 class="section-heading">Description</h3>
+								<p class="text-block" data-variant="prose">
+									<Skeleton
+										className="w-72"
+										label="Loading description…" />
+								</p>
+							</section>
+						{/if}
 
-					<AccountProfileDetails
-						account={selectedAccount}
-						snapshot={profile}
-						sections={profileState?.sections ?? null}
-						portraitLoad={avatarPortrait}
-						onShowStanding={() => {
-							workspace.accountSettingsPage = "standing"
-							openPage("settings")
-						}} />
-				</div>
-				{#if profile && profileState?.sections.hasSection(AccountProfileSection.ProfileSectionConnections) && store.accountTotal > 1}
-					<FriendConnections
-						connections={profile.connections ?? []}
-						accounts={store} />
+						<AccountProfileDetails
+							account={selectedAccount}
+							snapshot={profile}
+							sections={profileState?.sections ?? null}
+							portraitLoad={avatarPortrait}
+							onShowStanding={() => {
+								workspace.accountSettingsPage = "standing"
+								openPage("settings")
+							}} />
+					</div>
+					{#if profile && profileState?.sections.hasSection(AccountProfileSection.ProfileSectionConnections) && store.accountTotal > 1}
+						<FriendConnections
+							connections={profile.connections ?? []}
+							accounts={store} />
+					{/if}
+					{#if profileVisible && hasAccount && Number.isSafeInteger(robloxUserId) && store.vault.unlocked}
+						<ProfileShowcase
+							accounts={store}
+							accountId={selectedAccount.id}
+							userId={robloxUserId}
+							username={selectedAccount.username}
+							refreshCount={showcaseRefreshCount}
+							{onShowCreations} />
+					{/if}
 				{/if}
-				{#if profileVisible && hasAccount && Number.isSafeInteger(robloxUserId) && store.vault.unlocked}
-					<ProfileShowcase
-						accounts={store}
-						accountId={selectedAccount.id}
-						userId={robloxUserId}
-						username={selectedAccount.username}
-						refreshCount={showcaseRefreshCount}
-						{onShowCreations} />
-				{/if}
-			{/if}
+			</div>
 		</div>
 	</section>
 {/if}

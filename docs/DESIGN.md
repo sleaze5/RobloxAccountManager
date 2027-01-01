@@ -194,6 +194,7 @@ Color:
     - `CreatorByline` for a creator or owner
     - `facts` for details
 - Order the actions of a profile the same everywhere: the actions that change Roblox, a divider, the actions that change the app, refresh, and More actions.
+- Scroll only the content below `ProfileToolbar`, so that the tabs and the actions stay in place.
 - Keep filters and choices that belong to one page of a profile out of `ProfileToolbar`, so that the tabs never lose room. Put them in a `list-toolbar` below it.
 - Show the picture of a profile, a preview, or a details dialog at 96px (`size-24`).
 - A row, a tile, or a link that stands for something with details, such as a user, a group, a game, an item, or an event, opens only its details in a dialog. A user, a group, or a game opens its preview through `getProfilePreviews().show`. Another thing opens its details dialog. A click on it never opens another page, never opens a browser, and never starts an action, such as Join or Buy.

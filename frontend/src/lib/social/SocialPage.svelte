@@ -287,7 +287,6 @@
 		const closedSubpage = store.subpage
 		store.subpage = null
 		await tick()
-		detailPane?.scrollTo({ top: 0 })
 		detailPane
 			?.querySelector<HTMLButtonElement>(
 				`[data-subpage-button="${closedSubpage}"]`,
@@ -384,9 +383,7 @@
 						size={12}
 						aria-label="Trusted friend" />{/if}
 			</strong>
-			<small
-				class="truncate text-2xs text-fg-faint group-hover/row:text-fg-muted group-data-selected/row:text-fg-muted"
-				>{subtitle(person)}</small>
+			<small class="truncate text-2xs text-fg-muted">{subtitle(person)}</small>
 			{#if detail && person.onlineStatus}<OnlineStatusLine
 					onlineStatus={person.onlineStatus} />{/if}
 		</span>
@@ -713,9 +710,7 @@
 		<div
 			class={[
 				"@container min-w-0 flex-1",
-				selected && store.subpage
-					? "overflow-hidden"
-					: "overflow-x-hidden overflow-y-auto",
+				selected ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto",
 			]}
 			bind:this={detailPane}>
 			{#if selected && store.subpage === "avatar"}
@@ -739,7 +734,7 @@
 				{/key}
 			{:else if selected}
 				{#key selected.userId}
-					<div class="animate-enter">
+					<div class="h-full animate-enter">
 						<SocialProfile
 							{store}
 							{accounts}

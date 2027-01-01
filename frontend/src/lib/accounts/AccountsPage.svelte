@@ -29,10 +29,8 @@
 		onShowCreations: (username: string) => void
 	} = $props()
 
-	const accountSubpage = $derived(
-		workspace.accountPage !== "profile" &&
-			store.selectedAccount.id !== 0 &&
-			store.vault.unlocked,
+	const isProfileShown = $derived(
+		!store.multipleSelected && store.selectedAccount.id !== 0,
 	)
 </script>
 
@@ -52,12 +50,11 @@
 		<div
 			class={[
 				"@container min-h-0 flex-1",
-				accountSubpage
+				isProfileShown
 					? "overflow-hidden"
 					: "overflow-x-hidden overflow-y-auto",
-			]}
-			data-workspace-scroll>
-			{#if store.multipleSelected || store.selectedAccount.id === 0}
+			]}>
+			{#if !isProfileShown}
 				<AccountPlaceholder
 					{store}
 					{workspace}
@@ -66,11 +63,7 @@
 					onImportFile={() => void dialogs.openImportFile()} />
 			{:else}
 				{#key store.selectedAccountId}
-					<div
-						class={[
-							"animate-enter",
-							accountSubpage ? "h-full" : "min-h-full",
-						]}>
+					<div class="h-full animate-enter">
 						<AccountProfile
 							{store}
 							{workspace}

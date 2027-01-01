@@ -7,7 +7,8 @@
 
 	// ProfileToolbar is the top row of a profile and of each of its pages: the
 	// tabs on the left, and the actions on the right, which end in More
-	// actions. It stays in place while the page below it scrolls.
+	// actions. Scroll only the content below it, so that the tabs and the actions
+	// stay in place.
 	let {
 		onLeave,
 		children,
@@ -19,7 +20,7 @@
 	const pages = getProfilePages()
 </script>
 
-<header class="sticky top-0 z-10 tab-bar items-center gap-1 bg-canvas pr-3">
+<header class="tab-bar items-center gap-1 pr-3">
 	<ProfileTabs {onLeave} />
 	<span class="mr-auto"></span>
 	{@render children?.()}
