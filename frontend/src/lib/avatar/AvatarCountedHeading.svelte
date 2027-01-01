@@ -1,23 +1,16 @@
 <script lang="ts">
-	import Icon from "../shared/Icon.svelte"
-
 	let {
 		id,
 		label,
 		count,
-		icon,
 	}: {
 		id: string
 		label: string
 		count: number
-		icon?: string
 	} = $props()
 </script>
 
 <h3 {id} class="section-heading">
-	{#if icon}
-		<Icon svg={icon} class="text-fg-faint" size={14} aria-hidden="true" />
-	{/if}
 	{label}
 	<span class="heading-count">{count}</span>
 </h3>

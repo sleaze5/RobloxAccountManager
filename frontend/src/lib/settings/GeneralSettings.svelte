@@ -148,7 +148,7 @@
 		<h3 id="logging-title">Logging</h3>
 		<div class="settings-rows">
 			{#if showAllLevels}
-				<div class="settings-row border-b-line-strong">
+				<div class="settings-row">
 					<div class="settings-row-copy">
 						<strong>All log levels</strong>
 						<span>Turn every log level on or off.</span>

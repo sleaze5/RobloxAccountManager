@@ -39,10 +39,10 @@
 						aria-hidden="true" />{session.issue}
 				</p>
 			{/if}
-			<div class="flex items-center gap-2 border-b border-line pb-2">
-				<h2 class="text-base font-semibold text-fg">Timeline</h2>
+			<div class="flex items-center gap-1">
+				<h2 class="section-heading">Timeline</h2>
 				<button
-					class="button-ghost"
+					class="button-ghost-sm"
 					type="button"
 					aria-label="Newest visits first"
 					aria-pressed={newestFirst}
@@ -51,9 +51,9 @@
 						: "Oldest first. Switch to newest first"}
 					onclick={() => (newestFirst = !newestFirst)}>
 					{#if newestFirst}
-						<Icon svg={sortDescendingIcon} size={16} aria-hidden="true" />
+						<Icon svg={sortDescendingIcon} size={14} aria-hidden="true" />
 					{:else}
-						<Icon svg={sortAscendingIcon} size={16} aria-hidden="true" />
+						<Icon svg={sortAscendingIcon} size={14} aria-hidden="true" />
 					{/if}
 				</button>
 			</div>

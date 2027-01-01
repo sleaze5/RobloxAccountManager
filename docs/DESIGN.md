@@ -419,7 +419,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 ### Content
 
 - `empty-state`: empty, loading, and unavailable states for a page or pane.
-- `section-heading`: the heading of a section inside a page, pane, or dialog. `settings-section` uses it for its `h3`.
+- `section-heading`: the heading of a section inside a page, pane, or dialog, as text with an optional `heading-count` and action, without an icon. `settings-section` uses it for its `h3`.
 - `heading-count`: the count beside a section heading or a sidebar title.
 - `count-line`: how much a list shows, as a sentence, such as "0 of 26 owned". A bare number beside a heading uses `heading-count`.
 - `metadata-line`: the technical line under the title of a profile, preview, or details dialog, such as the username and the IDs.
@@ -430,7 +430,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `lib/shared/MoreActionsMenu.svelte`: the More actions button at the top right of a details dialog or a page, with its menu. A profile opens its own menu from `ProfileToolbar`.
 - `lib/shared/LinkButton.svelte`: a link that a page shows, such as a social link. It opens a Roblox page through Open in browser, and copies any other link.
 - `lib/shared/ProfileSummary.svelte`: the content of every row that shows a user, a group, or a game: its image, its name, a line below the name, and badges. Set `isCompact` in a list inside a dialog or another row.
-- `lib/shared/ProfileRow.svelte`: a `ProfileSummary` outside a selectable list. With an action, the whole row is a button that ends in a caret. List the rows in `profile-rows`. `lib/shared/CreatorRow.svelte` shows a user or a group by ID, `lib/games/GameRow.svelte` shows a place by ID, and `lib/shared/ProfileRowSkeleton.svelte` stands in for a row while it loads.
+- `lib/shared/ProfileRow.svelte`: a `ProfileSummary` outside a selectable list. With an action, the whole row is a button that ends in a caret. List the rows in `profile-rows`, where each row starts with a line. `lib/shared/CreatorRow.svelte` shows a user or a group by ID, `lib/games/GameRow.svelte` shows a place by ID, and `lib/shared/ProfileRowSkeleton.svelte` stands in for a row while it loads.
 - `link-row`: a row outside a selectable list that opens something. Its hover fill reaches 8px past both ends, so that the row lines up with its heading.
 - `dialog-list`: the frame of a list in a dialog that scrolls or that the user selects from.
 - `lib/shared/SavedAccountRelations.svelte`: the Saved accounts section of a user, a game, or an item, with badges that name how each other saved account relates to it.
@@ -443,7 +443,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `lib/shared/ItemTile.svelte`, with `tile`, `tile-image`, and `tile-zoom`: item tiles in a grid. The button carries `group/tile` and `tile`, its image well `tile-image`, and the image inside the well `tile-zoom`. Set `isWide` for a 16:9 image, such as the image of an event.
 - `list-row`: a row in a selectable list, with `data-selected` and `data-open`. Show a drop position while dragging with `shadow-drop-before` or `shadow-drop-after`.
 - `list-toolbar`: the row of filters and counts above a list or grid in a pane.
-- `facts`: a list of labels and values, written as a `<dl>`. Set `data-tone` on a row for a success, warning, danger, or muted value.
+- `facts`: a list of labels and values, written as a `<dl>`. Below a `section-heading`, it starts with a line, as a `settings-section` does. Set `data-tone` on a row for a success, warning, danger, or muted value.
 - `detail-grid`: compact label and value pairs in columns.
 - `timeline`: a two-column timeline of markers and events.
 - `server-table`, `server-columns`, and `server-row`: the game server tables.

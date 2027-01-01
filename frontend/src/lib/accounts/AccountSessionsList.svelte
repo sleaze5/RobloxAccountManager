@@ -57,7 +57,7 @@
 	<section class="settings-section" aria-labelledby="account-sessions-title">
 		<h3 class="flex items-center justify-between gap-2">
 			<span id="account-sessions-title"
-				>Active sessions <span class="font-normal text-fg-muted"
+				>Active sessions <span class="heading-count"
 					>{sessions.sessions.length}</span
 				></span>
 			<button

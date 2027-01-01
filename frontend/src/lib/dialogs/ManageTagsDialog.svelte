@@ -170,10 +170,9 @@
 			Use letters and numbers. Spaces become hyphens.
 		</p>
 	{/if}
-	<div class="mt-4 flex items-center justify-between pb-2 text-xs text-fg-muted">
-		<strong class="font-semibold">Tags</strong>
-		<span class="font-mono text-2xs text-fg-faint">{store.customTags.length}</span>
-	</div>
+	<h3 class="mt-3 section-heading">
+		Tags<span class="heading-count">{store.customTags.length}</span>
+	</h3>
 	<div class="dialog-list">
 		<div
 			class="max-h-48 min-h-0 overflow-y-auto *:not-first:border-t *:not-first:border-line-subtle">

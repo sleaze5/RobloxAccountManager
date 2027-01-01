@@ -44,8 +44,7 @@
 		<AvatarCountedHeading
 			id={`${headingIdPrefix}-${groupIndex}`}
 			label={group.category.label}
-			count={group.assets.length}
-			icon={group.category.icon} />
+			count={group.assets.length} />
 		<ul
 			class="grid grid-cols-3 gap-2 @2xl:grid-cols-4 @4xl:grid-cols-5 @6xl:grid-cols-7">
 			{#each group.assets as asset (asset.item.itemId)}

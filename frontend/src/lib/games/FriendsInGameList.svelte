@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import eyeSlashIcon from "@phosphor-icons/core/regular/eye-slash.svg?raw"
-	import usersIcon from "@phosphor-icons/core/regular/users.svg?raw"
 	import type { FriendInServer, FriendPlace, GameServer } from "../backend/bridge"
 	import Icon from "../shared/Icon.svelte"
 	import Skeleton from "../shared/Skeleton.svelte"
@@ -91,10 +90,9 @@
 	aria-labelledby={headingID}
 	aria-busy={friendsInGame.loading}>
 	<h2 id={headingID} class="section-heading">
-		<Icon svg={usersIcon} class="text-fg-faint" size={14} aria-hidden="true" />
 		Friends in this game
 		{#if friendCount > 0}
-			<span class="count-line font-normal">{friendCountLabel(friendCount)}</span>
+			<span class="heading-count">{friendCount}</span>
 		{/if}
 	</h2>
 	{#if !friends}

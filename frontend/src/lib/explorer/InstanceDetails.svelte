@@ -317,8 +317,7 @@ Screen readers hear the name of the vector before each axis. -->
 												aria-hidden="true" />
 										</span>
 										<span class="truncate">{group}</span>
-										<span
-											class="ml-auto font-mono text-2xs font-normal text-fg-faint tabular-nums"
+										<span class="ml-auto heading-count tabular-nums"
 											>{groupProperties?.length ?? 0}</span>
 									</button>
 								</h4>

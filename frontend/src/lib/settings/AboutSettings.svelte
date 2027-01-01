@@ -45,9 +45,7 @@
 			disposed = true
 		}
 	})
-	const gridClass =
-			"grid grid-cols-4 font-mono text-2xs *:flex *:min-w-0 *:items-center *:gap-2 *:border-t *:border-line-subtle *:py-1 *:pr-2 *:wrap-anywhere *:first:border-t-0 *:nth-2:border-t-0",
-		tableClass = "w-full border-collapse font-mono text-2xs",
+	const tableClass = "w-full border-collapse font-mono text-2xs",
 		rowClass = "not-first:*:border-t not-first:*:border-line-subtle",
 		cellClass = "py-1",
 		numberClass = "text-right whitespace-nowrap",
@@ -59,21 +57,25 @@
 {#if error}
 	<p class="text-xs text-fg-muted">Build details unavailable</p>
 {:else if !report || !build}
-	<p class="text-xs text-fg-faint" role="status">Loading…</p>
+	<p class="text-xs text-fg-muted" role="status">Loading…</p>
 {:else}
 	<section class="settings-section" aria-labelledby="about-build-title">
 		<h3 id="about-build-title">Build</h3>
-		<dl class={gridClass}>
-			<dt class={labelClass}>Platform</dt>
-			<dd class="col-span-3 text-fg">{build.os}/{build.architecture}</dd>
-			<dt class={labelClass}>Built</dt>
-			<dd class="col-span-3 text-fg">
-				{#if build.build_time}
-					<Timestamp value={build.build_time * 1000} />
-				{:else}
-					<span class="text-fg-faint">Not recorded</span>
-				{/if}
-			</dd>
+		<dl class="facts">
+			<div>
+				<dt>Platform</dt>
+				<dd>{build.os}/{build.architecture}</dd>
+			</div>
+			<div>
+				<dt>Built</dt>
+				<dd>
+					{#if build.build_time}
+						<Timestamp value={build.build_time * 1000} />
+					{:else}
+						<span class="text-fg-muted">Not recorded</span>
+					{/if}
+				</dd>
+			</div>
 		</dl>
 	</section>
 
@@ -112,26 +114,36 @@
 
 	<section class="settings-section" aria-labelledby="about-launch-title">
 		<h3 id="about-launch-title">Launch</h3>
-		<dl class={gridClass}>
-			<dt class={labelClass}>Launch ID</dt>
-			<dd class="col-span-3 text-fg">{report.launchId}</dd>
-			<dt class={labelClass}>Started</dt>
-			<dd class="col-span-3 text-fg">
-				<Timestamp value={report.startedAt} />
-			</dd>
-			<dt class={labelClass}>Ready</dt>
-			<dd class="col-span-3 text-fg">
-				{report.ready ? formatCompactDuration(report.readyMs) : "Starting"}
-			</dd>
-			{#if location}
-				<dt class={labelClass}>Storage</dt>
-				<dd class="col-span-3 text-fg">
-					{location.mode === StorageMode.ModePortable
-						? "Portable"
-						: "Standard"}
+		<dl class="facts">
+			<div>
+				<dt>Launch ID</dt>
+				<dd class="font-mono">{report.launchId}</dd>
+			</div>
+			<div>
+				<dt>Started</dt>
+				<dd>
+					<Timestamp value={report.startedAt} />
 				</dd>
-				<dt class={labelClass}>Data folder</dt>
-				<dd class="col-span-3 text-fg">{location.directory}</dd>
+			</div>
+			<div>
+				<dt>Ready</dt>
+				<dd>
+					{report.ready ? formatCompactDuration(report.readyMs) : "Starting"}
+				</dd>
+			</div>
+			{#if location}
+				<div>
+					<dt>Storage</dt>
+					<dd>
+						{location.mode === StorageMode.ModePortable
+							? "Portable"
+							: "Standard"}
+					</dd>
+				</div>
+				<div>
+					<dt>Data folder</dt>
+					<dd class="font-mono">{location.directory}</dd>
+				</div>
 			{/if}
 		</dl>
 		<div>
@@ -162,7 +174,7 @@
 	<section class="settings-section" aria-labelledby="about-components-title">
 		<h3 id="about-components-title">Loaded components</h3>
 		{#if components.length === 0}
-			<p class="text-xs text-fg-faint">No component records yet.</p>
+			<p class="text-xs text-fg-muted">No component records yet.</p>
 		{:else}
 			<ul class="flex flex-col font-mono text-2xs">
 				{#each components as component (`${component.module}:${component.message}`)}

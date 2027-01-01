@@ -453,7 +453,7 @@
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, --spacing(60)), 1fr));
 
 	:where(&) > li {
-		@apply min-w-0 border-b border-line-subtle;
+		@apply min-w-0 border-t border-line-subtle;
 	}
 }
 
@@ -625,6 +625,10 @@
 @utility facts {
 	@apply text-xs leading-normal;
 
+	.section-heading + & {
+		@apply border-t border-line-subtle;
+	}
+
 	& > div {
 		@apply grid min-w-0 items-start gap-4 py-2;
 		grid-template-columns: minmax(0, --spacing(40)) minmax(0, 1fr);
@@ -713,7 +717,7 @@
 /* A section starts with a line. Its heading sits above the line, in a row that
    the section reserves for it. The row fits one line of text and a control. */
 @utility settings-section {
-	@apply relative flex w-full shrink-0 animate-enter flex-col border-t border-line;
+	@apply relative flex w-full shrink-0 animate-enter flex-col border-t border-line-subtle;
 
 	&:has(> h3) {
 		@apply mt-8;
@@ -722,6 +726,11 @@
 	:where(&) > h3 {
 		@apply absolute inset-x-0 section-heading h-8;
 		bottom: calc(100% + 1px);
+	}
+
+	/* A control in the heading keeps clear of the line. */
+	:where(&) > h3:has(.button, .select-trigger) {
+		@apply h-9;
 	}
 
 	:where(&) > :not(h3, .settings-rows, form) {
