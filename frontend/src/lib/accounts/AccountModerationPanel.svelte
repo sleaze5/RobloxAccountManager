@@ -75,14 +75,14 @@
 
 <section
 	class={[
-		"flex animate-enter flex-col gap-3 rounded-lg border p-3",
+		"flex animate-enter flex-col gap-3 rounded-sm border p-3",
 		isWarning ? "border-warning/30 bg-warning/5" : "border-danger/40 bg-danger/5",
 	]}
 	aria-labelledby="account-moderation-title">
 	<div class="flex items-start gap-3">
 		<span
 			class={[
-				"grid size-8 shrink-0 animate-bloom place-items-center rounded-md border",
+				"grid size-8 shrink-0 animate-bloom place-items-center rounded-sm border",
 				isWarning
 					? "border-warning/30 text-warning"
 					: "border-danger/40 text-danger-muted",

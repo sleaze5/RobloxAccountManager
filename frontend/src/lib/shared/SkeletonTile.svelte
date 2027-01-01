@@ -5,7 +5,7 @@
 </script>
 
 <li class="flex flex-col gap-1.5">
-	<span class="block aspect-square w-full skeleton rounded-lg"></span>
+	<span class="block aspect-square w-full skeleton rounded-sm"></span>
 	<span class="flex flex-col">
 		<span class="text-xs"><span class="skeleton-line w-3/4"></span></span>
 		{#if hasDetailLine}

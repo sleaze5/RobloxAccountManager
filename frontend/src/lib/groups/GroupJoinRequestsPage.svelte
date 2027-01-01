@@ -144,7 +144,7 @@
 					<li
 						class="flex h-12 animate-enter items-center gap-2 border-b border-line-subtle px-3 transition-colors duration-100 hover:bg-hover">
 						<button
-							class="flex min-w-0 flex-1 flex-col rounded-md text-left leading-snug"
+							class="flex min-w-0 flex-1 flex-col rounded-sm text-left leading-snug"
 							type="button"
 							data-tooltip="Show profile"
 							data-tooltip-strong={request.user.displayName ||

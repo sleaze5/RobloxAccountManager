@@ -10,7 +10,7 @@ When this file does not cover a case, copy the closest existing pattern in the a
 
 Design the interface as one system. Take every value from a token, and judge every change against the full screen. These principles tell you how to apply the rules and how to decide cases that the rules do not cover. If a principle and a rule conflict, obey the rule.
 
-1. Geometric harmony: Derive each radius, inset, border width, and proportion from adjacent elements. Keep nested corners concentric: inner radius = outer radius − padding − border width. Use one radius for each component family.
+1. Geometric harmony: Derive each radius, inset, border width, and proportion from adjacent elements. Use one radius for everything that sits on the page, and one for everything that floats over it.
 2. Optical precision: Align to perceived edges and visual weight, not to bounding boxes. Center asymmetric glyphs optically. Align adjacent text on one baseline. Balance icon size and stroke against adjacent text.
 3. System-wide consistency: Use one spacing scale, type scale, set of color roles, elevation order, radius scale, and motion set. A one-off value is a defect. Give a role the same appearance and behavior on all screens.
 4. Intentional microdetails: Hairlines, separators, icon stroke, shadows, focus rings, and interaction states are part of the design. Fix each small inconsistency, because they accumulate.
@@ -131,23 +131,21 @@ Text colors:
 - Inset the content of a page or pane by `3`, the same as a sidebar, so that neighboring regions share one left edge. Keep padding inside a surface between `3` and `5`, and use `4` to `6` between major content groups.
 - Prefer `gap` over margins for rows and columns.
 - Use `size-6` (24px) controls for compact icon actions, `h-7` (28px) controls for ordinary buttons and menu rows, and `h-8` (32px) controls for text fields and dominant actions.
-- Keep nested curves concentric: child radius = outer radius − inset. A menu is `rounded-xl` with `p-1`, so its items are `rounded-md`.
 
-Use the radius scale:
+Keep corners sharp. Use the radius scale:
 
-- `rounded-sm` (2px): chips, tags, badges, checkboxes, and segmented-control items
-- `rounded-md` (4px): buttons, inputs, menu items, sub-tabs, inline notices, avatars, and tooltips
-- `rounded-lg` (6px): item tiles, panels, setting groups, and text blocks
-- `rounded-xl` (8px): menus, popovers, dialogs, notifications, and large surfaces
-- `rounded-full`: status dots, radio buttons, switch thumbs, and the switch track
+- `rounded-sm` (2px): everything that sits on a page or inside a dialog, such as buttons, inputs, badges, images, and item tiles
+- `rounded-md` (4px): everything that floats over the page: menus, popovers, dialogs, notifications, and tooltips
+- `rounded-full`: status dots, route markers, radio buttons, and the preview of a profile picture, which Roblox shows as a circle
+- No radius: a row, a tab, or a bar that touches the edges of its region, and a part that fills another control, such as the thumb of a switch or the fill of a progress bar
 
-Do not use other radius values, and do not turn other controls into pills.
+Do not use other radius values, and do not turn a control into a pill.
 
 ## Controls and states
 
 Inputs:
 
-- Style inputs as outlines: a transparent background, a 1px `border-line` border, `rounded-md`, and `text-fg-faint` placeholders. On focus, use `border-line-focus`, which keeps a 3:1 contrast on every surface. The `field` building block does this.
+- Style inputs as outlines: a transparent background, a 1px `border-line` border, `rounded-sm`, and `text-fg-faint` placeholders. On focus, use `border-line-focus`, which keeps a 3:1 contrast on every surface. The `field` building block does this.
 - Draw the boundary of an unchecked checkbox, radio button, or switch track with `border-line-control`, which keeps a 3:1 contrast on every surface. The `checkbox`, `radio`, and `switch` building blocks do this.
 - Give every text field a visible label. With a visible label, the field border may stay subtle.
 
@@ -425,7 +423,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `lib/shared/SavedAccountRelations.svelte`: the Saved accounts section of a user, a game, or an item, with badges that name how each other saved account relates to it.
 - `lib/shared/AccountConfirmationActions.svelte`: the bottom row of a confirmation that changes Roblox or spends Robux, with the saved account that acts on the left and the actions on the right.
 - `lib/shared/SettingChangeList.svelte`: the list of changed settings, each with its value before and after, that a confirmation shows before it saves.
-- `thumbnail`: the frame of a small image, such as an avatar, a group icon, or the image of an item in a row. Add its size, and `rounded-sm` below `size-6`.
+- `thumbnail`: the frame of a small image, such as an avatar, a group icon, or the image of an item in a row. Add its size.
 - `badge`: a 20px label that states a short fact about the thing beside it, such as Premium or Edited. Set `data-tone` for a warning or danger fact, and add `bg-overlay` on an image. `lib/shared/LabeledBadges.svelte` shows a set of badges with icons and tooltips.
 - `count-badge`: the count on a tab, a row, or a button, such as unread chats. Add `bg-accent-strong` for a count of active filters.
 - `tag-pill` and `tag-pill-favorite`: tags. `tag-pill-success` and `tag-pill-warning` are status pills that color only their icon.
@@ -464,7 +462,7 @@ Review the full screen, then each component in each state, in a 1080px by 600px 
 
 - [ ] The UI is usable without instructions, and each screen reads as one system that matches its neighbors in anatomy, alignment axes, and spacing rhythm.
 - [ ] All values come from tokens or stock scales, and the change reuses building blocks. A new pattern has a name and a reason.
-- [ ] Each radius matches its role, and nested corners are concentric. Borders are 1px, or 2px for indicators.
+- [ ] Each radius matches its role. Borders are 1px, or 2px for indicators.
 - [ ] Control, row, and thumbnail sizes match across adjacent components. Related items are closer than unrelated items, and sibling surfaces use the same padding.
 - [ ] Edges share axes across components, with no 1px or 2px near-misses. Adjacent text shares a baseline. Icons look centered.
 - [ ] The layout holds at the minimum window size, truncates in priority order, and does not shift on load.

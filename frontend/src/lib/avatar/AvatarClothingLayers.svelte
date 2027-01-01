@@ -42,7 +42,7 @@
 			</p>
 		</div>
 		<ul
-			class="flex flex-col overflow-hidden rounded-lg border border-line-subtle bg-surface">
+			class="flex flex-col overflow-hidden rounded-sm border border-line-subtle bg-surface">
 			{#each layeredAssets as asset (asset.item.itemId)}
 				{const layer = $derived(asset.layer)}
 				{#if layer}

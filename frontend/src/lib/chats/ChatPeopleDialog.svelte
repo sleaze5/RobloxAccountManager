@@ -235,8 +235,8 @@
 		<div class="flex min-h-7 flex-wrap items-center gap-1" aria-live="polite">
 			{#each selected as person (person.userId)}
 				<span
-					class="inline-flex h-7 animate-enter items-center gap-1.5 rounded-md border border-line-strong bg-raised pr-0.5 pl-1 text-xs font-medium text-fg">
-					<span class="thumbnail size-5 rounded-sm" aria-hidden="true"
+					class="inline-flex h-7 animate-enter items-center gap-1.5 rounded-sm border border-line-strong bg-raised pr-0.5 pl-1 text-xs font-medium text-fg">
+					<span class="thumbnail size-5" aria-hidden="true"
 						><ProfileImage url={person.imageUrl} /></span>
 					<span class="max-w-28 truncate">{person.displayName}</span>
 					<button
@@ -283,7 +283,7 @@
 		</div>
 
 		<div
-			class="overflow-hidden rounded-md border border-line bg-fill"
+			class="overflow-hidden rounded-sm border border-line bg-fill"
 			aria-busy={chat.friendsLoading || lookupStatus === "loading"}>
 			<div class="max-h-64 min-h-24 overflow-y-auto">
 				{#if lookupStatus === "waiting" || lookupStatus === "loading"}

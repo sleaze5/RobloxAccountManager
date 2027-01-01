@@ -246,7 +246,7 @@
 			</dl>
 		</section>
 	{:else}
-		<span class="h-24 w-full skeleton rounded-lg" role="status"
+		<span class="h-24 w-full skeleton rounded-sm" role="status"
 			><span class="sr-only">Loading group…</span></span>
 	{/if}
 </ProfilePreviewLayout>

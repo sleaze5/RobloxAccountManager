@@ -713,7 +713,7 @@
 				message="Preview unavailable"
 				onRetry={() => void inventory.tryOnItem(item, category.id)} />
 		{:else}
-			<span class="absolute inset-3 skeleton rounded-md" role="status">
+			<span class="absolute inset-3 skeleton rounded-sm" role="status">
 				<span class="sr-only">Trying on the item</span>
 			</span>
 		{/if}
@@ -946,7 +946,7 @@
 				<div class="flex w-96 shrink-0 flex-col gap-2">
 					<div
 						class={[
-							"relative grid size-96 place-items-center overflow-hidden rounded-lg border border-line-subtle",
+							"relative grid size-96 place-items-center overflow-hidden rounded-sm border border-line-subtle",
 							isModelShown ? "bg-canvas" : "bg-raised",
 						]}
 						aria-hidden={isModelShown || isTryOnShown ? undefined : true}>

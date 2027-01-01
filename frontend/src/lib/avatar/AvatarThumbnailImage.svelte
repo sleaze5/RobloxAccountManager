@@ -11,7 +11,7 @@
 
 <figure class="flex flex-col items-center gap-1">
 	<div
-		class="relative grid size-28 place-items-center overflow-hidden rounded-lg border border-line-subtle bg-canvas">
+		class="relative grid size-28 place-items-center overflow-hidden rounded-sm border border-line-subtle bg-canvas">
 		{#if url && failedUrl !== url}
 			{#key url}
 				<img

@@ -250,7 +250,7 @@
 					<li
 						class="flex h-12 items-center gap-2 border-b border-line-subtle px-3 transition-colors duration-100 hover:bg-hover">
 						<button
-							class="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left"
+							class="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left"
 							type="button"
 							data-tooltip="Show profile"
 							data-tooltip-strong={member.user.displayName ||

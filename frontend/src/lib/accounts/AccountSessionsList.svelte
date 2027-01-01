@@ -75,7 +75,7 @@
 			{#each sessions.sessions as session}
 				<li class="settings-row justify-start gap-3">
 					<span
-						class="grid size-7 shrink-0 place-items-center rounded-md border border-line bg-raised text-fg-muted"
+						class="grid size-7 shrink-0 place-items-center rounded-sm border border-line bg-raised text-fg-muted"
 						aria-hidden="true">
 						<Icon svg={icon(session)} size={16} />
 					</span>

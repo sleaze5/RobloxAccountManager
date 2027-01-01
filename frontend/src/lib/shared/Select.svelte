@@ -116,9 +116,9 @@
 <div class={["relative", className]} bind:this={root}>
 	<button
 		class={variant === "status-strip"
-			? "group flex h-5 max-w-full items-center gap-1.5 rounded-md px-1.5 text-2xs transition-colors duration-100 hover:bg-hover aria-expanded:bg-hover"
+			? "group flex h-5 max-w-full items-center gap-1.5 rounded-sm px-1.5 text-2xs transition-colors duration-100 hover:bg-hover aria-expanded:bg-hover"
 			: [
-					"flex w-full items-center justify-between gap-2 rounded-md border border-line bg-transparent px-2 text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:border-line-focus aria-expanded:bg-hover aria-expanded:text-fg",
+					"flex w-full items-center justify-between gap-2 rounded-sm border border-line bg-transparent px-2 text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:border-line-focus aria-expanded:bg-hover aria-expanded:text-fg",
 					selected?.image === undefined ? "h-7" : "h-10 pl-1.5",
 				]}
 		type="button"
@@ -140,7 +140,7 @@
 		}}>
 		{#if variant === "status-strip"}
 			{#if selected?.image !== undefined}<span
-					class="thumbnail size-4 rounded-sm"
+					class="thumbnail size-4"
 					aria-hidden="true"><ProfileImage url={selected.image} /></span
 				>{/if}<span
 				class="truncate font-medium text-fg-muted group-hover:text-fg group-aria-expanded:text-fg"
@@ -204,7 +204,7 @@
 					{/if}
 					<button
 						class={[
-							"flex w-full items-center justify-between gap-2 rounded-md px-2 text-left text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg aria-selected:bg-hover aria-selected:text-fg",
+							"flex w-full items-center justify-between gap-2 rounded-sm px-2 text-left text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg aria-selected:bg-hover aria-selected:text-fg",
 							option.description ? "py-2" : "h-7",
 						]}
 						type="button"

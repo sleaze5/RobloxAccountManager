@@ -62,7 +62,7 @@
 					{/if}
 				{:else if canEdit}
 					<button
-						class="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line-strong text-xs text-fg-muted transition-colors duration-100 hover:border-line-focus hover:bg-hover hover:text-fg"
+						class="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-sm border border-dashed border-line-strong text-xs text-fg-muted transition-colors duration-100 hover:border-line-focus hover:bg-hover hover:text-fg"
 						type="button"
 						aria-label={`Add an emote to slot ${slot}`}
 						disabled={avatar.isDraftLocked}
@@ -72,7 +72,7 @@
 					</button>
 				{:else}
 					<span
-						class="flex aspect-square w-full items-center justify-center rounded-lg border border-dashed border-line text-xs text-fg-faint"
+						class="flex aspect-square w-full items-center justify-center rounded-sm border border-dashed border-line text-xs text-fg-faint"
 						>Empty</span>
 				{/if}
 				<span

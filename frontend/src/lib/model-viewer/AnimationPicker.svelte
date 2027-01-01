@@ -216,7 +216,7 @@ a press outside the panel and its trigger closes it. -->
 <button
 	bind:this={trigger}
 	class={[
-		"flex h-7 items-center justify-between gap-2 rounded-md border border-line bg-transparent px-2 text-xs font-medium text-fg-muted transition-colors duration-100 hover:border-line-strong hover:bg-hover hover:text-fg focus-visible:border-line-focus aria-expanded:border-line-strong aria-expanded:bg-hover aria-expanded:text-fg",
+		"flex h-7 items-center justify-between gap-2 rounded-sm border border-line bg-transparent px-2 text-xs font-medium text-fg-muted transition-colors duration-100 hover:border-line-strong hover:bg-hover hover:text-fg focus-visible:border-line-focus aria-expanded:border-line-strong aria-expanded:bg-hover aria-expanded:text-fg",
 		className,
 	]}
 	type="button"
@@ -311,7 +311,7 @@ a press outside the panel and its trigger closes it. -->
 						)}
 						<button
 							class={[
-								"flex w-full items-center justify-between gap-2 rounded-md px-2 text-left text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg aria-selected:bg-hover aria-selected:text-fg",
+								"flex w-full items-center justify-between gap-2 rounded-sm px-2 text-left text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg aria-selected:bg-hover aria-selected:text-fg",
 								choice.group === "animationSet" ? "h-7" : "h-10 pl-1.5",
 							]}
 							type="button"

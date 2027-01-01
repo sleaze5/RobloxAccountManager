@@ -72,7 +72,7 @@
 		{#each media as entry, index (index)}
 			<li class={["shrink-0", tileWidthClass]}>
 				<button
-					class="group/tile relative grid aspect-video w-full place-items-center overflow-hidden rounded-lg border border-line-strong bg-raised text-fg-faint transition-colors duration-100 hover:border-line-focus"
+					class="group/tile relative grid aspect-video w-full place-items-center overflow-hidden rounded-sm border border-line-strong bg-raised text-fg-faint transition-colors duration-100 hover:border-line-focus"
 					type="button"
 					aria-label={tileLabel(entry, index)}
 					data-tooltip={tileLabel(entry, index)}
@@ -91,7 +91,7 @@
 					{/if}
 					{#if entry.kind !== GameMediaKind.MediaKindImage}
 						<span
-							class="absolute inset-0 m-auto grid size-10 place-items-center rounded-full bg-scrim text-fg-bright"
+							class="absolute inset-0 m-auto grid size-10 place-items-center rounded-sm bg-scrim text-fg-bright"
 							aria-hidden="true">
 							<Icon svg={playFillIcon} size={18} aria-hidden="true" />
 						</span>
@@ -123,7 +123,7 @@
 			<ul class="flex gap-2 overflow-x-hidden" aria-hidden="true">
 				{#each skeletonTileIndexes as index (index)}
 					<li class={["shrink-0", tileWidthClass]}>
-						<span class="block aspect-video w-full skeleton rounded-lg"
+						<span class="block aspect-video w-full skeleton rounded-sm"
 						></span>
 					</li>
 				{/each}

@@ -172,7 +172,7 @@
 		<div class="flex min-h-0 flex-col gap-0.5 overflow-y-auto p-1" bind:this={list}>
 			{#each suggestions as place, index (place.placeId)}
 				<div
-					class="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-md py-1 pr-2 pl-1 text-xs font-semibold text-fg-muted aria-selected:bg-hover aria-selected:text-fg"
+					class="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-sm py-1 pr-2 pl-1 text-xs font-semibold text-fg-muted aria-selected:bg-hover aria-selected:text-fg"
 					id={`${listID}-${index}`}
 					role="option"
 					tabindex="-1"

@@ -174,7 +174,7 @@
 		<strong class="font-semibold">Tags</strong>
 		<span class="font-mono text-2xs text-fg-faint">{store.customTags.length}</span>
 	</div>
-	<div class="overflow-hidden rounded-md border border-line bg-fill">
+	<div class="overflow-hidden rounded-sm border border-line bg-fill">
 		<div
 			class="max-h-48 min-h-0 overflow-y-auto *:not-first:border-t *:not-first:border-line-subtle">
 			{#each store.customTags as tag (tag.id)}

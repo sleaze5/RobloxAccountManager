@@ -171,7 +171,7 @@
 	<div class="flex flex-col gap-4">
 		<div class="flex items-start gap-4">
 			<span
-				class="grid size-28 shrink-0 place-items-center overflow-hidden rounded-lg border border-line-subtle bg-raised"
+				class="grid size-28 shrink-0 place-items-center overflow-hidden rounded-sm border border-line-subtle bg-raised"
 				aria-hidden="true">
 				<ProfileImage url={song.imageUrl} fallbackIcon={musicNotesIcon} />
 			</span>

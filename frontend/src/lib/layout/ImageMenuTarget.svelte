@@ -30,7 +30,7 @@
 
 <button
 	type="button"
-	class={["shrink-0 rounded-md", onOpen ? "cursor-pointer" : "cursor-default"]}
+	class={["shrink-0 rounded-sm", onOpen ? "cursor-pointer" : "cursor-default"]}
 	aria-label={openLabel ? `${label}. ${openLabel}` : label}
 	data-tooltip={openLabel || undefined}
 	aria-haspopup="menu"

@@ -65,7 +65,7 @@
 	}
 
 	const cardClass =
-		"flex h-full w-full min-w-0 flex-col gap-2 rounded-lg border border-line p-2 text-left"
+		"flex h-full w-full min-w-0 flex-col gap-2 rounded-sm border border-line p-2 text-left"
 </script>
 
 {#snippet content()}
@@ -75,7 +75,7 @@
 				<ProfileImage url={imageUrl} fallbackIcon={fallbackIcons[kind]} />
 			</span>
 			{#if cornerImageUrl}<span
-					class="thumbnail absolute -right-1 -bottom-1 size-4 rounded-sm ring-2 ring-canvas"
+					class="thumbnail absolute -right-1 -bottom-1 size-4 ring-2 ring-canvas"
 					><ProfileImage
 						url={cornerImageUrl}
 						fallbackIcon={fallbackIcons[kind]} /></span

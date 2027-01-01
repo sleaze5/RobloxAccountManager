@@ -140,7 +140,7 @@
 				><Icon svg={xIcon} size={14} aria-hidden="true" /></button>
 		</div>
 	</div>
-	<div class="overflow-hidden rounded-md border border-line">
+	<div class="overflow-hidden rounded-sm border border-line">
 		<div
 			class="flex min-h-8 items-center justify-between gap-2 border-b border-line-subtle bg-fill px-2 text-xs text-fg-muted">
 			<label class="flex cursor-pointer items-center gap-1 font-medium">

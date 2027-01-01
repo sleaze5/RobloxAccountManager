@@ -16,7 +16,7 @@
 </script>
 
 <ul
-	class="flex flex-col divide-y divide-line-subtle rounded-lg border border-line text-xs"
+	class="flex flex-col divide-y divide-line-subtle rounded-sm border border-line text-xs"
 	aria-label="Changes">
 	{#each changes as change (change.label)}
 		<li class="flex min-w-0 items-center gap-2 px-3 py-2">

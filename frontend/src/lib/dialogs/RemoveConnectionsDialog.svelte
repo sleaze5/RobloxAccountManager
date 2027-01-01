@@ -66,7 +66,7 @@
 			</button>
 		</div>
 		<ul
-			class="mt-1 flex flex-col overflow-hidden rounded-md border border-line bg-fill">
+			class="mt-1 flex flex-col overflow-hidden rounded-sm border border-line bg-fill">
 			{#each people.slice(0, previewLimit) as person (person.userId)}
 				<li
 					class="flex h-9 items-center gap-2 px-2 text-xs not-first:border-t not-first:border-line-subtle">

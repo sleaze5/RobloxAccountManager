@@ -494,7 +494,7 @@
 									>{/if}
 								{#if editing}
 									<input
-										class="h-6 w-44 min-w-0 rounded-md border border-line-strong bg-transparent px-1.5 text-sm text-fg placeholder:text-fg-faint"
+										class="h-6 w-44 min-w-0 rounded-sm border border-line-strong bg-transparent px-1.5 text-sm text-fg placeholder:text-fg-faint"
 										type="text"
 										autocomplete="off"
 										placeholder="Nickname"
@@ -653,7 +653,7 @@
 
 			{#if rootPlace}
 				<p
-					class="inline-flex max-w-full items-center gap-1 self-start rounded-md border border-line bg-raised px-2 py-0.5 text-xs text-fg"
+					class="inline-flex max-w-full items-center gap-1 self-start rounded-sm border border-line bg-raised px-2 py-0.5 text-xs text-fg"
 					role="note">
 					<Icon
 						svg={treeStructureIcon}

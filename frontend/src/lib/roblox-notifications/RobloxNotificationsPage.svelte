@@ -123,8 +123,8 @@
 			<div class="p-3">
 				<SkeletonList label="Loading notifications…" rowCount={5}>
 					{#snippet row(index)}
-						<div class="mb-2 flex gap-3 rounded-lg border border-line p-3">
-							<span class="size-9 shrink-0 skeleton rounded-md"></span>
+						<div class="mb-2 flex gap-3 rounded-sm border border-line p-3">
+							<span class="size-9 shrink-0 skeleton rounded-sm"></span>
 							<div class="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
 								<span
 									><span

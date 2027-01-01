@@ -236,7 +236,7 @@
 	<div class="flex flex-col gap-4 p-3" role="status" aria-busy="true">
 		<span class="sr-only">Loading group…</span>
 		<div class="flex items-start gap-4">
-			<span class="size-24 shrink-0 skeleton rounded-md"></span>
+			<span class="size-24 shrink-0 skeleton rounded-sm"></span>
 			<div class="flex min-w-0 flex-1 flex-col gap-1 pt-1">
 				<span class="text-lg"><span class="skeleton-line w-48"></span></span>
 				<span class="text-2xs"><span class="skeleton-line w-24"></span></span>
@@ -244,7 +244,7 @@
 				<span class="text-sm"><span class="skeleton-line w-28"></span></span>
 			</div>
 		</div>
-		<span class="h-20 w-full skeleton rounded-lg"></span>
+		<span class="h-20 w-full skeleton rounded-sm"></span>
 	</div>
 {:else}
 	<section class="flex flex-col gap-4 p-3" aria-labelledby="group-name">
@@ -392,7 +392,7 @@
 					Announcement
 				</h3>
 				<article
-					class="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3">
+					class="flex flex-col gap-2 rounded-sm border border-line bg-surface p-3">
 					<div class="flex min-w-0 items-center gap-2 text-2xs text-fg-muted">
 						<Icon
 							svg={megaphoneIcon}
@@ -418,7 +418,7 @@
 					{/if}
 					{#if announcement.imageUrl}
 						<img
-							class="aspect-video w-full rounded-md border border-line-subtle bg-raised object-cover"
+							class="aspect-video w-full rounded-sm border border-line-subtle bg-raised object-cover"
 							src={announcement.imageUrl}
 							alt=""
 							loading="lazy"
@@ -497,7 +497,7 @@
 					</form>
 				{:else if details.shout}
 					<div
-						class="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3">
+						class="flex flex-col gap-2 rounded-sm border border-line bg-surface p-3">
 						<div
 							class="flex min-w-0 items-center gap-2 text-2xs text-fg-muted">
 							<Icon

@@ -1112,7 +1112,7 @@ async function setUpRenderer(): Promise<boolean> {
 	}
 	canvas.tabIndex = 0
 	canvas.className =
-		"cursor-grab rounded-lg -outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus active:cursor-grabbing data-framed:cursor-default"
+		"cursor-grab rounded-sm -outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus active:cursor-grabbing data-framed:cursor-default"
 	renderScene.compiledRenderDesc.Connect(requestFrame)
 	API.Events.OnLoadingAssets.Connect(() => {
 		const viewport = activeViewport()

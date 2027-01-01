@@ -119,7 +119,7 @@ Screen readers hear the name of the vector before each axis. -->
 	<div class="flex min-h-0 flex-1 animate-enter flex-col gap-4 overflow-y-auto p-3">
 		<header class="flex items-center gap-3">
 			<span
-				class="grid size-9 shrink-0 place-items-center rounded-md border border-line bg-raised text-fg-muted">
+				class="grid size-9 shrink-0 place-items-center rounded-sm border border-line bg-raised text-fg-muted">
 				<Icon svg={packageIcon} size={16} aria-hidden="true" />
 			</span>
 			<div class="min-w-0">
@@ -153,7 +153,7 @@ Screen readers hear the name of the vector before each axis. -->
 	<header class="flex shrink-0 flex-col gap-2 border-b border-line-subtle p-3">
 		<div class="flex items-center gap-3">
 			<span
-				class="grid size-9 shrink-0 place-items-center rounded-md border border-line bg-raised text-fg">
+				class="grid size-9 shrink-0 place-items-center rounded-sm border border-line bg-raised text-fg">
 				{#key instance.className}
 					<Icon
 						svg={classIcon(instance.className)}
@@ -231,7 +231,7 @@ Screen readers hear the name of the vector before each axis. -->
 						)}
 						<li class="w-20 shrink-0">
 							<button
-								class="group flex w-full flex-col gap-1 rounded-lg text-left"
+								class="group flex w-full flex-col gap-1 rounded-sm text-left"
 								type="button"
 								aria-label={isOpening
 									? `Loading ${property.name} details…`
@@ -241,7 +241,7 @@ Screen readers hear the name of the vector before each axis. -->
 								disabled={openingAssetId !== 0}
 								onclick={() => onOpenAsset(property.assetId)}>
 								<span
-									class="relative grid size-20 place-items-center overflow-hidden rounded-lg border border-line-subtle bg-raised transition-colors duration-100 group-enabled:group-hover:border-line-strong">
+									class="relative grid size-20 place-items-center overflow-hidden rounded-sm border border-line-subtle bg-raised transition-colors duration-100 group-enabled:group-hover:border-line-strong">
 									<img
 										class="size-full animate-pop object-contain"
 										src={imageUrlByAssetId.get(property.assetId)}

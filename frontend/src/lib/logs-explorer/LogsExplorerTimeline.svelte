@@ -162,7 +162,7 @@
 						"after:absolute after:top-6 after:-bottom-3 after:left-1/2 after:w-px after:bg-line-strong",
 				]}>
 				<span
-					class="relative z-10 grid min-h-6 place-items-center rounded-md border border-line-strong bg-surface px-1 font-mono text-2xs whitespace-nowrap text-fg-muted"
+					class="relative z-10 grid min-h-6 place-items-center rounded-sm border border-line-strong bg-surface px-1 font-mono text-2xs whitespace-nowrap text-fg-muted"
 					role="group"
 					aria-label="Time from log start">
 					{#if logStartedAtMs && visit.startedAtMs}
@@ -171,7 +171,7 @@
 				</span>
 			</div>
 			<div
-				class="flex min-w-0 flex-col gap-2 rounded-lg border border-line px-3 py-2">
+				class="flex min-w-0 flex-col gap-2 rounded-sm border border-line px-3 py-2">
 				<div class="flex min-h-6 flex-wrap items-center gap-2">
 					<h3 class="text-sm font-semibold">
 						{visit.kind === VisitKind.VisitRejoin

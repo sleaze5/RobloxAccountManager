@@ -97,7 +97,7 @@
 	</div>
 	{#if exported}
 		<div
-			class="flex animate-enter items-center gap-2 rounded-md border border-line bg-fill p-2"
+			class="flex animate-enter items-center gap-2 rounded-sm border border-line bg-fill p-2"
 			role="status">
 			<span class="animate-bloom text-success">
 				<Icon svg={checkCircleIcon} size={16} aria-hidden="true" />

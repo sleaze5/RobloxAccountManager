@@ -253,14 +253,14 @@
 				{:else}
 					<div class="dialog-field" aria-hidden="true">
 						<span>Name</span>
-						<span class="block h-8 skeleton rounded-md"></span>
+						<span class="block h-8 skeleton rounded-sm"></span>
 					</div>
 					<div class="dialog-field" aria-hidden="true">
 						<span>Description</span>
-						<span class="block h-28 skeleton rounded-md"></span>
+						<span class="block h-28 skeleton rounded-sm"></span>
 					</div>
 				{/if}
-				<div class="mt-3 settings-rows rounded-lg border border-line">
+				<div class="mt-3 settings-rows rounded-sm border border-line">
 					<SettingRow
 						id={`${dialogId}-public`}
 						label="Public"

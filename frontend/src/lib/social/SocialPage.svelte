@@ -456,7 +456,7 @@
 								size={12}
 								aria-hidden="true" />
 						{/if}
-						<span class="thumbnail size-5 rounded-sm" aria-hidden="true"
+						<span class="thumbnail size-5" aria-hidden="true"
 							><ProfileImage url={subject.imageUrl} /></span>
 						<span class="min-w-0 truncate text-fg" aria-current="page"
 							>{personName(subject)}</span>

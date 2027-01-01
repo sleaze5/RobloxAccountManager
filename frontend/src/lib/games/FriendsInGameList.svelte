@@ -64,7 +64,7 @@
 
 {#snippet hiddenFriends(hidden: FriendInServer[], reason: string)}
 	<div
-		class="flex flex-col gap-2 rounded-lg border border-line-subtle bg-surface p-3">
+		class="flex flex-col gap-2 rounded-sm border border-line-subtle bg-surface p-3">
 		<p class="flex items-center gap-1.5 text-2xs text-fg-muted">
 			<Icon svg={eyeSlashIcon} size={12} aria-hidden="true" />
 			{reason}

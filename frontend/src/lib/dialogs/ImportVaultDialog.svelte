@@ -291,7 +291,7 @@
 
 	{#if importResult}
 		<div
-			class="animate-enter overflow-hidden rounded-md border border-line bg-fill text-xs"
+			class="animate-enter overflow-hidden rounded-sm border border-line bg-fill text-xs"
 			role="status">
 			{#each resultRows as row (row.label)}
 				<div
@@ -474,7 +474,7 @@
 				void openExport()
 			}}>
 			<div
-				class="flex items-center gap-2 rounded-md border border-line bg-fill p-2">
+				class="flex items-center gap-2 rounded-sm border border-line bg-fill p-2">
 				<span class="text-fg-faint">
 					<Icon svg={fileArrowDownIcon} size={16} aria-hidden="true" />
 				</span>

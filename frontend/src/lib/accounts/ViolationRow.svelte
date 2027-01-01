@@ -44,7 +44,7 @@
 <li class="flex flex-col border-b border-line-subtle last:border-b-0">
 	<div class="flex min-h-11 items-center gap-3 px-3 py-2.5">
 		<button
-			class="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left focus-visible:outline-offset-2"
+			class="flex min-w-0 flex-1 items-center gap-3 rounded-sm text-left focus-visible:outline-offset-2"
 			type="button"
 			aria-expanded={isExpanded}
 			aria-controls={detailsId}

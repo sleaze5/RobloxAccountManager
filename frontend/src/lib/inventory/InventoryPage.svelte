@@ -320,8 +320,8 @@
 				<div
 					class="flex h-10 shrink-0 items-center gap-2 border-b border-line-subtle px-3"
 					aria-hidden="true">
-					<span class="h-7 w-28 skeleton rounded-md"></span>
-					<span class="h-7 w-32 skeleton rounded-md"></span>
+					<span class="h-7 w-28 skeleton rounded-sm"></span>
+					<span class="h-7 w-32 skeleton rounded-sm"></span>
 				</div>
 			{/if}
 

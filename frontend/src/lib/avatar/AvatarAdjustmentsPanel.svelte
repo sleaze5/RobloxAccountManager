@@ -101,7 +101,7 @@
 					label="Accessories"
 					count={adjustableAssets.length} />
 				<ul
-					class="flex flex-col overflow-hidden rounded-lg border border-line-subtle bg-surface">
+					class="flex flex-col overflow-hidden rounded-sm border border-line-subtle bg-surface">
 					{#each adjustableAssets as asset (asset.item.itemId)}
 						{const assetId = $derived(asset.item.itemId)}
 						{const limits = $derived(

@@ -421,8 +421,7 @@
 					? `${images.length} player avatars shown`
 					: "Player avatars unavailable"}>
 				{#each images as url, index (index)}
-					<span
-						class="thumbnail size-5 rounded-sm border-surface not-first:-ml-1.5"
+					<span class="thumbnail size-5 border-surface not-first:-ml-1.5"
 						><ProfileImage {url} /></span>
 				{/each}
 				{#if images.length && hiddenPlayers > 0}

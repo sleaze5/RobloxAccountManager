@@ -285,7 +285,7 @@
 		</section>
 		{#if !rootPlace}<GameSubplaces universeId={game.place.universeId} />{/if}
 	{:else}
-		<span class="h-24 w-full skeleton rounded-lg" role="status"
+		<span class="h-24 w-full skeleton rounded-sm" role="status"
 			><span class="sr-only">Loading game…</span></span>
 	{/if}
 </ProfilePreviewLayout>

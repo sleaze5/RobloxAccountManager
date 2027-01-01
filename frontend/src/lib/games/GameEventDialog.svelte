@@ -210,7 +210,7 @@
 	<div class="flex flex-col gap-4">
 		<div class="flex items-start gap-4">
 			<span
-				class="grid aspect-video w-96 shrink-0 place-items-center overflow-hidden rounded-lg border border-line-subtle bg-raised text-fg-faint">
+				class="grid aspect-video w-96 shrink-0 place-items-center overflow-hidden rounded-sm border border-line-subtle bg-raised text-fg-faint">
 				{#if event.imageUrl}
 					<img
 						class="size-full object-cover"

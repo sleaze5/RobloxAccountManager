@@ -267,7 +267,7 @@
 	</div>
 	{#if sessions.length === 0 && candidates.length === 0}
 		<div
-			class="empty-state rounded-md border border-dashed border-line-strong py-8"
+			class="empty-state rounded-sm border border-dashed border-line-strong py-8"
 			aria-busy={browser.loading}>
 			<Icon svg={browserIcon} size={28} aria-hidden="true" />
 			<h2>No browser open</h2>
@@ -280,7 +280,7 @@
 				>{browser.loading ? "Opening…" : "Open browser"}</button>
 		</div>
 	{:else}
-		<ul class="overflow-hidden rounded-md border border-line bg-fill">
+		<ul class="overflow-hidden rounded-sm border border-line bg-fill">
 			{#each sessions as session, index (session.id)}
 				<li
 					class="flex min-h-12 animate-enter items-center gap-2 border-b border-line-subtle px-2 py-1.5">
@@ -362,7 +362,7 @@
 				</p>{/if}
 		{:else}
 			<p
-				class="mt-3 rounded-md border border-dashed border-line-strong px-3 py-6 text-center text-xs text-fg-faint">
+				class="mt-3 rounded-sm border border-dashed border-line-strong px-3 py-6 text-center text-xs text-fg-faint">
 				Accounts appear here after you sign in.
 			</p>
 		{/if}

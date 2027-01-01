@@ -30,7 +30,7 @@
 </script>
 
 <div
-	class="mt-3 overflow-hidden rounded-md border border-line bg-fill"
+	class="mt-3 overflow-hidden rounded-sm border border-line bg-fill"
 	aria-live="polite">
 	<div
 		class="flex min-h-8 items-center justify-between gap-2 border-b border-line-subtle bg-fill px-2 text-xs text-fg-muted">

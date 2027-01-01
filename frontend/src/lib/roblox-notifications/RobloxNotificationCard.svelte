@@ -51,7 +51,7 @@
 </script>
 
 <li
-	class="flex min-w-0 animate-enter gap-3 rounded-lg border border-line p-3"
+	class="flex min-w-0 animate-enter gap-3 rounded-sm border border-line p-3"
 	aria-labelledby={`roblox-notification-${notification.id}`}>
 	<span class="thumbnail size-9" aria-hidden="true">
 		<ProfileImage

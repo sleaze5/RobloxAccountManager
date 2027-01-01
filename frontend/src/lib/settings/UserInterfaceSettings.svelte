@@ -276,7 +276,7 @@
 								>Hover over the timestamp to preview the hover format.</span>
 						</div>
 						<button
-							class="max-w-72 truncate rounded-md border border-line px-2 py-1 text-xs font-medium text-fg-muted transition-colors duration-100 hover:border-line-strong hover:bg-hover hover:text-fg focus-visible:border-line-strong focus-visible:bg-hover focus-visible:text-fg"
+							class="max-w-72 truncate rounded-sm border border-line px-2 py-1 text-xs font-medium text-fg-muted transition-colors duration-100 hover:border-line-strong hover:bg-hover hover:text-fg focus-visible:border-line-strong focus-visible:bg-hover focus-visible:text-fg"
 							type="button"
 							aria-label={previewHover || "Timestamp hover preview"}
 							data-tooltip={previewHover}

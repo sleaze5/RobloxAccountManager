@@ -17,7 +17,7 @@
 	} = $props()
 </script>
 
-<div class="flex items-center gap-3 rounded-lg border border-line-subtle bg-fill p-2">
+<div class="flex items-center gap-3 rounded-sm border border-line-subtle bg-fill p-2">
 	<span class="thumbnail size-12" aria-hidden="true">
 		<ProfileImage url={imageUrl} {fallbackIcon} />
 	</span>

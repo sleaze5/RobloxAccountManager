@@ -98,7 +98,7 @@
 		<div class="flex items-start gap-4">
 			<div class="flex w-80 shrink-0 flex-col gap-2">
 				<div
-					class="relative grid size-80 place-items-center overflow-hidden rounded-lg border border-line-subtle bg-canvas">
+					class="relative grid size-80 place-items-center overflow-hidden rounded-sm border border-line-subtle bg-canvas">
 					{#if view === "3D" && details === null}
 						<FrameUnavailable
 							icon={cubeIcon}
@@ -226,7 +226,7 @@
 					Body
 				</h3>
 				<div class="flex flex-wrap items-start gap-6 @max-md:flex-col">
-					<div class="rounded-lg border border-line-subtle bg-canvas p-4">
+					<div class="rounded-sm border border-line-subtle bg-canvas p-4">
 						<AvatarBodyFigure bodyColors={details.bodyColors} />
 					</div>
 					<dl class="facts min-w-0 flex-1">

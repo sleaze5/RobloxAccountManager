@@ -11,7 +11,7 @@
 </script>
 
 <button
-	class="flex h-8 max-w-56 min-w-0 shrink-0 items-center gap-2 rounded-md border border-line py-1 pr-2.5 pl-1 text-left transition-colors duration-100 hover:border-line-strong hover:bg-hover"
+	class="flex h-8 max-w-56 min-w-0 shrink-0 items-center gap-2 rounded-sm border border-line py-1 pr-2.5 pl-1 text-left transition-colors duration-100 hover:border-line-strong hover:bg-hover"
 	type="button"
 	aria-label={`${friend.displayName} (@${friend.username}). Show profile`}
 	data-tooltip="Show profile"

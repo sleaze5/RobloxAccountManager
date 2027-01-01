@@ -130,7 +130,7 @@
 		<div class="flex items-start gap-4">
 			<span
 				class={[
-					"grid size-28 shrink-0 place-items-center overflow-hidden rounded-lg border border-line-subtle bg-raised",
+					"grid size-28 shrink-0 place-items-center overflow-hidden rounded-sm border border-line-subtle bg-raised",
 					!badge.enabled && "opacity-45",
 				]}
 				aria-hidden="true">

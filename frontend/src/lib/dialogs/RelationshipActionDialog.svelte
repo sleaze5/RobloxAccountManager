@@ -66,7 +66,7 @@
 		</button>
 	</div>
 	<div
-		class="mt-1 flex items-center gap-2 rounded-md border border-line bg-fill px-2 py-1.5 text-xs">
+		class="mt-1 flex items-center gap-2 rounded-sm border border-line bg-fill px-2 py-1.5 text-xs">
 		<span class="thumbnail size-7" aria-hidden="true"
 			><ProfileImage url={person.imageUrl} /></span>
 		<span class="flex min-w-0 flex-1 flex-col leading-snug">
