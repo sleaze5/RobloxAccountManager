@@ -606,7 +606,7 @@
 					{#if game && playabilityWarning}
 						<p
 							class="flex animate-enter flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
-							<span class="tag-pill-warning">
+							<span class="badge" data-tone="warning">
 								<Icon svg={prohibitIcon} size={12} aria-hidden="true" />
 								<span>{playabilityWarning.label}</span>
 							</span>

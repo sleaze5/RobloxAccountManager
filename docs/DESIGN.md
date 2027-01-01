@@ -437,17 +437,17 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `lib/shared/AccountConfirmationActions.svelte`: the bottom row of a confirmation that changes Roblox or spends Robux, with the saved account that acts on the left and the actions on the right.
 - `lib/shared/SettingChangeList.svelte`: the list of changed settings, each with its value before and after, that a confirmation shows before it saves.
 - `thumbnail`: the frame of every image that is not an item tile, such as an avatar, a group icon, or the 3D view of an item. Add its size. Add `bg-canvas` for a large one.
-- `badge`: a 20px label that states a short fact about the thing beside it, such as Premium or Edited. Set `data-tone` for a warning or danger fact, and add `bg-overlay` on an image. `lib/shared/LabeledBadges.svelte` shows a set of badges with icons and tooltips.
+- `badge`: a 20px label that states a short fact about the thing beside it, such as Premium or Edited. Set `data-tone` for a success, warning, or danger fact, and add `bg-overlay` on an image. `lib/shared/LabeledBadges.svelte` shows a set of badges with icons and tooltips.
 - `count-badge`: the count on a tab, a row, or a button, such as unread chats. Add `bg-accent-strong` for a count of active filters.
-- `tag-pill` and `tag-pill-favorite`: tags. `tag-pill-success` and `tag-pill-warning` are status pills that color only their icon.
+- `chip`: a choice that the user can remove, such as an active filter or a selected friend, with its remove button at the end.
 - `lib/shared/ItemTile.svelte`, with `tile`, `tile-image`, and `tile-zoom`: item tiles in a grid. The button carries `group/tile` and `tile`, its image well `tile-image`, and the image inside the well `tile-zoom`. Set `isWide` for a 16:9 image, such as the image of an event.
 - `list-row`: a row in a selectable list, with `data-selected` and `data-open`. Show a drop position while dragging with `shadow-drop-before` or `shadow-drop-after`.
 - `list-toolbar`: the row of filters and counts above a list or grid in a pane.
 - `facts`: a list of labels and values, written as a `<dl>`. Set `data-tone` on a row for a success, warning, danger, or muted value.
 - `detail-grid`: compact label and value pairs in columns.
 - `timeline`: a two-column timeline of markers and events.
-- `server-table`, `server-columns`, `server-row`, and `server-tag`: the game server tables. Set `data-tone` on a `server-tag` for a success, warning, or danger status.
-- `lib/games/ServerTile.svelte`, with `server-tiles`, `server-tile`, `server-stats`, and `server-health`: the Roblox, RoValra, and friends' server lists, one block per server, split by hairlines, with its location, status tags, friends, headline numbers, and expandable details. Set `data-density="compact"` on `server-stats` for the details, `data-tone` on a cell for a warning or danger value, and `data-font="sans"` on a value that is interface text.
+- `server-table`, `server-columns`, and `server-row`: the game server tables.
+- `lib/games/ServerTile.svelte`, with `server-tiles`, `server-tile`, `server-stats`, and `server-health`: the Roblox, RoValra, and friends' server lists, one block per server, split by hairlines, with its location, status badges, friends, headline numbers, and expandable details. Set `data-density="compact"` on `server-stats` for the details, `data-tone` on a cell for a warning or danger value, and `data-font="sans"` on a value that is interface text.
 - `lib/games/ServerFriend.svelte`: a friend in a server, as a compact `ProfileRow` that opens their preview.
 - `text-block`: a longer text. Code and raw values sit on a `bg-fill` block. With `data-variant="prose"`, a description or another text that people write has no fill and no border.
 - `lib/shared/Timestamp.svelte`, `lib/shared/CompactNumber.svelte`, and `lib/shared/SensitiveValue.svelte`: formatted dates, compact numbers, and hidden secrets.

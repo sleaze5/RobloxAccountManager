@@ -73,9 +73,7 @@
 					<div class="settings-row-copy">
 						<strong class="flex min-w-0 items-center gap-1.5">
 							<span class="truncate">{name}</span>
-							{#if !server.active}<span class="shrink-0 server-tag"
-									>Inactive</span
-								>{/if}
+							{#if !server.active}<span class="badge">Inactive</span>{/if}
 						</strong>
 						<span class="truncate"
 							>{server.gameName || `Place ${server.placeId}`} · {renewal(

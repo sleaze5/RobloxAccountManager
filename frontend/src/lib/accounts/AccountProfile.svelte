@@ -477,7 +477,7 @@
 										snapshot={profile} />{/if}
 							{/if}
 							{#each selectedCustomTags as tag (tag.id)}
-								<span class="tag-pill">
+								<span class="badge">
 									<Icon svg={hashIcon} size={12} aria-hidden="true" />
 									<span>{tag.name}</span>
 								</span>

@@ -188,24 +188,24 @@
 					{title}
 				</svelte:element>
 				<div class="flex min-w-0 shrink items-center gap-1 overflow-hidden">
-					{#if isFull}<span class="server-tag">Full</span>{/if}
+					{#if isFull}<span class="badge">Full</span>{/if}
 					{#if isOutdated}
 						<span
-							class="server-tag"
+							class="badge"
 							data-tone="warning"
 							data-tooltip={`The newest running place version is ${newestVersion}`}
 							>Outdated</span>
 					{/if}
 					{#if restriction}
 						<span
-							class="truncate server-tag"
+							class="badge"
 							data-tone="danger"
 							data-tooltip={restriction}>Cannot join</span>
 					{:else if details && details.queuePosition > 0}
-						<span class="server-tag">Queue {details.queuePosition}</span>
+						<span class="badge">Queue {details.queuePosition}</span>
 					{:else if !server && details?.hasJoinScript}
 						<span
-							class="server-tag"
+							class="badge"
 							data-tone="success"
 							data-tooltip="Roblox's join service still lists this server"
 							>Running</span>

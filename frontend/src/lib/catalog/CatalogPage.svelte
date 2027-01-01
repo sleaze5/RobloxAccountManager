@@ -167,11 +167,10 @@
 	clearLabel: string,
 	onClear: () => void,
 )}
-	<li class="tag-pill shrink-0 animate-enter pr-0.5">
+	<li class="chip shrink-0 animate-enter">
 		<Icon svg={icon} size={14} aria-hidden="true" />
 		<span>{label}</span>
 		<button
-			class="button-ghost-sm size-5"
 			type="button"
 			aria-label={clearLabel}
 			data-tooltip={clearLabel}

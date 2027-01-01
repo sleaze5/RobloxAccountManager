@@ -188,9 +188,7 @@
 						<small class="font-mono text-2xs font-normal text-fg-faint"
 							>{place.placeId}</small>
 					</span>
-					{#if index === activeIndex}<kbd
-							class="rounded-sm border border-line-strong px-1 py-0.5 font-mono text-2xs leading-none font-medium text-fg-faint"
-							>Tab</kbd
+					{#if index === activeIndex}<kbd class="badge font-mono">Tab</kbd
 						>{/if}
 				</div>
 			{:else}

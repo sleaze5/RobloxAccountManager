@@ -14,21 +14,21 @@
 </script>
 
 {#if isPrimary || isPendingJoin || isLocked}
-	<ul class="mt-1 flex min-h-6 flex-wrap gap-1" aria-label="Status">
+	<ul class="mt-1 flex min-h-5 flex-wrap gap-1" aria-label="Status">
 		{#if isPrimary}
-			<li class="tag-pill-favorite">
+			<li class="badge text-accent-strong">
 				<Icon svg={starFillIcon} size={12} aria-hidden="true" />
 				<span>Primary group</span>
 			</li>
 		{/if}
 		{#if isPendingJoin}
-			<li class="tag-pill">
+			<li class="badge">
 				<Icon svg={clockIcon} size={12} aria-hidden="true" />
 				<span>Join request sent</span>
 			</li>
 		{/if}
 		{#if isLocked}
-			<li class="tag-pill-warning">
+			<li class="badge" data-tone="warning">
 				<Icon svg={lockIcon} size={12} aria-hidden="true" />
 				<span>Locked by Roblox</span>
 			</li>

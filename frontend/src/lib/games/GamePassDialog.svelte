@@ -323,10 +323,10 @@
 					{/if}
 					{#if (hasOwnership && gamePass.isOwned) || gamePass.isModerated}
 						<ul
-							class="mt-2 flex min-h-6 flex-wrap gap-1"
+							class="mt-2 flex min-h-5 flex-wrap gap-1"
 							aria-label="Status">
 							{#if gamePass.isModerated}
-								<li class="tag-pill-warning animate-pop">
+								<li class="badge animate-pop" data-tone="warning">
 									<Icon
 										svg={prohibitIcon}
 										size={12}
@@ -335,7 +335,7 @@
 								</li>
 							{/if}
 							{#if hasOwnership && gamePass.isOwned}
-								<li class="tag-pill-success animate-pop">
+								<li class="badge animate-pop" data-tone="success">
 									<Icon
 										svg={checkCircleFillIcon}
 										size={12}

@@ -196,7 +196,7 @@ Screen readers hear the name of the vector before each axis. -->
 		{#if (instance.tags ?? []).length > 0}
 			<ul class="flex flex-wrap gap-1" aria-label="Tags">
 				{#each instance.tags ?? [] as tag (tag)}
-					<li class="tag-pill">
+					<li class="badge">
 						<Icon svg={tagIcon} size={12} aria-hidden="true" />
 						<span>{tag}</span>
 					</li>

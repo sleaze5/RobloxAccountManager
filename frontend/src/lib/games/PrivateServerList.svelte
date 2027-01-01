@@ -114,9 +114,7 @@
 									class="truncate text-xs font-medium text-fg"
 									data-tooltip={server.name || undefined}
 									>{server.name || "Unnamed server"}</span>
-								{#if server.owned}<span class="shrink-0 server-tag"
-										>Yours</span
-									>{/if}
+								{#if server.owned}<span class="badge">Yours</span>{/if}
 							</span>
 							{#if owner}
 								<span class="flex min-w-0 items-baseline gap-1 text-xs">

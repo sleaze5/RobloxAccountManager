@@ -151,19 +151,19 @@
 				</div>
 				<div class="metadata-line"><span>{gameName}</span></div>
 				{#if awardedAtMs !== undefined || badge.isModerated || !badge.enabled}
-					<ul class="mt-2 flex min-h-6 flex-wrap gap-1" aria-label="Status">
+					<ul class="mt-2 flex min-h-5 flex-wrap gap-1" aria-label="Status">
 						{#if badge.isModerated}
-							<li class="tag-pill-warning animate-pop">
+							<li class="badge animate-pop" data-tone="warning">
 								<Icon svg={prohibitIcon} size={12} aria-hidden="true" />
 								<span>Deleted</span>
 							</li>
 						{:else if !badge.enabled}
-							<li class="tag-pill animate-pop">
+							<li class="badge animate-pop">
 								<span>Disabled</span>
 							</li>
 						{/if}
 						{#if awardedAtMs !== undefined}
-							<li class="tag-pill-success animate-pop">
+							<li class="badge animate-pop" data-tone="success">
 								<Icon
 									svg={checkCircleFillIcon}
 									size={12}

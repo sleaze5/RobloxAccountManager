@@ -222,11 +222,11 @@
 									<span class="truncate"
 										>{badge.name || "Unnamed badge"}</span>
 									{#if badge.isModerated}<span
-											class="shrink-0 server-tag"
+											class="badge"
 											data-tooltip="Roblox moderated this badge and deleted its icon"
 											>Deleted</span
-										>{:else if !badge.enabled}<span
-											class="shrink-0 server-tag">Disabled</span
+										>{:else if !badge.enabled}<span class="badge"
+											>Disabled</span
 										>{/if}
 								</strong>
 								{#if badge.description}

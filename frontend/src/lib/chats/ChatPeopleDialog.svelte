@@ -232,9 +232,8 @@
 		}}>
 		<div class="flex min-h-7 flex-wrap items-center gap-1" aria-live="polite">
 			{#each selected as person (person.userId)}
-				<span
-					class="inline-flex h-7 animate-enter items-center gap-1.5 rounded-sm border border-line-strong bg-raised pr-0.5 pl-1 text-xs font-medium text-fg">
-					<span class="thumbnail size-5" aria-hidden="true"
+				<span class="chip animate-enter">
+					<span class="thumbnail size-4" aria-hidden="true"
 						><ProfileImage url={person.imageUrl} /></span>
 					<span class="max-w-28 truncate">{person.displayName}</span>
 					<button

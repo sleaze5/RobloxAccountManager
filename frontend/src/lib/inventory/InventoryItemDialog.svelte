@@ -1193,10 +1193,10 @@
 						<ProfileStats label="Item numbers" stats={itemStats} />
 
 						<ul
-							class="mt-2 flex min-h-6 flex-wrap gap-1"
+							class="mt-2 flex min-h-5 flex-wrap gap-1"
 							aria-label="Status">
 							{#if isRemoved}
-								<li class="tag-pill-warning animate-pop">
+								<li class="badge animate-pop" data-tone="warning">
 									<Icon
 										svg={prohibitIcon}
 										size={12}
@@ -1205,7 +1205,7 @@
 								</li>
 							{/if}
 							{#if isOwnInventory}
-								<li class="tag-pill-success">
+								<li class="badge" data-tone="success">
 									<Icon
 										svg={checkCircleFillIcon}
 										size={12}
@@ -1213,12 +1213,12 @@
 									<span>Owned</span>
 								</li>
 							{:else if isOwnedByAccount === undefined}
-								<li class="h-6 w-24 skeleton rounded-sm">
+								<li class="h-5 w-24 skeleton rounded-sm">
 									<span class="sr-only"
 										>Checking whether you own this</span>
 								</li>
 							{:else if isOwnedByAccount}
-								<li class="tag-pill-success animate-pop">
+								<li class="badge animate-pop" data-tone="success">
 									<Icon
 										svg={checkCircleFillIcon}
 										size={12}
@@ -1227,7 +1227,7 @@
 								</li>
 							{/if}
 							{#if isWorn}
-								<li class="tag-pill-success">
+								<li class="badge" data-tone="success">
 									<Icon
 										svg={tShirtIcon}
 										size={12}
@@ -1236,7 +1236,7 @@
 								</li>
 							{/if}
 							{#if item.isOnHold}
-								<li class="tag-pill-warning">
+								<li class="badge" data-tone="warning">
 									<Icon
 										svg={hourglassIcon}
 										size={12}
@@ -1245,12 +1245,12 @@
 								</li>
 							{/if}
 							{#if badge && !badge.isEnabled}
-								<li class="tag-pill">
+								<li class="badge">
 									<span>Disabled</span>
 								</li>
 							{/if}
 							{#if market?.isLimited}
-								<li class="tag-pill">
+								<li class="badge">
 									<Icon
 										svg={diamondIcon}
 										size={12}

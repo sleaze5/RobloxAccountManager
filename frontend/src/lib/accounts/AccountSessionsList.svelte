@@ -82,12 +82,9 @@
 					<div class="settings-row-copy">
 						<strong class="flex min-w-0 items-center gap-1.5">
 							<span class="truncate">{device(session)}</span>
-							{#if session.current}<span class="shrink-0 server-tag"
-									>This app</span
+							{#if session.current}<span class="badge">This app</span
 								>{/if}
-							{#if session.trusted}<span class="shrink-0 server-tag"
-									>Trusted</span
-								>{/if}
+							{#if session.trusted}<span class="badge">Trusted</span>{/if}
 						</strong>
 						<span class="flex min-w-0 flex-wrap items-center gap-x-4">
 							<span class="flex min-w-0 items-center gap-1.5">
