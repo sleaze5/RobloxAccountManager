@@ -17,6 +17,7 @@
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import Icon from "../shared/Icon.svelte"
+	import ProfileRow from "../shared/ProfileRow.svelte"
 	import MoreActionsMenu from "../shared/MoreActionsMenu.svelte"
 	import { onMount, tick, untrack } from "svelte"
 	import { PrivateServerOption } from "../backend/bridge"
@@ -401,32 +402,28 @@
 										{#each users as user (user.userId)}
 											<li
 												class="settings-row justify-start gap-3 py-1.5">
-												<span
-													class="thumbnail size-6"
-													aria-hidden="true">
-													<ProfileImage url={user.imageUrl} />
-												</span>
-												<span
-													class="flex min-w-0 flex-1 items-baseline gap-1.5">
-													<button
-														class="truncate name-link text-sm font-semibold text-fg"
-														type="button"
-														data-tooltip="Show profile"
-														onclick={() =>
-															previews.show({
-																kind: "User",
-																userId: user.userId,
-																username: user.username,
-																displayName:
-																	user.displayName,
-															})}
-														>{userName(user)}</button>
-													<span
-														class="truncate text-xs text-fg-muted"
-														>{user.username
+												<div class="min-w-0 flex-1">
+													<ProfileRow
+														kind="User"
+														imageUrl={user.imageUrl}
+														title={userName(user)}
+														subtitle={user.username
 															? `@${user.username}`
-															: user.userId}</span>
-												</span>
+															: `ID ${user.userId}`}
+														isCompact
+														action={{
+															label: "Show profile",
+															open: () =>
+																previews.show({
+																	kind: "User",
+																	userId: user.userId,
+																	username:
+																		user.username,
+																	displayName:
+																		user.displayName,
+																}),
+														}} />
+												</div>
 												<button
 													class="button"
 													type="button"

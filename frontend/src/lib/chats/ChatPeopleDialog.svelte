@@ -173,7 +173,7 @@
 	{const checked = $derived(selectedIds.includes(person.userId))}
 	<label
 		class={[
-			"group/row list-row flex h-12 w-full cursor-pointer items-center gap-2 border-b border-line-subtle px-3 last:border-b-0",
+			"list-row flex h-12 w-full cursor-pointer items-center gap-2 border-b border-line-subtle px-3 last:border-b-0",
 			!checked && full && "cursor-not-allowed opacity-45",
 		]}
 		data-selected={checked || undefined}>
@@ -189,13 +189,11 @@
 		<SocialAvatar
 			imageUrl={person.imageUrl}
 			onlineStatus={person.onlineStatus ?? undefined}
-			className="size-8" />
+			className="size-9" />
 		<span class="flex min-w-0 flex-1 flex-col leading-snug">
-			<span class="truncate text-sm font-medium text-fg"
+			<span class="truncate text-sm font-semibold text-fg"
 				>{person.nickname || person.displayName}</span>
-			<span
-				class="truncate text-2xs text-fg-faint group-hover/row:text-fg-muted group-data-selected/row:text-fg-muted"
-				>@{person.username}</span>
+			<span class="truncate text-2xs text-fg-muted">@{person.username}</span>
 		</span>
 		<span class="shrink-0 text-2xs text-fg-faint">{note}</span>
 	</label>

@@ -286,8 +286,7 @@
 									onVerify={() =>
 										store.verifyVoiceSuspension(account.id)} />{/if}
 						</strong>
-						<small
-							class="block truncate text-2xs text-fg-faint group-hover/row:text-fg-muted group-data-selected/row:text-fg-muted"
+						<small class="block truncate text-2xs text-fg-muted"
 							>@{account.username}</small>
 						{#if moderated}<ModerationLine
 								moderation={account.moderation} />{:else if attention}<small
