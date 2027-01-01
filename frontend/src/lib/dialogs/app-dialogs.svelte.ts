@@ -10,6 +10,7 @@ import { notifyLoadFailure } from "../notifications/error-notifications.svelte"
 import type { NotificationCenter } from "../notifications/notification-center.svelte"
 import type { RelationshipActionId } from "../social/relationship"
 import type { SocialStore } from "../social/social-store.svelte"
+import { robloxHomeUrl } from "../shared/roblox-pages"
 import { chooseExportFile } from "./vault-transfer"
 
 // AppDialog is the dialog that the app shows over every page, with what it
@@ -136,7 +137,7 @@ export class AppDialogs {
 
 	async openManagedBrowser(
 		accountId: number | null,
-		pageUrl = "https://www.roblox.com/home",
+		pageUrl = robloxHomeUrl,
 	): Promise<void> {
 		this.#workspace.closeAccountMenus()
 		await browserStore.refresh()

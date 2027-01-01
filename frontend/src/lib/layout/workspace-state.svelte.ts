@@ -1,4 +1,4 @@
-import type { AccountPage } from "../accounts/account-pages"
+import type { AccountPage, AccountSettingsPageId } from "../accounts/account-pages"
 import { createContext } from "svelte"
 import { menuPointFor } from "../shared/transitions"
 import {
@@ -46,9 +46,7 @@ export class WorkspaceState {
 	// The Chat button of a notification opens Chats with a direct chat to this
 	// user. ChatsPage reads it once when it opens.
 	chatUserIdToOpen = 0
-	accountSettingsPage = $state<
-		"details" | "standing" | "privacy" | "servers" | "sessions" | "robux"
-	>("details")
+	accountSettingsPage = $state<AccountSettingsPageId>("details")
 	accountSettingsCategory = $state<string | null>(null)
 	accountSettingsQuery = $state("")
 	accountSettingsScrollTop = 0

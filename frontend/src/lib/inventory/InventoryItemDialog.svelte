@@ -12,7 +12,6 @@
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import diamondIcon from "@phosphor-icons/core/regular/diamond.svg?raw"
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hourglassIcon from "@phosphor-icons/core/regular/hourglass.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
@@ -89,10 +88,7 @@
 	} from "./inventory-categories"
 	import { getNotificationCenter } from "../notifications/notification-center.svelte"
 	import { copyValue } from "../shared/clipboard"
-	import {
-		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
-	} from "../shared/roblox-pages"
+	import { getRobloxPageOpener, openInBrowserAction } from "../shared/roblox-pages"
 	import type { InventoryCategoryOption } from "./inventory-categories"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import InventoryItemTile from "./InventoryItemTile.svelte"
@@ -258,15 +254,7 @@
 		itemPage = $derived(inventoryItemPage(category.id, item)),
 		creatorLabel = $derived(item.creatorType === "Group" ? "Group" : "Creator"),
 		moreActions = $derived<MenuAction[]>([
-			{
-				label: "Open in browser",
-				icon: globeHemisphereWestIcon,
-				disabled: !robloxPages.canOpen,
-				tooltip: robloxPages.canOpen
-					? undefined
-					: openInBrowserUnavailableReason,
-				onSelect: () => robloxPages.open(itemPage.pageUrl),
-			},
+			openInBrowserAction(robloxPages, itemPage.pageUrl),
 			{
 				label: "Name",
 				icon: textTIcon,
@@ -771,7 +759,7 @@
 	{/if}
 	{#if !isExpandedView}
 		<button
-			class="button-icon"
+			class="button-ghost"
 			type="button"
 			aria-label="Expand item image"
 			data-tooltip="Expand"
@@ -1010,7 +998,7 @@
 													void showConfirmation("purchase")}>
 												<Icon
 													svg={shoppingCartIcon}
-													size={14}
+													size={16}
 													aria-hidden="true" />
 											</button>
 										{/if}
@@ -1036,12 +1024,12 @@
 													<Icon
 														svg={starFillIcon}
 														class="animate-pop text-accent-strong"
-														size={14}
+														size={16}
 														aria-hidden="true" />
 												{:else}
 													<Icon
 														svg={starIcon}
-														size={14}
+														size={16}
 														aria-hidden="true" />
 												{/if}
 											</button>
@@ -1058,7 +1046,7 @@
 													void showConfirmation("deletion")}>
 												<Icon
 													svg={trashIcon}
-													size={14}
+													size={16}
 													aria-hidden="true" />
 											</button>
 										{/if}
@@ -1066,7 +1054,7 @@
 								{/if}
 								{#if badge && badge.awardingPlaceId > 0}
 									<button
-										class="button-icon"
+										class="button-ghost"
 										type="button"
 										aria-label="Show game"
 										data-tooltip="Show game"
@@ -1084,7 +1072,7 @@
 								{/if}
 								{#if category.id === InventoryCategory.InventoryGamePasses}
 									<button
-										class="button-icon"
+										class="button-ghost"
 										type="button"
 										aria-label="Show game"
 										aria-busy={inventory.isFindingGamePassPlace}
@@ -1104,7 +1092,7 @@
 								{/if}
 								{#if canExplore}
 									<button
-										class="button-icon"
+										class="button-ghost"
 										type="button"
 										aria-label="Open explorer"
 										aria-haspopup="dialog"
@@ -1125,7 +1113,7 @@
 									)}
 									<button
 										bind:this={downloadButton}
-										class="button-icon"
+										class="button-ghost"
 										type="button"
 										aria-label={onlyDownloadAction?.label ??
 											"Download"}

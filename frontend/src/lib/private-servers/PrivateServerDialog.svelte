@@ -1,4 +1,13 @@
 <script lang="ts">
+	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
+	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
+	import type { MenuAction } from "../shared/AnchoredActionMenu.svelte"
+	import { copyValue } from "../shared/clipboard"
+	import {
+		getRobloxPageOpener,
+		openInBrowserAction,
+		robloxPrivateServerSettingsUrl,
+	} from "../shared/roblox-pages"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import arrowsCounterClockwiseIcon from "@phosphor-icons/core/regular/arrows-counter-clockwise.svg?raw"
 	import caretDownIcon from "@phosphor-icons/core/regular/caret-down.svg?raw"
@@ -8,6 +17,7 @@
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import Icon from "../shared/Icon.svelte"
+	import MoreActionsMenu from "../shared/MoreActionsMenu.svelte"
 	import { onMount, tick, untrack } from "svelte"
 	import { PrivateServerOption } from "../backend/bridge"
 	import type { PrivateServerSettings } from "../backend/bridge"
@@ -39,7 +49,8 @@
 		onClose: () => void
 	} = $props()
 
-	const previews = getProfilePreviews()
+	const previews = getProfilePreviews(),
+		robloxPages = getRobloxPageOpener()
 	const server = untrack(
 			() =>
 				new PrivateServerState(
@@ -58,6 +69,32 @@
 		card = $state<HTMLDivElement>()
 	const settings = $derived(server.settings),
 		busy = $derived(server.pending !== null),
+		pageUrl = $derived(robloxPrivateServerSettingsUrl(privateServerId)),
+		moreActions = $derived<MenuAction[]>([
+			openInBrowserAction(robloxPages, pageUrl),
+			{
+				label: "Private server ID",
+				icon: hashIcon,
+				section: "Copy",
+				detail: String(privateServerId),
+				accessibleLabel: "Copy private server ID",
+				onSelect: () =>
+					void copyValue(
+						notifications,
+						String(privateServerId),
+						"Private server ID",
+					),
+			},
+			{
+				label: "Private server link",
+				icon: linkIcon,
+				section: "Copy",
+
+				accessibleLabel: "Copy private server link",
+				onSelect: () =>
+					void copyValue(notifications, pageUrl, "Private server link"),
+			},
+		]),
 		locked = $derived(busy && server.pending !== "load"),
 		serverName = $derived(settings?.name || name || "Unnamed server"),
 		renewal = $derived(renewalText(settings)),
@@ -216,13 +253,19 @@
 					</h2>
 					<p id={`${id}-description`}>@{username}</p>
 				</div>
-				<button
-					type="button"
-					aria-label="Close dialog"
-					disabled={locked}
-					onclick={close}>
-					<Icon svg={xIcon} size={14} aria-hidden="true" />
-				</button>
+				<div class="flex shrink-0 items-center gap-1">
+					<MoreActionsMenu
+						label={`${serverName} actions`}
+						actions={moreActions} />
+					<button
+						class="ml-1 button-close"
+						type="button"
+						aria-label="Close dialog"
+						disabled={locked}
+						onclick={close}>
+						<Icon svg={xIcon} size={14} aria-hidden="true" />
+					</button>
+				</div>
 			</div>
 
 			{#if !settings}
@@ -314,7 +357,7 @@
 							</div>
 							<div class="flex shrink-0 items-center gap-1.5">
 								<button
-									class="button-icon"
+									class="button-ghost"
 									type="button"
 									aria-label="Copy join link"
 									data-tooltip="Copy join link"

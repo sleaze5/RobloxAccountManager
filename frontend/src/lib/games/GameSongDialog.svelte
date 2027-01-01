@@ -1,7 +1,6 @@
 <script lang="ts">
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import clockIcon from "@phosphor-icons/core/regular/clock.svg?raw"
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import microphoneStageIcon from "@phosphor-icons/core/regular/microphone-stage.svg?raw"
@@ -25,7 +24,7 @@
 	import ProfileImage from "../shared/ProfileImage.svelte"
 	import {
 		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
+		openInBrowserAction,
 		robloxCreatorStoreAssetUrl,
 	} from "../shared/roblox-pages"
 
@@ -88,15 +87,7 @@
 			`${formatClock(currentTimeSeconds)} / ${formatClock(shownDurationSeconds)}`,
 		),
 		moreActions = $derived<MenuAction[]>([
-			{
-				label: "Open in browser",
-				icon: globeHemisphereWestIcon,
-				disabled: !robloxPages.canOpen,
-				tooltip: robloxPages.canOpen
-					? undefined
-					: openInBrowserUnavailableReason,
-				onSelect: () => robloxPages.open(pageUrl),
-			},
+			openInBrowserAction(robloxPages, pageUrl),
 			{
 				label: "Name",
 				icon: textTIcon,
@@ -170,9 +161,7 @@
 	onBackdropClick={onClose}>
 	<div class="flex flex-col gap-4">
 		<div class="flex items-start gap-4">
-			<span
-				class="grid size-28 shrink-0 place-items-center overflow-hidden rounded-sm border border-line-subtle bg-raised"
-				aria-hidden="true">
+			<span class="thumbnail size-24" aria-hidden="true">
 				<ProfileImage url={song.imageUrl} fallbackIcon={musicNotesIcon} />
 			</span>
 			<div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -208,7 +197,7 @@
 
 		<div class="flex items-center gap-2">
 			<button
-				class="button-icon"
+				class="button-ghost"
 				type="button"
 				aria-label={playLabel}
 				aria-busy={isWaiting && !isPaused}
@@ -250,7 +239,7 @@
 					>{timeLabel}</span>
 			</label>
 			<button
-				class="button-icon"
+				class="button-ghost"
 				type="button"
 				aria-label={muteLabel}
 				aria-pressed={isSilent}

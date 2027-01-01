@@ -182,6 +182,9 @@ type CatalogSearch struct {
 type CatalogPage struct {
 	Items      []CategorizedInventoryItem `json:"items"`
 	NextCursor string                     `json:"nextCursor"`
+	// PageURL is the Marketplace page of the Roblox website with the same
+	// search.
+	PageURL string `json:"pageUrl"`
 }
 
 // validateCatalogSearch checks every field of the search, so that the search
@@ -258,7 +261,7 @@ func (service *Users) SearchCatalog(ctx context.Context, accountID, version int6
 	if payload.Data == nil || len(*payload.Data) > catalogPageSize || (payload.NextPageCursor != nil && len(*payload.NextPageCursor) > maxCursorLength) {
 		return CatalogPage{}, &roblox.Error{Kind: roblox.KindProtocol, Endpoint: catalogSearchEndpoint, Message: "Could not load the Marketplace. Try again later."}
 	}
-	page := CatalogPage{Items: make([]CategorizedInventoryItem, 0, len(*payload.Data))}
+	page := CatalogPage{Items: make([]CategorizedInventoryItem, 0, len(*payload.Data)), PageURL: catalogPageURL(search)}
 	for _, listedEntry := range *payload.Data {
 		if categorizedItem, ok := catalogItemOf(listedEntry); ok {
 			page.Items = append(page.Items, categorizedItem)
@@ -305,6 +308,16 @@ func catalogSearchQuery(search CatalogSearch, cursor string) url.Values {
 		query.Set("cursor", cursor)
 	}
 	return query
+}
+
+// catalogPageURL is the Marketplace page of the Roblox website with the search.
+// The website reads the parameters of the search API, and ignores the price
+// limits.
+func catalogPageURL(search CatalogSearch) string {
+	query := catalogSearchQuery(search, "")
+	query.Del("Limit")
+	address := url.URL{Scheme: "https", Host: "www.roblox.com", Path: "/catalog", RawQuery: query.Encode()}
+	return address.String()
 }
 
 // catalogItemOf converts a search result into an item with its inventory

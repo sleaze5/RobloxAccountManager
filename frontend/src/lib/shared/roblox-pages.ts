@@ -1,15 +1,67 @@
+import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 import { createContext } from "svelte"
+import type { MenuAction } from "./AnchoredActionMenu.svelte"
+
+// The pages of the signed-in account have the same address for every account.
+export const robloxHomeUrl = "https://www.roblox.com/home",
+	robloxAvatarEditorUrl = "https://www.roblox.com/my/avatar",
+	robloxTransactionsUrl = "https://www.roblox.com/transactions",
+	robloxAppealsUrl = "https://www.roblox.com/report-appeals",
+	robloxMarketplaceUrl = "https://www.roblox.com/catalog"
+
+// robloxAccountSettingsUrl opens a tab of the account settings.
+export function robloxAccountSettingsUrl(tab: "info" | "security" | "privacy"): string {
+	return `https://www.roblox.com/my/account#!/${tab}`
+}
 
 export function robloxUserProfileUrl(userId: number | string): string {
 	return `https://www.roblox.com/users/${userId}/profile`
+}
+
+export function robloxUserInventoryUrl(userId: number | string): string {
+	return `https://www.roblox.com/users/${userId}/inventory`
 }
 
 export function robloxGroupUrl(groupId: number): string {
 	return `https://www.roblox.com/communities/${groupId}`
 }
 
+export function robloxGroupStoreUrl(groupId: number): string {
+	return `${robloxGroupUrl(groupId)}#!/store`
+}
+
+// robloxGroupSettingsUrl is the page where members with the permission change
+// the settings, the members, and the join requests of a group.
+export function robloxGroupSettingsUrl(groupId: number): string {
+	return `https://www.roblox.com/communities/configure?id=${groupId}`
+}
+
 export function robloxGameUrl(placeId: number): string {
 	return `https://www.roblox.com/games/${placeId}`
+}
+
+export function robloxGameServersUrl(placeId: number): string {
+	return `${robloxGameUrl(placeId)}#!/game-instances`
+}
+
+// robloxGameStoreUrl lists the passes and the developer products of a game.
+export function robloxGameStoreUrl(placeId: number): string {
+	return `${robloxGameUrl(placeId)}#!/store`
+}
+
+// robloxGameDashboardUrl is the Creator Dashboard of a game, where its creator
+// manages it.
+export function robloxGameDashboardUrl(universeId: number): string {
+	return `https://create.roblox.com/dashboard/creations/experiences/${universeId}/overview`
+}
+
+// robloxOwnedPrivateServersUrl lists the private servers of the signed-in user.
+export function robloxOwnedPrivateServersUrl(userId: number | string): string {
+	return `${robloxUserInventoryUrl(userId)}#!/private-servers`
+}
+
+export function robloxPrivateServerSettingsUrl(privateServerId: number): string {
+	return `https://www.roblox.com/private-server/configure?privateServerId=${privateServerId}`
 }
 
 export function robloxCatalogItemUrl(assetId: number): string {
@@ -65,6 +117,25 @@ interface RobloxPageOpener {
 }
 
 export const openInBrowserUnavailableReason = "Add an account to open Roblox pages"
+
+// openInBrowserAction is the menu action that opens a Roblox page for what the
+// app cannot do. onOpen runs first, such as to close the menu.
+export function openInBrowserAction(
+	robloxPages: RobloxPageOpener,
+	pageUrl: string,
+	onOpen?: () => void,
+): MenuAction {
+	return {
+		label: "Open in browser",
+		icon: globeHemisphereWestIcon,
+		disabled: !robloxPages.canOpen,
+		tooltip: robloxPages.canOpen ? undefined : openInBrowserUnavailableReason,
+		onSelect: () => {
+			onOpen?.()
+			robloxPages.open(pageUrl)
+		},
+	}
+}
 
 export const [getRobloxPageOpener, setRobloxPageOpener] =
 	createContext<RobloxPageOpener>()

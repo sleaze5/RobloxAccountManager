@@ -199,7 +199,8 @@ Color:
 - A row, a tile, or a link that stands for something with details, such as a user, a group, a game, an item, or an event, opens only its details in a dialog. A user, a group, or a game opens its preview through `getProfilePreviews().show`. Another thing opens its details dialog. A click on it never opens another page, never opens a browser, and never starts an action, such as Join or Buy.
 - When the app has a page with more details about the thing, such as the profile of a user, a group, or a game, its dialog offers a button that opens that page.
 - Never open a link in the system browser. Only the Discord and GitHub buttons in the title bar open the system browser. A Roblox page opens through Open in browser. Offer any other link, such as a social link or a link in a description, as a link to copy.
-- Give every details dialog and every profile page a More actions menu, through `MoreActionsMenu`, with Open in browser and, in its Copy section, the link of the page, such as "Game link". Open in browser opens the Roblox page of the thing through `getRobloxPageOpener`, in the browser of the selected account, signed in. The link copies the address of that page.
+- Give every details dialog, every page of a profile, and every other page with a counterpart on the Roblox website a More actions menu with Open in browser, so that the user can do there what the app cannot. Its Copy section has the link, such as "Game link".
+- Open in browser opens the Roblox page that matches what the app shows, such as the store of a group from its Items page. When Roblox has no matching page, it opens the closest one. Build the action with `openInBrowserAction`, which opens the page in the browser of the selected account, signed in. Keep every Roblox address in `lib/shared/roblox-pages.ts`.
 
 ### Lists
 

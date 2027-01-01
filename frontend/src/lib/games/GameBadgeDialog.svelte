@@ -3,7 +3,6 @@
 	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
 	import chartLineUpIcon from "@phosphor-icons/core/regular/chart-line-up.svg?raw"
 	import checkCircleFillIcon from "@phosphor-icons/core/fill/check-circle-fill.svg?raw"
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import medalIcon from "@phosphor-icons/core/regular/medal.svg?raw"
@@ -22,7 +21,7 @@
 	import ProfileImage from "../shared/ProfileImage.svelte"
 	import {
 		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
+		openInBrowserAction,
 		robloxBadgeUrl,
 	} from "../shared/roblox-pages"
 	import Timestamp from "../shared/Timestamp.svelte"
@@ -58,15 +57,7 @@
 	const name = $derived(badge.name || "Unnamed badge"),
 		badgeUrl = $derived(robloxBadgeUrl(badge.badgeId)),
 		moreActions = $derived<MenuAction[]>([
-			{
-				label: "Open in browser",
-				icon: globeHemisphereWestIcon,
-				disabled: !robloxPages.canOpen,
-				tooltip: robloxPages.canOpen
-					? undefined
-					: openInBrowserUnavailableReason,
-				onSelect: () => robloxPages.open(badgeUrl),
-			},
+			openInBrowserAction(robloxPages, badgeUrl),
 			{
 				label: "Name",
 				icon: textTIcon,
@@ -129,10 +120,7 @@
 	<div class="flex flex-col gap-4">
 		<div class="flex items-start gap-4">
 			<span
-				class={[
-					"grid size-28 shrink-0 place-items-center overflow-hidden rounded-sm border border-line-subtle bg-raised",
-					!badge.enabled && "opacity-45",
-				]}
+				class={["thumbnail size-24", !badge.enabled && "opacity-45"]}
 				aria-hidden="true">
 				<ProfileImage url={badge.iconUrl} fallbackIcon={medalIcon} />
 			</span>

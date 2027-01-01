@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from "svelte"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import funnelIcon from "@phosphor-icons/core/regular/funnel.svg?raw"
 	import magnifyingGlassIcon from "@phosphor-icons/core/regular/magnifying-glass.svg?raw"
@@ -18,9 +19,14 @@
 
 	let {
 		universeDeveloperProducts,
+		viewChoice,
+		placeId,
 		gameName,
 	}: {
 		universeDeveloperProducts: UniverseDeveloperProducts
+		// viewChoice switches between this list and the game passes.
+		viewChoice: Snippet
+		placeId: number
 		gameName: string
 	} = $props()
 
@@ -75,7 +81,8 @@
 	notifyErrors("Developer products not loaded", () => universeDeveloperProducts.error)
 </script>
 
-<div class="list-toolbar" role="group" aria-label="Developer product filters">
+<div class="list-toolbar flex-wrap" role="group" aria-label="Developer product filters">
+	{@render viewChoice()}
 	<div class="segmented" role="radiogroup" aria-label="Show developer products">
 		{#each filterOptions as option (option.id)}
 			<label>
@@ -185,6 +192,7 @@
 	{const developerProductId = $derived(shown.developerProductId)}
 	<DeveloperProductDialog
 		developerProduct={shown}
+		{placeId}
 		{gameName}
 		onClose={() => void closeDeveloperProduct(developerProductId)} />
 {/if}

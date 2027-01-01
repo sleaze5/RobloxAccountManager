@@ -5,7 +5,6 @@
 	import calendarSlashIcon from "@phosphor-icons/core/regular/calendar-slash.svg?raw"
 	import calendarStarIcon from "@phosphor-icons/core/regular/calendar-star.svg?raw"
 	import calendarXIcon from "@phosphor-icons/core/regular/calendar-x.svg?raw"
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import textTIcon from "@phosphor-icons/core/regular/text-t.svg?raw"
@@ -29,7 +28,7 @@
 	import MoreActionsMenu from "../shared/MoreActionsMenu.svelte"
 	import {
 		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
+		openInBrowserAction,
 		robloxEventUrl,
 	} from "../shared/roblox-pages"
 	import Timestamp from "../shared/Timestamp.svelte"
@@ -149,15 +148,7 @@
 
 	const eventUrl = $derived(robloxEventUrl(event.eventId)),
 		moreActions = $derived<MenuAction[]>([
-			{
-				label: "Open in browser",
-				icon: globeHemisphereWestIcon,
-				disabled: !robloxPages.canOpen,
-				tooltip: robloxPages.canOpen
-					? undefined
-					: openInBrowserUnavailableReason,
-				onSelect: () => robloxPages.open(eventUrl),
-			},
+			openInBrowserAction(robloxPages, eventUrl),
 			{
 				label: "Name",
 				icon: textTIcon,
@@ -209,8 +200,7 @@
 	onBackdropClick={onClose}>
 	<div class="flex flex-col gap-4">
 		<div class="flex items-start gap-4">
-			<span
-				class="grid aspect-video w-96 shrink-0 place-items-center overflow-hidden rounded-sm border border-line-subtle bg-raised text-fg-faint">
+			<span class="thumbnail aspect-video w-96 text-fg-faint">
 				{#if event.imageUrl}
 					<img
 						class="size-full object-cover"
@@ -247,12 +237,12 @@
 										<Icon
 											svg={calendarPlusFillIcon}
 											class="animate-pop text-accent-strong"
-											size={14}
+											size={16}
 											aria-hidden="true" />
 									{:else}
 										<Icon
 											svg={calendarPlusIcon}
-											size={14}
+											size={16}
 											aria-hidden="true" />
 									{/if}
 								</button>

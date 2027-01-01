@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { GroupSummary } from "../backend/bridge"
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import signOutIcon from "@phosphor-icons/core/regular/sign-out.svg?raw"
@@ -12,10 +11,12 @@
 	import PointMenu from "../shared/PointMenu.svelte"
 	import {
 		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
+		openInBrowserAction,
+		robloxGroupSettingsUrl,
+		robloxGroupStoreUrl,
 		robloxGroupUrl,
 	} from "../shared/roblox-pages"
-	import type { GroupMenu, GroupsStore } from "./groups-store.svelte"
+	import type { GroupMenu, GroupsStore, GroupSubpage } from "./groups-store.svelte"
 
 	let {
 		store,
@@ -33,7 +34,23 @@
 	const robloxPages = getRobloxPageOpener()
 	const group = $derived(menu.group),
 		membership = $derived(store.membershipOf(group.groupId)),
-		isPrimary = $derived(store.myGroups?.primaryGroupId === group.groupId)
+		isPrimary = $derived(store.myGroups?.primaryGroupId === group.groupId),
+		// The button of a profile page opens the Roblox page that shows the same.
+		pageUrl = $derived(
+			robloxPageUrl(group.groupId, menu.isFromProfile ? store.subpage : null),
+		)
+
+	function robloxPageUrl(groupId: number, subpage: GroupSubpage | null): string {
+		switch (subpage) {
+			case "items":
+				return robloxGroupStoreUrl(groupId)
+			case "joinRequests":
+			case "settings":
+				return robloxGroupSettingsUrl(groupId)
+			default:
+				return robloxGroupUrl(groupId)
+		}
+	}
 
 	// Closing the menu clears the menu prop that group derives from, so each
 	// action reads the group first.
@@ -58,16 +75,7 @@
 			disabled={store.pendingAction !== null}
 			onSelect={changePrimaryGroup} />
 	{/if}
-	<MenuItem
-		label="Open in browser"
-		icon={globeHemisphereWestIcon}
-		disabled={!robloxPages.canOpen}
-		tooltip={robloxPages.canOpen ? undefined : openInBrowserUnavailableReason}
-		onSelect={() => {
-			const pageUrl = robloxGroupUrl(group.groupId)
-			store.closeMenu()
-			robloxPages.open(pageUrl)
-		}} />
+	<MenuItem {...openInBrowserAction(robloxPages, pageUrl, () => store.closeMenu())} />
 
 	<MenuSection heading="Copy" accessibleLabel="Copy group details">
 		<MenuItem

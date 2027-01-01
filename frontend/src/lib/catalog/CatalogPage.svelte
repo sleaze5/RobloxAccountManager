@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { getRobloxPageOpener, openInBrowserAction } from "../shared/roblox-pages"
+	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
+	import type { MenuAction } from "../shared/AnchoredActionMenu.svelte"
+	import { copyValue } from "../shared/clipboard"
 	import arrowRightIcon from "@phosphor-icons/core/regular/arrow-right.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import diamondIcon from "@phosphor-icons/core/regular/diamond.svg?raw"
@@ -25,6 +29,7 @@
 	import WorkbenchSidebar from "../layout/WorkbenchSidebar.svelte"
 	import type { NotificationCenter } from "../notifications/notification-center.svelte"
 	import Icon from "../shared/Icon.svelte"
+	import MoreActionsMenu from "../shared/MoreActionsMenu.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import Select from "../shared/Select.svelte"
 	import {
@@ -53,6 +58,7 @@
 		notifications: NotificationCenter
 	} = $props()
 
+	const robloxPages = getRobloxPageOpener()
 	const sortOrderOptions = [
 			{ value: CatalogSortOrder.CatalogSortByRelevance, label: "Relevance" },
 			{
@@ -90,6 +96,17 @@
 			search.sortOrder === CatalogSortOrder.CatalogSortByMostFavorited ||
 				search.sortOrder === CatalogSortOrder.CatalogSortByBestselling,
 		),
+		moreActions = $derived<MenuAction[]>([
+			openInBrowserAction(robloxPages, store.pageUrl),
+			{
+				label: "Marketplace link",
+				icon: linkIcon,
+				section: "Copy",
+				accessibleLabel: "Copy marketplace link",
+				onSelect: () =>
+					void copyValue(notifications, store.pageUrl, "Marketplace link"),
+			},
+		]),
 		isNarrowed = $derived(search.keyword !== "" || activeFilterCount > 0),
 		itemCountLabel = $derived(
 			`${exactNumbers.format(store.items.length)}${store.nextCursor ? "+" : ""} ${store.items.length === 1 && !store.nextCursor ? "item" : "items"}`,
@@ -246,7 +263,7 @@
 			class="@container flex min-h-0 min-w-0 flex-1 flex-col"
 			aria-labelledby="catalog-category-title">
 			<div
-				class="flex h-11 shrink-0 items-center gap-3 border-b border-line-subtle px-3">
+				class="flex h-11 shrink-0 items-center gap-1 border-b border-line-subtle px-3">
 				<h2
 					id="catalog-category-title"
 					class="flex min-w-0 items-baseline gap-2 text-sm font-semibold text-fg">
@@ -277,6 +294,7 @@
 					onclick={() => void store.refresh()}>
 					<RefreshIcon isRefreshing={store.loading && store.hasResults} />
 				</button>
+				<MoreActionsMenu label="Marketplace actions" actions={moreActions} />
 			</div>
 
 			<div class="list-toolbar" role="group" aria-label="Sort and filter items">

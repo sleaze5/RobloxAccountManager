@@ -1,6 +1,5 @@
 <script lang="ts">
 	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import listPlusIcon from "@phosphor-icons/core/regular/list-plus.svg?raw"
@@ -17,7 +16,7 @@
 	import { getProfilePreviews } from "../shared/profile-preview"
 	import {
 		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
+		openInBrowserAction,
 		robloxGameUrl,
 	} from "../shared/roblox-pages"
 	import LogsExplorerVisitDetails from "./LogsExplorerVisitDetails.svelte"
@@ -86,17 +85,11 @@
 								previews.show({ kind: "Place", placeId }),
 							),
 						},
-						{
-							label: "Open in browser",
-							icon: globeHemisphereWestIcon,
-							disabled: !robloxPages.canOpen,
-							tooltip: robloxPages.canOpen
-								? undefined
-								: openInBrowserUnavailableReason,
-							onSelect: select(() =>
-								robloxPages.open(robloxGameUrl(placeId)),
-							),
-						},
+						openInBrowserAction(
+							robloxPages,
+							robloxGameUrl(placeId),
+							closeMenu,
+						),
 						{
 							label: "Place ID",
 							icon: hashIcon,

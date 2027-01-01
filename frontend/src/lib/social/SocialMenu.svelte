@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { getProfilePreviews } from "../shared/profile-preview"
 	import atIcon from "@phosphor-icons/core/regular/at.svg?raw"
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import listPlusIcon from "@phosphor-icons/core/regular/list-plus.svg?raw"
@@ -16,7 +15,8 @@
 	import PointMenu from "../shared/PointMenu.svelte"
 	import {
 		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
+		openInBrowserAction,
+		robloxUserInventoryUrl,
 		robloxUserProfileUrl,
 	} from "../shared/roblox-pages"
 	import {
@@ -43,6 +43,12 @@
 		robloxPages = getRobloxPageOpener()
 	const person = $derived(menu.person),
 		profileUrl = $derived(robloxUserProfileUrl(person.userId)),
+		// The button of a profile page opens the Roblox page that shows the same.
+		pageUrl = $derived(
+			menu.isFromProfile && store.subpage === "inventory"
+				? robloxUserInventoryUrl(person.userId)
+				: profileUrl,
+		),
 		onlineStatus = $derived(person.onlineStatus),
 		placeId = $derived(onlineStatus?.placeId ?? 0),
 		isInGame = $derived(
@@ -112,16 +118,7 @@
 				)
 			}} />
 	{/if}
-	<MenuItem
-		label="Open in browser"
-		icon={globeHemisphereWestIcon}
-		disabled={!robloxPages.canOpen}
-		tooltip={robloxPages.canOpen ? undefined : openInBrowserUnavailableReason}
-		onSelect={() => {
-			const pageUrl = profileUrl
-			store.closeMenu()
-			robloxPages.open(pageUrl)
-		}} />
+	<MenuItem {...openInBrowserAction(robloxPages, pageUrl, () => store.closeMenu())} />
 
 	<MenuSection heading="Copy" accessibleLabel="Copy user details">
 		<MenuItem

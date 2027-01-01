@@ -1,5 +1,4 @@
 <script lang="ts">
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import listPlusIcon from "@phosphor-icons/core/regular/list-plus.svg?raw"
@@ -14,7 +13,9 @@
 	import PointMenu from "../shared/PointMenu.svelte"
 	import {
 		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
+		openInBrowserAction,
+		robloxGameServersUrl,
+		robloxGameStoreUrl,
 		robloxGameUrl,
 	} from "../shared/roblox-pages"
 	import type { GamePlace } from "../backend/bridge"
@@ -34,6 +35,14 @@
 	const robloxPages = getRobloxPageOpener()
 	const place = $derived(menu.place),
 		gameUrl = $derived(robloxGameUrl(place.placeId)),
+		// The button of a profile page opens the Roblox page that shows the same.
+		pageUrl = $derived(
+			menu.isFromProfile && store.detailsPage === "servers"
+				? robloxGameServersUrl(place.placeId)
+				: menu.isFromProfile && store.detailsPage === "gamePasses"
+					? robloxGameStoreUrl(place.placeId)
+					: gameUrl,
+		),
 		isBookmarked = $derived(store.isBookmarked(place.placeId)),
 		group = $derived(place.creatorType === "Group"),
 		owner = $derived(group ? "Group" : "Creator"),
@@ -69,16 +78,7 @@
 			disabled={bookmarkBusy}
 			onSelect={() => void store.toggleBookmark(place)} />
 	{/if}
-	<MenuItem
-		label="Open in browser"
-		icon={globeHemisphereWestIcon}
-		disabled={!robloxPages.canOpen}
-		tooltip={robloxPages.canOpen ? undefined : openInBrowserUnavailableReason}
-		onSelect={() => {
-			const pageUrl = gameUrl
-			store.closeMenu()
-			robloxPages.open(pageUrl)
-		}} />
+	<MenuItem {...openInBrowserAction(robloxPages, pageUrl, () => store.closeMenu())} />
 
 	<MenuSection heading="Copy" accessibleLabel="Copy game details">
 		<MenuItem

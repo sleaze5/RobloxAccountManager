@@ -30,7 +30,7 @@
 		onManageTags: (accountId: number | null) => void
 		onRemove: (accountId: number) => void
 		onRenewCookie: (accountId: number) => void
-		onBrowser: (accountId: number | null) => void
+		onBrowser: (accountId: number, pageUrl: string) => void
 	} = $props()
 
 	function positionMenu(node: HTMLElement, position: AccountContextMenu) {

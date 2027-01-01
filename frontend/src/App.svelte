@@ -433,7 +433,8 @@
 		onManageTags={(accountId) => dialogs.openManageTags(accountId)}
 		onRemove={(accountId) => dialogs.openRemoveAccount(accountId)}
 		onRenewCookie={(accountId) => dialogs.openRenewCookie(accountId)}
-		onBrowser={(accountId) => void dialogs.openManagedBrowser(accountId)} />
+		onBrowser={(accountId, pageUrl) =>
+			void dialogs.openManagedBrowser(accountId, pageUrl)} />
 {/if}
 
 {#if workspace.imageContextMenu && store.vault.unlocked}

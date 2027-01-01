@@ -4,7 +4,6 @@
 	import checkCircleFillIcon from "@phosphor-icons/core/fill/check-circle-fill.svg?raw"
 	import prohibitIcon from "@phosphor-icons/core/regular/prohibit.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import shoppingCartIcon from "@phosphor-icons/core/regular/shopping-cart.svg?raw"
@@ -27,7 +26,7 @@
 	import ProfileImage from "../shared/ProfileImage.svelte"
 	import {
 		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
+		openInBrowserAction,
 		robloxGamePassUrl,
 	} from "../shared/roblox-pages"
 	import Timestamp from "../shared/Timestamp.svelte"
@@ -86,15 +85,7 @@
 		priceLabel = $derived(salePriceLabel(gamePass, false)),
 		gamePassUrl = $derived(robloxGamePassUrl(gamePass.gamePassId)),
 		moreActions = $derived<MenuAction[]>([
-			{
-				label: "Open in browser",
-				icon: globeHemisphereWestIcon,
-				disabled: !robloxPages.canOpen,
-				tooltip: robloxPages.canOpen
-					? undefined
-					: openInBrowserUnavailableReason,
-				onSelect: () => robloxPages.open(gamePassUrl),
-			},
+			openInBrowserAction(robloxPages, gamePassUrl),
 			{
 				label: "Name",
 				icon: textTIcon,
@@ -269,9 +260,7 @@
 	{:else}
 		<div class="flex flex-col gap-4">
 			<div class="flex items-start gap-4">
-				<span
-					class="grid size-28 shrink-0 place-items-center overflow-hidden rounded-sm border border-line-subtle bg-raised"
-					aria-hidden="true">
+				<span class="thumbnail size-24" aria-hidden="true">
 					<ProfileImage url={gamePass.iconUrl} fallbackIcon={ticketIcon} />
 				</span>
 				<div class="flex min-w-0 flex-1 flex-col gap-1">
