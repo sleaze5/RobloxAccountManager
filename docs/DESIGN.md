@@ -467,7 +467,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `settings-section`, `settings-rows`, `settings-row`, and `settings-row-copy`: groups of settings. A `settings-section` starts with a line, and its `h3` shows above the line. Put a setting that refines the setting before it, such as an update interval under its switch, in `settings-suboptions`.
 - `lib/shared/SettingRow.svelte`: one setting in `settings-rows`, as a switch, a list of options, or a control that the page passes, such as a `TimeField` with a Save button. It shows the saved value until the change saves.
 - `lib/shared/NoMatchingSettings.svelte`: the no-matches state of a settings search, with a Clear search button.
-- `scrollbar-stable`: reserves the scrollbar gutter in a scrolling list.
+- `scrollbar-stable`: reserves the scrollbar gutter in a scrolling region, so that its content keeps its width on every page.
 
 ## Design checklist
 

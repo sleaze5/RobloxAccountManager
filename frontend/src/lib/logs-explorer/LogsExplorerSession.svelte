@@ -27,7 +27,7 @@
 	class="grid min-h-0 min-w-0 animate-enter grid-rows-1"
 	aria-label="Selected launch session"
 	aria-busy={refreshing}>
-	<div class="min-h-0 overflow-y-auto">
+	<div class="min-h-0 scrollbar-stable overflow-y-auto">
 		<div class="flex flex-col gap-3 p-3">
 			<LogsExplorerLogDetails {session} {refreshing} {onRefresh} />
 			{#if session.issue}

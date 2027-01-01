@@ -125,7 +125,7 @@
 	{/if}
 </div>
 
-<div class="@container min-h-0 flex-1 overflow-auto">
+<div class="@container min-h-0 flex-1 scrollbar-stable overflow-auto">
 	{#if universeDeveloperProducts.error && !universeDeveloperProducts.developerProducts}
 		<div class="empty-state h-full">
 			<Icon svg={warningIcon} size={28} aria-hidden="true" />

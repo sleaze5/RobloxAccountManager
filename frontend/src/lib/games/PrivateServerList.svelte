@@ -52,7 +52,10 @@
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col">
-	<div class="min-h-0 flex-1 overflow-auto" data-load-more-root bind:this={list}>
+	<div
+		class="flex min-h-0 flex-1 scrollbar-stable flex-col overflow-auto *:shrink-0"
+		data-load-more-root
+		bind:this={list}>
 		{#if account.id === 0}
 			<div class="empty-state" role="status">
 				<Icon svg={userPlusIcon} size={28} aria-hidden="true" />

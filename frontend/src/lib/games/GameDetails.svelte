@@ -506,7 +506,8 @@
 				<RefreshIcon isRefreshing={store.loadingDetails} />
 			</button>
 		</ProfileToolbar>
-		<div class="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+		<div
+			class="relative min-h-0 flex-1 scrollbar-stable overflow-x-hidden overflow-y-auto">
 			<div class="flex flex-col gap-4 p-3">
 				<ProfileHeader
 					titleId="game-name"

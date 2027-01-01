@@ -153,7 +153,7 @@
 		{/if}
 	</div>
 
-	<div class="min-h-0 flex-1 overflow-auto">
+	<div class="min-h-0 flex-1 scrollbar-stable overflow-auto">
 		{#if universeBadges.error && !universeBadges.badges}
 			<div class="empty-state h-full">
 				<Icon svg={warningIcon} size={28} aria-hidden="true" />

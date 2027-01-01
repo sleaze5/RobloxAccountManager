@@ -813,7 +813,7 @@
 }
 
 @utility settings-sidebar {
-	@apply h-full min-h-0 w-(--sidebar-width) shrink-0 overflow-y-auto bg-surface;
+	@apply h-full min-h-0 w-(--sidebar-width) shrink-0 scrollbar-stable overflow-y-auto bg-surface;
 }
 
 @utility settings-nav {
@@ -821,7 +821,7 @@
 }
 
 @utility settings-content {
-	@apply flex h-full min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-3;
+	@apply flex h-full min-h-0 min-w-0 flex-1 scrollbar-stable flex-col gap-4 overflow-y-auto p-3;
 
 	:where(&) > * {
 		@apply animate-enter;
