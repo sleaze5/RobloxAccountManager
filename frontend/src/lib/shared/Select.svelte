@@ -140,7 +140,7 @@
 		}}>
 		{#if variant === "status-strip"}
 			{#if selected?.image !== undefined}<span
-					class="relative grid size-4 shrink-0 place-items-center overflow-hidden rounded-sm border border-line-strong bg-raised"
+					class="thumbnail size-4 rounded-sm"
 					aria-hidden="true"><ProfileImage url={selected.image} /></span
 				>{/if}<span
 				class="truncate font-medium text-fg-muted group-hover:text-fg group-aria-expanded:text-fg"
@@ -158,9 +158,8 @@
 				aria-hidden="true" />
 		{:else if selected?.image !== undefined}
 			<span class="flex min-w-0 items-center gap-2">
-				<span
-					class="relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-					aria-hidden="true"><ProfileImage url={selected.image} /></span>
+				<span class="thumbnail size-7" aria-hidden="true"
+					><ProfileImage url={selected.image} /></span>
 				<span class="flex min-w-0 flex-col text-left leading-snug">
 					<span class="truncate text-fg">{selectedLabel}</span>
 					{#if selected.description}<small
@@ -224,7 +223,7 @@
 						}}>
 						<span class="flex min-w-0 items-center gap-2">
 							{#if option.image !== undefined}<span
-									class="relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
+									class="thumbnail size-7"
 									aria-hidden="true"
 									><ProfileImage url={option.image} /></span
 								>{/if}

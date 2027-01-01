@@ -520,6 +520,12 @@
 	}
 }
 
+/* thumbnail frames the small image of a user, a group, a game, or an item.
+   Add its size, and rounded-sm below size-6. */
+@utility thumbnail {
+	@apply relative grid shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised;
+}
+
 /* badge states a short fact about the thing beside it, such as Premium. Set
    data-tone for a warning or danger fact. On an image, add bg-overlay. */
 @utility badge {

@@ -76,9 +76,7 @@
 				{:else if candidate.error}
 					<span class="min-w-0 flex-1 wrap-anywhere">{candidate.error}</span>
 				{:else}
-					<span
-						class="relative grid size-6 shrink-0 place-items-center overflow-hidden rounded-md border border-line bg-raised text-fg-faint"
-						aria-hidden="true">
+					<span class="thumbnail size-6" aria-hidden="true">
 						<ProfileImage url={candidate.avatarUrl ?? ""} />
 					</span>
 					<span

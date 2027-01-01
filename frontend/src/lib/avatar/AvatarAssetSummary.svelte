@@ -14,9 +14,7 @@
 </script>
 
 <span class="flex min-w-0 flex-1 items-center gap-2">
-	<span
-		class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-md bg-raised"
-		aria-hidden="true">
+	<span class="thumbnail size-9" aria-hidden="true">
 		<ProfileImage
 			url={item.imageUrl}
 			fallbackIcon={avatarItemCategory(category).icon} />

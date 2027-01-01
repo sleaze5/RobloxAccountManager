@@ -71,12 +71,11 @@
 {#snippet content()}
 	<span class="flex min-w-0 items-center gap-2">
 		<span class="relative shrink-0" aria-hidden="true">
-			<span
-				class="grid size-8 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised">
+			<span class="thumbnail size-8">
 				<ProfileImage url={imageUrl} fallbackIcon={fallbackIcons[kind]} />
 			</span>
 			{#if cornerImageUrl}<span
-					class="absolute -right-1 -bottom-1 grid size-4 place-items-center overflow-hidden rounded-sm border border-line-strong bg-raised ring-2 ring-canvas"
+					class="thumbnail absolute -right-1 -bottom-1 size-4 rounded-sm ring-2 ring-canvas"
 					><ProfileImage
 						url={cornerImageUrl}
 						fallbackIcon={fallbackIcons[kind]} /></span

@@ -67,9 +67,8 @@
 	</div>
 	<div
 		class="mt-1 flex items-center gap-2 rounded-md border border-line bg-fill px-2 py-1.5 text-xs">
-		<span
-			class="relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-			aria-hidden="true"><ProfileImage url={person.imageUrl} /></span>
+		<span class="thumbnail size-7" aria-hidden="true"
+			><ProfileImage url={person.imageUrl} /></span>
 		<span class="flex min-w-0 flex-1 flex-col leading-snug">
 			<span class="truncate font-medium text-fg">{personName(person)}</span>
 			{#if person.username}<span class="truncate text-2xs text-fg-faint"

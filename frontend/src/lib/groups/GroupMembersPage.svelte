@@ -258,9 +258,7 @@
 								member.user.username}
 							onclick={() =>
 								previews.show({ kind: "User", ...member.user })}>
-							<span
-								class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-								aria-hidden="true">
+							<span class="thumbnail size-9" aria-hidden="true">
 								<ProfileImage
 									url={imageUrlByUserId.get(member.user.userId) ??
 										""} />

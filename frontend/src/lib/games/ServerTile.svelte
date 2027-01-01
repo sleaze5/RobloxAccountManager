@@ -422,7 +422,7 @@
 					: "Player avatars unavailable"}>
 				{#each images as url, index (index)}
 					<span
-						class="grid size-5 shrink-0 place-items-center overflow-hidden rounded-full border border-surface bg-raised text-fg-faint not-first:-ml-1.5"
+						class="thumbnail size-5 rounded-sm border-surface not-first:-ml-1.5"
 						><ProfileImage {url} /></span>
 				{/each}
 				{#if images.length && hiddenPlayers > 0}

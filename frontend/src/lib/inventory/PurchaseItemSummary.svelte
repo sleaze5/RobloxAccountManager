@@ -18,9 +18,7 @@
 </script>
 
 <div class="flex items-center gap-3 rounded-lg border border-line-subtle bg-fill p-2">
-	<span
-		class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-md bg-raised"
-		aria-hidden="true">
+	<span class="thumbnail size-12" aria-hidden="true">
 		<ProfileImage url={imageUrl} {fallbackIcon} />
 	</span>
 	<div class="min-w-0 flex-1">

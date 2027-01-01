@@ -456,9 +456,7 @@
 								size={12}
 								aria-hidden="true" />
 						{/if}
-						<span
-							class="relative grid size-5 shrink-0 place-items-center overflow-hidden rounded-sm border border-line-strong bg-raised"
-							aria-hidden="true"
+						<span class="thumbnail size-5 rounded-sm" aria-hidden="true"
 							><ProfileImage url={subject.imageUrl} /></span>
 						<span class="min-w-0 truncate text-fg" aria-current="page"
 							>{personName(subject)}</span>

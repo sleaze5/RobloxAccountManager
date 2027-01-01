@@ -330,9 +330,7 @@ a press outside the panel and its trigger closes it. -->
 										size={16}
 										aria-hidden="true" />
 								{:else}
-									<span
-										class="relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-										aria-hidden="true"
+									<span class="thumbnail size-7" aria-hidden="true"
 										><ProfileImage
 											url={choice.imageUrl ?? ""}
 											fallbackIcon={personSimpleRunIcon} /></span>

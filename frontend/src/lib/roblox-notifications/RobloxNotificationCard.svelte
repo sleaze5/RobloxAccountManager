@@ -53,9 +53,7 @@
 <li
 	class="flex min-w-0 animate-enter gap-3 rounded-lg border border-line p-3"
 	aria-labelledby={`roblox-notification-${notification.id}`}>
-	<span
-		class="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-		aria-hidden="true">
+	<span class="thumbnail size-9" aria-hidden="true">
 		<ProfileImage
 			url={notification.imageUrl}
 			fallbackIcon={fallbackIcons[notification.imageKind]} />

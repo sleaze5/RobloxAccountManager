@@ -345,7 +345,7 @@
 							{#if conversation.group && !entry.mine}
 								<span class="mt-5 size-6 shrink-0" aria-hidden="true">
 									{#if entry.startsRun}<span
-											class="relative grid size-full animate-pop place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
+											class="thumbnail size-full animate-pop"
 											><ProfileImage
 												url={entry.senderImageUrl} /></span
 										>{/if}

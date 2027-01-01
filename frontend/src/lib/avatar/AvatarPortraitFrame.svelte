@@ -28,9 +28,7 @@
 	{label}
 	openLabel={onOpenAvatar ? "Show avatar" : ""}
 	onOpen={onOpenAvatar}>
-	<span
-		class="relative grid size-36 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-		aria-hidden="true">
+	<span class="thumbnail size-36" aria-hidden="true">
 		{#if fullBodyImageUrl}
 			<ProfileImage
 				url={fullBodyImageUrl}

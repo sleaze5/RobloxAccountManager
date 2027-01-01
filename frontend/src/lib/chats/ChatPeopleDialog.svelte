@@ -236,9 +236,8 @@
 			{#each selected as person (person.userId)}
 				<span
 					class="inline-flex h-7 animate-enter items-center gap-1.5 rounded-md border border-line-strong bg-raised pr-0.5 pl-1 text-xs font-medium text-fg">
-					<span
-						class="relative grid size-5 shrink-0 place-items-center overflow-hidden rounded-sm border border-line bg-raised"
-						aria-hidden="true"><ProfileImage url={person.imageUrl} /></span>
+					<span class="thumbnail size-5 rounded-sm" aria-hidden="true"
+						><ProfileImage url={person.imageUrl} /></span>
 					<span class="max-w-28 truncate">{person.displayName}</span>
 					<button
 						class="button-ghost-sm"

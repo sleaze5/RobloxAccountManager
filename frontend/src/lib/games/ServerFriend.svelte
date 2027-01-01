@@ -22,9 +22,7 @@
 			username: friend.username,
 			displayName: friend.displayName,
 		})}>
-	<span
-		class="grid size-6 shrink-0 place-items-center overflow-hidden rounded-full bg-raised text-fg-faint"
-		><ProfileImage url={friend.imageUrl} /></span>
+	<span class="thumbnail size-6"><ProfileImage url={friend.imageUrl} /></span>
 	<span class="flex min-w-0 flex-col leading-tight">
 		<span class="truncate text-xs font-medium text-fg">{friend.displayName}</span>
 		<span class="truncate text-2xs text-fg-muted">@{friend.username}</span>

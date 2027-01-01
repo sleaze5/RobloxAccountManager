@@ -70,9 +70,8 @@
 			{#each people.slice(0, previewLimit) as person (person.userId)}
 				<li
 					class="flex h-9 items-center gap-2 px-2 text-xs not-first:border-t not-first:border-line-subtle">
-					<span
-						class="relative grid size-6 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-						aria-hidden="true"><ProfileImage url={person.imageUrl} /></span>
+					<span class="thumbnail size-6" aria-hidden="true"
+						><ProfileImage url={person.imageUrl} /></span>
 					<span class="min-w-0 truncate font-medium text-fg"
 						>{personName(person)}</span>
 					{#if person.username}<span class="shrink-0 truncate text-fg-faint"

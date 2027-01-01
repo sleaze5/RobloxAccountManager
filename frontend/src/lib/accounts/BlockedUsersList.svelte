@@ -38,9 +38,7 @@
 	<ul class="settings-section settings-rows" aria-label="Blocked users">
 		{#each blocked.users as user (user.userId)}
 			<li class="settings-row justify-start gap-3">
-				<span
-					class="relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-					aria-hidden="true">
+				<span class="thumbnail size-7" aria-hidden="true">
 					<ProfileImage url={user.imageUrl} />
 				</span>
 				<div class="settings-row-copy">

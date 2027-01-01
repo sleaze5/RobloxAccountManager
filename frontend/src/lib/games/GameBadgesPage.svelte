@@ -208,7 +208,7 @@
 							onclick={() => (shown = badge)}>
 							<span
 								class={[
-									"grid size-9 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised",
+									"thumbnail size-9",
 									!badge.enabled && "opacity-45",
 								]}
 								aria-hidden="true">

@@ -359,7 +359,7 @@
 											<li
 												class="settings-row justify-start gap-3 py-2">
 												<span
-													class="grid size-6 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
+													class="thumbnail size-6"
 													aria-hidden="true">
 													<ProfileImage url={user.imageUrl} />
 												</span>
