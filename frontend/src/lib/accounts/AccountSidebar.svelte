@@ -182,7 +182,7 @@
 					<Icon svg={funnelIcon} size={16} aria-hidden="true" />
 					{#if store.selectedTagIds.length > 0}
 						<span
-							class="absolute -top-1 -right-1 grid h-3.5 min-w-3.5 animate-bloom place-items-center rounded-sm border border-surface bg-accent-strong px-0.5 font-mono text-2xs font-bold text-canvas"
+							class="absolute -top-1 -right-1 count-badge bg-accent-strong"
 							>{store.selectedTagIds.length}</span>
 					{/if}
 				</button>
@@ -201,7 +201,7 @@
 								>Filter by tags</strong>
 							{#if store.selectedTagIds.length > 0}
 								<button
-									class="flex h-6 items-center gap-1 rounded-sm border border-line-strong bg-raised px-1 text-2xs font-medium text-fg transition-colors duration-100 hover:bg-raised-hover hover:text-fg-bright"
+									class="button h-6"
 									type="button"
 									aria-label="Clear filters"
 									onclick={() => {

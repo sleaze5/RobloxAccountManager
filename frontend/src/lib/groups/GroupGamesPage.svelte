@@ -175,7 +175,7 @@
 								</span>
 								{#if game.isPrivate}
 									<span
-										class="absolute bottom-1 left-1 inline-flex h-5 items-center gap-1 rounded-sm border border-line-strong bg-overlay px-1 text-2xs font-medium text-fg"
+										class="absolute bottom-1 left-1 badge bg-overlay text-fg"
 										><Icon
 											svg={lockIcon}
 											class="text-warning"

@@ -55,7 +55,7 @@
 								>{conversation.preview}</span>
 							{#if conversation.unreadCount > 0}
 								<span
-									class="min-w-5 animate-bloom rounded-sm bg-solid px-1 text-center text-2xs leading-4 font-bold text-on-solid"
+									class="count-badge"
 									role="img"
 									aria-label={`${conversation.unreadCount} unread`}>
 									{conversation.unreadCount > 99

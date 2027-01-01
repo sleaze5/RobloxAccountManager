@@ -94,19 +94,12 @@
 						{const moderation = $derived(
 							moderationStatus(candidate.moderation, Date.now()),
 						)}
-						<span
-							class={[
-								"rounded-sm border px-1 py-0.5 text-2xs whitespace-nowrap tabular-nums",
-								moderation.tone === "warning"
-									? "border-warning/30 text-warning"
-									: "border-danger/40 text-danger-muted",
-							]}
+						<span class="badge tabular-nums" data-tone={moderation.tone}
 							>{moderation.label}{moderation.detail
 								? ` ${moderation.detail}`
 								: ""}</span>
 					{/if}
-					{#if candidate.status}<span
-							class="rounded-sm border border-warning/30 px-1 py-0.5 text-2xs whitespace-nowrap text-warning"
+					{#if candidate.status}<span class="badge" data-tone="warning"
 							>{candidate.status}</span
 						>{/if}
 				{/if}

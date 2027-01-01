@@ -308,8 +308,7 @@
 					<Icon svg={funnelIcon} size={14} aria-hidden="true" />
 					<span>Filters</span>
 					{#if activeFilterCount > 0}
-						<span
-							class="grid h-4 min-w-4 animate-bloom place-items-center rounded-sm bg-accent-strong px-0.5 font-mono text-2xs font-bold text-canvas"
+						<span class="count-badge bg-accent-strong"
 							><span class="sr-only">, </span>{activeFilterCount}<span
 								class="sr-only">
 								active</span

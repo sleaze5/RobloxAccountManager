@@ -71,9 +71,8 @@
 			<ProfileImage url={imageUrl} {fallbackIcon} />
 		</span>
 		{#if cornerLabel}
-			<span
-				class="absolute top-1 left-1 max-w-full truncate rounded-sm border border-line-strong bg-overlay px-1 font-mono text-2xs leading-4 font-medium text-fg"
-				>{@render cornerLabel()}</span>
+			<span class="absolute top-1 left-1 badge bg-overlay font-mono text-fg"
+				><span>{@render cornerLabel()}</span></span>
 		{/if}
 		{#if limitedLabel || badges.length > 0}
 			<span class="absolute inset-x-1 bottom-1 flex items-end gap-1">
@@ -90,7 +89,7 @@
 						{#each badges as badge (badge.label)}
 							<span
 								class={[
-									"grid size-5 shrink-0 animate-pop place-items-center rounded-sm border border-line-strong bg-overlay",
+									"badge w-5 animate-pop justify-center bg-overlay px-0",
 									badge.tone,
 								]}
 								data-tooltip={badge.label}

@@ -10,19 +10,15 @@
 	{#each badges as badge (badge.name)}
 		<li>
 			<button
-				class="inline-flex h-6 animate-pop cursor-help items-center gap-1 rounded-sm border border-line-strong bg-raised pr-1.5 pl-0.5 text-2xs font-medium text-fg-muted focus-visible:outline-offset-2"
+				class="badge animate-pop cursor-help focus-visible:outline-offset-2"
 				type="button"
 				aria-label={badge.description
 					? `${badge.name}. ${badge.description}`
 					: badge.name}
 				data-tooltip={badge.description || undefined}
 				data-tooltip-side="top">
-				<span
-					class="grid size-5 shrink-0 place-items-center"
-					aria-hidden="true">
-					<Icon svg={medalIcon} size={14} />
-				</span>
-				{badge.name}
+				<Icon svg={medalIcon} size={12} aria-hidden="true" /><span
+					>{badge.name}</span>
 			</button>
 		</li>
 	{/each}

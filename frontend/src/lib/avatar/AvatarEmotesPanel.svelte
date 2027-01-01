@@ -76,7 +76,7 @@
 						>Empty</span>
 				{/if}
 				<span
-					class="pointer-events-none absolute top-1 left-1 rounded-sm border border-line-strong bg-overlay px-1 font-mono text-2xs leading-4 font-medium text-fg-muted"
+					class="pointer-events-none absolute top-1 left-1 badge bg-overlay font-mono"
 					aria-hidden="true">{slot}</span>
 			</li>
 		{/each}

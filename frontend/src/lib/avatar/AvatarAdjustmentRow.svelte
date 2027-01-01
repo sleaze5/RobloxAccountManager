@@ -37,9 +37,7 @@
 {#snippet rowContent()}
 	<AvatarAssetSummary item={asset.item} category={asset.category} />
 	{#if isEdited}
-		<span
-			class="shrink-0 animate-pop rounded-sm border border-line-strong bg-overlay px-1 text-2xs leading-4 font-medium text-fg"
-			>Edited</span>
+		<span class="badge animate-pop">Edited</span>
 	{/if}
 	<span
 		class={[

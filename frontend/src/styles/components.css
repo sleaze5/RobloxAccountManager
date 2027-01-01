@@ -520,6 +520,33 @@
 	}
 }
 
+/* badge states a short fact about the thing beside it, such as Premium. Set
+   data-tone for a warning or danger fact. On an image, add bg-overlay. */
+@utility badge {
+	@apply inline-flex h-5 max-w-full shrink-0 items-center gap-1 rounded-sm border border-line-strong bg-raised px-1 text-2xs font-medium whitespace-nowrap text-fg-muted;
+
+	& > span {
+		@apply min-w-0 truncate;
+	}
+
+	& > svg {
+		@apply shrink-0;
+	}
+
+	&[data-tone="warning"] {
+		@apply border-warning/30 bg-warning/5 text-warning;
+	}
+
+	&[data-tone="danger"] {
+		@apply border-danger/40 bg-danger/10 text-danger-muted;
+	}
+}
+
+/* count-badge counts what waits behind a tab, a row, or a button. */
+@utility count-badge {
+	@apply grid h-4 min-w-4 shrink-0 animate-bloom place-items-center rounded-sm bg-solid px-1 text-2xs font-bold text-on-solid tabular-nums;
+}
+
 /* A readout docked in a corner of an image or 3D frame. It shares the border
    of the frame, which draws its outer edges, so it draws only its inner edges
    and rounds its inner corner. */
