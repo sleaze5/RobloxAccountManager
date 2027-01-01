@@ -161,7 +161,7 @@
 </label>
 {#if shown}
 	<div
-		class="flex max-h-(--place-menu-space) flex-col overflow-hidden rounded-xl border border-line-strong bg-overlay shadow-menu"
+		class="flex max-h-(--place-menu-space) flex-col overflow-hidden popover"
 		{@attach fromAction(liftToTopLayer)}
 		id={listID}
 		role="listbox"

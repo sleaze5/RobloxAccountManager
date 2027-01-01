@@ -49,7 +49,7 @@
 </script>
 
 <div
-	class="fixed flex w-80 flex-col gap-3 rounded-xl border border-line-strong bg-overlay p-3 shadow-menu"
+	class="fixed flex w-80 flex-col gap-3 popover p-3"
 	{id}
 	role="dialog"
 	tabindex="-1"

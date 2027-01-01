@@ -125,7 +125,7 @@
 
 <div
 	id={panelId}
-	class="fixed w-80 rounded-xl border border-line-strong bg-overlay p-3 shadow-menu"
+	class="fixed w-80 popover p-3"
 	role="dialog"
 	aria-label="Marketplace filters"
 	{@attach fromAction(floatMenu, () => ({ anchor, align: "end" as const }))}

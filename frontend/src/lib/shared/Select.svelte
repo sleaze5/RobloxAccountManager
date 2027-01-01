@@ -182,7 +182,7 @@
 	</button>
 	{#if open}
 		<div
-			class="overflow-hidden rounded-xl border border-line-strong bg-overlay shadow-menu"
+			class="overflow-hidden popover"
 			bind:this={menu}
 			{@attach fromAction(liftToTopLayer)}
 			style={menuPosition}

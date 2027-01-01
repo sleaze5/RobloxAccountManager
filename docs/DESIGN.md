@@ -391,6 +391,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 
 ### Surfaces and feedback
 
+- `popover`: the surface of everything that floats over a page beside its trigger, such as the list of a `Select` or the Filters panel. `menu` uses it.
 - `menu`, `menu-item`, `menu-item-danger`, `menu-item-warning`, `menu-heading`, and `menu-separator`: menus and context menus. `submenu` opens beside a menu item on hover or focus.
 - `lib/shared/Dialog.svelte`, with `dialog-backdrop`, `dialog-card`, `dialog-heading`, `dialog-field`, and `dialog-actions`: dialogs, as [Dialogs](#dialogs) describes.
 - `lib/shared/ConfirmationDialog.svelte`: every confirmation that needs only a title, a description, and one action, and optionally the account that acts on Roblox and a list of the changes.

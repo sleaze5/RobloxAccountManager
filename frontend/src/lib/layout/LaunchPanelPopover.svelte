@@ -73,7 +73,7 @@
 	</button>
 	{#if isOpen}
 		<div
-			class="absolute right-0 bottom-full z-10 mb-2 flex w-80 flex-col gap-3 rounded-xl border border-line-strong bg-overlay p-3 shadow-menu"
+			class="absolute right-0 bottom-full z-10 mb-2 flex w-80 flex-col gap-3 popover p-3"
 			style="--menu-origin: bottom right"
 			id={panelID}
 			role="dialog"

@@ -253,7 +253,7 @@ a press outside the panel and its trigger closes it. -->
 	<div
 		bind:this={panel}
 		id={panelId}
-		class="fixed flex w-80 flex-col overflow-hidden rounded-xl border border-line-strong bg-overlay shadow-menu"
+		class="fixed flex w-80 flex-col overflow-hidden popover"
 		role="dialog"
 		aria-labelledby={headingId}
 		data-closes-on-escape
