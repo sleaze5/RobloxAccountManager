@@ -227,7 +227,7 @@
 							}
 						}} />
 					<button
-						class="button-primary"
+						class="button"
 						type="submit"
 						aria-busy={chat.renaming}
 						disabled={chat.renaming || !groupName.trim()}>

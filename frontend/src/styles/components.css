@@ -12,10 +12,10 @@
 }
 
 @utility button-primary {
-	@apply button-base border-line-strong bg-raised text-fg-bright;
+	@apply button-base border-fg bg-fg text-canvas;
 
 	&:hover:where(:not(:disabled)) {
-		@apply border-line-focus bg-raised-hover;
+		@apply border-fg-bright bg-fg-bright;
 	}
 }
 

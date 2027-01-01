@@ -114,7 +114,7 @@ Text colors:
 - Use `text-fg` for body text, names, and important labels.
 - Use `text-fg-muted` for timestamps, helper text, metadata, and secondary labels.
 - Use `text-fg-faint` for placeholders, inactive navigation, file paths, and tertiary information, only on `bg-deep`, `bg-surface`, `bg-canvas`, and `bg-overlay`. On raised, hover, and selected fills, use `text-fg-muted` or a stronger color.
-- Use `text-fg-bright` sparingly, for primary buttons and the strongest emphasis.
+- Use `text-fg-bright` sparingly, for the strongest emphasis.
 - Do not use accent colors or opacity modifiers for text.
 
 ## Icons
@@ -153,10 +153,10 @@ Inputs:
 
 Buttons:
 
-- Style the primary button with a `bg-raised` fill, a `border-line-strong` border, and `text-fg-bright` text. On hover, use `bg-raised-hover` and `border-line-focus`. Use at most one primary button in a dialog, drawer, or empty state.
+- Style the primary button as the only light shape on the screen: a `bg-fg` fill with `text-canvas` text, and `bg-fg-bright` on hover. Use at most one primary button in a dialog, drawer, form, or empty state. On Accounts, the Launch button is the primary button, so the profile above it uses `button` and `button-warning`.
 - Keep secondary buttons quiet: a transparent background, a `border-line` border, and `text-fg-muted` text. On hover, use `bg-hover` and `text-fg`.
 - Give a button with words a border, and a lone icon none. An icon button keeps its border only when it belongs to the field beside it, such as the search button.
-- Reserve `solid` and `on-solid` for checked checkboxes, count badges, and text selection. Do not use them for buttons.
+- Reserve `solid` and `on-solid` for checked checkboxes, count badges, and text selection. The primary button uses the softer `fg`.
 
 Hover and selection:
 

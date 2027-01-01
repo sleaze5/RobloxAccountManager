@@ -150,7 +150,7 @@
 				<Icon svg={warningIcon} size={28} aria-hidden="true" />
 				<h2>Notifications unavailable</h2>
 				<button
-					class="button-primary"
+					class="button"
 					type="button"
 					onclick={() => void stream.refresh()}>Try again</button>
 			</div>
@@ -168,7 +168,7 @@
 						<h2>No {categoryNoun}</h2>
 						<p>Select All types to see every notification.</p>
 						<button
-							class="button-primary"
+							class="button"
 							type="button"
 							onclick={() =>
 								(stream.category = RobloxNotificationCategory.$zero)}

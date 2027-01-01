@@ -102,10 +102,7 @@
 					>{formatClock(remainingSeconds, "days")}</span>
 			</div>
 		{:else if inBrowser}
-			<button
-				class="button-primary shrink-0"
-				type="button"
-				onclick={onOpenBrowser}>
+			<button class="button shrink-0" type="button" onclick={onOpenBrowser}>
 				<Icon svg={globeHemisphereWestIcon} size={14} aria-hidden="true" />
 				Open in browser
 			</button>
