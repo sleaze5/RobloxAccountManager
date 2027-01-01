@@ -359,6 +359,19 @@
 		titleId="game-servers-title"
 		title="Servers"
 		subtitle={store.displayName(place)}>
+		<button
+			class="button-ghost"
+			type="button"
+			aria-label={active.loading ? "Refreshing servers…" : "Refresh servers"}
+			data-tooltip="Refresh servers"
+			data-tooltip-side="bottom-end"
+			aria-busy={active.loading}
+			disabled={active.loading}
+			onclick={refresh}>
+			<RefreshIcon isRefreshing={active.loading} />
+		</button>
+	</ProfilePageHeader>
+	<div class="list-toolbar">
 		<div class="segmented" role="radiogroup" aria-label="Server list">
 			{#each sources as option (option.id)}
 				<label data-tooltip={option.tooltip} data-tooltip-side="bottom-end">
@@ -372,19 +385,7 @@
 				</label>
 			{/each}
 		</div>
-		<button
-			class="button-ghost"
-			type="button"
-			aria-label={active.loading ? "Refreshing servers…" : "Refresh servers"}
-			data-tooltip="Refresh servers"
-			data-tooltip-side="bottom-end"
-			aria-busy={active.loading}
-			disabled={active.loading}
-			onclick={refresh}>
-			<RefreshIcon isRefreshing={active.loading} />
-		</button>
-	</ProfilePageHeader>
-
+	</div>
 	{#if source === "rovalra"}
 		<RecordedServerList
 			servers={recordedServers}

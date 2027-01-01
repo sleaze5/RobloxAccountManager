@@ -147,10 +147,10 @@
 			<Icon
 				svg={starFillIcon}
 				class="animate-pop text-accent-strong"
-				size={14}
+				size={16}
 				aria-hidden="true" />
 		{:else}
-			<Icon svg={starIcon} size={14} aria-hidden="true" />
+			<Icon svg={starIcon} size={16} aria-hidden="true" />
 		{/if}
 	</button>
 	<!-- A refused follow stays focusable, so that the keyboard reaches the
@@ -170,10 +170,10 @@
 			<Icon
 				svg={bellRingingFillIcon}
 				class="animate-pop text-accent-strong"
-				size={14}
+				size={16}
 				aria-hidden="true" />
 		{:else}
-			<Icon svg={bellRingingIcon} size={14} aria-hidden="true" />
+			<Icon svg={bellRingingIcon} size={16} aria-hidden="true" />
 		{/if}
 	</button>
 	{#each [GameVote.GameVoteLike, GameVote.GameVoteDislike] as target (target)}
@@ -195,13 +195,13 @@
 				<Icon
 					svg={isCurrent ? thumbsUpFillIcon : thumbsUpIcon}
 					class={[isCurrent && "animate-pop"]}
-					size={14}
+					size={16}
 					aria-hidden="true" />
 			{:else}
 				<Icon
 					svg={isCurrent ? thumbsDownFillIcon : thumbsDownIcon}
 					class={[isCurrent && "animate-pop"]}
-					size={14}
+					size={16}
 					aria-hidden="true" />
 			{/if}
 		</button>
@@ -213,7 +213,7 @@
 			data-tooltip="Manage game"
 			disabled={actions.isSaving}
 			onclick={onManage}>
-			<Icon svg={gearSixIcon} size={14} aria-hidden="true" />
+			<Icon svg={gearSixIcon} size={16} aria-hidden="true" />
 		</button>
 	{/if}
 </RobloxActionStrip>

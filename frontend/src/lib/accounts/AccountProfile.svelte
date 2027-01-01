@@ -2,7 +2,6 @@
 	import { fromAction } from "svelte/attachments"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import ProfileShowcase from "./ProfileShowcase.svelte"
-	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
 	import starFillIcon from "@phosphor-icons/core/fill/star-fill.svg?raw"
@@ -15,18 +14,15 @@
 		standingTone,
 	} from "./account-standing"
 	import Icon from "../shared/Icon.svelte"
+	import ProfileToolbar from "../shared/ProfileToolbar.svelte"
+	import ProfileHeader from "../shared/ProfileHeader.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import Skeleton from "../shared/Skeleton.svelte"
 	import { tick, untrack } from "svelte"
 	import arrowCounterClockwiseIcon from "@phosphor-icons/core/regular/arrow-counter-clockwise.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
-	import {
-		AccountProfileSection,
-		SessionState,
-		SocialList,
-		UserJoinability,
-	} from "../backend/bridge"
-	import type { GamePlace, RobloxNotificationUser } from "../backend/bridge"
+	import { AccountProfileSection, SessionState, SocialList } from "../backend/bridge"
+	import type { RobloxNotificationUser } from "../backend/bridge"
 	import AccountModerationPanel from "./AccountModerationPanel.svelte"
 	import ModeratedAccountStanding from "./ModeratedAccountStanding.svelte"
 	import { banEndsAtMs, canReactivate, hasReactivation } from "./moderation.svelte"
@@ -53,7 +49,6 @@
 	} from "../shared/creator-stats.svelte"
 	import ProfileTabs from "../shared/ProfileTabs.svelte"
 	import OnlineStatusJoinButton from "./OnlineStatusJoinButton.svelte"
-	import { onlineStatusJoinFor } from "./online-status-join"
 	import { setProfilePages } from "../shared/profile-pages"
 	import { accountPageLabels, accountPages } from "./account-pages"
 	import type { AccountPage } from "./account-pages"
@@ -131,14 +126,6 @@
 		// attention first.
 		canJoinFromHeader = $derived(
 			hasAccount && store.vault.unlocked && !moderated && !sessionAttention,
-		),
-		hasJoinAction = $derived(
-			canJoinFromHeader &&
-				onlineStatusJoinFor(
-					selectedAccount.onlineStatus,
-					UserJoinability.UserJoinabilityUnknown,
-					false,
-				).hasVisibleServer,
 		),
 		pageUnavailableReason = $derived(
 			!store.vault.unlocked
@@ -253,6 +240,19 @@
 			if (accountPage) openPage(accountPage)
 		},
 		openOverview: () => void backToProfile(),
+		menu: {
+			owner: "data-account-menu",
+			get isOpen() {
+				return !!workspace.accountContextMenu?.isFromProfile
+			},
+			get isDisabled() {
+				return !hasAccount
+			},
+			toggle: (event) => {
+				if (workspace.accountContextMenu) workspace.closeAccountMenus()
+				else workspace.openAccountContextMenu(event, selectedAccount.id, true)
+			},
+		},
 	})
 
 	async function backToProfile(): Promise<void> {
@@ -299,45 +299,106 @@
 		}}
 		{onFollowUser} />
 {:else}
-	<section
-		bind:this={profileSection}
-		class="flex flex-col gap-4 p-3"
-		aria-labelledby="account-name">
-		<div class="flex items-start gap-4">
-			{#if hasAccount}
-				<AvatarPortraitFrame
-					portraitLoad={avatarPortrait}
-					headshotUrl={selectedAccount.avatarUrl}
-					label={`@${selectedAccount.username}'s avatar`}
-					onOpenAvatar={() => {
-						if (!pageUnavailableReason) openPage("avatar")
-					}} />
-			{:else}
-				<ImageMenuTarget
-					imageUrl={selectedAccount.avatarUrl}
-					label={`@${selectedAccount.username}'s profile image`}>
-					<AccountAvatar
-						account={selectedAccount}
-						className="size-20 text-lg" />
-				</ImageMenuTarget>
+	<section bind:this={profileSection} aria-labelledby="account-name">
+		<ProfileToolbar>
+			{#if hasAccount && sessionAttention && !moderated}
+				<button
+					class="button-warning animate-enter"
+					type="button"
+					disabled={store.busy}
+					onclick={onReplaceCookie}>
+					<Icon svg={cookieIcon} size={14} aria-hidden="true" />
+					Update cookie
+				</button>
 			{/if}
-			<div class="flex min-w-0 flex-1 flex-col gap-1 pt-1">
-				<h2
-					id="account-name"
-					class="flex min-w-0 items-center gap-1 text-lg font-semibold tracking-tight text-fg">
-					<span class="truncate select-text"
-						>{selectedAccount.displayName}</span>
+			{#if canBeReactivated && store.vault.unlocked}
+				<button
+					class="button animate-enter"
+					type="button"
+					aria-busy={reactivating}
+					data-tooltip={reactivatable
+						? "Accept the moderation and use this account again"
+						: "Available when the ban ends"}
+					disabled={!reactivatable || store.reactivatingAccountId !== null}
+					onclick={() => void store.reactivateAccount(selectedAccount.id)}>
+					{#if reactivating}
+						<Icon
+							svg={circleNotchIcon}
+							class="spinner"
+							size={14}
+							aria-hidden="true" />
+						Reactivating…
+					{:else}
+						<Icon
+							svg={arrowCounterClockwiseIcon}
+							data-turn
+							size={14}
+							aria-hidden="true" />
+						Reactivate
+					{/if}
+				</button>
+			{/if}
+			{#if canJoinFromHeader}
+				<OnlineStatusJoinButton
+					onlineStatus={selectedAccount.onlineStatus}
+					onJoin={onJoinServer} />
+			{/if}
+			<button
+				class="button-ghost"
+				type="button"
+				data-tooltip={moderated
+					? "Check moderation status"
+					: "Refresh account data"}
+				aria-label={moderated
+					? "Check moderation status"
+					: refreshing
+						? "Refreshing account data…"
+						: "Refresh account data"}
+				aria-busy={refreshing}
+				disabled={!hasAccount || !store.vault.unlocked || refreshing}
+				onclick={() => {
+					if (moderated) {
+						void store.refreshModeration(selectedAccount.id)
+						return
+					}
+					showcaseRefreshCount++
+					void profileState?.refresh(true)
+				}}>
+				<RefreshIcon isRefreshing={refreshing} />
+			</button>
+		</ProfileToolbar>
+		<div class="flex flex-col gap-4 p-3">
+			<ProfileHeader titleId="account-name" name={selectedAccount.displayName}>
+				{#snippet picture()}
+					{#if hasAccount}
+						<AvatarPortraitFrame
+							portraitLoad={avatarPortrait}
+							headshotUrl={selectedAccount.avatarUrl}
+							label={`@${selectedAccount.username}'s avatar`}
+							onOpenAvatar={() => {
+								if (!pageUnavailableReason) openPage("avatar")
+							}} />
+					{:else}
+						<ImageMenuTarget
+							imageUrl={selectedAccount.avatarUrl}
+							label={`@${selectedAccount.username}'s profile image`}>
+							<AccountAvatar
+								account={selectedAccount}
+								className="size-20 text-lg" />
+						</ImageMenuTarget>
+					{/if}
+				{/snippet}
+				{#snippet marks()}
 					{#if selectedAccount.favorite}<Icon
 							svg={starFillIcon}
-							class="shrink-0 animate-pop text-accent-strong"
+							class="relative top-px ml-1 inline-block animate-pop text-accent-strong"
 							size={16}
-							aria-hidden="true" />{/if}
-					{#if profile?.verifiedBadge}<Icon
+							aria-label="Favorite" />{/if}{#if profile?.verifiedBadge}<Icon
 							svg={sealCheckIcon}
-							class="shrink-0 text-accent-strong"
+							class="relative top-px ml-1 inline-block text-accent-strong"
 							size={16}
 							aria-label="Verified" />{/if}
-				</h2>
+				{/snippet}
 				{#if hasAccount}
 					<div class="metadata-line">
 						<span class="select-text">@{selectedAccount.username}</span>
@@ -415,7 +476,7 @@
 						<div class="relative inline-flex" data-account-menu>
 							<button
 								bind:this={tagsButton}
-								class="button-icon size-6"
+								class="button-ghost-sm"
 								type="button"
 								aria-label="Edit tags"
 								aria-expanded={workspace.activeAccountMenu ===
@@ -449,168 +510,72 @@
 						</div>
 					</div>
 				{/if}
-			</div>
-			<div class="relative flex shrink-0 items-center gap-1">
-				{#if hasAccount && sessionAttention && !moderated}
-					<button
-						class="button-primary animate-enter"
-						type="button"
-						disabled={store.busy}
-						onclick={onReplaceCookie}>
-						<Icon svg={cookieIcon} size={14} aria-hidden="true" />
-						Update cookie
-					</button>
-				{/if}
-				{#if canBeReactivated && store.vault.unlocked}
-					<button
-						class="button-primary animate-enter"
-						type="button"
-						aria-busy={reactivating}
-						data-tooltip={reactivatable
-							? "Accept the moderation and use this account again"
-							: "Available when the ban ends"}
-						disabled={!reactivatable ||
-							store.reactivatingAccountId !== null}
-						onclick={() =>
-							void store.reactivateAccount(selectedAccount.id)}>
-						{#if reactivating}
-							<Icon
-								svg={circleNotchIcon}
-								class="spinner"
-								size={14}
-								aria-hidden="true" />
-							Reactivating…
-						{:else}
-							<Icon
-								svg={arrowCounterClockwiseIcon}
-								data-turn
-								size={14}
-								aria-hidden="true" />
-							Reactivate
-						{/if}
-					</button>
-				{/if}
-				{#if canJoinFromHeader}
-					<OnlineStatusJoinButton
-						onlineStatus={selectedAccount.onlineStatus}
-						onJoin={onJoinServer} />
-				{/if}
-				{#if (hasAccount && sessionAttention && !moderated) || (canBeReactivated && store.vault.unlocked) || hasJoinAction}<span
-						class="mx-1 h-4 w-px bg-line-strong"
-						aria-hidden="true"></span
-					>{/if}
-				<button
-					class="button-icon"
-					type="button"
-					data-tooltip={moderated
-						? "Check moderation status"
-						: "Refresh account data"}
-					aria-label={moderated
-						? "Check moderation status"
-						: refreshing
-							? "Refreshing account data…"
-							: "Refresh account data"}
-					aria-busy={refreshing}
-					disabled={!hasAccount || !store.vault.unlocked || refreshing}
-					onclick={() => {
-						if (moderated) {
-							void store.refreshModeration(selectedAccount.id)
-							return
-						}
-						showcaseRefreshCount++
-						void profileState?.refresh(true)
-					}}>
-					<RefreshIcon isRefreshing={refreshing} />
-				</button>
-				<button
-					class="button-icon"
-					data-account-menu
-					type="button"
-					aria-label="More actions"
-					aria-haspopup="menu"
-					aria-expanded={workspace.accountContextMenu?.accountId ===
-						selectedAccount.id && !workspace.accountContextMenu.anchor}
-					data-tooltip="More actions"
-					data-tooltip-side="bottom-end"
-					disabled={!hasAccount}
-					onclick={(event) => {
-						if (workspace.accountContextMenu) workspace.closeAccountMenus()
-						else
-							workspace.openAccountContextMenu(
-								event,
-								selectedAccount.id,
-								true,
-							)
-					}}>
-					<Icon svg={dotsThreeIcon} size={16} aria-hidden="true" />
-				</button>
-			</div>
-		</div>
+			</ProfileHeader>
 
-		{#if hasAccount && moderated}
-			{#key selectedAccount.id}
-				<AccountModerationPanel
-					moderation={selectedAccount.moderation}
-					onOpenBrowser={() => onOpenBrowser(selectedAccount.id)} />
-				{#if store.vault.unlocked}
-					<ModeratedAccountStanding {store} {notifications} />
-				{/if}
-			{/key}
-		{/if}
+			{#if hasAccount && moderated}
+				{#key selectedAccount.id}
+					<AccountModerationPanel
+						moderation={selectedAccount.moderation}
+						onOpenBrowser={() => onOpenBrowser(selectedAccount.id)} />
+					{#if store.vault.unlocked}
+						<ModeratedAccountStanding {store} {notifications} />
+					{/if}
+				{/key}
+			{/if}
 
-		{#if hasAccount}
-			<div class="-mx-3 tab-bar">
-				<ProfileTabs />
-			</div>
-
-			<div class="grid min-w-0 items-start gap-4 @4xl:grid-cols-3 @4xl:gap-x-6">
-				{#if profileState && hasAbout}
-					<AccountProfileDescription
-						snapshot={profileState.snapshot}
-						isDescriptionUnavailable={!profileState.sections.hasSection(
-							AccountProfileSection.ProfileSectionAbout,
-						)}
-						disabled={store.busy ||
-							profileState.sections.loadingSections.includes(
+			{#if hasAccount}
+				<div
+					class="grid min-w-0 items-start gap-4 @4xl:grid-cols-3 @4xl:gap-x-6">
+					{#if profileState && hasAbout}
+						<AccountProfileDescription
+							snapshot={profileState.snapshot}
+							isDescriptionUnavailable={!profileState.sections.hasSection(
 								AccountProfileSection.ProfileSectionAbout,
-							) ||
-							!store.vault.unlocked}
-						{onEditDescription} />
-				{:else if profileVisible && profileState?.sections.isSectionPending(AccountProfileSection.ProfileSectionAbout)}
-					<section
-						class="flex flex-col gap-1 @4xl:col-span-2"
-						aria-busy="true">
-						<h3 class="section-heading">Description</h3>
-						<p class="text-block" data-variant="prose">
-							<Skeleton className="w-72" label="Loading description…" />
-						</p>
-					</section>
-				{/if}
+							)}
+							disabled={store.busy ||
+								profileState.sections.loadingSections.includes(
+									AccountProfileSection.ProfileSectionAbout,
+								) ||
+								!store.vault.unlocked}
+							{onEditDescription} />
+					{:else if profileVisible && profileState?.sections.isSectionPending(AccountProfileSection.ProfileSectionAbout)}
+						<section
+							class="flex flex-col gap-1 @4xl:col-span-2"
+							aria-busy="true">
+							<h3 class="section-heading">Description</h3>
+							<p class="text-block" data-variant="prose">
+								<Skeleton
+									className="w-72"
+									label="Loading description…" />
+							</p>
+						</section>
+					{/if}
 
-				<AccountProfileDetails
-					account={selectedAccount}
-					snapshot={profile}
-					sections={profileState?.sections ?? null}
-					portraitLoad={avatarPortrait}
-					onShowStanding={() => {
-						workspace.accountSettingsPage = "standing"
-						openPage("settings")
-					}} />
-			</div>
-			{#if profile && profileState?.sections.hasSection(AccountProfileSection.ProfileSectionConnections) && store.accountTotal > 1}
-				<FriendConnections
-					connections={profile.connections ?? []}
-					accounts={store} />
+					<AccountProfileDetails
+						account={selectedAccount}
+						snapshot={profile}
+						sections={profileState?.sections ?? null}
+						portraitLoad={avatarPortrait}
+						onShowStanding={() => {
+							workspace.accountSettingsPage = "standing"
+							openPage("settings")
+						}} />
+				</div>
+				{#if profile && profileState?.sections.hasSection(AccountProfileSection.ProfileSectionConnections) && store.accountTotal > 1}
+					<FriendConnections
+						connections={profile.connections ?? []}
+						accounts={store} />
+				{/if}
+				{#if profileVisible && hasAccount && Number.isSafeInteger(robloxUserId) && store.vault.unlocked}
+					<ProfileShowcase
+						accounts={store}
+						accountId={selectedAccount.id}
+						userId={robloxUserId}
+						username={selectedAccount.username}
+						refreshCount={showcaseRefreshCount}
+						{onShowCreations} />
+				{/if}
 			{/if}
-			{#if profileVisible && hasAccount && Number.isSafeInteger(robloxUserId) && store.vault.unlocked}
-				<ProfileShowcase
-					accounts={store}
-					accountId={selectedAccount.id}
-					userId={robloxUserId}
-					username={selectedAccount.username}
-					refreshCount={showcaseRefreshCount}
-					{onShowCreations} />
-			{/if}
-		{/if}
+		</div>
 	</section>
 {/if}

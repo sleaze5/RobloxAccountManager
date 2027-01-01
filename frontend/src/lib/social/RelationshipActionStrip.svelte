@@ -37,7 +37,7 @@
 			<Icon
 				svg={isPending ? circleNotchIcon : action.icon}
 				class={isPending ? "spinner" : undefined}
-				size={14}
+				size={16}
 				aria-hidden="true" />
 		</button>
 	{/each}

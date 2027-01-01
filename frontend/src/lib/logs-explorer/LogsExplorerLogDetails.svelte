@@ -52,7 +52,7 @@
 			</div>
 		</dl>
 		<button
-			class="button-icon"
+			class="button-ghost"
 			type="button"
 			disabled={refreshing}
 			aria-busy={refreshing}

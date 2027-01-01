@@ -1,12 +1,10 @@
 <script lang="ts">
 	import { fromAction } from "svelte/attachments"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
-	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
 	import certificateIcon from "@phosphor-icons/core/regular/certificate.svg?raw"
 	import copyIcon from "@phosphor-icons/core/regular/copy.svg?raw"
-	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
 	import footprintsIcon from "@phosphor-icons/core/regular/footprints.svg?raw"
 	import gitCommitIcon from "@phosphor-icons/core/regular/git-commit.svg?raw"
 	import hardDrivesIcon from "@phosphor-icons/core/regular/hard-drives.svg?raw"
@@ -33,6 +31,8 @@
 	import { AccountScope } from "../accounts/account-scope"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import Icon from "../shared/Icon.svelte"
+	import ProfileToolbar from "../shared/ProfileToolbar.svelte"
+	import ProfileHeader from "../shared/ProfileHeader.svelte"
 	import LinkButton from "../shared/LinkButton.svelte"
 	import Skeleton from "../shared/Skeleton.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
@@ -69,8 +69,7 @@
 		accounts: AccountStore
 		onSearchUniverse: (universeId: number) => void
 	} = $props()
-	const numbers = new Intl.NumberFormat(),
-		graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
+	const numbers = new Intl.NumberFormat()
 
 	const notifications = getNotificationCenter(),
 		previews = getProfilePreviews()
@@ -166,14 +165,6 @@
 		isWaitingForGame = $derived(!game && !store.detailsError),
 		isBookmarked = $derived(place ? store.isBookmarked(place.placeId) : false),
 		nickname = $derived(place ? store.nicknameFor(place.placeId) : ""),
-		// Keep the final character and star together, even when a long word wraps.
-		nameSplit = $derived(
-			Array.from(graphemes.segment(place?.name.trimEnd() ?? "")).at(-1)?.index ??
-				0,
-		),
-		nameStart = $derived(place?.name.slice(0, nameSplit) ?? ""),
-		nameEnd = $derived(place?.name.slice(nameSplit).trimEnd() ?? ""),
-		menuOpen = $derived(!!place && store.menu?.place.placeId === place.placeId),
 		rootPlace = $derived(game?.rootPlace ?? null),
 		// The develop API lists an unlisted game without its counts and genre.
 		listedGame = $derived(game?.isUnlisted ? undefined : game),
@@ -468,188 +459,159 @@
 		class="@container min-h-0 min-w-0 animate-enter overflow-y-auto"
 		aria-label={store.displayName(place)}
 		aria-busy={store.loadingDetails}>
+		<ProfileToolbar>
+			{#if robloxActions}
+				<GameRobloxActions
+					actions={robloxActions}
+					account={accounts.selectedAccount}
+					gameName={store.displayName(place)}
+					onManage={!rootPlace && game && robloxActions.status?.canManage
+						? () => (isManaging = true)
+						: null} />
+			{/if}
+			<button
+				class="button-ghost aria-pressed:text-fg"
+				type="button"
+				aria-label={isBookmarked ? "Remove bookmark" : "Bookmark"}
+				aria-pressed={isBookmarked}
+				aria-busy={store.savingBookmark}
+				data-tooltip={isBookmarked ? "Remove bookmark" : "Bookmark in the app"}
+				disabled={store.savingBookmark ||
+					store.savingNickname ||
+					!store.bookmarksLoaded}
+				onclick={() => {
+					if (isBookmarked) bookmarkRemovalPlace = place
+					else void store.toggleBookmark(place)
+				}}>
+				{#if isBookmarked}
+					<Icon
+						svg={bookmarkFillIcon}
+						class="animate-pop text-accent-strong"
+						size={16}
+						aria-hidden="true" />
+				{:else}
+					<Icon svg={bookmarkIcon} size={16} aria-hidden="true" />
+				{/if}
+			</button>
+			<button
+				class="button-ghost"
+				type="button"
+				aria-label={store.loadingDetails
+					? "Refreshing game details…"
+					: "Refresh game details"}
+				aria-busy={store.loadingDetails}
+				data-tooltip="Refresh game details"
+				disabled={store.loadingDetails}
+				onclick={refreshGameDetails}>
+				<RefreshIcon isRefreshing={store.loadingDetails} />
+			</button>
+		</ProfileToolbar>
 		<div class="flex flex-col gap-4 p-3">
-			<div class="flex items-start gap-4">
-				<ImageMenuTarget
-					imageUrl={place.iconUrl}
-					label={`${store.displayName(place)} icon`}>
-					<GameIcon url={place.iconUrl} size="xl" />
-				</ImageMenuTarget>
-				<div class="flex min-w-0 flex-1 flex-col gap-1 pt-1">
-					<div class="min-w-0 leading-6">
-						<h2
-							class="mr-1 inline text-lg font-semibold tracking-tight wrap-anywhere text-fg">
-							{nameStart}<span class="whitespace-nowrap"
-								>{nameEnd}{#if isBookmarked}<Icon
-										svg={bookmarkFillIcon}
-										class="relative top-px ml-1 inline-block animate-pop text-accent-strong"
-										size={16}
-										aria-label="Bookmarked" />{/if}</span>
-						</h2>
-						{#if isBookmarked}
-							<span
-								class="inline-flex max-w-full min-w-0 items-center gap-0.5 align-top text-sm text-fg-muted">
-								{#if nickname || editing}<span aria-hidden="true"
-										>(</span
+			<ProfileHeader
+				titleId="game-name"
+				name={place.name || `Place ${place.placeId}`}>
+				{#snippet picture()}
+					<ImageMenuTarget
+						imageUrl={place.iconUrl}
+						label={`${store.displayName(place)} icon`}>
+						<GameIcon url={place.iconUrl} size="xl" />
+					</ImageMenuTarget>
+				{/snippet}
+				{#snippet marks()}
+					{#if isBookmarked}<Icon
+							svg={bookmarkFillIcon}
+							class="relative top-px ml-1 inline-block animate-pop text-accent-strong"
+							size={16}
+							aria-label="Bookmarked" />{/if}
+				{/snippet}
+				{#snippet nicknameLine()}
+					{#if isBookmarked}
+						<span
+							class="inline-flex max-w-full min-w-0 items-center gap-0.5 align-top text-sm text-fg-muted">
+							{#if nickname || editing}<span aria-hidden="true">(</span
+								>{/if}
+							{#if editing}
+								<input
+									class="-my-0.5 field w-44"
+									type="text"
+									autocomplete="off"
+									placeholder="Nickname"
+									aria-label="Nickname"
+									maxlength={50}
+									bind:value={draft}
+									{@attach fromAction(focusInput)}
+									onblur={saveNickname}
+									onkeydown={(event) => {
+										if (event.key === "Enter") saveNickname()
+										else if (event.key === "Escape") {
+											event.stopPropagation()
+											editing = false
+										}
+									}} />
+							{:else}
+								{#if nickname}<span class="truncate">{nickname}</span
 									>{/if}
-								{#if editing}
-									<input
-										class="-my-0.5 field w-44"
-										type="text"
-										autocomplete="off"
-										placeholder="Nickname"
-										aria-label="Nickname"
-										maxlength={50}
-										bind:value={draft}
-										{@attach fromAction(focusInput)}
-										onblur={saveNickname}
-										onkeydown={(event) => {
-											if (event.key === "Enter") saveNickname()
-											else if (event.key === "Escape") {
-												event.stopPropagation()
-												editing = false
-											}
-										}} />
-								{:else}
-									{#if nickname}<span class="truncate"
-											>{nickname}</span
-										>{/if}
-									<button
-										class="button-ghost-sm"
-										type="button"
-										aria-label={nickname
-											? "Edit nickname"
-											: "Add nickname"}
-										data-tooltip={nickname
-											? "Edit nickname"
-											: "Add nickname"}
-										disabled={store.savingNickname}
-										onclick={startEditing}
-										><Icon
-											svg={pencilIcon}
-											size={14}
-											aria-hidden="true" /></button>
-								{/if}
-								{#if nickname || editing}<span aria-hidden="true"
-										>)</span
-									>{/if}
-							</span>
-						{/if}
-					</div>
-					<PlaceIDs
-						placeId={place.placeId}
-						universeId={place.universeId}
-						rootPlaceId={rootPlace?.placeId ?? 0}>
-						{#snippet universeAction()}
-							<button
-								class="-my-1 -ms-1 button-ghost size-5"
-								type="button"
-								aria-label="Search places in this game"
-								data-tooltip="Search places in this game"
-								onclick={() => onSearchUniverse(place.universeId)}
-								><Icon
-									svg={magnifyingGlassIcon}
-									size={14}
-									aria-hidden="true" /></button>
-						{/snippet}
-					</PlaceIDs>
-					{#if place.creatorId && (place.creatorType === "User" || place.creatorType === "Group")}
-						<CreatorByline
-							kind={place.creatorType}
-							creatorId={place.creatorId}
-							name={place.creatorName}
-							hasVerifiedBadge={place.creatorVerified} />
-					{:else}
-						<p class="text-xs text-fg-muted">{creatorByline(place)}</p>
+								<button
+									class="button-ghost-sm"
+									type="button"
+									aria-label={nickname
+										? "Edit nickname"
+										: "Add nickname"}
+									data-tooltip={nickname
+										? "Edit nickname"
+										: "Add nickname"}
+									disabled={store.savingNickname}
+									onclick={startEditing}
+									><Icon
+										svg={pencilIcon}
+										size={14}
+										aria-hidden="true" /></button>
+							{/if}
+							{#if nickname || editing}<span aria-hidden="true">)</span
+								>{/if}
+						</span>
 					{/if}
-					{#if game && playabilityWarning}
-						<p
-							class="flex animate-enter flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
-							<span class="tag-pill-warning">
-								<Icon svg={prohibitIcon} size={12} aria-hidden="true" />
-								<span>{playabilityWarning.label}</span>
-							</span>
-							<span>{playabilityWarning.message}</span>
-						</p>
-					{/if}
-					{#if !rootPlace}
-						<ProfileStats label="Game numbers" stats={headlineStats} />
-					{/if}
-				</div>
-				<div class="relative flex shrink-0 items-center gap-1">
-					<button
-						class="button-icon aria-pressed:text-fg"
-						type="button"
-						aria-label={isBookmarked ? "Remove bookmark" : "Bookmark"}
-						aria-pressed={isBookmarked}
-						aria-busy={store.savingBookmark}
-						data-tooltip={isBookmarked
-							? "Remove bookmark"
-							: "Bookmark in the app"}
-						disabled={store.savingBookmark ||
-							store.savingNickname ||
-							!store.bookmarksLoaded}
-						onclick={() => {
-							if (isBookmarked) bookmarkRemovalPlace = place
-							else void store.toggleBookmark(place)
-						}}>
-						{#if isBookmarked}
-							<Icon
-								svg={bookmarkFillIcon}
-								class="animate-pop text-accent-strong"
-								size={16}
-								aria-hidden="true" />
-						{:else}
-							<Icon svg={bookmarkIcon} size={16} aria-hidden="true" />
-						{/if}
-					</button>
-					{#if robloxActions}
-						<GameRobloxActions
-							actions={robloxActions}
-							account={accounts.selectedAccount}
-							gameName={store.displayName(place)}
-							onManage={!rootPlace &&
-							game &&
-							robloxActions.status?.canManage
-								? () => (isManaging = true)
-								: null} />
-					{/if}
-					<span class="mx-1 h-4 w-px bg-line-strong" aria-hidden="true"
-					></span>
-					<button
-						class="button-icon"
-						type="button"
-						aria-label={store.loadingDetails
-							? "Refreshing game details…"
-							: "Refresh game details"}
-						aria-busy={store.loadingDetails}
-						data-tooltip="Refresh game details"
-						disabled={store.loadingDetails}
-						onclick={refreshGameDetails}>
-						<RefreshIcon isRefreshing={store.loadingDetails} />
-					</button>
-					<button
-						class="button-icon"
-						type="button"
-						aria-label="More actions"
-						aria-haspopup="menu"
-						aria-expanded={menuOpen}
-						data-open={menuOpen || undefined}
-						data-tooltip="More actions"
-						data-tooltip-side="bottom-end"
-						data-game-menu
-						onclick={(event) => {
-							if (menuOpen) store.closeMenu()
-							else store.openMenu(event, place, true)
-						}}>
-						<Icon svg={dotsThreeIcon} size={16} aria-hidden="true" />
-					</button>
-				</div>
-			</div>
-
-			<div class="-mx-3 tab-bar">
-				<ProfileTabs />
-			</div>
+				{/snippet}
+				<PlaceIDs
+					placeId={place.placeId}
+					universeId={place.universeId}
+					rootPlaceId={rootPlace?.placeId ?? 0}>
+					{#snippet universeAction()}
+						<button
+							class="-my-1 -ms-1 button-ghost size-5"
+							type="button"
+							aria-label="Search places in this game"
+							data-tooltip="Search places in this game"
+							onclick={() => onSearchUniverse(place.universeId)}
+							><Icon
+								svg={magnifyingGlassIcon}
+								size={14}
+								aria-hidden="true" /></button>
+					{/snippet}
+				</PlaceIDs>
+				{#if place.creatorId && (place.creatorType === "User" || place.creatorType === "Group")}
+					<CreatorByline
+						kind={place.creatorType}
+						creatorId={place.creatorId}
+						name={place.creatorName}
+						hasVerifiedBadge={place.creatorVerified} />
+				{:else}
+					<p class="text-xs text-fg-muted">{creatorByline(place)}</p>
+				{/if}
+				{#if game && playabilityWarning}
+					<p
+						class="flex animate-enter flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
+						<span class="tag-pill-warning">
+							<Icon svg={prohibitIcon} size={12} aria-hidden="true" />
+							<span>{playabilityWarning.label}</span>
+						</span>
+						<span>{playabilityWarning.message}</span>
+					</p>
+				{/if}
+				{#if !rootPlace}
+					<ProfileStats label="Game numbers" stats={headlineStats} />
+				{/if}
+			</ProfileHeader>
 
 			{#if rootPlace}
 				<p

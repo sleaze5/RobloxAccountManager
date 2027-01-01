@@ -51,7 +51,7 @@
 						onOpen={() => onOpenEmote(emote)} />
 					{#if canEdit}
 						<button
-							class="absolute top-1 right-1 button-icon size-6 bg-overlay"
+							class="absolute top-1 right-1 button-ghost-sm bg-overlay"
 							type="button"
 							aria-label={`Clear slot ${slot}`}
 							data-tooltip="Clear slot"

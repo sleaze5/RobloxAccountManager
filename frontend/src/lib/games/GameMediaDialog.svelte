@@ -252,7 +252,7 @@ uses them to seek. -->
 	{/snippet}
 	{#snippet controls()}
 		<button
-			class="button-icon"
+			class="button-ghost"
 			type="button"
 			aria-label="Previous"
 			data-tooltip="Previous"
@@ -264,7 +264,7 @@ uses them to seek. -->
 			class="shrink-0 font-mono text-2xs text-fg-muted tabular-nums"
 			aria-live="polite">{noun} {index + 1} of {media.length}</span>
 		<button
-			class="button-icon"
+			class="button-ghost"
 			type="button"
 			aria-label="Next"
 			data-tooltip="Next"
@@ -280,7 +280,7 @@ uses them to seek. -->
 			<span class="mx-1 h-4 w-px shrink-0 bg-line-strong" aria-hidden="true"
 			></span>
 			<button
-				class="button-icon"
+				class="button-ghost"
 				type="button"
 				aria-label={playLabel}
 				aria-busy={isWaitingForVideo && !isPaused}
@@ -322,7 +322,7 @@ uses them to seek. -->
 					>{timeLabel}</span>
 			</label>
 			<button
-				class="button-icon"
+				class="button-ghost"
 				type="button"
 				aria-label={muteLabel}
 				aria-pressed={isSilent}
@@ -365,7 +365,7 @@ uses them to seek. -->
 		{:else}
 			<button
 				class={[
-					"button-icon aria-disabled:cursor-not-allowed aria-disabled:opacity-45",
+					"button-ghost aria-disabled:cursor-not-allowed aria-disabled:opacity-45",
 					!isVideo && "ml-auto",
 				]}
 				type="button"

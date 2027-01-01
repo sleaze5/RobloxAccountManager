@@ -155,6 +155,7 @@ Buttons:
 
 - Style the primary button with a `bg-raised` fill, a `border-line-strong` border, and `text-fg-bright` text. On hover, use `bg-raised-hover` and `border-line-focus`. Use at most one primary button in a dialog, drawer, or empty state.
 - Keep secondary buttons quiet: a transparent background, a `border-line` border, and `text-fg-muted` text. On hover, use `bg-hover` and `text-fg`.
+- Give a button with words a border, and a lone icon none. An icon button keeps its border only when it belongs to the field beside it, such as the search button.
 - Reserve `solid` and `on-solid` for checked checkboxes, count badges, and text selection. Do not use them for buttons.
 
 Hover and selection:
@@ -187,11 +188,14 @@ Color:
 ### Profiles
 
 - Give each role the pattern that it has elsewhere:
-    - The profile header, with its actions at the top right
+    - `ProfileToolbar` for the tabs and the actions of a profile, in one row that stays at the top of every page of the profile
+    - `ProfileHeader` for the picture, the name, and the lines below the name
     - `ProfileStats` for headline numbers
-    - `ProfileTabs` for the pages of a profile
     - `CreatorByline` for a creator or owner
     - `facts` for details
+- Order the actions of a profile the same everywhere: the actions that change Roblox, a divider, the actions that change the app, refresh, and More actions.
+- Keep filters and choices that belong to one page of a profile out of `ProfileToolbar`, so that the tabs never lose room. Put them in a `list-toolbar` below it.
+- Show the picture of a profile, a preview, or a details dialog at 96px (`size-24`).
 - A row, a tile, or a link that stands for something with details, such as a user, a group, a game, an item, or an event, opens only its details in a dialog. A user, a group, or a game opens its preview through `getProfilePreviews().show`. Another thing opens its details dialog. A click on it never opens another page, never opens a browser, and never starts an action, such as Join or Buy.
 - When the app has a page with more details about the thing, such as the profile of a user, a group, or a game, its dialog offers a button that opens that page.
 - Never open a link in the system browser. Only the Discord and GitHub buttons in the title bar open the system browser. A Roblox page opens through Open in browser. Offer any other link, such as a social link or a link in a description, as a link to copy.
@@ -367,8 +371,8 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 
 - `button-primary`: the one dominant action in a dialog, drawer, or empty state, such as the Launch button.
 - `button`: a bordered secondary button with a text label.
-- `button-icon`: a bordered icon-only button.
-- `button-ghost`: a borderless icon-only button. `button-ghost-sm` is its 24px form.
+- `button-ghost`: an icon-only button. `button-ghost-sm` is its 24px form. Add `bg-overlay` on an image.
+- `button-icon`: an icon-only button with a border, for one that belongs to the field beside it.
 - `name-link`: a name inside text that opens the preview of a user, a group, or a game, as `CreatorByline` shows it.
 - `button-close`: the 24px close button of a dialog, notice, or error. It inherits the text color.
 - `button-text`: a borderless text button for a secondary action below a field, such as Show password or Recovery options.
@@ -385,7 +389,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `checkbox`: a checkbox. `check-option` is a checkbox with a label and an optional description. Render the check mark with `lib/shared/CheckboxMark.svelte`, and set `isIndeterminate` for a partial selection.
 - `switch`: a switch. Its input has `role="switch"`.
 - `radio` inside `radio-option`: a radio button with its label.
-- `action-strip` with `lib/shared/RobloxActionStrip.svelte`: the bordered strip that holds every action that changes Roblox for the selected account, as icon-only buttons with a tooltip that names the action. Set `aria-pressed` on a toggled action and `data-tone` on a destructive or warning one. Set `aria-disabled` instead of `disabled` on an action that Roblox refuses, and name the reason in its label, so that the keyboard reaches the reason.
+- `action-strip` with `lib/shared/RobloxActionStrip.svelte`: every action that changes Roblox for the selected account, as icon-only buttons with a tooltip that names the action. A divider ends the strip, and the actions that change only the app follow it. Set `aria-pressed` on a toggled action and `data-tone` on a destructive or warning one. Set `aria-disabled` instead of `disabled` on an action that Roblox refuses, and name the reason in its label, so that the keyboard reaches the reason.
 - `segmented`: two to four mutually exclusive options that stay visible, as buttons with `aria-pressed` or as labels around radio inputs.
 - `checklist`: requirements that turn valid or invalid as the user types, with `data-touched` and `data-valid`.
 
@@ -417,9 +421,10 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `count-line`: how much a list shows, as a sentence, such as "0 of 26 owned". A bare number beside a heading uses `heading-count`.
 - `metadata-line`: the technical line under the title of a profile, preview, or details dialog, such as the username and the IDs.
 - `lib/shared/ProfileStats.svelte`: the headline numbers of a profile, as one line of numbers with their labels.
-- `lib/shared/ProfileTabs.svelte`: the tabs of the pages of a profile. `lib/shared/ProfilePageHeader.svelte` heads a page of a profile with these tabs.
+- `lib/shared/ProfileToolbar.svelte`: the top row of a profile and of each of its pages, with `lib/shared/ProfileTabs.svelte` on the left, the actions on the right, and More actions at the end. `lib/shared/ProfilePageHeader.svelte` is the toolbar with the title of the page for screen readers.
+- `lib/shared/ProfileHeader.svelte`: the picture, the name, and the lines below the name at the top of the Overview of an account, a user, a group, or a game.
 - `lib/shared/CreatorByline.svelte`: the creator or owner of a game, an item, or a group, in one line with a link to their preview.
-- `lib/shared/MoreActionsMenu.svelte`: the More actions button at the top right of a profile or a details dialog, with its menu.
+- `lib/shared/MoreActionsMenu.svelte`: the More actions button at the top right of a details dialog or a page, with its menu. A profile opens its own menu from `ProfileToolbar`.
 - `lib/shared/LinkButton.svelte`: a link that a page shows, such as a social link. It opens a Roblox page through Open in browser, and copies any other link.
 - `lib/shared/ProfileSummary.svelte`: the content of every row that shows a user, a group, or a game: its image, its name, a line below the name, and badges. Set `isCompact` in a list inside a dialog or another row.
 - `lib/shared/ProfileRow.svelte`: a `ProfileSummary` outside a selectable list. With an action, the whole row is a button that ends in a caret. List the rows in `profile-rows`. `lib/shared/CreatorRow.svelte` shows a user or a group by ID, `lib/games/GameRow.svelte` shows a place by ID, and `lib/shared/ProfileRowSkeleton.svelte` stands in for a row while it loads.
@@ -428,7 +433,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `lib/shared/SavedAccountRelations.svelte`: the Saved accounts section of a user, a game, or an item, with badges that name how each other saved account relates to it.
 - `lib/shared/AccountConfirmationActions.svelte`: the bottom row of a confirmation that changes Roblox or spends Robux, with the saved account that acts on the left and the actions on the right.
 - `lib/shared/SettingChangeList.svelte`: the list of changed settings, each with its value before and after, that a confirmation shows before it saves.
-- `thumbnail`: the frame of a small image, such as an avatar, a group icon, or the image of an item in a row. Add its size.
+- `thumbnail`: the frame of every image that is not an item tile, such as an avatar, a group icon, or the 3D view of an item. Add its size. Add `bg-canvas` for a large one.
 - `badge`: a 20px label that states a short fact about the thing beside it, such as Premium or Edited. Set `data-tone` for a warning or danger fact, and add `bg-overlay` on an image. `lib/shared/LabeledBadges.svelte` shows a set of badges with icons and tooltips.
 - `count-badge`: the count on a tab, a row, or a button, such as unread chats. Add `bg-accent-strong` for a count of active filters.
 - `tag-pill` and `tag-pill-favorite`: tags. `tag-pill-success` and `tag-pill-warning` are status pills that color only their icon.

@@ -5,7 +5,6 @@
 	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
 	import clockIcon from "@phosphor-icons/core/regular/clock.svg?raw"
-	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import swapIcon from "@phosphor-icons/core/regular/swap.svg?raw"
 	import diamondIcon from "@phosphor-icons/core/regular/diamond.svg?raw"
@@ -16,6 +15,8 @@
 	import signpostIcon from "@phosphor-icons/core/regular/signpost.svg?raw"
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import Icon from "../shared/Icon.svelte"
+	import ProfileToolbar from "../shared/ProfileToolbar.svelte"
+	import ProfileHeader from "../shared/ProfileHeader.svelte"
 	import LinkButton from "../shared/LinkButton.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import {
@@ -29,7 +30,6 @@
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import AccountOnlineStatus from "../accounts/AccountOnlineStatus.svelte"
 	import OnlineStatusJoinButton from "../accounts/OnlineStatusJoinButton.svelte"
-	import { onlineStatusJoinFor } from "../accounts/online-status-join"
 	import { AccountScope } from "../accounts/account-scope"
 	import RobloxBadgeList from "../accounts/RobloxBadgeList.svelte"
 	import MissingFactValue from "../shared/MissingFactValue.svelte"
@@ -52,7 +52,6 @@
 	import { relationshipActions, requestRelationship } from "./relationship"
 	import RelationshipActionStrip from "./RelationshipActionStrip.svelte"
 	import type { RelationshipActionId } from "./relationship"
-	import { personName } from "./social-store.svelte"
 	import type { SocialStore, SocialSubpage } from "./social-store.svelte"
 
 	let {
@@ -173,14 +172,6 @@
 			profileRelationship?.relationship.friend ===
 				FriendStatus.FriendStatusFriends,
 		),
-		join = $derived(
-			person.onlineStatus
-				? onlineStatusJoinFor(person.onlineStatus, joinability, true)
-				: null,
-		),
-		hasJoinAction = $derived(
-			!!join && (join.hasVisibleServer || join.canFollowUser),
-		),
 		displayName = $derived(
 			person.displayName || person.username || `User ${person.userId}`,
 		)
@@ -188,24 +179,58 @@
 	notifyErrors("Profile not loaded", () => store.profileError)
 </script>
 
-<section class="flex flex-col gap-4 p-3" aria-labelledby="social-name">
-	<div class="flex items-start gap-4">
-		<AvatarPortraitFrame
-			portraitLoad={avatarPortrait}
-			headshotUrl={person.imageUrl}
-			label={`@${person.username || person.userId}'s avatar`}
-			onOpenAvatar={() => onOpenSubpage("avatar")} />
-		<div class="flex min-w-0 flex-1 flex-col gap-1 pt-1">
-			<div class="min-w-0 leading-6">
-				<h2
-					id="social-name"
-					class="mr-1 inline text-lg font-semibold tracking-tight wrap-anywhere text-fg">
-					{displayName}{#if profile?.verified}<Icon
-							svg={sealCheckIcon}
-							class="relative top-px ml-1 inline-block text-accent-strong"
-							size={16}
-							aria-label="Verified" />{/if}
-				</h2>
+<section aria-labelledby="social-name">
+	<ProfileToolbar>
+		{#if actions.length}
+			<RelationshipActionStrip
+				username={accounts.selectedAccount.username}
+				{actions}
+				pendingActionId={store.pendingAction?.userId === person.userId
+					? store.pendingAction.action
+					: null}
+				isDisabled={store.pendingAction !== null}
+				onAction={(actionId) => onRelationshipAction(person, actionId)} />
+		{/if}
+		{#if person.onlineStatus}
+			<OnlineStatusJoinButton
+				onlineStatus={person.onlineStatus}
+				{joinability}
+				onJoin={onFillLaunch}
+				onJoinUser={() => onFillLaunchUser(person)} />
+		{/if}
+		<button
+			class="button-ghost"
+			type="button"
+			data-tooltip="Refresh profile"
+			aria-label={store.loadingProfile
+				? "Refreshing profile…"
+				: "Refresh profile"}
+			aria-busy={store.loadingProfile}
+			disabled={store.loadingProfile}
+			onclick={() => {
+				showcaseRefreshCount++
+				void store.loadProfile(person.userId, true)
+			}}>
+			<RefreshIcon isRefreshing={store.loadingProfile} />
+		</button>
+	</ProfileToolbar>
+	<div class="flex flex-col gap-4 p-3">
+		<ProfileHeader titleId="social-name" name={displayName}>
+			{#snippet picture()}
+				<AvatarPortraitFrame
+					portraitLoad={avatarPortrait}
+					headshotUrl={person.imageUrl}
+					label={`@${person.username || person.userId}'s avatar`}
+					onOpenAvatar={() => onOpenSubpage("avatar")} />
+			{/snippet}
+			{#snippet marks()}
+				{#if profile?.verified}<Icon
+						svg={sealCheckIcon}
+						class="relative top-px ml-1 inline-block text-accent-strong"
+						size={16}
+						aria-label="Verified" />{/if}
+			{/snippet}
+			{#snippet nicknameLine()}
 				{#if nickname || canNickname}
 					<span
 						class="inline-flex max-w-full min-w-0 items-center gap-0.5 align-top text-sm text-fg-muted">
@@ -230,7 +255,7 @@
 						{#if nickname}<span aria-hidden="true">)</span>{/if}
 					</span>
 				{/if}
-			</div>
+			{/snippet}
 			<div class="metadata-line">
 				{#if person.username}<span class="select-text">@{person.username}</span>
 					<span class="text-fg-faint" aria-hidden="true">·</span>{/if}
@@ -266,414 +291,365 @@
 			{#if profile}<SocialBadges
 					{profile}
 					relationship={profileRelationship?.relationship ?? null} />{/if}
-		</div>
-		<div class="flex shrink-0 flex-wrap items-center justify-end gap-1">
-			{#if actions.length}
-				<RelationshipActionStrip
-					username={accounts.selectedAccount.username}
-					{actions}
-					pendingActionId={store.pendingAction?.userId === person.userId
-						? store.pendingAction.action
-						: null}
-					isDisabled={store.pendingAction !== null}
-					onAction={(actionId) => onRelationshipAction(person, actionId)} />
-			{/if}
-			{#if person.onlineStatus}
-				<OnlineStatusJoinButton
-					onlineStatus={person.onlineStatus}
-					{joinability}
-					onJoin={onFillLaunch}
-					onJoinUser={() => onFillLaunchUser(person)} />
-			{/if}
-			{#if actions.length || hasJoinAction}<span
-					class="mx-1 h-4 w-px bg-line-strong"
-					aria-hidden="true"></span
-				>{/if}
-			<button
-				class="button-icon"
-				type="button"
-				data-tooltip="Refresh profile"
-				aria-label={store.loadingProfile
-					? "Refreshing profile…"
-					: "Refresh profile"}
-				aria-busy={store.loadingProfile}
-				disabled={store.loadingProfile}
-				onclick={() => {
-					showcaseRefreshCount++
-					void store.loadProfile(person.userId, true)
-				}}>
-				<RefreshIcon isRefreshing={store.loadingProfile} />
-			</button>
-			<button
-				class="button-icon"
-				type="button"
-				aria-label="More actions"
-				aria-haspopup="menu"
-				aria-expanded={store.menu?.person.userId === person.userId}
-				data-open={store.menu?.person.userId === person.userId || undefined}
-				data-social-menu
-				data-tooltip="More actions"
-				data-tooltip-side="bottom-end"
-				onclick={(event) => {
-					if (store.menu) store.closeMenu()
-					else store.openMenu(event, person, true)
-				}}>
-				<Icon svg={dotsThreeIcon} size={16} aria-hidden="true" />
-			</button>
-		</div>
-	</div>
+		</ProfileHeader>
 
-	<div class="-mx-3 tab-bar">
-		<ProfileTabs />
-	</div>
-
-	<div
-		class={[
-			"grid min-w-0 items-start gap-4 @4xl:gap-x-6",
-			request ? "@4xl:grid-cols-3" : "@4xl:grid-cols-2",
-		]}>
 		<div
-			class={request
-				? "flex min-w-0 flex-col gap-4 @4xl:col-span-2"
-				: "contents"}>
-			{#if profile && store.profileLoad?.hasSection(SocialProfileSection.SocialSectionAbout) && (profile.description || profile.socialLinks?.length)}
-				<section
-					class="flex flex-col gap-1"
-					aria-labelledby="social-about-heading">
-					<h3 id="social-about-heading" class="section-heading">
-						Description
-					</h3>
-					{#if profile.description}
+			class={[
+				"grid min-w-0 items-start gap-4 @4xl:gap-x-6",
+				request ? "@4xl:grid-cols-3" : "@4xl:grid-cols-2",
+			]}>
+			<div
+				class={request
+					? "flex min-w-0 flex-col gap-4 @4xl:col-span-2"
+					: "contents"}>
+				{#if profile && store.profileLoad?.hasSection(SocialProfileSection.SocialSectionAbout) && (profile.description || profile.socialLinks?.length)}
+					<section
+						class="flex flex-col gap-1"
+						aria-labelledby="social-about-heading">
+						<h3 id="social-about-heading" class="section-heading">
+							Description
+						</h3>
+						{#if profile.description}
+							<p class="text-block" data-variant="prose">
+								{profile.description}
+							</p>
+						{/if}
+						{#if profile.socialLinks?.length}
+							<div class="flex flex-wrap items-center gap-1">
+								<Icon
+									svg={linkIcon}
+									class="mr-1 text-fg-faint"
+									size={16}
+									aria-label="Social links" />
+								{#each profile.socialLinks as link (link.name)}
+									<LinkButton label={link.name} url={link.url} />
+								{/each}
+							</div>
+						{/if}
+					</section>
+				{:else if sections?.isSectionPending(SocialProfileSection.SocialSectionAbout)}
+					<section class="flex flex-col gap-1" aria-busy="true">
+						<h3 class="section-heading">Description</h3>
 						<p class="text-block" data-variant="prose">
-							{profile.description}
+							<Skeleton className="w-72" label="Loading description…" />
 						</p>
-					{/if}
-					{#if profile.socialLinks?.length}
-						<div class="flex flex-wrap items-center gap-1">
-							<Icon
-								svg={linkIcon}
-								class="mr-1 text-fg-faint"
-								size={16}
-								aria-label="Social links" />
-							{#each profile.socialLinks as link (link.name)}
-								<LinkButton label={link.name} url={link.url} />
-							{/each}
-						</div>
-					{/if}
-				</section>
-			{:else if sections?.isSectionPending(SocialProfileSection.SocialSectionAbout)}
-				<section class="flex flex-col gap-1" aria-busy="true">
-					<h3 class="section-heading">Description</h3>
-					<p class="text-block" data-variant="prose">
-						<Skeleton className="w-72" label="Loading description…" />
-					</p>
-				</section>
-			{/if}
+					</section>
+				{/if}
 
-			{#if sections}
+				{#if sections}
+					<section
+						class="flex flex-col gap-1"
+						aria-labelledby="social-details-heading">
+						<h3 id="social-details-heading" class="section-heading">
+							Details
+						</h3>
+						<dl class="facts">
+							{#if profile?.createdAtMs}
+								<div>
+									<dt>
+										<Icon
+											svg={calendarDotsIcon}
+											size={16}
+											aria-hidden="true" />Joined
+									</dt>
+									<dd>
+										<Timestamp value={profile.createdAtMs} />
+										<small
+											>{relativeTime(
+												profile.createdAtMs,
+												Date.now(),
+												false,
+											)} old</small>
+									</dd>
+								</div>
+							{:else if sections}
+								<div>
+									<dt>
+										<Icon
+											svg={calendarDotsIcon}
+											size={16}
+											aria-hidden="true" />Joined
+									</dt>
+									<dd>
+										<MissingFactValue
+											{sections}
+											section={SocialProfileSection.SocialSectionAbout} />
+									</dd>
+								</div>
+							{/if}
+							{#if profile?.previousNames?.length}
+								<div>
+									<dt>
+										<Icon
+											svg={clockCounterClockwiseIcon}
+											size={16}
+											aria-hidden="true" />Previous names
+									</dt>
+									<dd>
+										<span>{profile.previousNames.join(", ")}</span>
+									</dd>
+								</div>
+							{:else if sections}
+								<div>
+									<dt>
+										<Icon
+											svg={clockCounterClockwiseIcon}
+											size={16}
+											aria-hidden="true" />Previous names
+									</dt>
+									<dd>
+										<MissingFactValue
+											{sections}
+											section={SocialProfileSection.SocialSectionPreviousNames}
+											emptyLabel="None" />
+									</dd>
+								</div>
+							{/if}
+							{#if profile?.primaryGroup}
+								<PrimaryGroupFact group={profile.primaryGroup} />
+							{:else if sections}
+								<div>
+									<dt>
+										<Icon
+											svg={usersThreeIcon}
+											size={16}
+											aria-hidden="true" />Primary group
+									</dt>
+									<dd>
+										<MissingFactValue
+											{sections}
+											section={SocialProfileSection.SocialSectionPrimaryGroup}
+											emptyLabel="None" />
+									</dd>
+								</div>
+							{/if}
+							{#if profile?.robloxBadges?.badges?.length}
+								<div>
+									<dt>
+										<Icon
+											svg={medalIcon}
+											size={16}
+											aria-hidden="true" />Roblox badges
+									</dt>
+									<dd>
+										<RobloxBadgeList
+											badges={profile.robloxBadges.badges} />
+									</dd>
+								</div>
+							{:else if sections}
+								<div>
+									<dt>
+										<Icon
+											svg={medalIcon}
+											size={16}
+											aria-hidden="true" />Roblox badges
+									</dt>
+									<dd>
+										<MissingFactValue
+											{sections}
+											section={SocialProfileSection.SocialSectionRobloxBadges}
+											emptyLabel={profile?.robloxBadges
+												?.isHiddenByRoblox
+												? "Not shared by Roblox"
+												: "None"} />
+									</dd>
+								</div>
+							{/if}
+							{#if profile?.tradeEligibility}
+								{const trading = $derived(profile.tradeEligibility)}
+								<div
+									data-tone={trading.canTrade
+										? undefined
+										: "warning"}>
+									<dt>
+										<Icon
+											svg={swapIcon}
+											size={16}
+											aria-hidden="true" />Trading
+									</dt>
+									<dd>
+										<span
+											>{trading.canTrade
+												? "Can trade"
+												: (tradeEligibilityLabels[
+														trading.eligibility
+													] ?? "Cannot trade")}</span>
+									</dd>
+								</div>
+							{/if}
+							{#if profile && profile.groupCount !== null}
+								<div>
+									<dt>
+										<Icon
+											svg={usersFourIcon}
+											size={16}
+											aria-hidden="true" />Groups
+									</dt>
+									<dd>
+										<span
+											>{exactNumbers.format(
+												profile.groupCount,
+											)}</span>
+									</dd>
+								</div>
+							{:else if sections}
+								<div>
+									<dt>
+										<Icon
+											svg={usersFourIcon}
+											size={16}
+											aria-hidden="true" />Groups
+									</dt>
+									<dd>
+										<MissingFactValue
+											{sections}
+											section={SocialProfileSection.SocialSectionGroups} />
+									</dd>
+								</div>
+							{/if}
+							{#if profile && profile.collectibleCount !== null}
+								<div>
+									<dt>
+										<Icon
+											svg={diamondIcon}
+											size={16}
+											aria-hidden="true" />Collectibles
+									</dt>
+									<dd>
+										<span
+											>{exactNumbers.format(
+												profile.collectibleCount,
+											)}
+											{profile.collectibleCount === 1
+												? "item"
+												: "items"}</span>
+										{#if profile.collectibleCount > 0 && profile.collectibleRecentAveragePriceTotal !== null}<small
+												class="font-mono"
+												>RAP R$ {exactNumbers.format(
+													profile.collectibleRecentAveragePriceTotal,
+												)}</small
+											>{/if}
+									</dd>
+								</div>
+							{:else if sections}
+								<div>
+									<dt>
+										<Icon
+											svg={diamondIcon}
+											size={16}
+											aria-hidden="true" />Collectibles
+									</dt>
+									<dd>
+										<MissingFactValue
+											{sections}
+											section={SocialProfileSection.SocialSectionCollectibles} />
+									</dd>
+								</div>
+							{/if}
+							{#if profile && profile.inventoryVisible !== null}
+								<div
+									data-tone={profile.inventoryVisible
+										? undefined
+										: "muted"}>
+									<dt>
+										<Icon
+											svg={backpackIcon}
+											size={16}
+											aria-hidden="true" />Inventory
+									</dt>
+									<dd>
+										<span
+											>{profile.inventoryVisible
+												? "Public"
+												: "Private"}</span>
+									</dd>
+								</div>
+							{:else if sections}
+								<div>
+									<dt>
+										<Icon
+											svg={backpackIcon}
+											size={16}
+											aria-hidden="true" />Inventory
+									</dt>
+									<dd>
+										<MissingFactValue
+											{sections}
+											section={SocialProfileSection.SocialSectionInventory} />
+									</dd>
+								</div>
+							{/if}
+							<AvatarBackgroundFact portraitLoad={avatarPortrait} />
+						</dl>
+					</section>
+				{/if}
+			</div>
+			{#if request}
 				<section
-					class="flex flex-col gap-1"
-					aria-labelledby="social-details-heading">
-					<h3 id="social-details-heading" class="section-heading">Details</h3>
+					class="flex min-w-0 flex-col gap-1"
+					aria-labelledby="social-request-heading">
+					<h3 id="social-request-heading" class="section-heading">Request</h3>
 					<dl class="facts">
-						{#if profile?.createdAtMs}
+						{#if request?.sentAtMs}
 							<div>
 								<dt>
 									<Icon
-										svg={calendarDotsIcon}
+										svg={clockIcon}
 										size={16}
-										aria-hidden="true" />Joined
+										aria-hidden="true" />Sent
 								</dt>
 								<dd>
-									<Timestamp value={profile.createdAtMs} />
-									<small
-										>{relativeTime(
-											profile.createdAtMs,
-											Date.now(),
-											false,
-										)} old</small>
-								</dd>
-							</div>
-						{:else if sections}
-							<div>
-								<dt>
-									<Icon
-										svg={calendarDotsIcon}
-										size={16}
-										aria-hidden="true" />Joined
-								</dt>
-								<dd>
-									<MissingFactValue
-										{sections}
-										section={SocialProfileSection.SocialSectionAbout} />
+									<Timestamp value={request.sentAtMs} />
+									<small>{relativeTime(request.sentAtMs)}</small>
 								</dd>
 							</div>
 						{/if}
-						{#if profile?.previousNames?.length}
+						{#if origin}
 							<div>
 								<dt>
 									<Icon
-										svg={clockCounterClockwiseIcon}
+										svg={signpostIcon}
 										size={16}
-										aria-hidden="true" />Previous names
+										aria-hidden="true" />Sent from
 								</dt>
-								<dd><span>{profile.previousNames.join(", ")}</span></dd>
-							</div>
-						{:else if sections}
-							<div>
-								<dt>
-									<Icon
-										svg={clockCounterClockwiseIcon}
-										size={16}
-										aria-hidden="true" />Previous names
-								</dt>
-								<dd>
-									<MissingFactValue
-										{sections}
-										section={SocialProfileSection.SocialSectionPreviousNames}
-										emptyLabel="None" />
-								</dd>
+								<dd><span>{origin}</span></dd>
 							</div>
 						{/if}
-						{#if profile?.primaryGroup}
-							<PrimaryGroupFact group={profile.primaryGroup} />
-						{:else if sections}
-							<div>
-								<dt>
-									<Icon
-										svg={usersThreeIcon}
-										size={16}
-										aria-hidden="true" />Primary group
-								</dt>
-								<dd>
-									<MissingFactValue
-										{sections}
-										section={SocialProfileSection.SocialSectionPrimaryGroup}
-										emptyLabel="None" />
-								</dd>
-							</div>
-						{/if}
-						{#if profile?.robloxBadges?.badges?.length}
-							<div>
-								<dt>
-									<Icon
-										svg={medalIcon}
-										size={16}
-										aria-hidden="true" />Roblox badges
-								</dt>
-								<dd>
-									<RobloxBadgeList
-										badges={profile.robloxBadges.badges} />
-								</dd>
-							</div>
-						{:else if sections}
-							<div>
-								<dt>
-									<Icon
-										svg={medalIcon}
-										size={16}
-										aria-hidden="true" />Roblox badges
-								</dt>
-								<dd>
-									<MissingFactValue
-										{sections}
-										section={SocialProfileSection.SocialSectionRobloxBadges}
-										emptyLabel={profile?.robloxBadges
-											?.isHiddenByRoblox
-											? "Not shared by Roblox"
-											: "None"} />
-								</dd>
-							</div>
-						{/if}
-						{#if profile?.tradeEligibility}
-							{const trading = $derived(profile.tradeEligibility)}
-							<div data-tone={trading.canTrade ? undefined : "warning"}>
-								<dt>
-									<Icon
-										svg={swapIcon}
-										size={16}
-										aria-hidden="true" />Trading
-								</dt>
-								<dd>
-									<span
-										>{trading.canTrade
-											? "Can trade"
-											: (tradeEligibilityLabels[
-													trading.eligibility
-												] ?? "Cannot trade")}</span>
-								</dd>
-							</div>
-						{/if}
-						{#if profile && profile.groupCount !== null}
-							<div>
-								<dt>
-									<Icon
-										svg={usersFourIcon}
-										size={16}
-										aria-hidden="true" />Groups
-								</dt>
-								<dd>
-									<span
-										>{exactNumbers.format(
-											profile.groupCount,
-										)}</span>
-								</dd>
-							</div>
-						{:else if sections}
-							<div>
-								<dt>
-									<Icon
-										svg={usersFourIcon}
-										size={16}
-										aria-hidden="true" />Groups
-								</dt>
-								<dd>
-									<MissingFactValue
-										{sections}
-										section={SocialProfileSection.SocialSectionGroups} />
-								</dd>
-							</div>
-						{/if}
-						{#if profile && profile.collectibleCount !== null}
-							<div>
-								<dt>
-									<Icon
-										svg={diamondIcon}
-										size={16}
-										aria-hidden="true" />Collectibles
-								</dt>
-								<dd>
-									<span
-										>{exactNumbers.format(profile.collectibleCount)}
-										{profile.collectibleCount === 1
-											? "item"
-											: "items"}</span>
-									{#if profile.collectibleCount > 0 && profile.collectibleRecentAveragePriceTotal !== null}<small
-											class="font-mono"
-											>RAP R$ {exactNumbers.format(
-												profile.collectibleRecentAveragePriceTotal,
-											)}</small
-										>{/if}
-								</dd>
-							</div>
-						{:else if sections}
-							<div>
-								<dt>
-									<Icon
-										svg={diamondIcon}
-										size={16}
-										aria-hidden="true" />Collectibles
-								</dt>
-								<dd>
-									<MissingFactValue
-										{sections}
-										section={SocialProfileSection.SocialSectionCollectibles} />
-								</dd>
-							</div>
-						{/if}
-						{#if profile && profile.inventoryVisible !== null}
+						{#if request}
 							<div
-								data-tone={profile.inventoryVisible
+								data-tone={request.friendsInCommon?.length
 									? undefined
 									: "muted"}>
 								<dt>
 									<Icon
-										svg={backpackIcon}
+										svg={usersThreeIcon}
 										size={16}
-										aria-hidden="true" />Inventory
+										aria-hidden="true" />Friends in common
 								</dt>
 								<dd>
 									<span
-										>{profile.inventoryVisible
-											? "Public"
-											: "Private"}</span>
-								</dd>
-							</div>
-						{:else if sections}
-							<div>
-								<dt>
-									<Icon
-										svg={backpackIcon}
-										size={16}
-										aria-hidden="true" />Inventory
-								</dt>
-								<dd>
-									<MissingFactValue
-										{sections}
-										section={SocialProfileSection.SocialSectionInventory} />
+										>{request.friendsInCommon?.join(", ") ||
+											"None"}</span>
 								</dd>
 							</div>
 						{/if}
-						<AvatarBackgroundFact portraitLoad={avatarPortrait} />
 					</dl>
 				</section>
 			{/if}
 		</div>
-		{#if request}
-			<section
-				class="flex min-w-0 flex-col gap-1"
-				aria-labelledby="social-request-heading">
-				<h3 id="social-request-heading" class="section-heading">Request</h3>
-				<dl class="facts">
-					{#if request?.sentAtMs}
-						<div>
-							<dt>
-								<Icon
-									svg={clockIcon}
-									size={16}
-									aria-hidden="true" />Sent
-							</dt>
-							<dd>
-								<Timestamp value={request.sentAtMs} />
-								<small>{relativeTime(request.sentAtMs)}</small>
-							</dd>
-						</div>
-					{/if}
-					{#if origin}
-						<div>
-							<dt>
-								<Icon
-									svg={signpostIcon}
-									size={16}
-									aria-hidden="true" />Sent from
-							</dt>
-							<dd><span>{origin}</span></dd>
-						</div>
-					{/if}
-					{#if request}
-						<div
-							data-tone={request.friendsInCommon?.length
-								? undefined
-								: "muted"}>
-							<dt>
-								<Icon
-									svg={usersThreeIcon}
-									size={16}
-									aria-hidden="true" />Friends in common
-							</dt>
-							<dd>
-								<span
-									>{request.friendsInCommon?.join(", ") ||
-										"None"}</span>
-							</dd>
-						</div>
-					{/if}
-				</dl>
-			</section>
+
+		{#if profile && store.profileLoad?.hasSection(SocialProfileSection.SocialSectionConnections) && accounts.accountTotal > 1}
+			<FriendConnections connections={profile.connections ?? []} {accounts} />
+		{/if}
+
+		{#if person.username}
+			<ProfileShowcase
+				{accounts}
+				accountId={store.accountId}
+				userId={person.userId}
+				username={person.username}
+				refreshCount={showcaseRefreshCount}
+				{onShowCreations} />
 		{/if}
 	</div>
-
-	{#if profile && store.profileLoad?.hasSection(SocialProfileSection.SocialSectionConnections) && accounts.accountTotal > 1}
-		<FriendConnections connections={profile.connections ?? []} {accounts} />
-	{/if}
-
-	{#if person.username}
-		<ProfileShowcase
-			{accounts}
-			accountId={store.accountId}
-			userId={person.userId}
-			username={person.username}
-			refreshCount={showcaseRefreshCount}
-			{onShowCreations} />
-	{/if}
 </section>

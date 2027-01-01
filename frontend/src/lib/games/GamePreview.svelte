@@ -154,8 +154,15 @@
 {#snippet quickActions()}
 	{#if place}
 		{const bookmarkPlace = $derived(place)}
+		{#if robloxActions}
+			<GameRobloxActions
+				actions={robloxActions}
+				account={accounts.selectedAccount}
+				gameName={place.name}
+				onManage={null} />
+		{/if}
 		<button
-			class="button-icon"
+			class="button-ghost"
 			type="button"
 			aria-label={isBookmarked ? "Remove bookmark" : "Bookmark"}
 			aria-pressed={isBookmarked}
@@ -176,13 +183,6 @@
 				<Icon svg={bookmarkIcon} size={16} aria-hidden="true" />
 			{/if}
 		</button>
-		{#if robloxActions}
-			<GameRobloxActions
-				actions={robloxActions}
-				account={accounts.selectedAccount}
-				gameName={place.name}
-				onManage={null} />
-		{/if}
 	{/if}
 {/snippet}
 

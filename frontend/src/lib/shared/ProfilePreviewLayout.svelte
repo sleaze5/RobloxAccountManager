@@ -77,11 +77,7 @@
 					{@render title()}
 				</h2>
 				<div class="flex shrink-0 items-center gap-1">
-					{#if quickActions}
-						{@render quickActions()}
-						<span class="mx-1 h-4 w-px bg-line-strong" aria-hidden="true"
-						></span>
-					{/if}
+					{@render quickActions?.()}
 					{@render frame.actions()}
 				</div>
 			</div>

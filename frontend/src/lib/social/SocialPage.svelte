@@ -32,7 +32,7 @@
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import { OnlineStatusType, SessionState, SocialList } from "../backend/bridge"
 	import { moderationLabel } from "../accounts/moderation.svelte"
-	import type { GamePlace, SocialUser } from "../backend/bridge"
+	import type { SocialUser } from "../backend/bridge"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import { onlineStatusDetail, onlineStatusLabel } from "../accounts/account-model"
 	import AccountSwitcher from "../layout/AccountSwitcher.svelte"
@@ -267,6 +267,19 @@
 			if (subpage) store.subpage = subpage
 		},
 		openOverview: () => void closeSubpage(),
+		menu: {
+			owner: "data-social-menu",
+			get isOpen() {
+				return !!store.menu?.isFromProfile
+			},
+			get isDisabled() {
+				return !selected
+			},
+			toggle: (event) => {
+				if (store.menu) store.closeMenu()
+				else if (selected) store.openMenu(event, selected, true)
+			},
+		},
 	}
 	setProfilePages(profilePages)
 

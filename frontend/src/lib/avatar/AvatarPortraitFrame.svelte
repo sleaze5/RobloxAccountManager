@@ -28,7 +28,7 @@
 	{label}
 	openLabel={onOpenAvatar ? "Show avatar" : ""}
 	onOpen={onOpenAvatar}>
-	<span class="thumbnail size-36" aria-hidden="true">
+	<span class="thumbnail size-24" aria-hidden="true">
 		{#if fullBodyImageUrl}
 			<ProfileImage
 				url={fullBodyImageUrl}

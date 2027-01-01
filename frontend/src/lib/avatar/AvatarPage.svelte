@@ -348,7 +348,7 @@
 		{/if}
 		{#if avatar.isEditable && avatar.draftHistory.length > 0}
 			<button
-				class="button-icon animate-enter"
+				class="button-ghost animate-enter"
 				type="button"
 				aria-label="Undo"
 				aria-keyshortcuts="Control+Z"

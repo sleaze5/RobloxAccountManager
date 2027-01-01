@@ -236,10 +236,10 @@
 }
 
 @utility action-strip {
-	@apply flex h-7 shrink-0 items-center gap-px rounded-sm border border-line p-px;
+	@apply flex shrink-0 items-center gap-1;
 
 	& > :where(button) {
-		@apply inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-fg-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-45 aria-pressed:bg-raised aria-pressed:text-fg data-[tone=danger]:text-danger-muted data-[tone=warning]:text-warning;
+		@apply inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-fg-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-45 aria-pressed:bg-raised aria-pressed:text-fg data-[tone=danger]:text-danger-muted data-[tone=warning]:text-warning;
 		transition-property: color, background-color, scale;
 		transition-duration:
 			var(--duration-fast), var(--duration-fast), var(--duration-instant);

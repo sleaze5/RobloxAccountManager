@@ -270,6 +270,19 @@
 			store.detailsPage = gamePage
 		},
 		openOverview: () => void returnToDetails(),
+		menu: {
+			owner: "data-game-menu",
+			get isOpen() {
+				return !!store.menu?.isFromProfile
+			},
+			get isDisabled() {
+				return !store.selected
+			},
+			toggle: (event) => {
+				if (store.menu) store.closeMenu()
+				else if (store.selected) store.openMenu(event, store.selected, true)
+			},
+		},
 	}
 	setProfilePages(profilePages)
 

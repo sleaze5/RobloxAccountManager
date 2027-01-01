@@ -118,7 +118,7 @@
 
 <button
 	bind:this={button}
-	class="absolute right-2 bottom-2 z-10 button-icon bg-overlay"
+	class="absolute right-2 bottom-2 z-10 button-ghost bg-overlay"
 	type="button"
 	aria-label="Take snapshot"
 	aria-haspopup="menu"

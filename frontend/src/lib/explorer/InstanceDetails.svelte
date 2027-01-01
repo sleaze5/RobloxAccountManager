@@ -239,7 +239,7 @@ Screen readers hear the name of the vector before each axis. -->
 								disabled={openingAssetId !== 0}
 								onclick={() => onOpenAsset(property.assetId)}>
 								<span
-									class="relative grid size-20 place-items-center overflow-hidden rounded-sm border border-line-subtle bg-raised transition-colors duration-100 group-enabled:group-hover:border-line-strong">
+									class="thumbnail size-20 transition-colors duration-100 group-enabled:group-hover:border-line-strong">
 									<img
 										class="size-full animate-pop object-contain"
 										src={imageUrlByAssetId.get(property.assetId)}

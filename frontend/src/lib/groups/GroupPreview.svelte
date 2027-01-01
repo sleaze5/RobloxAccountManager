@@ -144,7 +144,7 @@
 					data-tooltip="Leave group"
 					disabled={pendingAction !== null}
 					onclick={confirmLeave}>
-					<Icon svg={signOutIcon} size={14} aria-hidden="true" />
+					<Icon svg={signOutIcon} size={16} aria-hidden="true" />
 				</button>
 			{:else}
 				{const joinLabel = $derived(
@@ -160,7 +160,7 @@
 					<Icon
 						svg={pendingAction === "join" ? circleNotchIcon : signInIcon}
 						class={pendingAction === "join" ? "spinner" : undefined}
-						size={14}
+						size={16}
 						aria-hidden="true" />
 				</button>
 			{/if}

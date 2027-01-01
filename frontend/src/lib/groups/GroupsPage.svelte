@@ -212,6 +212,20 @@
 			if (subpage) store.subpage = subpage
 		},
 		openOverview: () => void closeSubpage(),
+		menu: {
+			owner: "data-group-menu",
+			get isOpen() {
+				return !!store.menu?.isFromProfile
+			},
+			get isDisabled() {
+				return !store.profile
+			},
+			toggle: (event) => {
+				if (store.menu) store.closeMenu()
+				else if (store.profile)
+					store.openMenu(event, store.profile.details.group, true)
+			},
+		},
 	}
 	setProfilePages(profilePages)
 
