@@ -235,9 +235,8 @@
 				<span class="chip animate-enter">
 					<span class="thumbnail size-4" aria-hidden="true"
 						><ProfileImage url={person.imageUrl} /></span>
-					<span class="max-w-28 truncate">{person.displayName}</span>
+					<span>{person.displayName}</span>
 					<button
-						class="button-ghost-sm"
 						type="button"
 						aria-label={`Remove ${person.displayName}`}
 						data-tooltip={`Remove ${person.displayName}`}
@@ -247,13 +246,13 @@
 					</button>
 				</span>
 			{:else}
-				<span class="text-xs text-fg-faint">Nobody selected yet.</span>
+				<span class="text-xs text-fg-muted">Nobody selected yet.</span>
 			{/each}
-			<span class="ml-auto font-mono text-2xs text-fg-faint"
+			<span class="ml-auto heading-count"
 				>{selected.length}/{selectionLimit}</span>
 		</div>
 
-		<div class="search-field">
+		<div class="search-field flex-none">
 			<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" /><input
 				bind:value={query}
 				bind:this={searchInput}
@@ -285,7 +284,7 @@
 			<div class="max-h-64 min-h-24 overflow-y-auto">
 				{#if lookupStatus === "waiting" || lookupStatus === "loading"}
 					<p
-						class="flex h-12 items-center gap-2 border-b border-line-subtle px-3 text-xs text-fg-faint">
+						class="flex h-12 items-center gap-2 border-b border-line-subtle px-3 text-xs text-fg-muted">
 						<Icon
 							svg={circleNotchIcon}
 							class="spinner"
@@ -307,7 +306,7 @@
 				{/if}
 				{#if chat.friendsLoading && chat.friends.length === 0}
 					<p
-						class="flex h-12 items-center gap-2 px-3 text-xs text-fg-faint"
+						class="flex h-12 items-center gap-2 px-3 text-xs text-fg-muted"
 						role="status">
 						<Icon
 							svg={circleNotchIcon}

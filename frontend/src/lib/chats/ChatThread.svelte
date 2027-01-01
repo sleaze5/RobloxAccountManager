@@ -12,6 +12,7 @@
 	import ProfileImage from "../shared/ProfileImage.svelte"
 	import { getProfilePreviews } from "../shared/profile-preview"
 	import Icon from "../shared/Icon.svelte"
+	import ProfileSummary from "../shared/ProfileSummary.svelte"
 	import { tick } from "svelte"
 	import type { ChatConversationView } from "../backend/bridge"
 	import ChatAvatar from "./ChatAvatar.svelte"
@@ -202,7 +203,7 @@
 		aria-labelledby="chat-thread-title">
 		<header
 			class="flex h-12 min-w-0 shrink-0 items-center gap-2 border-b border-line-subtle px-3">
-			<ChatAvatar {conversation} {selfUserId} className="size-8" />
+			<ChatAvatar {conversation} {selfUserId} />
 			{#if renamingOpen}
 				<form
 					novalidate
@@ -251,11 +252,11 @@
 						{conversation.title}
 					</h2>
 					{#if conversation.group}
-						<span class="truncate text-2xs text-fg-faint">
+						<span class="truncate text-2xs text-fg-muted">
 							{participants.length} members
 						</span>
 					{:else if participants[0]?.username}
-						<span class="truncate text-2xs text-fg-faint"
+						<span class="truncate text-2xs text-fg-muted"
 							>@{participants[0].username}</span>
 					{/if}
 				</div>
@@ -296,7 +297,7 @@
 		</header>
 
 		<div
-			class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3"
+			class="flex min-h-0 flex-1 scrollbar-stable flex-col gap-2 overflow-y-auto p-3"
 			data-load-more-root
 			bind:this={scroller}>
 			{#if chat.messagesCursor && !chat.messagesLoading}
@@ -310,7 +311,7 @@
 			{/if}
 			{#if chat.messagesLoading && chat.messages.length === 0}
 				<p
-					class="flex items-center gap-2 p-2 text-xs text-fg-faint"
+					class="flex items-center gap-2 p-2 text-xs text-fg-muted"
 					role="status">
 					<Icon
 						svg={circleNotchIcon}
@@ -320,7 +321,7 @@
 					Loading messages
 				</p>
 			{:else if timeline.length === 0 && !chat.messagesError}
-				<p class="flex items-center gap-2 p-2 text-xs text-fg-faint">
+				<p class="flex items-center gap-2 p-2 text-xs text-fg-muted">
 					No messages yet.
 				</p>
 			{/if}
@@ -328,7 +329,7 @@
 				{#each timeline as entry (entry.key)}
 					{#if entry.kind === "time"}
 						<li
-							class="self-center pt-2 pb-1 text-center text-2xs text-fg-faint">
+							class="self-center pt-2 pb-1 text-center text-2xs text-fg-muted">
 							{chatMessageTime(entry.createdAtMs)}
 						</li>
 					{:else if entry.kind === "system"}
@@ -365,7 +366,7 @@
 										"rounded-sm px-3 py-2 text-sm leading-snug wrap-anywhere whitespace-pre-wrap text-fg select-text",
 										entry.pending &&
 											!entry.pending.failed &&
-											"opacity-60",
+											"opacity-55",
 										entry.mine &&
 										(entry.pending?.failed || entry.moderated)
 											? "bg-danger/10"
@@ -397,7 +398,7 @@
 										</button>
 									</span>
 								{:else if entry.pending}
-									<span class={[noteClass, "text-fg-faint"]}
+									<span class={[noteClass, "text-fg-muted"]}
 										>Sending…</span>
 								{/if}
 							</div>
@@ -416,7 +417,7 @@
 			}}>
 			<textarea
 				bind:value={draft}
-				class="field-sizing-content max-h-24 min-h-7 min-w-0 flex-1 resize-none rounded-sm border border-line bg-transparent px-2 py-1 text-sm leading-snug text-fg transition-colors duration-100 placeholder:text-fg-faint focus:border-line-focus focus-visible:outline-0"
+				class="field-sizing-content field h-auto max-h-24 min-h-7 flex-1 resize-none py-1 leading-snug"
 				rows="1"
 				aria-label={`Message ${conversation.title}`}
 				placeholder="Write a message"
@@ -458,19 +459,18 @@
 				class="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-line-subtle px-3">
 				<h3 id="chat-members-title" class="section-heading">
 					Members
-					<span class="font-mono font-normal text-fg-faint"
+					<span class="heading-count"
 						>{participants.length}/{chat.groupMemberLimit}</span>
 				</h3>
 			</div>
-			<ul class="min-h-0 flex-1 overflow-y-auto" aria-label="Members">
+			<ul
+				class="min-h-0 flex-1 scrollbar-stable overflow-y-auto"
+				aria-label="Members">
 				{#each participants as participant (participant.userId)}
 					<li
-						class="flex h-12 items-center gap-2 border-b border-line-subtle px-3">
-						<SocialAvatar
-							imageUrl={participant.imageUrl}
-							className="size-8" />
+						class="flex h-12 items-center gap-2 border-b border-line-subtle px-3 transition-colors duration-100 hover:bg-hover">
 						<button
-							class="flex min-w-0 flex-1 flex-col name-link text-left leading-snug"
+							class="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left"
 							type="button"
 							data-tooltip="Show profile"
 							onclick={() =>
@@ -480,19 +480,20 @@
 									username: participant.username,
 									displayName: participant.displayName,
 								})}>
-							<span class="truncate text-sm font-medium text-fg"
-								>{participant.displayName ||
-									participant.username}</span>
-							<span class="truncate text-2xs text-fg-faint"
-								>@{participant.username}</span>
+							<ProfileSummary
+								kind="User"
+								imageUrl={participant.imageUrl}
+								title={participant.displayName || participant.username}
+								subtitle={`@${participant.username}`} />
 						</button>
 						{#if participant.userId === selfUserId}
-							<span class="tag-pill shrink-0">You</span>
+							<span class="badge">You</span>
 						{/if}
 					</li>
 				{/each}
 			</ul>
-			<div class="flex shrink-0 flex-col gap-1.5 border-t border-line-subtle p-2">
+			<div
+				class="flex shrink-0 flex-col gap-1.5 border-t border-line-subtle px-3 py-2">
 				{#if memberSlots === 0}
 					<p class="text-center text-2xs text-fg-muted">
 						The group chat is full.

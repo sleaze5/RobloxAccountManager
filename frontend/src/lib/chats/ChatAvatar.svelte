@@ -7,11 +7,9 @@
 	let {
 		conversation,
 		selfUserId,
-		className = "size-8",
 	}: {
 		conversation: ChatConversationView
 		selfUserId: number
-		className?: string
 	} = $props()
 
 	const faces = $derived(
@@ -24,7 +22,7 @@
 	)
 </script>
 
-<span class={["thumbnail", className]} aria-hidden="true">
+<span class="thumbnail size-9" aria-hidden="true">
 	{#if !conversation.group}
 		<ProfileImage url={conversation.imageUrl} />
 	{:else if faces.length > 1}

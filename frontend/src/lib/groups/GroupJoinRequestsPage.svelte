@@ -20,7 +20,9 @@
 	import Timestamp from "../shared/Timestamp.svelte"
 	import { relativeTime } from "../shared/timestamp"
 	import ProfilePageHeader from "../shared/ProfilePageHeader.svelte"
+	import ProfileSummary from "../shared/ProfileSummary.svelte"
 	import type { GroupsStore } from "./groups-store.svelte"
+	import { MemberHeadshots } from "./member-headshots.svelte"
 
 	let {
 		store,
@@ -32,6 +34,7 @@
 
 	const group = untrack(() => store.profile!.details.group),
 		previews = getProfilePreviews(),
+		headshots = new MemberHeadshots(untrack(() => store.scope!)),
 		requests = untrack(
 			() =>
 				new CursorPagedList<GroupJoinRequestPage, GroupJoinRequest>(
@@ -90,6 +93,11 @@
 		}
 	}
 
+	$effect(() => {
+		const userIds = requests.items.map((request) => request.user.userId)
+		untrack(() => void headshots.load(userIds))
+	})
+
 	onMount(() => void requests.refresh())
 
 	notifyErrors("Join requests not loaded", () => requests.error)
@@ -144,22 +152,27 @@
 					<li
 						class="flex h-12 animate-enter items-center gap-2 border-b border-line-subtle px-3 transition-colors duration-100 hover:bg-hover">
 						<button
-							class="flex min-w-0 flex-1 flex-col rounded-sm text-left leading-snug"
+							class="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left"
 							type="button"
 							data-tooltip="Show profile"
 							data-tooltip-strong={request.user.displayName ||
 								request.user.username}
 							onclick={() =>
 								previews.show({ kind: "User", ...request.user })}>
-							<strong class="truncate text-xs font-semibold text-fg"
-								>{request.user.displayName ||
-									request.user.username}</strong>
-							<span class="truncate text-2xs text-fg-muted"
-								>@{request.user.username}{#if request.requestedAtMs}
-									· <Timestamp value={request.requestedAtMs} /> · {relativeTime(
-										request.requestedAtMs,
-									)}{/if}</span>
+							<ProfileSummary
+								kind="User"
+								imageUrl={headshots.imageUrl(request.user.userId)}
+								title={request.user.displayName ||
+									request.user.username}
+								subtitle={`@${request.user.username}`}
+								hasVerifiedBadge={request.user.hasVerifiedBadge} />
 						</button>
+						{#if request.requestedAtMs}
+							<span class="shrink-0 text-2xs text-fg-muted"
+								><Timestamp value={request.requestedAtMs} /> · {relativeTime(
+									request.requestedAtMs,
+								)}</span>
+						{/if}
 						{#if isAnswering}
 							<Icon
 								svg={circleNotchIcon}

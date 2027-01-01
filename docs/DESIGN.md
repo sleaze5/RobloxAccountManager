@@ -384,7 +384,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 
 ### Inputs
 
-- `field`: a text field. `search-field` wraps a search input with a leading icon and a clear button.
+- `field`: a text field. `search-field` wraps a search input with a leading icon and a clear button. Add `flex-none` to it in a column.
 - `lib/shared/Select.svelte`: a dropdown. Use it instead of `<select>`. Pass its width with `className`. Set `variant="status-strip"` for its compact, borderless form in a status strip.
 - `lib/shared/NumberStepper.svelte`: a numeric input.
 - `lib/shared/TimeField.svelte`: a time of day or a duration in hours, minutes, and optionally seconds, as one dropdown for each part. `lib/shared/DateField.svelte` is a date, as one dropdown each for the month, the day, and the year. Do not use a calendar or a text field for a time or a date.

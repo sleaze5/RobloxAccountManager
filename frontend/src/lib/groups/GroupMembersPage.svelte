@@ -22,6 +22,7 @@
 	import ConfirmationDialog from "../shared/ConfirmationDialog.svelte"
 	import ProfilePageHeader from "../shared/ProfilePageHeader.svelte"
 	import type { GroupsStore } from "./groups-store.svelte"
+	import { MemberHeadshots } from "./member-headshots.svelte"
 
 	let {
 		store,
@@ -36,12 +37,12 @@
 		membership = profile.membership,
 		roles = profile.roles ?? [],
 		previews = getProfilePreviews(),
+		headshots = new MemberHeadshots(untrack(() => store.scope!)),
 		exactNumbers = new Intl.NumberFormat("en-US"),
 		allRolesValue = 0
 
 	let roleFilterId = $state(allRolesValue),
 		members = $state.raw(untrack(() => membersOf(null))),
-		imageUrlByUserId = $state.raw(new Map<number, string>()),
 		changingUserId = $state(0),
 		memberError = $state(""),
 		removedMember = $state<GroupMember | null>(null),
@@ -89,25 +90,6 @@
 		members = membersOf(roles.find((role) => role.roleId === roleId) ?? null)
 		memberListElement?.scrollTo({ top: 0 })
 		void members.refresh()
-	}
-
-	async function loadImages(loadedMembers: GroupMember[]): Promise<void> {
-		const userIds = loadedMembers
-			.map((member) => member.user.userId)
-			.filter((userId) => !imageUrlByUserId.has(userId))
-		if (userIds.length === 0 || !store.scope) return
-		try {
-			const headshots = await store.scope.track(
-				accountBackend.GetAvatarHeadshots(userIds),
-			)
-			const nextImageUrlByUserId = new Map(imageUrlByUserId)
-			for (const headshot of headshots ?? []) {
-				nextImageUrlByUserId.set(headshot.robloxUserId, headshot.imageUrl)
-			}
-			imageUrlByUserId = nextImageUrlByUserId
-		} catch {
-			// The rows show the default image, and the backend logs the failure.
-		}
 	}
 
 	async function changeRole(member: GroupMember, roleId: number): Promise<void> {
@@ -176,8 +158,8 @@
 	}
 
 	$effect(() => {
-		const loadedMembers = members.items
-		untrack(() => void loadImages(loadedMembers))
+		const userIds = members.items.map((member) => member.user.userId)
+		untrack(() => void headshots.load(userIds))
 	})
 
 	onMount(() => void members.refresh())
@@ -259,8 +241,7 @@
 								previews.show({ kind: "User", ...member.user })}>
 							<ProfileSummary
 								kind="User"
-								imageUrl={imageUrlByUserId.get(member.user.userId) ??
-									""}
+								imageUrl={headshots.imageUrl(member.user.userId)}
 								title={member.user.displayName || member.user.username}
 								subtitle={`@${member.user.username}`}
 								hasVerifiedBadge={member.user.hasVerifiedBadge} />
