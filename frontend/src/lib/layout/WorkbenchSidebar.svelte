@@ -37,7 +37,7 @@
 	class="flex min-h-0 w-(--sidebar-width) shrink-0 flex-col bg-surface"
 	aria-label={label}>
 	{#if collapsed}
-		<div class="flex h-full flex-col items-center gap-3 pt-2 text-fg-faint">
+		<div class="flex h-full flex-col items-center gap-3 pt-1 text-fg-faint">
 			<button
 				class="button-ghost"
 				type="button"
@@ -58,7 +58,7 @@
 		<div class="flex shrink-0 flex-col gap-1 px-3 pt-1 pb-2">
 			<div class="relative flex h-7 items-center">
 				<h1 class="min-w-0 truncate">{@render title()}</h1>
-				<div class="ml-auto flex items-center gap-px">
+				<div class="ml-auto flex items-center gap-1">
 					{@render actions?.()}
 					<button
 						class="button-ghost"

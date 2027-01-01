@@ -35,7 +35,7 @@
 </script>
 
 <main
-	class="flex min-h-0 flex-1"
+	class="flex min-h-0 flex-1 bg-canvas"
 	aria-label="Accounts"
 	style={`--sidebar-width: ${workspace.sidebarCollapsed ? 44 : workspace.sidebarWidth}px;`}>
 	<AccountSidebar
@@ -46,7 +46,7 @@
 		onBrowser={(accountId) => void dialogs.openManagedBrowser(accountId)}
 		onImportFile={() => void dialogs.openImportFile()} />
 
-	<div class="flex min-w-0 flex-1 flex-col overflow-hidden bg-canvas">
+	<div class="flex min-w-0 flex-1 flex-col overflow-hidden">
 		<div
 			class={[
 				"@container min-h-0 flex-1",

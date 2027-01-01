@@ -9,11 +9,11 @@
 	import { ModelPropertyKind } from "../backend/bridge"
 	import type { ModelProperty } from "../backend/bridge"
 	import Icon from "../shared/Icon.svelte"
+	import ResizeHandle from "../shared/ResizeHandle.svelte"
 	import { matchesSearch, searchTerms } from "../shared/search"
 	import { instancePath, nodeName } from "./explorer-tree"
 	import type { ExplorerNode } from "./explorer-tree"
 	import { classIcon } from "./instance-class-icons"
-	import PropertyColumnResizer from "./PropertyColumnResizer.svelte"
 	import PropertyValue from "./PropertyValue.svelte"
 
 	// InstanceDetails shows the properties of the selected instance in the
@@ -209,13 +209,17 @@ Screen readers hear the name of the vector before each axis. -->
 		style:--property-name-width={`${propertyNameWidth}px`}
 		bind:clientWidth={propertiesWidth}>
 		{#if groups.length > 0}
-			<PropertyColumnResizer
+			<!-- It lies over the hairline that the rows draw between the columns. -->
+			<ResizeHandle
 				bind:width={propertyNameWidth}
 				minimumWidth={minimumNameWidth}
 				maximumWidth={Math.max(
 					minimumNameWidth,
 					propertiesWidth - minimumValueWidth,
-				)} />
+				)}
+				label="Resize the property name column"
+				tooltip="Drag to resize the name column"
+				class="absolute inset-y-0 left-(--property-name-width) z-20 -translate-x-px" />
 		{/if}
 		<div
 			class="min-h-0 flex-1 scrollbar-stable overflow-y-auto overscroll-contain pb-3">
