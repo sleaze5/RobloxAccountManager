@@ -206,7 +206,7 @@
 						{/if}
 					</div>
 					<button
-						class="button-icon size-8 shrink-0"
+						class="button-icon shrink-0"
 						type="submit"
 						aria-label="Search Marketplace"
 						aria-busy={store.loading}

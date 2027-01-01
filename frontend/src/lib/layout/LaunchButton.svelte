@@ -91,7 +91,7 @@
 <div bind:this={root}>
 	<!-- Copy launch options is a developer feature. It is intentionally reachable only from this context menu, with no visible control. -->
 	<button
-		class="button-primary h-8 min-w-24"
+		class="button-primary min-w-24"
 		type="submit"
 		bind:this={trigger}
 		{disabled}

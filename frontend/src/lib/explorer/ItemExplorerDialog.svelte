@@ -316,7 +316,7 @@ source viewer closes before the explorer. -->
 				<div
 					class="flex w-64 shrink-0 flex-col gap-1 border-r border-line-subtle bg-surface lg:w-72">
 					<div class="border-b border-line-subtle p-2">
-						<div class="h-8 skeleton rounded-sm"></div>
+						<div class="h-7 skeleton rounded-sm"></div>
 					</div>
 					<div class="flex flex-col py-1">
 						{#each skeletonRows as [indentClass, widthClass], index (index)}

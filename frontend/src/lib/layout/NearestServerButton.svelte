@@ -104,7 +104,7 @@
 
 <span class="flex shrink-0" data-tooltip={tooltip} data-tooltip-side="top-end">
 	<button
-		class="button-icon size-8"
+		class="button-icon"
 		type="button"
 		aria-label="Find nearest server"
 		aria-haspopup="dialog"

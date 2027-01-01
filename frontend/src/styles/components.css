@@ -79,11 +79,11 @@
 }
 
 @utility field {
-	@apply h-8 w-full min-w-0 rounded-sm border border-line bg-transparent px-2 text-sm text-fg outline-0 transition-colors duration-100 placeholder:text-fg-faint focus:border-line-focus disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-danger/40;
+	@apply h-7 w-full min-w-0 rounded-sm border border-line bg-transparent px-2 text-sm text-fg outline-0 transition-colors duration-100 placeholder:text-fg-faint focus:border-line-focus disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-danger/40;
 }
 
 @utility search-field {
-	@apply flex h-8 min-w-0 flex-1 items-center gap-2 rounded-sm border border-line bg-transparent px-2 text-fg-faint transition-colors duration-100 focus-within:border-line-focus;
+	@apply flex h-7 min-w-0 flex-1 items-center gap-2 rounded-sm border border-line bg-transparent px-2 text-fg-faint transition-colors duration-100 focus-within:border-line-focus;
 
 	& > svg {
 		@apply shrink-0;
@@ -696,7 +696,7 @@
 
 /* The heading of a section sits above its bordered group, in a row the
    section reserves for it, so that the heading stays first in the document
-   for screen readers. The row fits one line and controls up to h-8. */
+   for screen readers. The row fits one line and a control. */
 @utility settings-section {
 	@apply relative flex w-full shrink-0 animate-enter flex-col rounded-sm border border-line bg-surface;
 

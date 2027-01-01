@@ -220,7 +220,7 @@
 								placeholder="Username or id:123"
 								disabled={store.launching} />
 						</label>
-						<label class="check-option h-8 items-center whitespace-nowrap">
+						<label class="check-option h-7 items-center whitespace-nowrap">
 							<span class="checkbox">
 								<input
 									bind:checked={store.launchInput.resolveCurrentGame}

@@ -162,7 +162,7 @@
 			<div class="relative shrink-0" data-account-menu>
 				<button
 					class={[
-						"relative button-icon size-8 text-2xs",
+						"relative button-icon text-2xs",
 						store.selectedTagIds.length > 0 &&
 							"border-line-strong text-accent-strong",
 					]}
@@ -201,7 +201,7 @@
 								>Filter by tags</strong>
 							{#if store.selectedTagIds.length > 0}
 								<button
-									class="button h-6"
+									class="button"
 									type="button"
 									aria-label="Clear filters"
 									onclick={() => {

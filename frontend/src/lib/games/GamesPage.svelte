@@ -398,7 +398,7 @@
 					</div>
 					{#if !bookmarksMode}
 						<button
-							class="button-icon size-8 shrink-0"
+							class="button-icon shrink-0"
 							type="submit"
 							aria-label="Search Roblox"
 							aria-busy={store.searching}

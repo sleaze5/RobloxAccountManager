@@ -152,7 +152,7 @@
 					? "managed-tag-validation"
 					: "managed-tag-help"} />
 			<button
-				class="button-primary h-8"
+				class="button-primary"
 				type="submit"
 				disabled={store.busy || !isValidTagName(nameInput.value)}>
 				{creating ? "Creating…" : "Create tag"}

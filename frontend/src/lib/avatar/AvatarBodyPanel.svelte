@@ -404,7 +404,7 @@
 								{/if}
 							</label>
 							<button
-								class="mt-5 button-icon size-8"
+								class="mt-5 button-icon"
 								type="submit"
 								aria-label="Apply custom color"
 								data-tooltip="Apply custom color"

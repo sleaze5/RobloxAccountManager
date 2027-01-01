@@ -278,7 +278,7 @@
 						void checkPath()
 					}} />
 				<button
-					class="button h-8 px-3 font-semibold"
+					class="button"
 					type="button"
 					disabled={busy || customPath.trim() === ""}
 					onclick={() => void checkAndSavePath()}>

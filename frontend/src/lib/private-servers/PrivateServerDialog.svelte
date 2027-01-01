@@ -432,7 +432,7 @@
 											disabled={busy}
 											bind:value={userValue} />
 										<button
-											class="button h-8"
+											class="button"
 											type="submit"
 											disabled={busy || !userValue.trim()}>
 											{server.pending === "add-user"

@@ -77,7 +77,7 @@
 	aria-live="polite">
 	{#if hiddenNotificationCount > 0}
 		<button
-			class="pointer-events-auto button h-6 border-line-strong bg-overlay shadow-float"
+			class="pointer-events-auto button border-line-strong bg-overlay shadow-float"
 			type="button"
 			aria-expanded={isStackExpanded}
 			onclick={() => (isStackExpanded = !isStackExpanded)}>
@@ -115,12 +115,12 @@
 			}}>
 			<span
 				class={[
-					"grid h-6 shrink-0 place-items-center self-start",
+					"grid h-7 shrink-0 place-items-center self-start",
 					toneColors[notification.tone],
 				]}>
 				<Icon svg={toneIcons[notification.tone]} size={16} aria-hidden="true" />
 			</span>
-			<p class="min-w-0 flex-1 py-0.5 text-xs leading-5">
+			<p class="min-w-0 flex-1 py-1 text-xs leading-5">
 				<strong class="font-semibold text-fg">{notification.title}</strong>
 				<span class="text-fg-muted">{notification.message}</span>
 			</p>
@@ -128,9 +128,7 @@
 				<div class="flex shrink-0 items-center gap-1.5">
 					{#each notification.actions as action, index}
 						<button
-							class={action.emphasis
-								? "button-primary h-6 px-2.5"
-								: "button h-6 px-2.5"}
+							class={action.emphasis ? "button-primary" : "button"}
 							type="button"
 							disabled={runningAction !== ""}
 							onkeydown={(event) => dismissOnEscape(event, notification)}

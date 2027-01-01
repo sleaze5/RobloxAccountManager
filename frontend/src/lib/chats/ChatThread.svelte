@@ -214,7 +214,7 @@
 					<input
 						bind:this={renameInput}
 						bind:value={groupName}
-						class="field h-7 min-w-0 flex-1"
+						class="field min-w-0 flex-1"
 						aria-label="Group chat name"
 						aria-invalid={chat.renameError ? "true" : undefined}
 						maxlength={chat.groupNameMaxLength || undefined}
@@ -416,14 +416,14 @@
 			}}>
 			<textarea
 				bind:value={draft}
-				class="field-sizing-content max-h-24 min-h-8 min-w-0 flex-1 resize-none rounded-sm border border-line bg-transparent px-3 py-2 text-sm leading-snug text-fg transition-colors duration-100 placeholder:text-fg-faint focus:border-line-focus focus-visible:outline-0"
+				class="field-sizing-content max-h-24 min-h-7 min-w-0 flex-1 resize-none rounded-sm border border-line bg-transparent px-2 py-1 text-sm leading-snug text-fg transition-colors duration-100 placeholder:text-fg-faint focus:border-line-focus focus-visible:outline-0"
 				rows="1"
 				aria-label={`Message ${conversation.title}`}
 				placeholder="Write a message"
 				onkeydown={handleKeydown}></textarea>
 			<button
 				type="button"
-				class="button-ghost size-8"
+				class="button-ghost"
 				aria-label="Mark as read"
 				data-tooltip="Mark as read"
 				aria-busy={chat.markingRead}
@@ -441,7 +441,7 @@
 			</button>
 			<button
 				type="submit"
-				class="button-ghost size-8"
+				class="button-ghost"
 				aria-label="Send message"
 				data-tooltip="Send message"
 				disabled={!draft.trim()}>

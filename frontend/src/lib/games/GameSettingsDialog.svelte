@@ -253,7 +253,7 @@
 				{:else}
 					<div class="dialog-field" aria-hidden="true">
 						<span>Name</span>
-						<span class="block h-8 skeleton rounded-sm"></span>
+						<span class="block h-7 skeleton rounded-sm"></span>
 					</div>
 					<div class="dialog-field" aria-hidden="true">
 						<span>Description</span>

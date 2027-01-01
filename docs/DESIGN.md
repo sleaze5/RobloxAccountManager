@@ -130,7 +130,7 @@ Text colors:
 - Use the 4px spacing scale: `1` (4px) for tight internal spacing, `2` (8px) for compact controls, `3` (12px) for row and group gaps, and `4` (16px) for larger internal padding.
 - Inset the content of a page or pane by `3`, the same as a sidebar, so that neighboring regions share one left edge. Keep padding inside a surface between `3` and `5`, and use `4` to `6` between major content groups.
 - Prefer `gap` over margins for rows and columns.
-- Use `size-6` (24px) controls for compact icon actions, `h-7` (28px) controls for ordinary buttons and menu rows, and `h-8` (32px) controls for text fields and dominant actions.
+- Make every control 28px tall (`h-7`): buttons, text fields, dropdowns, segmented options, and menu rows, so that controls side by side line up. Use 24px (`size-6`) only for an icon action inside a line of text, a heading, or a badge.
 
 Keep corners sharp. Use the radius scale:
 

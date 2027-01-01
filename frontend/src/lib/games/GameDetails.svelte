@@ -494,7 +494,7 @@
 									>{/if}
 								{#if editing}
 									<input
-										class="h-6 w-44 min-w-0 rounded-sm border border-line-strong bg-transparent px-1.5 text-sm text-fg placeholder:text-fg-faint"
+										class="-my-0.5 field w-44"
 										type="text"
 										autocomplete="off"
 										placeholder="Nickname"

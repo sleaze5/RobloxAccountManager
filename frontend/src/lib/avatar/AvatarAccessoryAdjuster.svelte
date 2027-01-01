@@ -292,7 +292,7 @@
 			onpointerup={() => avatar.finishDraftChange()}
 			onchange={() => avatar.finishDraftChange()} />
 		<input
-			class="field h-7 w-16 shrink-0 px-2 text-right font-mono text-xs tabular-nums"
+			class="field w-16 shrink-0 px-2 text-right font-mono text-xs tabular-nums"
 			type="number"
 			inputmode="decimal"
 			min={fieldValueOf(range.min, fieldFactor)}
