@@ -43,6 +43,12 @@
 		text-wrap: pretty;
 	}
 
+	/* Tailwind shrinks small to 80% of the text around it, which is below the
+	   smallest text size. */
+	small {
+		font-size: var(--text-2xs);
+	}
+
 	svg {
 		max-width: 100%;
 		height: auto;
