@@ -171,7 +171,11 @@
 				</span>
 			</div>
 			<div
-				class="flex min-w-0 flex-col gap-2 rounded-sm border border-line px-3 py-2">
+				class={[
+					"flex min-w-0 flex-col gap-2",
+					index < orderedVisits.length - 1 &&
+						"border-b border-line-subtle pb-3",
+				]}>
 				<div class="flex min-h-6 flex-wrap items-center gap-2">
 					<h3 class="text-sm font-semibold">
 						{visit.kind === VisitKind.VisitRejoin

@@ -41,8 +41,7 @@
 					: ""}
 			</p>
 		</div>
-		<ul
-			class="flex flex-col overflow-hidden rounded-sm border border-line-subtle bg-surface">
+		<ul class="-mx-3 flex flex-col border-y border-line-subtle">
 			{#each layeredAssets as asset (asset.item.itemId)}
 				{const layer = $derived(asset.layer)}
 				{#if layer}

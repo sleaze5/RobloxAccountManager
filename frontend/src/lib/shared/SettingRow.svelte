@@ -113,7 +113,7 @@
 	</div>
 {:else if type === "control"}
 	<div
-		class="flex flex-col gap-2 border-b border-line-subtle px-3 py-2.5 last:border-b-0"
+		class="flex flex-col gap-2 border-b border-line-subtle py-2.5 last:border-b-0"
 		data-setting={id}>
 		<div class="settings-row-copy">
 			{@render details()}
@@ -126,7 +126,7 @@
 	</div>
 {:else}
 	<div
-		class="flex flex-col gap-2 border-b border-line-subtle px-3 py-2.5 last:border-b-0"
+		class="flex flex-col gap-2 border-b border-line-subtle py-2.5 last:border-b-0"
 		data-setting={id}>
 		<div class="settings-row-copy">
 			{@render details()}

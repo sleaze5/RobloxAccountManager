@@ -338,7 +338,7 @@
 						</div>
 						<details class="group">
 							<summary
-								class="settings-row cursor-pointer border-b-0 transition-colors duration-100 group-open:border-b hover:bg-hover">
+								class="-mx-3 settings-row cursor-pointer border-b-0 px-3 transition-colors duration-100 group-open:border-b hover:bg-hover">
 								<div class="settings-row-copy">
 									<strong>Allowed users</strong>
 									<span
@@ -407,7 +407,7 @@
 								<form
 									novalidate
 									class={[
-										"flex flex-col gap-1 px-3 py-2.5",
+										"flex flex-col gap-1 py-2.5",
 										users.length && "border-t border-line-subtle",
 									]}
 									onsubmit={(event) => {

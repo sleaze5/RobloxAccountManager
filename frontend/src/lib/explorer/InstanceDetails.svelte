@@ -118,10 +118,11 @@ Screen readers hear the name of the vector before each axis. -->
 	{const model = $derived(node.model)}
 	<div class="flex min-h-0 flex-1 animate-enter flex-col gap-4 overflow-y-auto p-3">
 		<header class="flex items-center gap-3">
-			<span
-				class="grid size-9 shrink-0 place-items-center rounded-sm border border-line bg-raised text-fg-muted">
-				<Icon svg={packageIcon} size={16} aria-hidden="true" />
-			</span>
+			<Icon
+				svg={packageIcon}
+				class="shrink-0 text-fg-muted"
+				size={16}
+				aria-hidden="true" />
 			<div class="min-w-0">
 				<h3 class="truncate text-sm font-semibold text-fg">
 					{nodeName(node) || "Unnamed asset"}
@@ -152,16 +153,13 @@ Screen readers hear the name of the vector before each axis. -->
 {:else}
 	<header class="flex shrink-0 flex-col gap-2 border-b border-line-subtle p-3">
 		<div class="flex items-center gap-3">
-			<span
-				class="grid size-9 shrink-0 place-items-center rounded-sm border border-line bg-raised text-fg">
-				{#key instance.className}
-					<Icon
-						svg={classIcon(instance.className)}
-						size={16}
-						class="animate-pop"
-						aria-hidden="true" />
-				{/key}
-			</span>
+			{#key instance.className}
+				<Icon
+					svg={classIcon(instance.className)}
+					size={16}
+					class="shrink-0 animate-pop"
+					aria-hidden="true" />
+			{/key}
 			<div class="min-w-0 flex-1">
 				<h3 class="truncate text-sm font-semibold text-fg select-text">
 					{instance.name}

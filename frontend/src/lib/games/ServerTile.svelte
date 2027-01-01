@@ -268,7 +268,7 @@
 			<div class="col-span-2">
 				<dt>Players</dt>
 				<dd>
-					<div class="flex w-full flex-col gap-1">
+					<div class="flex w-full flex-col gap-1.5">
 						<span
 							role="img"
 							aria-label={`${server.playing} of ${server.maxPlayers} players, ${openSlots} open`}>
@@ -278,12 +278,8 @@
 							<span class="ml-1 font-sans text-2xs text-fg-muted"
 								>{isFull ? "No open slots" : `${openSlots} open`}</span>
 						</span>
-						<span
-							class="block h-1 overflow-hidden rounded-full bg-line-strong"
-							aria-hidden="true"
-							><span
-								class="block h-full origin-left bg-fg-muted transition-transform duration-150"
-								style:transform={`scaleX(${occupancy})`}></span
+						<span class="progress-bar" aria-hidden="true"
+							><span style:transform={`scaleX(${occupancy})`}></span
 							></span>
 					</div>
 				</dd>
@@ -412,8 +408,7 @@
 	</dl>
 
 	{#if server}
-		<div
-			class="flex min-h-6 min-w-0 items-center gap-3 border-t border-line-subtle pt-2">
+		<div class="flex min-h-6 min-w-0 items-center gap-3">
 			<div
 				class="flex shrink-0 items-center"
 				role="img"
@@ -421,7 +416,7 @@
 					? `${images.length} player avatars shown`
 					: "Player avatars unavailable"}>
 				{#each images as url, index (index)}
-					<span class="thumbnail size-5 border-surface not-first:-ml-1.5"
+					<span class="thumbnail size-5 border-canvas not-first:-ml-1.5"
 						><ProfileImage {url} /></span>
 				{/each}
 				{#if images.length && hiddenPlayers > 0}

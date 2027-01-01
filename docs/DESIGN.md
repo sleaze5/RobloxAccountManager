@@ -65,6 +65,8 @@ The user must never see UI that looks or behaves like an exposed embedded browse
 - Use `bg-surface` for persistent chrome: the title bar, page tabs, sidebars, tool rails, and status strip. Use `bg-canvas` for the main content plane. Keep the step between them small, and separate regions mainly with borders.
 - Use `bg-overlay` for dialogs, menus, popovers, and other floating surfaces, which sit one step above the content. Use `bg-raised` for compact opaque controls. Inputs have no fill of their own.
 - Separate regions with a background step and a 1px border, not with large shadows. The lines get stronger with what they enclose: `border-line-subtle` between rows and shell regions, `border-line` around controls, and `border-line-strong` around floating surfaces, small images, and selected controls. Avoid bright outlines.
+- Draw a full border only around something that the user can press or type in, an image, a badge, a notice, a scrolling list in a dialog, or a floating surface. Group information with a heading, space, and hairlines between rows. Do not box it into cards, tiles, or grids of cells.
+- Start each row at the edge of its heading. Extend a row that highlights under the pointer to the edges of the pane, with the padding of the pane inside the row.
 - Keep the shell flat. The title bar and every `tab-bar` are `h-9`, and the status strip is `h-6`. A page sidebar is 248px wide by default, so that its title fits a three-digit count beside four icon actions.
 - Show each value once per screen. For example, do not show the same count in a sidebar header and in the status strip.
 - Offer each destination and action once per screen. Do not add a button for a page that a tab already opens. A More actions menu leaves out what the profile already shows as a button, a tab, or a link. A context menu on a list row keeps every action, because the row is where the pointer is.
@@ -190,7 +192,6 @@ Color:
     - `ProfileTabs` for the pages of a profile
     - `CreatorByline` for a creator or owner
     - `facts` for details
-- Do not box information into cards, tiles, or grids of cells only to group it.
 - A card, a tile, or a link that stands for something with details, such as a user, a group, a game, an item, or an event, opens only its details in a dialog. A user, a group, or a game opens its preview through `getProfilePreviews().show`. Another thing opens its details dialog. A click on it never opens another page, never opens a browser, and never starts an action, such as Join or Buy.
 - When the app has a page with more details about the thing, such as the profile of a user, a group, or a game, its dialog offers a button that opens that page.
 - Never open a link in the system browser. Only the Discord and GitHub buttons in the title bar open the system browser. A Roblox page opens through Open in browser. Offer any other link, such as a social link or a link in a description, as a link to copy.
@@ -397,7 +398,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `lib/notifications/notification-center.svelte.ts`: notifications.
 - `lib/notifications/error-notifications.svelte.ts`: `notifyErrors`, which shows each error message of a component as an error notification.
 - `lib/shared/Tooltip.svelte`: tooltips, through the `data-tooltip` attribute.
-- `transfer` and `progress-bar`: download and install progress.
+- `transfer`: the progress of a download or an installation. `progress-bar`: a square bar for any share, such as the progress of a download or the players in a server.
 - `spinner`: the busy spinner on an icon. `lib/shared/RefreshIcon.svelte` shows the refresh icon, or the spinner while `isRefreshing` is true.
 - `skeleton` and `skeleton-line`: placeholders for content that is loading. `skeleton` is a pulsing block that takes its size and radius from utilities. `skeleton-line` is as tall as a line of the surrounding text.
 - `lib/shared/Skeleton.svelte`: one `skeleton-line` with a screen reader label. Pass its width with `className`.
@@ -432,11 +433,11 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `list-toolbar`: the row of filters and counts above a list or grid in a pane.
 - `facts`: a list of labels and values, written as a `<dl>`. Set `data-tone` on a row for a success, warning, danger, or muted value.
 - `detail-grid`: compact label and value pairs in columns.
-- `timeline`: a two-column timeline of markers and cards.
+- `timeline`: a two-column timeline of markers and events.
 - `server-table`, `server-columns`, `server-row`, and `server-tag`: the game server tables. Set `data-tone` on a `server-tag` for a success, warning, or danger status.
-- `lib/games/ServerTile.svelte`, with `server-tiles`, `server-tile`, `server-stats`, and `server-health`: the Roblox, RoValra, and friends' server lists, one tile per server with its location, status tags, friends, headline numbers, and expandable details. Set `data-density="compact"` on `server-stats` for the details, `data-tone` on a cell for a warning or danger value, and `data-font="sans"` on a value that is interface text.
+- `lib/games/ServerTile.svelte`, with `server-tiles`, `server-tile`, `server-stats`, and `server-health`: the Roblox, RoValra, and friends' server lists, one block per server, split by hairlines, with its location, status tags, friends, headline numbers, and expandable details. Set `data-density="compact"` on `server-stats` for the details, `data-tone` on a cell for a warning or danger value, and `data-font="sans"` on a value that is interface text.
 - `lib/games/ServerFriend.svelte`: a friend in a server, as a button that opens their preview.
-- `text-block`: multi-line technical text.
+- `text-block`: a longer text. Code and raw values sit on a `bg-fill` block. With `data-variant="prose"`, a description or another text that people write has no fill and no border.
 - `lib/shared/Timestamp.svelte`, `lib/shared/CompactNumber.svelte`, and `lib/shared/SensitiveValue.svelte`: formatted dates, compact numbers, and hidden secrets.
 - `lib/model-viewer/ModelFrame.svelte`: the one 3D viewer, with its toolbar for coordinates, reset view, and camera and lighting. Show every 3D model through it.
 - `lib/model-viewer/AnimationControls.svelte`: the playback bar of a 3D avatar, with play and pause, the animation, the speed, and a seek bar.
@@ -450,7 +451,7 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 - `status-strip`: the `h-6` strip at the bottom of a workbench page.
 - `lib/layout/AccountSwitcher.svelte`: the account switcher at the left of the status strip of Social, Groups, Games, Marketplace, and Logs Explorer.
 - `settings-page`, `settings-header`, `settings-layout`, `settings-sidebar`, `settings-nav` with `nav-item`, and `settings-content`: Settings, account settings, chats, and other sub-pages with a navigation sidebar.
-- `settings-section`, `settings-rows`, `settings-row`, and `settings-row-copy`: groups of settings. The `h3` of a `settings-section` shows above its bordered group. Put a setting that refines the setting before it, such as an update interval under its switch, in `settings-suboptions`.
+- `settings-section`, `settings-rows`, `settings-row`, and `settings-row-copy`: groups of settings. A `settings-section` starts with a line, and its `h3` shows above the line. Put a setting that refines the setting before it, such as an update interval under its switch, in `settings-suboptions`.
 - `lib/shared/SettingRow.svelte`: one setting in `settings-rows`, as a switch, a list of options, or a control that the page passes, such as a `TimeField` with a Save button. It shows the saved value until the change saves.
 - `lib/shared/NoMatchingSettings.svelte`: the no-matches state of a settings search, with a Clear search button.
 - `scrollbar-stable`: reserves the scrollbar gutter in a scrolling list.

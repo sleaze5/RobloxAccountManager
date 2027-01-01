@@ -140,7 +140,7 @@
 			{/if}
 		</div>
 	{:else}
-		<p class="flex gap-1 px-3 pt-2 count-line" role="status">
+		<p class="flex gap-1 px-3 py-2 count-line" role="status">
 			<span
 				>{numbers.format(shown.length)}{servers.hasNext ? "+" : ""}
 				{shown.length === 1 ? "server" : "servers"}</span>

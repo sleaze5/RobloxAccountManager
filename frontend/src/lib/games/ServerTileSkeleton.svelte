@@ -13,10 +13,10 @@
 </script>
 
 <div class="min-h-0 flex-1 overflow-hidden">
-	<p class="px-3 pt-2 text-2xs"><span class="skeleton-line w-56"></span></p>
-	<SkeletonList {label} rowCount={4} className="p-3">
+	<p class="px-3 py-2 text-2xs"><span class="skeleton-line w-56"></span></p>
+	<SkeletonList {label} rowCount={4} className="border-t border-line-subtle">
 		{#snippet row(index)}
-			<div class="mb-2 server-tile hover:border-line-subtle">
+			<div class="server-tile hover:bg-transparent">
 				<div class="flex h-6 items-center gap-3">
 					<span class="text-sm"
 						><span
@@ -43,8 +43,7 @@
 					{/each}
 				</div>
 				{#if !isRecorded}
-					<div
-						class="flex min-h-6 items-center border-t border-line-subtle pt-2 text-2xs">
+					<div class="flex min-h-6 items-center text-2xs">
 						<span class="skeleton-line w-24"></span>
 						<span class="ml-auto skeleton-line w-52"></span>
 					</div>

@@ -35,44 +35,46 @@
 		</div>
 	</div>
 {:else}
-	<ul class="settings-section settings-rows" aria-label="Blocked users">
-		{#each blocked.users as user (user.userId)}
-			<li class="settings-row justify-start gap-3">
-				<span class="thumbnail size-7" aria-hidden="true">
-					<ProfileImage url={user.imageUrl} />
-				</span>
-				<div class="settings-row-copy">
-					<strong
-						><button
-							class="name-link"
-							type="button"
-							data-tooltip="Show profile"
-							onclick={() =>
-								previews.show({
-									kind: "User",
-									userId: user.userId,
-									username: user.username,
-									displayName: user.displayName,
-								})}>{name(user)}</button
-						></strong>
-					<span>{user.username ? `@${user.username}` : user.userId}</span>
-				</div>
-				<button
-					class="button"
-					type="button"
-					aria-label={`Unblock ${name(user)}`}
-					disabled={blocked.loading || blocked.unblocking !== null}
-					onclick={() => void blocked.unblock(user)}>
-					{#if blocked.unblocking === user.userId}
-						<Icon
-							svg={circleNotchIcon}
-							class="spinner"
-							size={14}
-							aria-hidden="true" />
-					{/if}
-					Unblock
-				</button>
-			</li>
-		{/each}
-	</ul>
+	<div class="settings-section">
+		<ul class="settings-rows" aria-label="Blocked users">
+			{#each blocked.users as user (user.userId)}
+				<li class="settings-row justify-start gap-3">
+					<span class="thumbnail size-7" aria-hidden="true">
+						<ProfileImage url={user.imageUrl} />
+					</span>
+					<div class="settings-row-copy">
+						<strong
+							><button
+								class="name-link"
+								type="button"
+								data-tooltip="Show profile"
+								onclick={() =>
+									previews.show({
+										kind: "User",
+										userId: user.userId,
+										username: user.username,
+										displayName: user.displayName,
+									})}>{name(user)}</button
+							></strong>
+						<span>{user.username ? `@${user.username}` : user.userId}</span>
+					</div>
+					<button
+						class="button"
+						type="button"
+						aria-label={`Unblock ${name(user)}`}
+						disabled={blocked.loading || blocked.unblocking !== null}
+						onclick={() => void blocked.unblock(user)}>
+						{#if blocked.unblocking === user.userId}
+							<Icon
+								svg={circleNotchIcon}
+								class="spinner"
+								size={14}
+								aria-hidden="true" />
+						{/if}
+						Unblock
+					</button>
+				</li>
+			{/each}
+		</ul>
+	</div>
 {/if}

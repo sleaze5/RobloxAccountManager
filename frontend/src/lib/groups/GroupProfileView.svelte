@@ -391,8 +391,7 @@
 				<h3 id="group-announcement-heading" class="section-heading">
 					Announcement
 				</h3>
-				<article
-					class="flex flex-col gap-2 rounded-sm border border-line bg-surface p-3">
+				<article class="flex flex-col gap-2 border-y border-line-subtle py-3">
 					<div class="flex min-w-0 items-center gap-2 text-2xs text-fg-muted">
 						<Icon
 							svg={megaphoneIcon}
@@ -496,8 +495,7 @@
 						</div>
 					</form>
 				{:else if details.shout}
-					<div
-						class="flex flex-col gap-2 rounded-sm border border-line bg-surface p-3">
+					<div class="flex flex-col gap-2 border-y border-line-subtle py-3">
 						<div
 							class="flex min-w-0 items-center gap-2 text-2xs text-fg-muted">
 							<Icon

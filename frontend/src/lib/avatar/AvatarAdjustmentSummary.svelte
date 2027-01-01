@@ -32,8 +32,7 @@
 			id={`${headingIdPrefix}-adjusted`}
 			label="Adjusted accessories"
 			count={adjustedAssets.length} />
-		<ul
-			class="flex flex-col overflow-hidden rounded-sm border border-line-subtle bg-surface">
+		<ul class="-mx-3 flex flex-col border-y border-line-subtle">
 			{#each adjustedAssets as asset (asset.item.itemId)}
 				{const assetId = $derived(asset.item.itemId)}
 				<AvatarAdjustmentRow

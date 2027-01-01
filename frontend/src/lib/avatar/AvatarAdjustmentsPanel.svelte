@@ -100,8 +100,7 @@
 					id={`${elementIdPrefix}-avatar-adjust-accessories`}
 					label="Accessories"
 					count={adjustableAssets.length} />
-				<ul
-					class="flex flex-col overflow-hidden rounded-sm border border-line-subtle bg-surface">
+				<ul class="-mx-3 flex flex-col border-y border-line-subtle">
 					{#each adjustableAssets as asset (asset.item.itemId)}
 						{const assetId = $derived(asset.item.itemId)}
 						{const limits = $derived(

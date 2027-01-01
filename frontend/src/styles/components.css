@@ -566,11 +566,13 @@
 	@apply frame-readout bottom-0 left-0 rounded-tr-sm border-t border-r;
 }
 
+/* text-block shows a longer text. Code and raw values sit on a fill. Set
+   data-variant="prose" for text that people write, which has none. */
 @utility text-block {
-	@apply rounded-sm border border-line bg-fill px-3 py-2 font-mono text-xs leading-5 wrap-anywhere whitespace-pre-wrap text-fg select-text;
+	@apply rounded-sm bg-fill px-3 py-2 font-mono text-xs leading-5 wrap-anywhere whitespace-pre-wrap text-fg select-text;
 
 	&[data-variant="prose"] {
-		@apply font-sans text-sm leading-normal;
+		@apply rounded-none bg-transparent p-0 font-sans text-sm leading-normal;
 	}
 }
 
@@ -689,11 +691,10 @@
 	}
 }
 
-/* The heading of a section sits above its bordered group, in a row the
-   section reserves for it, so that the heading stays first in the document
-   for screen readers. The row fits one line and a control. */
+/* A section starts with a line. Its heading sits above the line, in a row that
+   the section reserves for it. The row fits one line of text and a control. */
 @utility settings-section {
-	@apply relative flex w-full shrink-0 animate-enter flex-col rounded-sm border border-line bg-surface;
+	@apply relative flex w-full shrink-0 animate-enter flex-col border-t border-line;
 
 	&:has(> h3) {
 		@apply mt-8;
@@ -705,11 +706,11 @@
 	}
 
 	:where(&) > :not(h3, .settings-rows, form) {
-		@apply mx-3 mt-3 last:mb-3;
+		@apply mt-3;
 	}
 
 	:where(&) > .facts {
-		@apply my-1;
+		@apply mt-0;
 	}
 
 	:where(&) > :not(h3, .settings-rows) + :is(.settings-rows, form) {
@@ -726,7 +727,7 @@
 }
 
 @utility settings-row {
-	@apply flex min-h-11 items-center justify-between gap-4 border-b border-line-subtle px-3 py-2.5 last:border-b-0;
+	@apply flex min-h-11 items-center justify-between gap-4 border-b border-line-subtle py-2.5 last:border-b-0;
 
 	&:has(+ .settings-suboptions) {
 		@apply border-b-0;
@@ -738,16 +739,16 @@
 	@apply flex flex-col border-b border-line-subtle pb-1 last:border-b-0;
 
 	& > .settings-row {
-		@apply relative min-h-0 border-b-0 pt-1.5 pb-2.5 pl-10;
+		@apply relative min-h-0 border-b-0 pt-1.5 pb-2.5 pl-7;
 	}
 
 	& > .settings-row::before {
-		@apply pointer-events-none absolute top-0 left-5 h-4 w-3 rounded-bl-sm border-b border-l border-line-strong;
+		@apply pointer-events-none absolute top-0 left-2 h-4 w-3 rounded-bl-sm border-b border-l border-line-strong;
 		content: "";
 	}
 
 	& > .settings-row:not(:last-child)::after {
-		@apply pointer-events-none absolute inset-y-0 left-5 border-l border-line-strong;
+		@apply pointer-events-none absolute inset-y-0 left-2 border-l border-line-strong;
 		content: "";
 	}
 }
@@ -868,12 +869,12 @@
 	@apply @container relative flex min-h-0 flex-1 flex-col overflow-auto;
 
 	& > ol {
-		@apply flex flex-col gap-2 p-3 transition-opacity duration-100 data-loading:opacity-55;
+		@apply flex flex-col border-t border-line-subtle transition-opacity duration-100 data-loading:opacity-55;
 	}
 }
 
 @utility server-tile {
-	@apply flex min-w-0 flex-col gap-2 rounded-sm border border-line-subtle bg-surface p-3 transition-colors duration-100 hover:border-line data-open:border-line-strong;
+	@apply flex min-w-0 flex-col gap-2 border-b border-line-subtle p-3 transition-colors duration-100 hover:bg-hover data-open:bg-hover;
 }
 
 /* The headline numbers of a server tile, in as many columns as fit. */
@@ -1021,9 +1022,9 @@
 }
 
 @utility progress-bar {
-	@apply mt-1 h-1.5 w-full overflow-hidden rounded-sm bg-raised;
+	@apply block h-1 w-full overflow-hidden bg-line-strong;
 
-	:where(&) > div {
-		@apply h-full origin-left bg-accent transition-transform duration-150;
+	:where(&) > * {
+		@apply block h-full origin-left bg-fg-muted transition-transform duration-150;
 	}
 }

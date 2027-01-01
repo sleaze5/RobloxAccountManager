@@ -260,7 +260,7 @@
 						<span class="block h-28 skeleton rounded-sm"></span>
 					</div>
 				{/if}
-				<div class="mt-3 settings-rows rounded-sm border border-line">
+				<div class="mt-3 settings-rows border-t border-line-subtle">
 					<SettingRow
 						id={`${dialogId}-public`}
 						label="Public"

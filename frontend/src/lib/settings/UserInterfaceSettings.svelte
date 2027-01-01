@@ -276,13 +276,13 @@
 								>Hover over the timestamp to preview the hover format.</span>
 						</div>
 						<button
-							class="max-w-72 truncate rounded-sm border border-line px-2 py-1 text-xs font-medium text-fg-muted transition-colors duration-100 hover:border-line-strong hover:bg-hover hover:text-fg focus-visible:border-line-strong focus-visible:bg-hover focus-visible:text-fg"
+							class="button max-w-72 justify-start"
 							type="button"
 							aria-label={previewHover || "Timestamp hover preview"}
 							data-tooltip={previewHover}
 							data-tooltip-side="top"
 							onclick={refreshPreview}>
-							<time datetime={previewDateTime}
+							<time class="truncate" datetime={previewDateTime}
 								>{preview || "No timestamp output"}</time>
 						</button>
 					</div>
@@ -290,7 +290,7 @@
 			</div>
 
 			{#if showTimestampActions}
-				<div class="flex justify-end gap-2 px-3 pt-1 pb-3">
+				<div class="flex justify-end gap-2 py-3">
 					<button
 						class="button"
 						type="button"

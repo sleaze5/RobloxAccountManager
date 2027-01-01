@@ -167,7 +167,7 @@
 			<ul class="flex flex-col font-mono text-2xs">
 				{#each components as component (`${component.module}:${component.message}`)}
 					<li
-						class="flex flex-col gap-1 p-1 not-first:border-t not-first:border-line-subtle">
+						class="flex flex-col gap-1 py-1 not-first:border-t not-first:border-line-subtle">
 						<div class="flex items-baseline gap-2 text-fg">
 							<span class="font-semibold text-fg-muted"
 								>{component.module}</span>

@@ -74,11 +74,11 @@
 		<ul class="settings-rows" aria-label="Sessions" aria-busy={sessions.loading}>
 			{#each sessions.sessions as session}
 				<li class="settings-row justify-start gap-3">
-					<span
-						class="grid size-7 shrink-0 place-items-center rounded-sm border border-line bg-raised text-fg-muted"
-						aria-hidden="true">
-						<Icon svg={icon(session)} size={16} />
-					</span>
+					<Icon
+						svg={icon(session)}
+						class="shrink-0 text-fg-muted"
+						size={16}
+						aria-hidden="true" />
 					<div class="settings-row-copy">
 						<strong class="flex min-w-0 items-center gap-1.5">
 							<span class="truncate">{device(session)}</span>

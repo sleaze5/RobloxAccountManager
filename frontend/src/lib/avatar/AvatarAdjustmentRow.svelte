@@ -70,9 +70,7 @@
 		</div>
 	{/if}
 	{#if isExpanded && isExpandable}
-		<div
-			id={controlsId}
-			class="animate-enter border-t border-line-subtle bg-canvas px-3 py-3">
+		<div id={controlsId} class="animate-enter border-t border-line-subtle p-3">
 			{@render children()}
 		</div>
 	{/if}

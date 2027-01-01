@@ -362,16 +362,16 @@
 									>{/if}
 								<p
 									class={[
-										"rounded-sm border px-3 py-2 text-sm leading-snug wrap-anywhere whitespace-pre-wrap text-fg select-text",
+										"rounded-sm px-3 py-2 text-sm leading-snug wrap-anywhere whitespace-pre-wrap text-fg select-text",
 										entry.pending &&
 											!entry.pending.failed &&
 											"opacity-60",
 										entry.mine &&
 										(entry.pending?.failed || entry.moderated)
-											? "border-danger/40 bg-danger/5"
+											? "bg-danger/10"
 											: entry.mine
-												? "border-line-strong bg-raised"
-												: "border-line bg-fill",
+												? "bg-line-strong"
+												: "bg-raised",
 									]}>
 									{entry.text}
 								</p>

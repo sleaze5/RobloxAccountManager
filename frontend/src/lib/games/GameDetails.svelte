@@ -653,7 +653,7 @@
 
 			{#if rootPlace}
 				<p
-					class="inline-flex max-w-full items-center gap-1 self-start rounded-sm border border-line bg-raised px-2 py-0.5 text-xs text-fg"
+					class="flex min-w-0 items-center gap-1 text-xs text-fg-muted"
 					role="note">
 					<Icon
 						svg={treeStructureIcon}
@@ -662,7 +662,7 @@
 						aria-hidden="true" />
 					<span
 						>Subplace of <button
-							class="rounded-sm underline underline-offset-2 hover:text-fg focus-visible:outline-offset-2"
+							class="name-link text-fg"
 							type="button"
 							data-tooltip="Show game"
 							onclick={() =>
