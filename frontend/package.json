@@ -31,25 +31,25 @@
 	"dependencies": {
 		"@wailsio/runtime": "3.2.0",
 		"roavatar-renderer": "1.11.1",
-		"three": "0.187.0"
+		"three": "0.188.0"
 	},
 	"devDependencies": {
 		"@phosphor-icons/core": "2.1.1",
-		"@sveltejs/vite-plugin-svelte": "7.3.3",
+		"@sveltejs/vite-plugin-svelte": "7.4.0",
 		"@tailwindcss/node": "4.3.5",
 		"@tailwindcss/oxide": "4.3.5",
 		"@tailwindcss/vite": "4.3.5",
 		"@tsconfig/svelte": "5.0.9",
 		"@types/bun": "1.5.0",
-		"@types/three": "0.187.0",
+		"@types/three": "0.188.0",
 		"@typescript/native": "npm:typescript@7.0.2",
-		"oxlint": "1.98.0",
+		"oxlint": "1.100.0",
 		"oxlint-tsgolint": "7.1.2000",
-		"svelte": "5.63.0",
-		"svelte-check": "4.8.1",
+		"svelte": "5.64.0",
+		"svelte-check": "4.8.2",
 		"tailwindcss": "4.3.5",
 		"typescript": "6.0.3",
-		"vite": "8.4.4"
+		"vite": "8.4.6"
 	},
 	"devEngines": {
 		"packageManager": {
