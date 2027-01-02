@@ -1,4 +1,13 @@
 <script lang="ts">
+	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
+	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
+	import type { MenuAction } from "../shared/AnchoredActionMenu.svelte"
+	import { copyValue } from "../shared/clipboard"
+	import {
+		getRobloxPageOpener,
+		openInBrowserAction,
+		robloxPrivateServerSettingsUrl,
+	} from "../shared/roblox-pages"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import arrowsCounterClockwiseIcon from "@phosphor-icons/core/regular/arrows-counter-clockwise.svg?raw"
 	import caretDownIcon from "@phosphor-icons/core/regular/caret-down.svg?raw"
@@ -8,6 +17,8 @@
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import Icon from "../shared/Icon.svelte"
+	import ProfileRow from "../shared/ProfileRow.svelte"
+	import MoreActionsMenu from "../shared/MoreActionsMenu.svelte"
 	import { onMount, tick, untrack } from "svelte"
 	import { PrivateServerOption } from "../backend/bridge"
 	import type { PrivateServerSettings } from "../backend/bridge"
@@ -39,7 +50,8 @@
 		onClose: () => void
 	} = $props()
 
-	const previews = getProfilePreviews()
+	const previews = getProfilePreviews(),
+		robloxPages = getRobloxPageOpener()
 	const server = untrack(
 			() =>
 				new PrivateServerState(
@@ -58,6 +70,32 @@
 		card = $state<HTMLDivElement>()
 	const settings = $derived(server.settings),
 		busy = $derived(server.pending !== null),
+		pageUrl = $derived(robloxPrivateServerSettingsUrl(privateServerId)),
+		moreActions = $derived<MenuAction[]>([
+			openInBrowserAction(robloxPages, pageUrl),
+			{
+				label: "Private server ID",
+				icon: hashIcon,
+				section: "Copy",
+				detail: String(privateServerId),
+				accessibleLabel: "Copy private server ID",
+				onSelect: () =>
+					void copyValue(
+						notifications,
+						String(privateServerId),
+						"Private server ID",
+					),
+			},
+			{
+				label: "Private server link",
+				icon: linkIcon,
+				section: "Copy",
+
+				accessibleLabel: "Copy private server link",
+				onSelect: () =>
+					void copyValue(notifications, pageUrl, "Private server link"),
+			},
+		]),
 		locked = $derived(busy && server.pending !== "load"),
 		serverName = $derived(settings?.name || name || "Unnamed server"),
 		renewal = $derived(renewalText(settings)),
@@ -216,13 +254,19 @@
 					</h2>
 					<p id={`${id}-description`}>@{username}</p>
 				</div>
-				<button
-					type="button"
-					aria-label="Close dialog"
-					disabled={locked}
-					onclick={close}>
-					<Icon svg={xIcon} size={14} aria-hidden="true" />
-				</button>
+				<div class="flex shrink-0 items-center gap-1">
+					<MoreActionsMenu
+						label={`${serverName} actions`}
+						actions={moreActions} />
+					<button
+						class="ml-1 button-close"
+						type="button"
+						aria-label="Close dialog"
+						disabled={locked}
+						onclick={close}>
+						<Icon svg={xIcon} size={14} aria-hidden="true" />
+					</button>
+				</div>
 			</div>
 
 			{#if !settings}
@@ -314,7 +358,7 @@
 							</div>
 							<div class="flex shrink-0 items-center gap-1.5">
 								<button
-									class="button-icon"
+									class="button-ghost"
 									type="button"
 									aria-label="Copy join link"
 									data-tooltip="Copy join link"
@@ -338,7 +382,7 @@
 						</div>
 						<details class="group">
 							<summary
-								class="settings-row cursor-pointer border-b-0 transition-colors duration-100 group-open:border-b hover:bg-hover">
+								class="-mx-3 settings-row cursor-pointer border-b-0 px-3 transition-colors duration-100 group-open:border-b hover:bg-hover">
 								<div class="settings-row-copy">
 									<strong>Allowed users</strong>
 									<span
@@ -357,33 +401,29 @@
 									<ul aria-label="Allowed users">
 										{#each users as user (user.userId)}
 											<li
-												class="settings-row justify-start gap-3 py-2">
-												<span
-													class="grid size-6 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-													aria-hidden="true">
-													<ProfileImage url={user.imageUrl} />
-												</span>
-												<span
-													class="flex min-w-0 flex-1 items-baseline gap-1.5">
-													<button
-														class="truncate name-link text-sm font-semibold text-fg"
-														type="button"
-														data-tooltip="Show profile"
-														onclick={() =>
-															previews.show({
-																kind: "User",
-																userId: user.userId,
-																username: user.username,
-																displayName:
-																	user.displayName,
-															})}
-														>{userName(user)}</button>
-													<span
-														class="truncate text-xs text-fg-muted"
-														>{user.username
+												class="settings-row justify-start gap-3 py-1.5">
+												<div class="min-w-0 flex-1">
+													<ProfileRow
+														kind="User"
+														imageUrl={user.imageUrl}
+														title={userName(user)}
+														subtitle={user.username
 															? `@${user.username}`
-															: user.userId}</span>
-												</span>
+															: `ID ${user.userId}`}
+														isCompact
+														action={{
+															label: "Show profile",
+															open: () =>
+																previews.show({
+																	kind: "User",
+																	userId: user.userId,
+																	username:
+																		user.username,
+																	displayName:
+																		user.displayName,
+																}),
+														}} />
+												</div>
 												<button
 													class="button"
 													type="button"
@@ -407,7 +447,7 @@
 								<form
 									novalidate
 									class={[
-										"flex flex-col gap-1 px-3 py-2.5",
+										"flex flex-col gap-1 py-2.5",
 										users.length && "border-t border-line-subtle",
 									]}
 									onsubmit={(event) => {
@@ -432,7 +472,7 @@
 											disabled={busy}
 											bind:value={userValue} />
 										<button
-											class="button h-8"
+											class="button"
 											type="submit"
 											disabled={busy || !userValue.trim()}>
 											{server.pending === "add-user"

@@ -103,11 +103,8 @@
 			{/each}
 		</div>
 		{#if games.hasLoaded}
-			<span
-				class="ml-auto animate-enter font-mono text-2xs text-fg-muted"
-				aria-live="polite"
-				><strong class="font-semibold text-fg"
-					>{games.items.length}{games.nextCursor ? "+" : ""}</strong>
+			<span class="ml-auto animate-enter count-line" aria-live="polite"
+				><strong>{games.items.length}{games.nextCursor ? "+" : ""}</strong>
 				loaded · {privateCount}
 				private</span>
 		{/if}
@@ -175,7 +172,7 @@
 								</span>
 								{#if game.isPrivate}
 									<span
-										class="absolute bottom-1 left-1 inline-flex h-5 items-center gap-1 rounded-sm border border-line-strong bg-overlay px-1 text-2xs font-medium text-fg"
+										class="absolute bottom-1 left-1 badge bg-overlay text-fg"
 										><Icon
 											svg={lockIcon}
 											class="text-warning"
@@ -188,7 +185,7 @@
 									>{name}</span>
 								<span
 									class="flex min-w-0 items-baseline justify-between gap-2 text-2xs">
-									<span class="shrink-0 font-mono text-fg"
+									<span class="shrink-0 text-fg tabular-nums"
 										>{compactNumbers.format(game.visits)}
 										{game.visits === 1 ? "visit" : "visits"}</span>
 									{#if game.updatedAtMs}

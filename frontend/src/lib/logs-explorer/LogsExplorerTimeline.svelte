@@ -1,6 +1,5 @@
 <script lang="ts">
 	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import listPlusIcon from "@phosphor-icons/core/regular/list-plus.svg?raw"
@@ -17,7 +16,7 @@
 	import { getProfilePreviews } from "../shared/profile-preview"
 	import {
 		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
+		openInBrowserAction,
 		robloxGameUrl,
 	} from "../shared/roblox-pages"
 	import LogsExplorerVisitDetails from "./LogsExplorerVisitDetails.svelte"
@@ -86,17 +85,11 @@
 								previews.show({ kind: "Place", placeId }),
 							),
 						},
-						{
-							label: "Open in browser",
-							icon: globeHemisphereWestIcon,
-							disabled: !robloxPages.canOpen,
-							tooltip: robloxPages.canOpen
-								? undefined
-								: openInBrowserUnavailableReason,
-							onSelect: select(() =>
-								robloxPages.open(robloxGameUrl(placeId)),
-							),
-						},
+						openInBrowserAction(
+							robloxPages,
+							robloxGameUrl(placeId),
+							closeMenu,
+						),
 						{
 							label: "Place ID",
 							icon: hashIcon,
@@ -162,7 +155,7 @@
 						"after:absolute after:top-6 after:-bottom-3 after:left-1/2 after:w-px after:bg-line-strong",
 				]}>
 				<span
-					class="relative z-10 grid min-h-6 place-items-center rounded-md border border-line-strong bg-surface px-1 font-mono text-2xs whitespace-nowrap text-fg-muted"
+					class="relative z-10 grid min-h-6 place-items-center rounded-sm border border-line-strong bg-surface px-1 font-mono text-2xs whitespace-nowrap text-fg-muted"
 					role="group"
 					aria-label="Time from log start">
 					{#if logStartedAtMs && visit.startedAtMs}
@@ -171,7 +164,11 @@
 				</span>
 			</div>
 			<div
-				class="flex min-w-0 flex-col gap-2 rounded-lg border border-line px-3 py-2">
+				class={[
+					"flex min-w-0 flex-col gap-2",
+					index < orderedVisits.length - 1 &&
+						"border-b border-line-subtle pb-3",
+				]}>
 				<div class="flex min-h-6 flex-wrap items-center gap-2">
 					<h3 class="text-sm font-semibold">
 						{visit.kind === VisitKind.VisitRejoin
@@ -222,7 +219,7 @@
 					</button>
 				</div>
 				<LogsExplorerVisitDetails {visit} />
-				<div class="flex justify-end text-2xs">
+				<div class="flex justify-end text-2xs text-fg-muted">
 					{#if visit.startedAtMs}<Timestamp
 							value={visit.startedAtMs} />{:else}Time unavailable{/if}
 				</div>

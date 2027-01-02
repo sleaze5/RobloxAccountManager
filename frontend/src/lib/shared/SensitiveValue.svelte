@@ -7,7 +7,7 @@
 </script>
 
 <button
-	class="max-w-full cursor-pointer rounded-md text-left wrap-anywhere tabular-nums focus-visible:outline-offset-2"
+	class="max-w-full cursor-pointer rounded-sm text-left wrap-anywhere tabular-nums focus-visible:outline-offset-2"
 	type="button"
 	aria-pressed={revealed}
 	aria-label={revealed ? undefined : `${label} hidden. Select to show`}

@@ -104,7 +104,7 @@
 	<div
 		bind:this={panel}
 		{id}
-		class="pointer-events-auto flex max-h-full w-56 animate-enter flex-col gap-1 overflow-y-auto rounded-xl border border-line-strong bg-overlay p-3 shadow-menu"
+		class="pointer-events-auto flex max-h-full w-56 animate-enter flex-col gap-1 overflow-y-auto popover p-3"
 		role="group"
 		aria-label="Camera and lighting"
 		data-closes-on-escape>
@@ -113,7 +113,7 @@
 				class="flex flex-col gap-1.5 first:-mt-2"
 				role="group"
 				aria-label={group.label}>
-				<div class="menu-heading mx-0" aria-hidden="true">{group.label}</div>
+				<div class="menu-heading px-0" aria-hidden="true">{group.label}</div>
 				{#each group.sliders as slider (slider.setting)}
 					{const settingValue = $derived(modelViewerScene[slider.setting])}
 					<label class="flex flex-col gap-0.5 text-xs">

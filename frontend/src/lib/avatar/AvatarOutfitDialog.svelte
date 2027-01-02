@@ -1,4 +1,15 @@
 <script lang="ts">
+	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
+	import textTIcon from "@phosphor-icons/core/regular/text-t.svg?raw"
+	import type { MenuAction } from "../shared/AnchoredActionMenu.svelte"
+	import { copyValue } from "../shared/clipboard"
+	import {
+		getRobloxPageOpener,
+		openInBrowserAction,
+		robloxAvatarEditorUrl,
+		robloxUserProfileUrl,
+	} from "../shared/roblox-pages"
+	import { getNotificationCenter } from "../notifications/notification-center.svelte"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import coatHangerIcon from "@phosphor-icons/core/regular/coat-hanger.svg?raw"
 	import cubeIcon from "@phosphor-icons/core/regular/cube.svg?raw"
@@ -10,6 +21,7 @@
 	import Dialog from "../shared/Dialog.svelte"
 	import FrameUnavailable from "../shared/FrameUnavailable.svelte"
 	import Icon from "../shared/Icon.svelte"
+	import MoreActionsMenu from "../shared/MoreActionsMenu.svelte"
 	import ImageViewToggle from "../shared/ImageViewToggle.svelte"
 	import type { ImageView } from "../shared/ImageViewToggle.svelte"
 	import AnimationControls from "../model-viewer/AnimationControls.svelte"
@@ -41,7 +53,9 @@
 		onOpenItem: (asset: AvatarAsset) => void
 		onClose: () => void
 	} = $props()
-	const elementIdPrefix = $props.id()
+	const elementIdPrefix = $props.id(),
+		robloxPages = getRobloxPageOpener(),
+		notifications = getNotificationCenter()
 
 	const percent = new Intl.NumberFormat("en-US", {
 			style: "percent",
@@ -61,7 +75,31 @@
 		// The 3D view builds the outfit, so that it shows before it is put on.
 		outfitSubject = $derived<ModelSubject | null>(
 			details ? { kind: "avatar", look: details } : null,
-		)
+		),
+		// Roblox has no page for an outfit, so the browser opens the page that
+		// lists the outfits.
+		moreActions = $derived<MenuAction[]>([
+			openInBrowserAction(
+				robloxPages,
+				canWear ? robloxAvatarEditorUrl : robloxUserProfileUrl(avatar.userId),
+			),
+			{
+				label: "Name",
+				icon: textTIcon,
+				section: "Copy",
+				accessibleLabel: "Copy outfit name",
+				onSelect: () => void copyValue(notifications, name, "Outfit name"),
+			},
+			{
+				label: "Outfit ID",
+				icon: hashIcon,
+				section: "Copy",
+				detail: String(outfit.outfitId),
+				accessibleLabel: "Copy outfit ID",
+				onSelect: () =>
+					void copyValue(notifications, String(outfit.outfitId), "Outfit ID"),
+			},
+		])
 
 	async function wear(): Promise<void> {
 		if (await avatar.wearOutfit(outfit)) onClose()
@@ -97,8 +135,7 @@
 	<div class="@container flex flex-col gap-4">
 		<div class="flex items-start gap-4">
 			<div class="flex w-80 shrink-0 flex-col gap-2">
-				<div
-					class="relative grid size-80 place-items-center overflow-hidden rounded-lg border border-line-subtle bg-canvas">
+				<div class="thumbnail size-80 bg-canvas">
 					{#if view === "3D" && details === null}
 						<FrameUnavailable
 							icon={cubeIcon}
@@ -150,6 +187,9 @@
 								{isWearing ? "Putting on…" : "Put on outfit"}
 							</button>
 						{/if}
+						<MoreActionsMenu
+							label={`${name} actions`}
+							actions={moreActions} />
 						<button
 							class="ml-1 button-close"
 							type="button"
@@ -226,7 +266,7 @@
 					Body
 				</h3>
 				<div class="flex flex-wrap items-start gap-6 @max-md:flex-col">
-					<div class="rounded-lg border border-line-subtle bg-canvas p-4">
+					<div class="rounded-sm border border-line-subtle bg-canvas p-4">
 						<AvatarBodyFigure bodyColors={details.bodyColors} />
 					</div>
 					<dl class="facts min-w-0 flex-1">

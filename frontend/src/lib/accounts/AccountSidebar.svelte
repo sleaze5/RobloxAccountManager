@@ -162,7 +162,7 @@
 			<div class="relative shrink-0" data-account-menu>
 				<button
 					class={[
-						"relative button-icon size-8 text-2xs",
+						"relative button-icon text-2xs",
 						store.selectedTagIds.length > 0 &&
 							"border-line-strong text-accent-strong",
 					]}
@@ -182,7 +182,7 @@
 					<Icon svg={funnelIcon} size={16} aria-hidden="true" />
 					{#if store.selectedTagIds.length > 0}
 						<span
-							class="absolute -top-1 -right-1 grid h-3.5 min-w-3.5 animate-bloom place-items-center rounded-sm border border-surface bg-accent-strong px-0.5 font-mono text-2xs font-bold text-canvas"
+							class="absolute -top-1 -right-1 count-badge bg-accent-strong"
 							>{store.selectedTagIds.length}</span>
 					{/if}
 				</button>
@@ -196,22 +196,19 @@
 						in:menuIn
 						out:menuOut>
 						<div
-							class="flex h-8 shrink-0 items-center justify-between gap-2 px-2 py-1">
+							class="flex h-7 shrink-0 items-center justify-between gap-2 px-3">
 							<strong class="text-xs font-semibold text-fg"
 								>Filter by tags</strong>
 							{#if store.selectedTagIds.length > 0}
 								<button
-									class="flex h-6 items-center gap-1 rounded-sm border border-line-strong bg-raised px-1 text-2xs font-medium text-fg transition-colors duration-100 hover:bg-raised-hover hover:text-fg-bright"
+									class="button-text"
 									type="button"
 									aria-label="Clear filters"
 									onclick={() => {
 										store.clearSelectedTags()
 										filterTrigger?.focus()
 									}}>
-									<Icon
-										svg={xIcon}
-										size={14}
-										aria-hidden="true" /><span>Clear</span>
+									Clear
 								</button>
 							{/if}
 						</div>
@@ -255,7 +252,7 @@
 											class="ml-auto shrink-0 animate-bloom" />{/if}
 								</button>
 							{:else}
-								<div class="p-2 text-xs text-fg-faint">
+								<div class="px-3 py-1.5 text-xs text-fg-muted">
 									No custom tags
 								</div>
 							{/each}

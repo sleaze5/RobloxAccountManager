@@ -268,7 +268,7 @@
 			<h3 id={`${elementIdPrefix}-avatar-colors-heading`}>Body colors</h3>
 			<div class="flex flex-wrap items-start gap-6 @max-md:flex-col">
 				<div class="flex flex-col gap-2">
-					<div class="rounded-lg border border-line-subtle bg-canvas p-4">
+					<div class="rounded-sm border border-line-subtle bg-canvas p-4">
 						{#if canEdit}
 							<AvatarBodyFigure
 								bodyColors={draft.bodyColors}
@@ -404,7 +404,7 @@
 								{/if}
 							</label>
 							<button
-								class="mt-5 button-icon size-8"
+								class="mt-5 button-icon"
 								type="submit"
 								aria-label="Apply custom color"
 								data-tooltip="Apply custom color"

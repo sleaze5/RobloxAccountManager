@@ -116,11 +116,8 @@
 <div class={["relative", className]} bind:this={root}>
 	<button
 		class={variant === "status-strip"
-			? "group flex h-5 max-w-full items-center gap-1.5 rounded-md px-1.5 text-2xs transition-colors duration-100 hover:bg-hover aria-expanded:bg-hover"
-			: [
-					"flex w-full items-center justify-between gap-2 rounded-md border border-line bg-transparent px-2 text-xs font-medium text-fg-muted transition-colors duration-100 hover:border-line-strong hover:bg-hover hover:text-fg focus-visible:border-line-focus aria-expanded:border-line-strong aria-expanded:bg-hover aria-expanded:text-fg",
-					selected?.image === undefined ? "h-7" : "h-10 pl-1.5",
-				]}
+			? "group flex h-5 max-w-full items-center gap-1.5 rounded-sm px-1.5 text-2xs transition-colors duration-100 hover:bg-hover aria-expanded:bg-hover"
+			: ["select-trigger w-full", selected?.image !== undefined && "h-10 pl-1.5"]}
 		type="button"
 		bind:this={trigger}
 		aria-label={label}
@@ -140,7 +137,7 @@
 		}}>
 		{#if variant === "status-strip"}
 			{#if selected?.image !== undefined}<span
-					class="relative grid size-4 shrink-0 place-items-center overflow-hidden rounded-sm border border-line-strong bg-raised"
+					class="thumbnail size-4"
 					aria-hidden="true"><ProfileImage url={selected.image} /></span
 				>{/if}<span
 				class="truncate font-medium text-fg-muted group-hover:text-fg group-aria-expanded:text-fg"
@@ -158,9 +155,8 @@
 				aria-hidden="true" />
 		{:else if selected?.image !== undefined}
 			<span class="flex min-w-0 items-center gap-2">
-				<span
-					class="relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-					aria-hidden="true"><ProfileImage url={selected.image} /></span>
+				<span class="thumbnail size-7" aria-hidden="true"
+					><ProfileImage url={selected.image} /></span>
 				<span class="flex min-w-0 flex-col text-left leading-snug">
 					<span class="truncate text-fg">{selectedLabel}</span>
 					{#if selected.description}<small
@@ -182,7 +178,7 @@
 	</button>
 	{#if open}
 		<div
-			class="overflow-hidden rounded-xl border border-line-strong bg-overlay shadow-menu"
+			class="overflow-hidden popover"
 			bind:this={menu}
 			{@attach fromAction(liftToTopLayer)}
 			style={menuPosition}
@@ -194,20 +190,15 @@
 			in:menuIn
 			out:menuOut>
 			<div
-				class="max-h-(--select-menu-height) overflow-y-auto overscroll-contain p-1">
+				class="max-h-(--select-menu-height) overflow-y-auto overscroll-contain py-1">
 				{#each options as option, index (option.value)}
 					{#if option.group && option.group !== options[index - 1]?.group}
-						<div
-							class="px-2 pt-2 pb-1 text-2xs font-semibold text-fg-faint"
-							aria-hidden="true">
+						<div class="menu-heading" aria-hidden="true">
 							{option.group}
 						</div>
 					{/if}
 					<button
-						class={[
-							"flex w-full items-center justify-between gap-2 rounded-md px-2 text-left text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg aria-selected:bg-hover aria-selected:text-fg",
-							option.description ? "py-2" : "h-7",
-						]}
+						class={["menu-item", option.description && "py-2"]}
 						type="button"
 						role="option"
 						aria-label={option.group
@@ -222,23 +213,23 @@
 							onChange(option.value)
 							close(true)
 						}}>
-						<span class="flex min-w-0 items-center gap-2">
+						<span class="flex items-center gap-2">
 							{#if option.image !== undefined}<span
-									class="relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
+									class="thumbnail size-7"
 									aria-hidden="true"
 									><ProfileImage url={option.image} /></span
 								>{/if}
 							<span class="flex min-w-0 flex-col gap-1">
 								<span class="truncate">{option.label}</span>
 								{#if option.description}<small
-										class="text-2xs leading-snug font-normal text-fg-muted"
+										class="text-2xs leading-snug font-normal whitespace-normal text-fg-muted"
 										id={`${menuID}-${index}-description`}
 										>{option.description}</small
 									>{/if}
 							</span>
 						</span>{#if option.value === value}<Icon
 								svg={checkIcon}
-								class="shrink-0"
+								class="ml-auto"
 								size={16}
 								aria-hidden="true" />{/if}
 					</button>

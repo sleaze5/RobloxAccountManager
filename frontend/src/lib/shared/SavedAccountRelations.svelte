@@ -12,7 +12,7 @@
 
 <script lang="ts">
 	import { getProfilePreviews } from "./profile-preview"
-	import ProfileCard from "./ProfileCard.svelte"
+	import ProfileRow from "./ProfileRow.svelte"
 
 	// SavedAccountRelations lists the other saved accounts that relate to a
 	// user, a game, or an item. It shows nothing when no account relates.
@@ -26,17 +26,15 @@
 </script>
 
 {#if relations.length > 0}
-	<section class="@container flex flex-col gap-1" aria-labelledby={headingId}>
+	<section class="flex flex-col gap-1" aria-labelledby={headingId}>
 		<h3 id={headingId} class="section-heading">
 			Saved accounts
 			<span class="heading-count">{relations.length}</span>
 		</h3>
-		<ul
-			class="grid grid-cols-1 gap-2 @md:grid-cols-2 @3xl:grid-cols-3"
-			aria-label="Saved accounts">
+		<ul class="profile-rows" aria-label="Saved accounts">
 			{#each relations as relation (relation.account.id)}
-				<li class="min-w-0 animate-enter">
-					<ProfileCard
+				<li class="animate-enter">
+					<ProfileRow
 						kind="User"
 						imageUrl={relation.account.avatarUrl}
 						title={relation.account.displayName}

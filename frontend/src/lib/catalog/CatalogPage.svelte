@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { getRobloxPageOpener, openInBrowserAction } from "../shared/roblox-pages"
+	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
+	import type { MenuAction } from "../shared/AnchoredActionMenu.svelte"
+	import { copyValue } from "../shared/clipboard"
 	import arrowRightIcon from "@phosphor-icons/core/regular/arrow-right.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import diamondIcon from "@phosphor-icons/core/regular/diamond.svg?raw"
@@ -25,6 +29,7 @@
 	import WorkbenchSidebar from "../layout/WorkbenchSidebar.svelte"
 	import type { NotificationCenter } from "../notifications/notification-center.svelte"
 	import Icon from "../shared/Icon.svelte"
+	import MoreActionsMenu from "../shared/MoreActionsMenu.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import Select from "../shared/Select.svelte"
 	import {
@@ -53,6 +58,7 @@
 		notifications: NotificationCenter
 	} = $props()
 
+	const robloxPages = getRobloxPageOpener()
 	const sortOrderOptions = [
 			{ value: CatalogSortOrder.CatalogSortByRelevance, label: "Relevance" },
 			{
@@ -90,6 +96,17 @@
 			search.sortOrder === CatalogSortOrder.CatalogSortByMostFavorited ||
 				search.sortOrder === CatalogSortOrder.CatalogSortByBestselling,
 		),
+		moreActions = $derived<MenuAction[]>([
+			openInBrowserAction(robloxPages, store.pageUrl),
+			{
+				label: "Marketplace link",
+				icon: linkIcon,
+				section: "Copy",
+				accessibleLabel: "Copy marketplace link",
+				onSelect: () =>
+					void copyValue(notifications, store.pageUrl, "Marketplace link"),
+			},
+		]),
 		isNarrowed = $derived(search.keyword !== "" || activeFilterCount > 0),
 		itemCountLabel = $derived(
 			`${exactNumbers.format(store.items.length)}${store.nextCursor ? "+" : ""} ${store.items.length === 1 && !store.nextCursor ? "item" : "items"}`,
@@ -150,11 +167,10 @@
 	clearLabel: string,
 	onClear: () => void,
 )}
-	<li class="tag-pill shrink-0 animate-enter pr-0.5">
+	<li class="chip shrink-0 animate-enter">
 		<Icon svg={icon} size={14} aria-hidden="true" />
 		<span>{label}</span>
 		<button
-			class="button-ghost-sm size-5"
 			type="button"
 			aria-label={clearLabel}
 			data-tooltip={clearLabel}
@@ -206,7 +222,7 @@
 						{/if}
 					</div>
 					<button
-						class="button-icon size-8 shrink-0"
+						class="button-icon shrink-0"
 						type="submit"
 						aria-label="Search Marketplace"
 						aria-busy={store.loading}
@@ -243,10 +259,9 @@
 		</WorkbenchSidebar>
 
 		<section
-			class="@container flex min-h-0 min-w-0 flex-1 flex-col border-l border-line-subtle"
+			class="@container flex min-h-0 min-w-0 flex-1 flex-col"
 			aria-labelledby="catalog-category-title">
-			<div
-				class="flex h-11 shrink-0 items-center gap-3 border-b border-line-subtle px-3">
+			<div class="tab-bar items-center gap-1 px-3">
 				<h2
 					id="catalog-category-title"
 					class="flex min-w-0 items-baseline gap-2 text-sm font-semibold text-fg">
@@ -260,7 +275,7 @@
 					{/if}
 					{#if store.hasResults && store.items.length > 0}
 						<span
-							class="shrink-0 animate-enter font-mono text-2xs font-normal text-fg-muted"
+							class="shrink-0 animate-enter count-line font-normal"
 							aria-live="polite">{itemCountLabel}</span>
 					{/if}
 				</h2>
@@ -277,6 +292,7 @@
 					onclick={() => void store.refresh()}>
 					<RefreshIcon isRefreshing={store.loading && store.hasResults} />
 				</button>
+				<MoreActionsMenu label="Marketplace actions" actions={moreActions} />
 			</div>
 
 			<div class="list-toolbar" role="group" aria-label="Sort and filter items">
@@ -308,8 +324,7 @@
 					<Icon svg={funnelIcon} size={14} aria-hidden="true" />
 					<span>Filters</span>
 					{#if activeFilterCount > 0}
-						<span
-							class="grid h-4 min-w-4 animate-bloom place-items-center rounded-sm bg-accent-strong px-0.5 font-mono text-2xs font-bold text-canvas"
+						<span class="count-badge bg-accent-strong"
 							><span class="sr-only">, </span>{activeFilterCount}<span
 								class="sr-only">
 								active</span

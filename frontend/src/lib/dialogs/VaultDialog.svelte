@@ -6,7 +6,6 @@
 	import checkIcon from "@phosphor-icons/core/regular/check.svg?raw"
 	import eyeIcon from "@phosphor-icons/core/regular/eye.svg?raw"
 	import eyeSlashIcon from "@phosphor-icons/core/regular/eye-slash.svg?raw"
-	import lockKeyIcon from "@phosphor-icons/core/regular/lock-key.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import Icon from "../shared/Icon.svelte"
 	import { FileState } from "../backend/bridge"
@@ -109,7 +108,7 @@
 </script>
 
 <Dialog
-	class={["relative text-center", creating ? "max-w-md" : "max-w-sm"]}
+	class={["text-left", creating ? "max-w-md" : "max-w-sm"]}
 	aria-labelledby="vault-title"
 	bind:card
 	strong>
@@ -119,24 +118,24 @@
 			event.preventDefault()
 			void submit()
 		}}>
-		<div
-			class="mx-auto mb-3 grid size-8 place-items-center rounded-md border border-line-strong bg-raised text-fg">
-			<Icon svg={lockKeyIcon} size={16} aria-hidden="true" />
+		<div class="dialog-heading">
+			<div>
+				<h2 id="vault-title">
+					{creating
+						? "Create vault"
+						: recoveryMode
+							? "Recover vault"
+							: "Unlock vault"}
+				</h2>
+				<p>
+					{creating
+						? "Create a master password for the encrypted vault."
+						: recoveryMode
+							? "The active vault files are missing or damaged. Repair the portable key, restore a backup, or reset the vault."
+							: "Enter the master password to unlock the vault."}
+				</p>
+			</div>
 		</div>
-		<h2 id="vault-title">
-			{creating
-				? "Create vault"
-				: recoveryMode
-					? "Recover vault"
-					: "Unlock vault"}
-		</h2>
-		<p>
-			{creating
-				? "Create a master password for the encrypted vault."
-				: recoveryMode
-					? "The active vault files are missing or damaged. Repair the portable key, restore a backup, or reset the vault."
-					: "Enter the master password to unlock the vault."}
-		</p>
 
 		{#if (store.vault.startupError || store.error) && !creating && !recoveryMode}
 			<button
@@ -171,13 +170,15 @@
 						type="password"
 						autocomplete="current-password" />
 				</label>
-				<button
-					class="mt-3 button-primary h-8 w-full"
-					type="button"
-					disabled={!password || store.busy}
-					onclick={() => void restore()}>
-					Restore selected backup
-				</button>
+				<div class="dialog-actions">
+					<button
+						class="button-primary"
+						type="button"
+						disabled={!password || store.busy}
+						onclick={() => void restore()}>
+						Restore selected backup
+					</button>
+				</div>
 			{/if}
 			<div class="mt-3 notice-warning">
 				Reset deletes vault.db, vault.key, and autounlock.key. Without a valid
@@ -187,13 +188,15 @@
 				<span>Type RESET to confirm</span>
 				<input bind:value={resetConfirmation} autocomplete="off" />
 			</label>
-			<button
-				class="mt-3 button-danger w-full"
-				type="button"
-				disabled={resetConfirmation !== "RESET" || store.busy}
-				onclick={() => void reset()}>
-				Reset vault
-			</button>
+			<div class="dialog-actions">
+				<button
+					class="button-danger"
+					type="button"
+					disabled={resetConfirmation !== "RESET" || store.busy}
+					onclick={() => void reset()}>
+					Reset vault
+				</button>
+			</div>
 		{:else}
 			<label class="dialog-field">
 				<span
@@ -269,24 +272,26 @@
 				</div>
 			{/if}
 			<AutomaticUnlockCheckbox bind:checked={automaticUnlock} />
-			<button
-				class="mt-3 button-primary h-8 w-full"
-				type="submit"
-				disabled={creating || incomplete
-					? !canCreate
-					: !password || store.busy}>
-				{creating
-					? store.busy
-						? "Creating vault…"
-						: "Create vault"
-					: incomplete
+			<div class="dialog-actions">
+				<button
+					class="button-primary"
+					type="submit"
+					disabled={creating || incomplete
+						? !canCreate
+						: !password || store.busy}>
+					{creating
 						? store.busy
-							? "Repairing portable key…"
-							: "Repair portable key"
-						: store.busy
-							? "Unlocking…"
-							: "Unlock"}
-			</button>
+							? "Creating vault…"
+							: "Create vault"
+						: incomplete
+							? store.busy
+								? "Repairing portable key…"
+								: "Repair portable key"
+							: store.busy
+								? "Unlocking…"
+								: "Unlock"}
+				</button>
+			</div>
 		{/if}
 	</form>
 </Dialog>

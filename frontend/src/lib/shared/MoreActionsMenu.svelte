@@ -24,7 +24,7 @@
 </script>
 
 <button
-	class="button-icon"
+	class="button-ghost"
 	type="button"
 	aria-label="More actions"
 	aria-haspopup="menu"

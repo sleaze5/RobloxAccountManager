@@ -188,24 +188,24 @@
 					{title}
 				</svelte:element>
 				<div class="flex min-w-0 shrink items-center gap-1 overflow-hidden">
-					{#if isFull}<span class="server-tag">Full</span>{/if}
+					{#if isFull}<span class="badge">Full</span>{/if}
 					{#if isOutdated}
 						<span
-							class="server-tag"
+							class="badge"
 							data-tone="warning"
 							data-tooltip={`The newest running place version is ${newestVersion}`}
 							>Outdated</span>
 					{/if}
 					{#if restriction}
 						<span
-							class="truncate server-tag"
+							class="badge"
 							data-tone="danger"
 							data-tooltip={restriction}>Cannot join</span>
 					{:else if details && details.queuePosition > 0}
-						<span class="server-tag">Queue {details.queuePosition}</span>
+						<span class="badge">Queue {details.queuePosition}</span>
 					{:else if !server && details?.hasJoinScript}
 						<span
-							class="server-tag"
+							class="badge"
 							data-tone="success"
 							data-tooltip="Roblox's join service still lists this server"
 							>Running</span>
@@ -213,7 +213,7 @@
 				</div>
 			</div>
 			<p
-				class="flex min-w-0 flex-1 items-center font-mono text-2xs text-fg-faint">
+				class="flex min-w-0 flex-1 items-center font-mono text-2xs text-fg-muted">
 				{#if metaParts.length}
 					<span class="truncate">{metaParts.join(" · ")}</span>
 				{:else if isDetailsLoading}
@@ -227,7 +227,7 @@
 		{#if health}
 			<span class="server-health" data-tone={health.tone}>{health.label}</span>
 		{/if}
-		<div class="flex shrink-0 items-center gap-0.5">
+		<div class="flex shrink-0 items-center gap-1">
 			<button
 				class="button-ghost"
 				type="button"
@@ -255,10 +255,10 @@
 
 	{#if friends.length}
 		<ul
-			class="flex min-w-0 flex-wrap gap-1.5"
+			class="flex min-w-0 flex-wrap gap-x-4 gap-y-0.5"
 			aria-label={`${friends.length} ${friends.length === 1 ? "friend" : "friends"} in this server`}>
 			{#each friends as friend (friend.userId)}
-				<li class="min-w-0"><ServerFriend {friend} /></li>
+				<ServerFriend {friend} />
 			{/each}
 		</ul>
 	{/if}
@@ -268,7 +268,7 @@
 			<div class="col-span-2">
 				<dt>Players</dt>
 				<dd>
-					<div class="flex w-full flex-col gap-1">
+					<div class="flex w-full flex-col gap-1.5">
 						<span
 							role="img"
 							aria-label={`${server.playing} of ${server.maxPlayers} players, ${openSlots} open`}>
@@ -278,12 +278,8 @@
 							<span class="ml-1 font-sans text-2xs text-fg-muted"
 								>{isFull ? "No open slots" : `${openSlots} open`}</span>
 						</span>
-						<span
-							class="block h-1 overflow-hidden rounded-full bg-line-strong"
-							aria-hidden="true"
-							><span
-								class="block h-full origin-left bg-fg-muted transition-transform duration-150"
-								style:transform={`scaleX(${occupancy})`}></span
+						<span class="progress-bar" aria-hidden="true"
+							><span style:transform={`scaleX(${occupancy})`}></span
 							></span>
 					</div>
 				</dd>
@@ -412,8 +408,7 @@
 	</dl>
 
 	{#if server}
-		<div
-			class="flex min-h-6 min-w-0 items-center gap-3 border-t border-line-subtle pt-2">
+		<div class="flex min-h-6 min-w-0 items-center gap-3">
 			<div
 				class="flex shrink-0 items-center"
 				role="img"
@@ -421,8 +416,7 @@
 					? `${images.length} player avatars shown`
 					: "Player avatars unavailable"}>
 				{#each images as url, index (index)}
-					<span
-						class="grid size-5 shrink-0 place-items-center overflow-hidden rounded-full border border-surface bg-raised text-fg-faint not-first:-ml-1.5"
+					<span class="thumbnail size-5 border-canvas not-first:-ml-1.5"
 						><ProfileImage {url} /></span>
 				{/each}
 				{#if images.length && hiddenPlayers > 0}
@@ -443,7 +437,7 @@
 				</div>
 			{/if}
 			<span
-				class="ml-auto min-w-0 truncate font-mono text-2xs text-fg-faint select-text"
+				class="ml-auto min-w-0 truncate font-mono text-2xs text-fg-muted select-text"
 				data-tooltip="Server ID">{serverId}</span>
 		</div>
 	{/if}

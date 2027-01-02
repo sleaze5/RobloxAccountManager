@@ -6,7 +6,7 @@
 	import Icon from "../shared/Icon.svelte"
 	import { OnlineStatusType, UserJoinability } from "../backend/bridge"
 	import type { OnlineStatus } from "../backend/bridge"
-	import GameCard from "../games/GameCard.svelte"
+	import GameRow from "../games/GameRow.svelte"
 	import { floatMenu, menuIn, menuOut } from "../shared/transitions"
 	import {
 		onlineStatusIcon,
@@ -49,7 +49,7 @@
 </script>
 
 <div
-	class="fixed flex w-80 flex-col gap-3 rounded-xl border border-line-strong bg-overlay p-3 shadow-menu"
+	class="fixed flex w-80 flex-col gap-3 popover p-3"
 	{id}
 	role="dialog"
 	tabindex="-1"
@@ -70,7 +70,7 @@
 			size={14}
 			aria-hidden="true" />{onlineStatusLabel(onlineStatus)}
 	</h2>
-	{#if universeId > 0 && placeId > 0}<GameCard {universeId} {placeId} />{/if}
+	{#if universeId > 0 && placeId > 0}<GameRow {universeId} {placeId} />{/if}
 	<dl class="detail-grid" aria-label="Game IDs">
 		{#if placeId > 0}<div>
 				<dt>Place ID</dt>
@@ -109,7 +109,7 @@
 			type="button"
 			aria-describedby={isNotJoinable ? `${id}-not-joinable` : undefined}
 			onclick={onFillLaunch}>
-			<Icon svg={signInIcon} size={16} aria-hidden="true" />
+			<Icon svg={signInIcon} size={14} aria-hidden="true" />
 			Fill launch options
 		</button>
 	{:else if onFollowUser}

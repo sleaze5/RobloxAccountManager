@@ -77,8 +77,7 @@
 					<div class="settings-row-copy">
 						<strong class="flex min-w-0 items-center gap-1.5">
 							<span class="truncate">{title(transaction)}</span>
-							{#if transaction.isPending}<span class="shrink-0 server-tag"
-									>Pending</span
+							{#if transaction.isPending}<span class="badge">Pending</span
 								>{/if}
 						</strong>
 						{#if detail(transaction)}<span class="truncate"
@@ -90,7 +89,8 @@
 							>{transaction.amount > 0 ? "+" : ""}{numbers.format(
 								transaction.amount,
 							)} R$</span>
-						{#if transaction.createdAtMs}<span class="text-2xs"
+						{#if transaction.createdAtMs}<span
+								class="text-2xs text-fg-muted"
 								><Timestamp value={transaction.createdAtMs} /></span
 							>{/if}
 					</span>

@@ -82,7 +82,7 @@
 	</p>
 
 	{#if isEmpty}
-		<div class="empty-state py-10" role="status">
+		<div class="empty-state" role="status">
 			<Icon svg={slidersHorizontalIcon} size={28} aria-hidden="true" />
 			<h2>{canEdit ? "No adjustable accessories" : "No adjustments"}</h2>
 			<p>
@@ -100,8 +100,7 @@
 					id={`${elementIdPrefix}-avatar-adjust-accessories`}
 					label="Accessories"
 					count={adjustableAssets.length} />
-				<ul
-					class="flex flex-col overflow-hidden rounded-lg border border-line-subtle bg-surface">
+				<ul class="-mx-3 flex flex-col border-y border-line-subtle">
 					{#each adjustableAssets as asset (asset.item.itemId)}
 						{const assetId = $derived(asset.item.itemId)}
 						{const limits = $derived(

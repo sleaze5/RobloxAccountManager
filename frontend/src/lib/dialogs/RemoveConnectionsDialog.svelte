@@ -3,7 +3,7 @@
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import Icon from "../shared/Icon.svelte"
 	import Dialog from "../shared/Dialog.svelte"
-	import ProfileImage from "../shared/ProfileImage.svelte"
+	import ProfileSummary from "../shared/ProfileSummary.svelte"
 	import type { Account } from "../accounts/account-model"
 	import {
 		bulkRemovalCopy,
@@ -65,24 +65,23 @@
 				<Icon svg={xIcon} size={14} aria-hidden="true" />
 			</button>
 		</div>
-		<ul
-			class="mt-1 flex flex-col overflow-hidden rounded-md border border-line bg-fill">
+		<ul class="mt-3 flex flex-col border-y border-line-subtle">
 			{#each people.slice(0, previewLimit) as person (person.userId)}
-				<li
-					class="flex h-9 items-center gap-2 px-2 text-xs not-first:border-t not-first:border-line-subtle">
-					<span
-						class="relative grid size-6 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-						aria-hidden="true"><ProfileImage url={person.imageUrl} /></span>
-					<span class="min-w-0 truncate font-medium text-fg"
-						>{personName(person)}</span>
-					{#if person.username}<span class="shrink-0 truncate text-fg-faint"
-							>@{person.username}</span
-						>{/if}
+				<li class="flex py-1.5 not-first:border-t not-first:border-line-subtle">
+					<ProfileSummary
+						kind="User"
+						imageUrl={person.imageUrl}
+						title={personName(person)}
+						subtitle={person.username
+							? `@${person.username}`
+							: `ID ${person.userId}`}
+						hasVerifiedBadge={person.hasVerifiedBadge}
+						isCompact />
 				</li>
 			{/each}
 			{#if count > previewLimit}
 				<li
-					class="flex h-8 items-center border-t border-line-subtle px-2 text-xs text-fg-muted">
+					class="flex h-9 items-center border-t border-line-subtle text-xs text-fg-muted">
 					and {count - previewLimit} more
 				</li>
 			{/if}

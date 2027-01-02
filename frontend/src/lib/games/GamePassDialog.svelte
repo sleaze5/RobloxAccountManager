@@ -4,7 +4,6 @@
 	import checkCircleFillIcon from "@phosphor-icons/core/fill/check-circle-fill.svg?raw"
 	import prohibitIcon from "@phosphor-icons/core/regular/prohibit.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import shoppingCartIcon from "@phosphor-icons/core/regular/shopping-cart.svg?raw"
@@ -27,7 +26,7 @@
 	import ProfileImage from "../shared/ProfileImage.svelte"
 	import {
 		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
+		openInBrowserAction,
 		robloxGamePassUrl,
 	} from "../shared/roblox-pages"
 	import Timestamp from "../shared/Timestamp.svelte"
@@ -86,15 +85,7 @@
 		priceLabel = $derived(salePriceLabel(gamePass, false)),
 		gamePassUrl = $derived(robloxGamePassUrl(gamePass.gamePassId)),
 		moreActions = $derived<MenuAction[]>([
-			{
-				label: "Open in browser",
-				icon: globeHemisphereWestIcon,
-				disabled: !robloxPages.canOpen,
-				tooltip: robloxPages.canOpen
-					? undefined
-					: openInBrowserUnavailableReason,
-				onSelect: () => robloxPages.open(gamePassUrl),
-			},
+			openInBrowserAction(robloxPages, gamePassUrl),
 			{
 				label: "Name",
 				icon: textTIcon,
@@ -269,9 +260,7 @@
 	{:else}
 		<div class="flex flex-col gap-4">
 			<div class="flex items-start gap-4">
-				<span
-					class="grid size-28 shrink-0 place-items-center overflow-hidden rounded-lg border border-line-subtle bg-raised"
-					aria-hidden="true">
+				<span class="thumbnail size-24" aria-hidden="true">
 					<ProfileImage url={gamePass.iconUrl} fallbackIcon={ticketIcon} />
 				</span>
 				<div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -334,10 +323,10 @@
 					{/if}
 					{#if (hasOwnership && gamePass.isOwned) || gamePass.isModerated}
 						<ul
-							class="mt-2 flex min-h-6 flex-wrap gap-1"
+							class="mt-2 flex min-h-5 flex-wrap gap-1"
 							aria-label="Status">
 							{#if gamePass.isModerated}
-								<li class="tag-pill-warning animate-pop">
+								<li class="badge animate-pop" data-tone="warning">
 									<Icon
 										svg={prohibitIcon}
 										size={12}
@@ -346,7 +335,7 @@
 								</li>
 							{/if}
 							{#if hasOwnership && gamePass.isOwned}
-								<li class="tag-pill-success animate-pop">
+								<li class="badge animate-pop" data-tone="success">
 									<Icon
 										svg={checkCircleFillIcon}
 										size={12}

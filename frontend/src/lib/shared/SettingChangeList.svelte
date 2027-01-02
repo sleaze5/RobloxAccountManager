@@ -16,10 +16,10 @@
 </script>
 
 <ul
-	class="flex flex-col divide-y divide-line-subtle rounded-lg border border-line text-xs"
+	class="flex flex-col divide-y divide-line-subtle border-y border-line-subtle text-xs"
 	aria-label="Changes">
 	{#each changes as change (change.label)}
-		<li class="flex min-w-0 items-center gap-2 px-3 py-2">
+		<li class="flex min-w-0 items-center gap-2 py-2">
 			<span class="w-36 shrink-0 text-fg-muted">{change.label}</span>
 			<span class="min-w-0 truncate text-fg-muted line-through"
 				>{change.previous}</span>

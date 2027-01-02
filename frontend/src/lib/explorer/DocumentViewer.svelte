@@ -40,8 +40,7 @@
 </script>
 
 <div class="flex min-h-0 flex-1 animate-enter flex-col">
-	<header
-		class="flex h-11 shrink-0 items-center gap-2 border-b border-line-subtle px-2">
+	<header class="list-toolbar">
 		<button
 			class="button-ghost"
 			type="button"
@@ -54,7 +53,7 @@
 		<h3 class="min-w-0 flex-1 truncate font-mono text-xs font-medium text-fg">
 			{instanceName}.{property.name}
 		</h3>
-		<span class="shrink-0 font-mono text-2xs text-fg-faint tabular-nums"
+		<span class="shrink-0 font-mono text-2xs text-fg-muted tabular-nums"
 			>{lines.length === 1 ? "1 line" : `${lines.length} lines`}</span>
 		<button class="button" type="button" onclick={() => void copy()}>
 			{#if isCopied}

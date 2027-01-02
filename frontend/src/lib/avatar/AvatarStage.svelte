@@ -155,7 +155,7 @@
 			class="relative size-1/3 text-fg-faint"
 			aria-label="Avatar image unavailable" />
 	{:else}
-		<span class="absolute inset-3 skeleton rounded-md" role="status">
+		<span class="absolute inset-3 skeleton rounded-sm" role="status">
 			<span class="sr-only">Loading avatar image…</span>
 		</span>
 	{/if}
@@ -199,7 +199,7 @@
 	{/if}
 	{#if !isExpandedView && !isPreviewingThumbnail}
 		<button
-			class="button-icon"
+			class="button-ghost"
 			type="button"
 			aria-label="Expand avatar image"
 			data-tooltip="Expand"
@@ -230,8 +230,7 @@
 <section
 	class="flex w-1/3 max-w-lg min-w-80 shrink-0 flex-col gap-3 overflow-y-auto border-r border-line-subtle bg-surface p-3"
 	aria-label="Avatar image">
-	<figure
-		class="relative grid aspect-square w-full place-items-center overflow-hidden rounded-lg border border-line-subtle bg-canvas">
+	<figure class="thumbnail aspect-square w-full bg-canvas">
 		{@render imageFrame(false)}
 	</figure>
 

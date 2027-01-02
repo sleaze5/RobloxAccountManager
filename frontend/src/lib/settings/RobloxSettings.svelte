@@ -73,7 +73,8 @@
 	notifyErrors("Roblox clients not loaded", () => clientsError)
 </script>
 
-<section class="settings-section" aria-labelledby="multi-client-title">
+<section class="settings-section" aria-labelledby="roblox-launching-title">
+	<h3 id="roblox-launching-title">Launching</h3>
 	<div class="settings-rows">
 		<div class="settings-row">
 			<div class="settings-row-copy">
@@ -97,6 +98,25 @@
 					!snapshot?.supported}
 				onToggle={(enabled) => void options.setMultiClientEnabled(enabled)} />
 		</div>
+		{#if clients?.choiceSupported}
+			<div class="settings-row">
+				<div class="settings-row-copy">
+					<strong id="linux-client-title">Linux client</strong>
+					<span id="linux-client-description"
+						>Join games with Sober or Mocktail. Automatic uses the installed
+						client, or the desktop default when both are installed.</span>
+					{#if !clientsLoading && installedClients === 0}
+						<SettingsStatus value="Not installed" tone="warning" />
+					{/if}
+				</div>
+				<Select
+					label="Linux client"
+					value={clients?.selected ?? ""}
+					options={clientOptions}
+					disabled={clientsLoading || clientsSaving || installedClients === 0}
+					onChange={(client) => void setClient(client)} />
+			</div>
+		{/if}
 	</div>
 	{#if options.hasMultiClientStatusFailed && !snapshot}
 		<div class="flex justify-end gap-2">
@@ -105,6 +125,15 @@
 				type="button"
 				disabled={options.isLoadingMultiClient}
 				onclick={() => void options.refreshMultiClient()}>Try again</button>
+		</div>
+	{/if}
+	{#if clientsError && !clients}
+		<div class="flex justify-end gap-2">
+			<button
+				class="button"
+				type="button"
+				disabled={clientsLoading}
+				onclick={() => void loadClients()}>Try again</button>
 		</div>
 	{/if}
 </section>
@@ -221,36 +250,4 @@
 		scope={cleanScope}
 		{notifications}
 		onClose={() => (cleanScope = null)} />
-{/if}
-
-{#if clients?.choiceSupported}
-	<section class="settings-section" aria-labelledby="linux-client-title">
-		<div class="settings-rows">
-			<div class="settings-row">
-				<div class="settings-row-copy">
-					<strong id="linux-client-title">Linux client</strong>
-					<span id="linux-client-description"
-						>Join games with Sober or Mocktail. Automatic uses the installed
-						client, or the desktop default when both are installed.</span>
-					{#if !clientsLoading && installedClients === 0}
-						<SettingsStatus value="Not installed" tone="warning" />
-					{/if}
-				</div>
-				<Select
-					label="Linux client"
-					value={clients?.selected ?? ""}
-					options={clientOptions}
-					disabled={clientsLoading || clientsSaving || installedClients === 0}
-					onChange={(client) => void setClient(client)} />
-			</div>
-		</div>
-	</section>
-{:else if clientsError}
-	<div class="flex justify-end gap-2 px-1 pt-2">
-		<button
-			class="button"
-			type="button"
-			disabled={clientsLoading}
-			onclick={() => void loadClients()}>Try again</button>
-	</div>
 {/if}

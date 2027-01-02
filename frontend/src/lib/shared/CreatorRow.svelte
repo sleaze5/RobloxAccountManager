@@ -13,7 +13,7 @@
 	import { loadCreatorImage } from "./creator-images"
 	import type { CreatorKind } from "./creator-images"
 	import type { LabeledBadge } from "./labeled-badge"
-	import ProfileCard from "./ProfileCard.svelte"
+	import ProfileRow from "./ProfileRow.svelte"
 
 	let {
 		kind,
@@ -31,7 +31,7 @@
 		name: string
 		displayName?: string
 		hasVerifiedBadge: boolean
-		// role is absent when the card shows a group that the page does not
+		// role is absent when the row shows a group that the page does not
 		// relate to, such as the primary group of a user.
 		role?: CreatorRole
 		// memberRoleName is the role that the user of the page holds in the
@@ -94,7 +94,7 @@
 	}
 </script>
 
-<ProfileCard
+<ProfileRow
 	{kind}
 	{imageUrl}
 	{title}

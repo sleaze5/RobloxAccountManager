@@ -66,7 +66,8 @@
 			snapshot={{ premium: profile.premium, plus: profile.plus }} />
 		{#if profile.banned}
 			<span
-				class="inline-flex h-5 cursor-help items-center gap-1 rounded-sm border border-danger/40 bg-danger/10 px-1 text-2xs font-medium text-danger-muted"
+				class="badge cursor-help"
+				data-tone="danger"
 				data-tooltip="Roblox permanently banned this account">
 				<Icon svg={prohibitIcon} size={12} aria-hidden="true" />Terminated
 			</span>

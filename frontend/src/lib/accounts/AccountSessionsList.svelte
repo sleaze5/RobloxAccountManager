@@ -50,14 +50,14 @@
 {#if !sessions.sessions}
 	{#if sessions.loading}
 		<div class="settings-section">
-			<SettingsRowsSkeleton label="Loading sessions…" />
+			<SettingsRowsSkeleton label="Loading sessions…" hasIcon={false} />
 		</div>
 	{/if}
 {:else}
 	<section class="settings-section" aria-labelledby="account-sessions-title">
 		<h3 class="flex items-center justify-between gap-2">
 			<span id="account-sessions-title"
-				>Active sessions <span class="font-normal text-fg-muted"
+				>Active sessions <span class="heading-count"
 					>{sessions.sessions.length}</span
 				></span>
 			<button
@@ -74,20 +74,17 @@
 		<ul class="settings-rows" aria-label="Sessions" aria-busy={sessions.loading}>
 			{#each sessions.sessions as session}
 				<li class="settings-row justify-start gap-3">
-					<span
-						class="grid size-7 shrink-0 place-items-center rounded-md border border-line bg-raised text-fg-muted"
-						aria-hidden="true">
-						<Icon svg={icon(session)} size={16} />
-					</span>
+					<Icon
+						svg={icon(session)}
+						class="shrink-0 text-fg-muted"
+						size={16}
+						aria-hidden="true" />
 					<div class="settings-row-copy">
 						<strong class="flex min-w-0 items-center gap-1.5">
 							<span class="truncate">{device(session)}</span>
-							{#if session.current}<span class="shrink-0 server-tag"
-									>This app</span
+							{#if session.current}<span class="badge">This app</span
 								>{/if}
-							{#if session.trusted}<span class="shrink-0 server-tag"
-									>Trusted</span
-								>{/if}
+							{#if session.trusted}<span class="badge">Trusted</span>{/if}
 						</strong>
 						<span class="flex min-w-0 flex-wrap items-center gap-x-4">
 							<span class="flex min-w-0 items-center gap-1.5">

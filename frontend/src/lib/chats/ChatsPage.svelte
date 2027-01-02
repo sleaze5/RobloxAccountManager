@@ -101,7 +101,7 @@
 	<div
 		class="settings-layout"
 		style={`--sidebar-width: ${workspace.accountSettingsSidebarWidth}px;`}>
-		<div class="flex settings-sidebar flex-col gap-2 p-2" data-load-more-root>
+		<div class="settings-sidebar" data-load-more-root>
 			<ChatList {chat} />
 		</div>
 		<SidebarResizer
@@ -141,7 +141,7 @@
 						<p>Select a chat, or start a new one.</p>
 					{/if}
 					<button
-						class="button-primary"
+						class="button"
 						type="button"
 						aria-haspopup="dialog"
 						onclick={() => openPeopleDialog("create")}>

@@ -259,7 +259,7 @@
 
 <canvas
 	bind:this={canvas}
-	class="relative size-full animate-pop cursor-grab rounded-lg -outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus active:cursor-grabbing"
+	class="relative size-full animate-pop cursor-grab rounded-sm -outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus active:cursor-grabbing"
 	tabindex="0"
 	aria-label={`3D view of ${label}`}
 	aria-describedby={controlsDescriptionId}></canvas>

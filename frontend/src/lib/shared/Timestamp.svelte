@@ -20,7 +20,7 @@
 </script>
 
 <button
-	class="cursor-help rounded-md font-medium text-fg-muted transition-colors duration-100 hover:text-fg focus-visible:text-fg focus-visible:outline-offset-2"
+	class="cursor-help rounded-sm text-inherit transition-colors duration-100 hover:text-fg focus-visible:text-fg focus-visible:outline-offset-2"
 	type="button"
 	aria-label={tooltip}
 	data-tooltip={tooltip}

@@ -96,7 +96,7 @@
 			}
 		}} />
 	<button
-		class="button-icon size-8"
+		class="button-icon"
 		type="button"
 		aria-label={`Decrease ${label.toLowerCase()}`}
 		data-tooltip={`Decrease ${label.toLowerCase()}`}
@@ -105,7 +105,7 @@
 		<Icon svg={minusIcon} size={16} aria-hidden="true" />
 	</button>
 	<button
-		class="button-icon size-8"
+		class="button-icon"
 		type="button"
 		aria-label={`Increase ${label.toLowerCase()}`}
 		data-tooltip={`Increase ${label.toLowerCase()}`}

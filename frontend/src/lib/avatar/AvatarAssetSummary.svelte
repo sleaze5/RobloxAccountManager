@@ -14,20 +14,16 @@
 </script>
 
 <span class="flex min-w-0 flex-1 items-center gap-2">
-	<span
-		class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-md bg-raised"
-		aria-hidden="true">
+	<span class="thumbnail size-9" aria-hidden="true">
 		<ProfileImage
 			url={item.imageUrl}
 			fallbackIcon={avatarItemCategory(category).icon} />
 	</span>
-	<span class="flex min-w-0 flex-col">
-		<span class="truncate text-sm font-medium text-fg"
+	<span class="flex min-w-0 flex-col leading-snug">
+		<span class="truncate text-sm font-semibold text-fg"
 			>{item.name || "Unnamed item"}</span>
 		{#if typeLabel}
-			<span
-				class="truncate text-xs text-fg-faint group-hover/row:text-fg-muted group-data-open/row:text-fg-muted"
-				>{typeLabel}</span>
+			<span class="truncate text-2xs text-fg-muted">{typeLabel}</span>
 		{/if}
 	</span>
 </span>

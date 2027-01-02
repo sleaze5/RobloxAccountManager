@@ -172,7 +172,7 @@
 
 {#snippet unavailableValue(section: AccountDetailsSection)}
 	{#if details.sections.isSectionPending(section)}<Skeleton
-			className="w-28" />{:else}<span class="text-fg-faint">Unavailable</span
+			className="w-28" />{:else}<span class="text-fg-muted">Unavailable</span
 		>{/if}
 {/snippet}
 
@@ -185,7 +185,7 @@
 					<SavedPasswordValue accountId={account.id} />
 				{/key}
 			{:else}
-				<span class="text-fg-faint">Not saved</span>
+				<span class="text-fg-muted">Not saved</span>
 			{/if}
 			<AccountPasswordMenu
 				hasSavedPassword={account.hasSavedPassword}
@@ -245,7 +245,7 @@
 							<span>{pinLabels[snapshot.pin]}</span>
 							{#if snapshot.pin === PinState.PinLocked}
 								<button
-									class="-my-1 button h-6 self-center"
+									class="-my-1.5 button self-center"
 									type="button"
 									onclick={() => onEdit("pin")}>Unlock</button>
 							{/if}
@@ -266,7 +266,7 @@
 						{:else if genders[snapshot.gender]}
 							<span>{genders[snapshot.gender]}</span>
 						{:else}
-							<span class="text-fg-faint">None</span>
+							<span class="text-fg-muted">None</span>
 						{/if}
 					</dd>
 				</div>
@@ -327,7 +327,7 @@
 							)}
 						{:else}
 							<button
-								class="cursor-help rounded-md tabular-nums focus-visible:outline-offset-2"
+								class="cursor-help rounded-sm tabular-nums focus-visible:outline-offset-2"
 								type="button"
 								aria-label={`${snapshot.firstAccount ? "Yes" : "No"}. ${firstAccountHint}`}
 								data-tooltip={firstAccountHint}
@@ -362,7 +362,7 @@
 									? "Verified"
 									: "Not verified"}</small>
 						{:else}
-							<span class="text-fg-faint">None</span>
+							<span class="text-fg-muted">None</span>
 						{/if}
 						{#if !missing(AccountDetailsSection.DetailsSectionEmail)}
 							{@render edit("email", "Change email")}
@@ -389,7 +389,7 @@
 									? "Verified"
 									: "Not verified"}</small>
 						{:else}
-							<span class="text-fg-faint">None</span>
+							<span class="text-fg-muted">None</span>
 						{/if}
 					</dd>
 				</div>
@@ -455,7 +455,7 @@
 							<SensitiveValue label="Account location"
 								>{snapshot.location}</SensitiveValue>
 						{:else}
-							<span class="text-fg-faint">None</span>
+							<span class="text-fg-muted">None</span>
 						{/if}
 					</dd>
 				</div>

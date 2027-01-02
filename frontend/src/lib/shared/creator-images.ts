@@ -5,8 +5,8 @@ export type CreatorKind = "User" | "Group"
 const imageRequestsByCreatorKey = new Map<string, Promise<string>>()
 
 // loadCreatorImage reads the avatar headshot of a user or the icon of a
-// group once, and shares it between every card that shows the creator. A
-// failed read resolves to an empty image, and the next card reads it again.
+// group once, and shares it between every row that shows the creator. A
+// failed read resolves to an empty image, and the next row reads it again.
 export function loadCreatorImage(
 	kind: CreatorKind,
 	creatorId: number,
@@ -31,7 +31,7 @@ async function readCreatorImage(kind: CreatorKind, creatorId: number): Promise<s
 				: await accountBackend.GetAvatarHeadshots([creatorId])
 		return images?.[0]?.imageUrl ?? ""
 	} catch {
-		// The card shows the creator without an image, and the backend logs
+		// The row shows the creator without an image, and the backend logs
 		// the failure.
 		return ""
 	}

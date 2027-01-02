@@ -30,7 +30,7 @@
 </script>
 
 <div
-	class="absolute inset-x-0 bottom-0 flex h-11 animate-enter items-center gap-2 border-t border-line bg-overlay pr-2 pl-3"
+	class="absolute inset-x-0 bottom-0 flex h-10 animate-enter items-center gap-2 border-t border-line-subtle bg-overlay px-3"
 	role="toolbar"
 	aria-label={label}>
 	<span class="checkbox shrink-0">
@@ -45,7 +45,7 @@
 		<CheckboxMark isIndeterminate={isPartlySelected} />
 	</span>
 	<span class="min-w-0 flex-1 truncate text-xs text-fg-muted" aria-live="polite"
-		><strong class="font-mono font-medium text-fg">{selectedCount}</strong>
+		><strong class="font-semibold text-fg tabular-nums">{selectedCount}</strong>
 		selected</span>
 	{@render children()}
 	<button

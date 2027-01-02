@@ -55,7 +55,7 @@
 	</div>
 
 	{#if assets.length === 0}
-		<div class="empty-state py-10" role="status">
+		<div class="empty-state" role="status">
 			<Icon svg={tShirtIcon} size={28} aria-hidden="true" />
 			<h2>Nothing worn</h2>
 			<p>
@@ -80,7 +80,7 @@
 				<span class="pointer-events-auto flex gap-1">
 					{#if savedAssetIds.has(asset.item.itemId) && avatar.adjustmentLimitsOf(asset.item.typeName)}
 						<button
-							class="button-icon size-6 bg-overlay"
+							class="button-ghost-sm bg-overlay"
 							type="button"
 							aria-label={`Adjust ${asset.item.name || "item"}`}
 							data-tooltip="Adjust placement"
@@ -92,7 +92,7 @@
 						</button>
 					{/if}
 					<button
-						class="button-icon size-6 bg-overlay"
+						class="button-ghost-sm bg-overlay"
 						type="button"
 						aria-label={`Take off ${asset.item.name || "item"}`}
 						data-tooltip="Take off"

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from "svelte"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import funnelIcon from "@phosphor-icons/core/regular/funnel.svg?raw"
 	import magnifyingGlassIcon from "@phosphor-icons/core/regular/magnifying-glass.svg?raw"
@@ -18,9 +19,14 @@
 
 	let {
 		universeDeveloperProducts,
+		viewChoice,
+		placeId,
 		gameName,
 	}: {
 		universeDeveloperProducts: UniverseDeveloperProducts
+		// viewChoice switches between this list and the game passes.
+		viewChoice: Snippet
+		placeId: number
 		gameName: string
 	} = $props()
 
@@ -75,7 +81,8 @@
 	notifyErrors("Developer products not loaded", () => universeDeveloperProducts.error)
 </script>
 
-<div class="list-toolbar" role="group" aria-label="Developer product filters">
+<div class="list-toolbar flex-wrap" role="group" aria-label="Developer product filters">
+	{@render viewChoice()}
 	<div class="segmented" role="radiogroup" aria-label="Show developer products">
 		{#each filterOptions as option (option.id)}
 			<label>
@@ -90,13 +97,13 @@
 			</label>
 		{/each}
 	</div>
-	<div class="search-field h-7 w-56 flex-none">
+	<div class="search-field w-56 flex-none">
 		<Icon svg={magnifyingGlassIcon} size={14} aria-hidden="true" />
 		<input
 			bind:this={searchInput}
 			type="search"
-			placeholder="Search developer products"
-			aria-label="Search developer products by name or description"
+			placeholder="Filter developer products"
+			aria-label="Filter developer products by name or description"
 			autocomplete="off"
 			spellcheck="false"
 			disabled={!universeDeveloperProducts.developerProducts}
@@ -111,15 +118,14 @@
 		{/if}
 	</div>
 	{#if developerProducts.length > 0}
-		<p class="ml-auto font-mono text-2xs text-fg-muted" role="status">
-			<strong class="font-semibold text-fg"
-				>{numbers.format(forSaleCount)}</strong>
+		<p class="ml-auto count-line" role="status">
+			<strong>{numbers.format(forSaleCount)}</strong>
 			of {numbers.format(developerProducts.length)} for sale
 		</p>
 	{/if}
 </div>
 
-<div class="@container min-h-0 flex-1 overflow-auto">
+<div class="@container min-h-0 flex-1 scrollbar-stable overflow-auto">
 	{#if universeDeveloperProducts.error && !universeDeveloperProducts.developerProducts}
 		<div class="empty-state h-full">
 			<Icon svg={warningIcon} size={28} aria-hidden="true" />
@@ -186,6 +192,7 @@
 	{const developerProductId = $derived(shown.developerProductId)}
 	<DeveloperProductDialog
 		developerProduct={shown}
+		{placeId}
 		{gameName}
 		onClose={() => void closeDeveloperProduct(developerProductId)} />
 {/if}

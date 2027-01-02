@@ -92,7 +92,7 @@
 		</div>
 		{#if isLoading}
 			<span class="inline-flex h-7 w-9 shrink-0 items-center" aria-hidden="true"
-				><span class="h-5 w-full skeleton rounded-full"></span></span>
+				><span class="h-5 w-full skeleton rounded-sm"></span></span>
 		{:else}
 			<label class="switch">
 				<input
@@ -113,20 +113,20 @@
 	</div>
 {:else if type === "control"}
 	<div
-		class="flex flex-col gap-2 border-b border-line-subtle px-3 py-2.5 last:border-b-0"
+		class="flex flex-col gap-2 border-b border-line-subtle py-2.5 last:border-b-0"
 		data-setting={id}>
 		<div class="settings-row-copy">
 			{@render details()}
 		</div>
 		{#if isLoading}
-			<span class="h-7 w-48 skeleton rounded-md" aria-hidden="true"></span>
+			<span class="h-7 w-48 skeleton rounded-sm" aria-hidden="true"></span>
 		{:else}
 			{@render control?.()}
 		{/if}
 	</div>
 {:else}
 	<div
-		class="flex flex-col gap-2 border-b border-line-subtle px-3 py-2.5 last:border-b-0"
+		class="flex flex-col gap-2 border-b border-line-subtle py-2.5 last:border-b-0"
 		data-setting={id}>
 		<div class="settings-row-copy">
 			{@render details()}

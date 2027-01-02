@@ -1,13 +1,12 @@
 <script lang="ts" module>
 	import type { CreatorKind } from "./creator-images"
 
-	export type ProfileCardKind = CreatorKind | "Game"
+	export type ProfileKind = CreatorKind | "Game"
 </script>
 
 <script lang="ts">
 	import bookmarkFillIcon from "@phosphor-icons/core/fill/bookmark-simple-fill.svg?raw"
 	import starFillIcon from "@phosphor-icons/core/fill/star-fill.svg?raw"
-	import caretRightIcon from "@phosphor-icons/core/regular/caret-right.svg?raw"
 	import gameControllerIcon from "@phosphor-icons/core/regular/game-controller.svg?raw"
 	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
 	import userIcon from "@phosphor-icons/core/regular/user.svg?raw"
@@ -17,9 +16,9 @@
 	import LabeledBadges from "./LabeledBadges.svelte"
 	import ProfileImage from "./ProfileImage.svelte"
 
-	// ProfileCard shows a Roblox user, group, or game: its image, its name, a
-	// line below the name, and badges. With an action, the whole card is a
-	// button that ends in a caret.
+	// ProfileSummary is the content of every row that shows a Roblox user, a
+	// group, or a game: its image, its name, a line below the name, and badges,
+	// which move below the lines when the row is too narrow.
 	let {
 		kind,
 		imageUrl,
@@ -32,15 +31,15 @@
 		isFavorite = false,
 		isBookmarked = false,
 		badges = [],
-		action,
+		isCompact = false,
 	}: {
-		kind: ProfileCardKind
+		kind: ProfileKind
 		imageUrl: string
 		// cornerImageUrl shows a small image on the corner of the image, such
 		// as the root place of a subplace.
 		cornerImageUrl?: string
 		title: string
-		// context names what the card belongs to, such as the root place of a
+		// context names what the row belongs to, such as the root place of a
 		// subplace.
 		context?: string
 		// subtitle is the username of a user, a short fact about a group, or
@@ -50,41 +49,43 @@
 		// hasVerifiedCreator marks the creator that the subtitle of a game
 		// names as verified.
 		hasVerifiedCreator?: boolean
-		// isFavorite marks a saved account with the Favorite tag.
+		// isFavorite marks a saved account with the Favorite tag, or the
+		// primary group of an account.
 		isFavorite?: boolean
 		// isBookmarked marks a bookmarked game.
 		isBookmarked?: boolean
 		badges?: LabeledBadge[]
-		action?: { label: string; open: () => void }
+		// isCompact suits a list inside a dialog or another row.
+		isCompact?: boolean
 	} = $props()
 
-	const fallbackIcons: Record<ProfileCardKind, string> = {
+	const fallbackIcons: Record<ProfileKind, string> = {
 		User: userIcon,
 		Group: usersThreeIcon,
 		Game: gameControllerIcon,
 	}
-
-	const cardClass =
-		"flex h-full w-full min-w-0 flex-col gap-2 rounded-lg border border-line p-2 text-left"
 </script>
 
-{#snippet content()}
-	<span class="flex min-w-0 items-center gap-2">
-		<span class="relative shrink-0" aria-hidden="true">
-			<span
-				class="grid size-8 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised">
-				<ProfileImage url={imageUrl} fallbackIcon={fallbackIcons[kind]} />
-			</span>
-			{#if cornerImageUrl}<span
-					class="absolute -right-1 -bottom-1 grid size-4 place-items-center overflow-hidden rounded-sm border border-line-strong bg-raised ring-2 ring-canvas"
-					><ProfileImage
-						url={cornerImageUrl}
-						fallbackIcon={fallbackIcons[kind]} /></span
-				>{/if}
+<span class="flex min-w-0 flex-1 items-center gap-2">
+	<span class="relative shrink-0" aria-hidden="true">
+		<span class={["thumbnail", isCompact ? "size-7" : "size-9"]}>
+			<ProfileImage url={imageUrl} fallbackIcon={fallbackIcons[kind]} />
 		</span>
-		<span class="flex min-w-0 flex-1 flex-col leading-snug">
+		{#if cornerImageUrl}<span
+				class="thumbnail absolute -right-1 -bottom-1 size-4 ring-2 ring-canvas"
+				><ProfileImage
+					url={cornerImageUrl}
+					fallbackIcon={fallbackIcons[kind]} /></span
+			>{/if}
+	</span>
+	<span class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+		<span class="flex min-w-28 flex-1 flex-col leading-snug">
 			<span class="flex min-w-0 items-center gap-1">
-				<strong class="truncate text-xs font-semibold text-fg">{title}</strong>
+				<strong
+					class={[
+						"truncate font-semibold text-fg",
+						isCompact ? "text-xs" : "text-sm",
+					]}>{title}</strong>
 				{#if hasVerifiedBadge}<Icon
 						svg={sealCheckIcon}
 						class="shrink-0 text-fg-muted"
@@ -96,7 +97,9 @@
 						svg={starFillIcon}
 						class="shrink-0 animate-pop text-accent-strong"
 						size={12}
-						aria-label="Favorite" />{/if}
+						aria-label={kind === "Group"
+							? "Primary group"
+							: "Favorite"} />{/if}
 				{#if isBookmarked}<Icon
 						svg={bookmarkFillIcon}
 						class="shrink-0 animate-pop text-accent-strong"
@@ -114,35 +117,10 @@
 						aria-label="Verified creator" />{/if}
 			</span>
 		</span>
-		{#if action}<Icon
-				svg={caretRightIcon}
-				class="shrink-0 text-fg-faint"
-				data-nudge="right"
-				size={14}
-				aria-hidden="true" />{/if}
+		{#if badges.length > 0}
+			<span class="flex min-w-0 flex-wrap items-center gap-1">
+				<LabeledBadges {badges} />
+			</span>
+		{/if}
 	</span>
-	{#if badges.length > 0}
-		<span class="flex min-w-0 flex-wrap items-center gap-1">
-			<LabeledBadges {badges} />
-		</span>
-	{/if}
-{/snippet}
-
-{#if action}
-	<button
-		class={[
-			cardClass,
-			"transition-colors duration-100 hover:border-line-strong hover:bg-hover",
-		]}
-		type="button"
-		data-tooltip={action.label}
-		data-tooltip-strong={title}
-		onclick={action.open}>
-		{@render content()}
-		<span class="sr-only">{action.label}</span>
-	</button>
-{:else}
-	<div class={cardClass}>
-		{@render content()}
-	</div>
-{/if}
+</span>

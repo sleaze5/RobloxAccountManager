@@ -1,7 +1,7 @@
 <script lang="ts">
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import type { UserPrimaryGroup } from "../backend/bridge"
-	import CreatorCard from "./CreatorCard.svelte"
+	import CreatorRow from "./CreatorRow.svelte"
 	import Icon from "./Icon.svelte"
 
 	let { group }: { group: UserPrimaryGroup } = $props()
@@ -13,7 +13,7 @@
 	</dt>
 	<dd>
 		<div class="w-72 max-w-full">
-			<CreatorCard
+			<CreatorRow
 				kind="Group"
 				creatorId={group.id}
 				name={group.name}

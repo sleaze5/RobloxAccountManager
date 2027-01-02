@@ -32,7 +32,7 @@
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import { OnlineStatusType, SessionState, SocialList } from "../backend/bridge"
 	import { moderationLabel } from "../accounts/moderation.svelte"
-	import type { GamePlace, SocialUser } from "../backend/bridge"
+	import type { SocialUser } from "../backend/bridge"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import { onlineStatusDetail, onlineStatusLabel } from "../accounts/account-model"
 	import AccountSwitcher from "../layout/AccountSwitcher.svelte"
@@ -267,6 +267,19 @@
 			if (subpage) store.subpage = subpage
 		},
 		openOverview: () => void closeSubpage(),
+		menu: {
+			owner: "data-social-menu",
+			get isOpen() {
+				return !!store.menu?.isFromProfile
+			},
+			get isDisabled() {
+				return !selected
+			},
+			toggle: (event) => {
+				if (store.menu) store.closeMenu()
+				else if (selected) store.openMenu(event, selected, true)
+			},
+		},
 	}
 	setProfilePages(profilePages)
 
@@ -274,7 +287,6 @@
 		const closedSubpage = store.subpage
 		store.subpage = null
 		await tick()
-		detailPane?.scrollTo({ top: 0 })
 		detailPane
 			?.querySelector<HTMLButtonElement>(
 				`[data-subpage-button="${closedSubpage}"]`,
@@ -371,9 +383,7 @@
 						size={12}
 						aria-label="Trusted friend" />{/if}
 			</strong>
-			<small
-				class="truncate text-2xs text-fg-faint group-hover/row:text-fg-muted group-data-selected/row:text-fg-muted"
-				>{subtitle(person)}</small>
+			<small class="truncate text-2xs text-fg-muted">{subtitle(person)}</small>
 			{#if detail && person.onlineStatus}<OnlineStatusLine
 					onlineStatus={person.onlineStatus} />{/if}
 		</span>
@@ -456,9 +466,7 @@
 								size={12}
 								aria-hidden="true" />
 						{/if}
-						<span
-							class="relative grid size-5 shrink-0 place-items-center overflow-hidden rounded-sm border border-line-strong bg-raised"
-							aria-hidden="true"
+						<span class="thumbnail size-5" aria-hidden="true"
 							><ProfileImage url={subject.imageUrl} /></span>
 						<span class="min-w-0 truncate text-fg" aria-current="page"
 							>{personName(subject)}</span>
@@ -547,7 +555,7 @@
 				<div
 					class={[
 						"min-h-0 scrollbar-stable overflow-y-auto",
-						(hasPlayerSearch || selection.isSelecting) && "pb-12",
+						(hasPlayerSearch || selection.isSelecting) && "pb-10",
 					]}
 					data-load-more-root
 					role="group"
@@ -702,9 +710,7 @@
 		<div
 			class={[
 				"@container min-w-0 flex-1",
-				selected && store.subpage
-					? "overflow-hidden"
-					: "overflow-x-hidden overflow-y-auto",
+				selected ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto",
 			]}
 			bind:this={detailPane}>
 			{#if selected && store.subpage === "avatar"}
@@ -728,7 +734,7 @@
 				{/key}
 			{:else if selected}
 				{#key selected.userId}
-					<div class="animate-enter">
+					<div class="h-full animate-enter">
 						<SocialProfile
 							{store}
 							{accounts}

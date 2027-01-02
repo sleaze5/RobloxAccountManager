@@ -5,7 +5,7 @@
 	let {
 		index,
 		className = "h-12",
-		imageClass = "size-9 rounded-md",
+		imageClass = "size-9 rounded-sm",
 	}: { index: number; className?: string; imageClass?: string } = $props()
 
 	const nameWidths = ["w-32", "w-24", "w-36", "w-28"],

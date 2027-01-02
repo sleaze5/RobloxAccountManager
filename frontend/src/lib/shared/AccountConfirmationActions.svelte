@@ -18,7 +18,7 @@
 	class="mt-3 flex items-center justify-between gap-3 border-t border-line-subtle pt-3">
 	<div class="flex min-w-0 items-center gap-2">
 		<AccountAvatar {account} className="size-7" />
-		<div class="flex min-w-0 flex-col leading-tight">
+		<div class="flex min-w-0 flex-col leading-snug">
 			<span class="truncate text-xs font-medium text-fg"
 				>@{account.username}</span>
 			{@render details?.()}

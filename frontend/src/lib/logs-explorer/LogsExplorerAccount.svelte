@@ -2,8 +2,8 @@
 	import vaultIcon from "@phosphor-icons/core/regular/vault.svg?raw"
 	import { getProfilePreviews } from "../shared/profile-preview"
 	import type { LabeledBadge } from "../shared/labeled-badge"
-	import ProfileCard from "../shared/ProfileCard.svelte"
-	import ProfileCardSkeleton from "../shared/ProfileCardSkeleton.svelte"
+	import ProfileRow from "../shared/ProfileRow.svelte"
+	import ProfileRowSkeleton from "../shared/ProfileRowSkeleton.svelte"
 	import { accountBackend, TagKind } from "../backend/bridge"
 
 	interface LogUser {
@@ -90,7 +90,7 @@
 <div class="w-72 max-w-full" aria-busy={!user && !isUserUnavailable}>
 	{#if user}
 		{const shownUser = $derived(user)}
-		<ProfileCard
+		<ProfileRow
 			kind="User"
 			imageUrl={avatarUrl}
 			title={shownUser.displayName || shownUser.username}
@@ -108,12 +108,12 @@
 					}),
 			}} />
 	{:else if isUserUnavailable}
-		<ProfileCard
+		<ProfileRow
 			kind="User"
 			imageUrl={avatarUrl}
 			title="Unavailable"
 			subtitle={`User ID ${userId}`} />
 	{:else}
-		<ProfileCardSkeleton label="Loading user…" />
+		<ProfileRowSkeleton label="Loading user…" />
 	{/if}
 </div>

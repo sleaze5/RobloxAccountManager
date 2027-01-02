@@ -26,7 +26,7 @@
 
 <div class="absolute top-2 right-2 z-10 flex gap-1">
 	<button
-		class="button-icon bg-overlay"
+		class="button-ghost bg-overlay"
 		type="button"
 		aria-label="Show coordinates"
 		aria-pressed={viewerOverlays.isCoordinatesShown}
@@ -37,7 +37,7 @@
 		<Icon svg={rulerIcon} size={16} aria-hidden="true" />
 	</button>
 	<button
-		class="button-icon bg-overlay"
+		class="button-ghost bg-overlay"
 		type="button"
 		aria-label="Reset view"
 		data-tooltip="Reset view"
@@ -46,7 +46,7 @@
 	</button>
 	<button
 		bind:this={sceneButton}
-		class="button-icon bg-overlay"
+		class="button-ghost bg-overlay"
 		type="button"
 		aria-label="Camera and lighting"
 		aria-expanded={isSceneControlsOpen}

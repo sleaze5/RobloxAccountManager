@@ -220,7 +220,7 @@
 								placeholder="Username or id:123"
 								disabled={store.launching} />
 						</label>
-						<label class="check-option h-8 items-center whitespace-nowrap">
+						<label class="check-option h-7 items-center whitespace-nowrap">
 							<span class="checkbox">
 								<input
 									bind:checked={store.launchInput.resolveCurrentGame}
@@ -234,7 +234,7 @@
 				</div>
 			</div>
 			<div
-				class="flex h-10 shrink-0 items-center justify-end gap-2 border-t border-line-subtle px-3 py-1">
+				class="flex h-10 shrink-0 items-center justify-end gap-2 border-t border-line-subtle px-3">
 				<div
 					class="mr-auto flex shrink-0 items-center gap-2 text-xs text-fg-muted">
 					<span id="launch-method-label">Method:</span>

@@ -180,24 +180,27 @@
 	notifyErrors("Game passes not loaded", () => universeGamePasses.error)
 </script>
 
+{#snippet viewChoice()}
+	<div class="segmented" role="radiogroup" aria-label="Store list">
+		{#each views as option (option.id)}
+			<label data-tooltip={option.tooltip} data-tooltip-side="bottom-end">
+				<input
+					type="radio"
+					name={`${filterID}-view`}
+					value={option.id}
+					checked={view === option.id}
+					onchange={() => (store.storeView = option.id)} />
+				<span>{option.label}</span>
+			</label>
+		{/each}
+	</div>
+{/snippet}
+
 <section class="settings-page min-w-0" aria-labelledby="game-passes-title">
 	<ProfilePageHeader
 		titleId="game-passes-title"
 		title={view === "gamePasses" ? "Game passes" : "Developer products"}
 		subtitle={store.displayName(place)}>
-		<div class="segmented" role="radiogroup" aria-label="Store list">
-			{#each views as option (option.id)}
-				<label data-tooltip={option.tooltip} data-tooltip-side="bottom-end">
-					<input
-						type="radio"
-						name={`${filterID}-view`}
-						value={option.id}
-						checked={view === option.id}
-						onchange={() => (store.storeView = option.id)} />
-					<span>{option.label}</span>
-				</label>
-			{/each}
-		</div>
 		<button
 			class="button-ghost"
 			type="button"
@@ -222,27 +225,31 @@
 	{#if view === "developerProducts"}
 		<DeveloperProductList
 			{universeDeveloperProducts}
+			{viewChoice}
+			placeId={place.placeId}
 			gameName={store.displayName(place)} />
-	{:else if account.id !== 0}
+	{:else}
 		<div class="list-toolbar" role="group" aria-label="Game pass filters">
-			<div class="segmented" role="radiogroup" aria-label="Show game passes">
-				{#each filterOptions as option (option.id)}
-					<label>
-						<input
-							type="radio"
-							name={`${filterID}-filter`}
-							value={option.id}
-							checked={filter === option.id}
-							disabled={!hasOwnership}
-							onchange={() => (filter = option.id)} />
-						<span>{option.label}</span>
-					</label>
-				{/each}
-			</div>
-			{#if hasOwnership && gamePasses.length > 0}
-				<p class="ml-auto font-mono text-2xs text-fg-muted" role="status">
-					<strong class="font-semibold text-fg"
-						>{numbers.format(ownedCount)}</strong>
+			{@render viewChoice()}
+			{#if account.id !== 0}
+				<div class="segmented" role="radiogroup" aria-label="Show game passes">
+					{#each filterOptions as option (option.id)}
+						<label>
+							<input
+								type="radio"
+								name={`${filterID}-filter`}
+								value={option.id}
+								checked={filter === option.id}
+								disabled={!hasOwnership}
+								onchange={() => (filter = option.id)} />
+							<span>{option.label}</span>
+						</label>
+					{/each}
+				</div>
+			{/if}
+			{#if account.id !== 0 && hasOwnership && gamePasses.length > 0}
+				<p class="ml-auto count-line" role="status">
+					<strong>{numbers.format(ownedCount)}</strong>
 					of {numbers.format(gamePasses.length)} owned
 				</p>
 			{/if}
@@ -250,7 +257,7 @@
 	{/if}
 
 	{#if view === "gamePasses"}
-		<div class="@container min-h-0 flex-1 overflow-auto">
+		<div class="@container min-h-0 flex-1 scrollbar-stable overflow-auto">
 			{#if universeGamePasses.error && !universeGamePasses.gamePasses}
 				<div class="empty-state h-full">
 					<Icon svg={warningIcon} size={28} aria-hidden="true" />

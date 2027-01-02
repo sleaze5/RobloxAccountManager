@@ -2,7 +2,6 @@
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import caretRightIcon from "@phosphor-icons/core/regular/caret-right.svg?raw"
 	import atIcon from "@phosphor-icons/core/regular/at.svg?raw"
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
@@ -19,7 +18,7 @@
 	import type { ProfilePreviewSubject } from "../shared/profile-preview"
 	import {
 		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
+		openInBrowserAction,
 		robloxGamePassUrl,
 		robloxGameUrl,
 		robloxGroupUrl,
@@ -139,15 +138,7 @@
 	function moreActions(previewed: ProfilePreviewSubject): MenuAction[] {
 		const page = robloxPageOf(previewed)
 		return [
-			{
-				label: "Open in browser",
-				icon: globeHemisphereWestIcon,
-				disabled: !robloxPages.canOpen,
-				tooltip: robloxPages.canOpen
-					? undefined
-					: openInBrowserUnavailableReason,
-				onSelect: () => robloxPages.open(page.pageUrl),
-			},
+			openInBrowserAction(robloxPages, page.pageUrl),
 			...(previewed.kind === "User" && previewed.username
 				? [
 						copyAction(

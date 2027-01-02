@@ -14,7 +14,7 @@
 		RobloxNotificationUser,
 		RobloxNotificationView,
 	} from "../backend/bridge"
-	import GameCard from "../games/GameCard.svelte"
+	import GameRow from "../games/GameRow.svelte"
 	import { relativeTime } from "../shared/timestamp"
 
 	let {
@@ -51,11 +51,9 @@
 </script>
 
 <li
-	class="flex min-w-0 animate-enter gap-3 rounded-lg border border-line p-3"
+	class="flex min-w-0 animate-enter gap-3 border-b border-line-subtle p-3"
 	aria-labelledby={`roblox-notification-${notification.id}`}>
-	<span
-		class="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-		aria-hidden="true">
+	<span class="thumbnail size-9" aria-hidden="true">
 		<ProfileImage
 			url={notification.imageUrl}
 			fallbackIcon={fallbackIcons[notification.imageKind]} />
@@ -101,7 +99,7 @@
 		</div>
 		{#if action?.join && action.join.universeId > 0}
 			<div class="w-72 max-w-full animate-enter">
-				<GameCard
+				<GameRow
 					universeId={action.join.universeId}
 					placeId={action.join.placeId} />
 			</div>

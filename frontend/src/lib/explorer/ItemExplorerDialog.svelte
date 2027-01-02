@@ -227,7 +227,7 @@ source viewer closes before the explorer. -->
 	</div>
 
 	<div
-		class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-canvas">
+		class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-sm border border-line bg-canvas">
 		{#if tree}
 			<div class="flex min-h-0 flex-1">
 				<section
@@ -315,8 +315,8 @@ source viewer closes before the explorer. -->
 			<div class="flex min-h-0 flex-1" aria-busy="true">
 				<div
 					class="flex w-64 shrink-0 flex-col gap-1 border-r border-line-subtle bg-surface lg:w-72">
-					<div class="border-b border-line-subtle p-2">
-						<div class="h-8 skeleton rounded-md"></div>
+					<div class="list-toolbar">
+						<div class="h-7 w-full skeleton rounded-sm"></div>
 					</div>
 					<div class="flex flex-col py-1">
 						{#each skeletonRows as [indentClass, widthClass], index (index)}
@@ -337,7 +337,7 @@ source viewer closes before the explorer. -->
 				<div class="flex min-w-0 flex-1 flex-col">
 					<div
 						class="flex items-center gap-3 border-b border-line-subtle p-3">
-						<span class="size-9 shrink-0 skeleton rounded-md"></span>
+						<span class="size-9 shrink-0 skeleton rounded-sm"></span>
 						<div class="flex min-w-0 flex-1 flex-col">
 							<span class="skeleton-line w-32 text-sm"></span>
 							<span class="skeleton-line w-48 text-2xs"></span>

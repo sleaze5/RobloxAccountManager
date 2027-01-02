@@ -215,10 +215,7 @@ a press outside the panel and its trigger closes it. -->
 
 <button
 	bind:this={trigger}
-	class={[
-		"flex h-7 items-center justify-between gap-2 rounded-md border border-line bg-transparent px-2 text-xs font-medium text-fg-muted transition-colors duration-100 hover:border-line-strong hover:bg-hover hover:text-fg focus-visible:border-line-focus aria-expanded:border-line-strong aria-expanded:bg-hover aria-expanded:text-fg",
-		className,
-	]}
+	class={["select-trigger", className]}
 	type="button"
 	aria-label={triggerLabel}
 	aria-haspopup="dialog"
@@ -238,7 +235,7 @@ a press outside the panel and its trigger closes it. -->
 	<span class="flex min-w-0 items-baseline gap-1.5">
 		<span class="truncate">{selectedChoice?.label ?? "Animation"}</span>
 		{#if selectedChoice?.detail}
-			<span class="truncate text-2xs font-normal text-fg-faint"
+			<span class="truncate text-2xs font-normal text-fg-muted"
 				>{selectedChoice.detail}</span>
 		{/if}
 	</span>
@@ -253,7 +250,7 @@ a press outside the panel and its trigger closes it. -->
 	<div
 		bind:this={panel}
 		id={panelId}
-		class="fixed flex w-80 flex-col overflow-hidden rounded-xl border border-line-strong bg-overlay shadow-menu"
+		class="fixed flex w-80 flex-col overflow-hidden popover"
 		role="dialog"
 		aria-labelledby={headingId}
 		data-closes-on-escape
@@ -264,7 +261,7 @@ a press outside the panel and its trigger closes it. -->
 		in:menuIn
 		out:menuOut>
 		<h2 id={headingId} class="sr-only">Select an animation</h2>
-		<div class="p-2 pb-1">
+		<div class="p-3 pb-1">
 			<div class="search-field">
 				<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" />
 				<input
@@ -297,7 +294,7 @@ a press outside the panel and its trigger closes it. -->
 		<div
 			bind:this={list}
 			id={`${panelId}-list`}
-			class="h-64 scrollbar-stable overflow-y-auto overscroll-contain px-1 pb-1"
+			class="h-64 scrollbar-stable overflow-y-auto overscroll-contain pb-1"
 			role="listbox"
 			tabindex="-1"
 			aria-label="Animations and emotes"
@@ -311,8 +308,8 @@ a press outside the panel and its trigger closes it. -->
 						)}
 						<button
 							class={[
-								"flex w-full items-center justify-between gap-2 rounded-md px-2 text-left text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg aria-selected:bg-hover aria-selected:text-fg",
-								choice.group === "animationSet" ? "h-7" : "h-10 pl-1.5",
+								"menu-item",
+								choice.group !== "animationSet" && "min-h-10",
 							]}
 							type="button"
 							role="option"
@@ -322,7 +319,7 @@ a press outside the panel and its trigger closes it. -->
 							aria-selected={isSelected}
 							tabindex={choice.id === tabStopChoiceId ? 0 : -1}
 							onclick={() => choose(choice)}>
-							<span class="flex min-w-0 items-center gap-2">
+							<span class="flex items-center gap-2">
 								{#if choice.group === "animationSet"}
 									<Icon
 										svg={personSimpleRunIcon}
@@ -330,9 +327,7 @@ a press outside the panel and its trigger closes it. -->
 										size={16}
 										aria-hidden="true" />
 								{:else}
-									<span
-										class="relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-										aria-hidden="true"
+									<span class="thumbnail size-7" aria-hidden="true"
 										><ProfileImage
 											url={choice.imageUrl ?? ""}
 											fallbackIcon={personSimpleRunIcon} /></span>
@@ -349,7 +344,7 @@ a press outside the panel and its trigger closes it. -->
 							{#if isSelected}
 								<Icon
 									svg={checkIcon}
-									class="shrink-0"
+									class="ml-auto"
 									size={16}
 									aria-hidden="true" />
 							{/if}
@@ -359,7 +354,7 @@ a press outside the panel and its trigger closes it. -->
 						{const owned = $derived(section.owned)}
 						{#if owned.isLoading || (!owned.choices && !owned.error)}
 							<p
-								class="flex h-7 items-center gap-2 px-2 text-xs text-fg-muted"
+								class="flex h-7 items-center gap-2 px-3 text-xs text-fg-muted"
 								role="status">
 								<Icon
 									svg={circleNotchIcon}
@@ -370,7 +365,7 @@ a press outside the panel and its trigger closes it. -->
 							</p>
 						{:else if owned.error}
 							<div
-								class="flex flex-wrap items-center gap-x-2 px-2 py-1 text-xs text-fg-muted">
+								class="flex flex-wrap items-center gap-x-2 px-3 py-1 text-xs text-fg-muted">
 								<span class="min-w-0">Unavailable</span>
 								<button
 									class="button-text"
@@ -379,7 +374,7 @@ a press outside the panel and its trigger closes it. -->
 									>Try again</button>
 							</div>
 						{:else}
-							<p class="flex h-7 items-center px-2 text-xs text-fg-muted">
+							<p class="flex h-7 items-center px-3 text-xs text-fg-muted">
 								None
 							</p>
 						{/if}
@@ -388,7 +383,7 @@ a press outside the panel and its trigger closes it. -->
 			{/each}
 			{#if !hasMatches && terms.length > 0}
 				<div
-					class="flex flex-col items-start gap-1 px-2 py-3 text-xs text-fg-muted">
+					class="flex flex-col items-start gap-1 px-3 py-3 text-xs text-fg-muted">
 					<p>No matching animations or emotes</p>
 					<button
 						class="button-text"
@@ -403,7 +398,7 @@ a press outside the panel and its trigger closes it. -->
 
 		{#if library}
 			<form
-				class="flex flex-col gap-1.5 border-t border-line-subtle p-2"
+				class="flex flex-col gap-1.5 border-t border-line-subtle p-3"
 				novalidate
 				onsubmit={(event) => {
 					event.preventDefault()
@@ -424,7 +419,7 @@ a press outside the panel and its trigger closes it. -->
 						bind:value={reference}
 						oninput={() => library?.clearFindError()} />
 					<button
-						class="button h-8 shrink-0"
+						class="button shrink-0"
 						type="submit"
 						aria-busy={library.isFinding}
 						disabled={!reference.trim() || library.isFinding}

@@ -140,9 +140,9 @@
 				><Icon svg={xIcon} size={14} aria-hidden="true" /></button>
 		</div>
 	</div>
-	<div class="overflow-hidden rounded-md border border-line">
+	<div class="dialog-list">
 		<div
-			class="flex min-h-8 items-center justify-between gap-2 border-b border-line-subtle bg-fill px-2 text-xs text-fg-muted">
+			class="flex min-h-8 items-center justify-between gap-2 bg-fill px-3 text-fg-muted">
 			<label class="flex cursor-pointer items-center gap-1 font-medium">
 				<span class="checkbox">
 					<input
@@ -155,7 +155,7 @@
 				</span>
 				<span>{allSelected ? "Clear selection" : "Select all"}</span>
 			</label>
-			<span class="font-mono text-fg-muted" role="status"
+			<span class="count-line" role="status"
 				>{selectedProcesses.length} of {processes.length} selected</span>
 		</div>
 		<div class="max-h-60 overflow-auto">
@@ -166,7 +166,7 @@
 				<tbody>
 					{#each processes as process (processKey(process))}
 						<tr
-							class="*:p-2 not-first:*:border-t not-first:*:border-line-subtle data-selected:*:bg-active"
+							class="*:px-3 *:py-2 not-first:*:border-t not-first:*:border-line-subtle data-selected:*:bg-active"
 							data-selected={selected.includes(processKey(process)) ||
 								undefined}>
 							<td class="w-8">
@@ -186,12 +186,12 @@
 							</td>
 							<td class="font-mono font-medium">{process.name}</td>
 							<td
-								class="text-right font-mono text-2xs whitespace-nowrap text-fg-faint"
+								class="text-right font-mono text-2xs whitespace-nowrap text-fg-muted"
 								>PID: {process.pid}</td>
 						</tr>
 					{:else}
 						<tr
-							><td colspan="3" class="p-4 text-center text-fg-faint">
+							><td colspan="3" class="p-4 text-center text-fg-muted">
 								<span role="status">
 									{#if loading}Loading processes…
 									{:else if snapshot?.supported === false}Not

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import eyeSlashIcon from "@phosphor-icons/core/regular/eye-slash.svg?raw"
-	import usersIcon from "@phosphor-icons/core/regular/users.svg?raw"
 	import type { FriendInServer, FriendPlace, GameServer } from "../backend/bridge"
 	import Icon from "../shared/Icon.svelte"
 	import Skeleton from "../shared/Skeleton.svelte"
@@ -63,17 +62,16 @@
 </script>
 
 {#snippet hiddenFriends(hidden: FriendInServer[], reason: string)}
-	<div
-		class="flex flex-col gap-2 rounded-lg border border-line-subtle bg-surface p-3">
+	<div class="flex flex-col gap-2">
 		<p class="flex items-center gap-1.5 text-2xs text-fg-muted">
 			<Icon svg={eyeSlashIcon} size={12} aria-hidden="true" />
 			{reason}
 		</p>
 		<ul
-			class="flex min-w-0 flex-wrap gap-1.5"
+			class="flex min-w-0 flex-wrap gap-x-4 gap-y-0.5"
 			aria-label={friendCountLabel(hidden.length)}>
 			{#each hidden as friend (friend.userId)}
-				<li class="min-w-0"><ServerFriend {friend} /></li>
+				<ServerFriend {friend} />
 			{/each}
 		</ul>
 	</div>
@@ -83,8 +81,7 @@
 	<h3 {id} class="flex min-w-0 items-center gap-2 text-2xs text-fg-muted">
 		<span class="min-w-0 truncate font-semibold text-fg">{name}</span>
 		{#if detail}<span class="shrink-0">{detail}</span>{/if}
-		<span class="ml-auto shrink-0 font-mono text-fg-faint"
-			>{friendCountLabel(count)}</span>
+		<span class="ml-auto shrink-0 count-line">{friendCountLabel(count)}</span>
 	</h3>
 {/snippet}
 
@@ -93,10 +90,9 @@
 	aria-labelledby={headingID}
 	aria-busy={friendsInGame.loading}>
 	<h2 id={headingID} class="section-heading">
-		<Icon svg={usersIcon} class="text-fg-faint" size={14} aria-hidden="true" />
 		Friends in this game
 		{#if friendCount > 0}
-			<span class="heading-count">{friendCountLabel(friendCount)}</span>
+			<span class="heading-count">{friendCount}</span>
 		{/if}
 	</h2>
 	{#if !friends}
@@ -126,7 +122,7 @@
 				)}
 				{#if friendPlace.servers?.length}
 					<ol
-						class="flex flex-col gap-2"
+						class="-mx-3 flex flex-col border-t border-line-subtle"
 						aria-label={`Servers in ${friendPlace.name}`}>
 						{#each friendPlace.servers as server (server.serverId)}
 							{const listed = $derived(

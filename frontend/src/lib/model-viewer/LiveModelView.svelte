@@ -153,7 +153,7 @@
 			// A headshot shows in a circle wherever Roblox shows a profile picture.
 			thumbnailFraming?.image === "headshot"
 				? "rounded-full border border-line-strong"
-				: "rounded-lg",
+				: "rounded-sm",
 		]}>
 	</div>
 	<span id={controlsDescriptionId} class="sr-only"

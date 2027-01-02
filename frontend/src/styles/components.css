@@ -1,5 +1,5 @@
 @utility button-base {
-	@apply inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md border border-line bg-transparent px-3 text-xs font-medium whitespace-nowrap text-fg-muted;
+	@apply inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-sm border border-line bg-transparent px-3 text-xs font-medium whitespace-nowrap text-fg-muted;
 	transition-property: color, background-color, border-color, scale;
 	transition-duration:
 		var(--duration-fast), var(--duration-fast), var(--duration-fast),
@@ -12,10 +12,10 @@
 }
 
 @utility button-primary {
-	@apply button-base border-line-strong bg-raised text-fg-bright;
+	@apply button-base border-fg bg-fg text-canvas;
 
 	&:hover:where(:not(:disabled)) {
-		@apply border-line-focus bg-raised-hover;
+		@apply border-fg-bright bg-fg-bright;
 	}
 }
 
@@ -57,7 +57,7 @@
 }
 
 @utility button-text {
-	@apply flex items-center gap-1 rounded-md py-1 text-xs text-fg-muted transition-colors duration-100 focus-visible:outline-offset-2;
+	@apply flex items-center gap-1 rounded-sm py-1 text-xs text-fg-muted transition-colors duration-100 focus-visible:outline-offset-2;
 
 	&:hover:where(:not(:disabled)) {
 		@apply text-fg;
@@ -71,7 +71,7 @@
 }
 
 @utility button-close {
-	@apply grid size-6 shrink-0 place-items-center rounded-md text-inherit transition-colors duration-100;
+	@apply grid size-6 shrink-0 place-items-center rounded-sm text-inherit transition-colors duration-100;
 
 	&:hover {
 		@apply bg-hover-overlay;
@@ -79,11 +79,19 @@
 }
 
 @utility field {
-	@apply h-8 w-full min-w-0 rounded-md border border-line bg-transparent px-2 text-sm text-fg outline-0 transition-colors duration-100 placeholder:text-fg-faint focus:border-line-focus disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-danger/40;
+	@apply h-7 w-full min-w-0 rounded-sm border border-line bg-transparent px-2 text-sm text-fg outline-0 transition-colors duration-100 placeholder:text-fg-faint focus:border-line-focus disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-danger/40;
+}
+
+@utility select-trigger {
+	@apply flex h-7 items-center justify-between gap-2 rounded-sm border border-line bg-transparent px-2 text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:border-line-focus aria-expanded:bg-hover aria-expanded:text-fg;
 }
 
 @utility search-field {
-	@apply flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-line bg-transparent px-2 text-fg-faint transition-colors duration-100 focus-within:border-line-focus;
+	@apply flex h-7 min-w-0 flex-1 items-center gap-2 rounded-sm border border-line bg-transparent px-2 text-fg-faint transition-colors duration-100 focus-within:border-line-focus;
+
+	& > svg {
+		@apply shrink-0;
+	}
 
 	& input {
 		@apply w-full min-w-0 bg-transparent text-xs text-fg outline-0 placeholder:text-fg-faint;
@@ -94,7 +102,7 @@
 	}
 
 	& > button {
-		@apply grid size-5 shrink-0 place-items-center rounded-md text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg;
+		@apply grid size-5 shrink-0 place-items-center rounded-sm text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg;
 	}
 }
 
@@ -141,7 +149,7 @@
 	@apply h-4 w-full min-w-0 cursor-pointer appearance-none bg-transparent outline-0 disabled:cursor-not-allowed disabled:opacity-45;
 
 	&::-webkit-slider-runnable-track {
-		@apply h-1 rounded-full bg-raised;
+		@apply h-1 bg-raised;
 		background-image: linear-gradient(
 			to right,
 			transparent var(--range-fill-start, 0%),
@@ -153,7 +161,7 @@
 	}
 
 	&::-webkit-slider-thumb {
-		@apply -mt-1.5 size-4 appearance-none rounded-full border border-line-strong bg-fg transition-colors duration-100;
+		@apply -mt-1.5 h-4 w-2 appearance-none rounded-sm bg-fg transition-colors duration-100;
 	}
 
 	&:hover:not(:disabled)::-webkit-slider-thumb {
@@ -173,11 +181,11 @@
 	}
 
 	& > span {
-		@apply relative h-5 w-full rounded-full border border-line-control bg-raised transition-colors duration-100;
+		@apply relative h-5 w-full rounded-sm border border-line-control bg-raised transition-colors duration-100;
 	}
 
 	& > span::after {
-		@apply absolute top-0.5 left-1 size-3.5 rounded-full bg-fg-muted;
+		@apply absolute top-0.5 left-0.5 size-3.5 bg-fg-muted;
 		content: "";
 		transition-property: translate, background-color;
 		transition-duration: var(--duration-fast);
@@ -188,7 +196,7 @@
 	}
 
 	& input:checked + span::after {
-		@apply translate-x-3 bg-canvas;
+		@apply translate-x-4 bg-canvas;
 	}
 
 	& input:focus-visible + span {
@@ -232,10 +240,10 @@
 }
 
 @utility action-strip {
-	@apply flex h-7 shrink-0 items-center gap-px rounded-md border border-line p-px;
+	@apply flex shrink-0 items-center gap-1;
 
 	& > :where(button) {
-		@apply inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-fg-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-45 aria-pressed:bg-raised aria-pressed:text-fg data-[tone=danger]:text-danger-muted data-[tone=warning]:text-warning;
+		@apply inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-fg-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-45 aria-pressed:bg-raised aria-pressed:text-fg data-[tone=danger]:text-danger-muted data-[tone=warning]:text-warning;
 		transition-property: color, background-color, scale;
 		transition-duration:
 			var(--duration-fast), var(--duration-fast), var(--duration-instant);
@@ -256,10 +264,10 @@
 }
 
 @utility segmented {
-	@apply grid auto-cols-fr grid-flow-col gap-0.5 rounded-md border border-line bg-transparent p-0.5;
+	@apply grid h-7 auto-cols-fr grid-flow-col overflow-hidden rounded-sm border border-line;
 
 	& > :is(button, label) {
-		@apply flex h-6 cursor-pointer items-center justify-center gap-1 rounded-sm px-2 text-xs font-medium whitespace-nowrap text-fg-faint transition-colors duration-100 hover:text-fg has-checked:bg-raised has-checked:text-fg has-focus-visible:outline-1 has-focus-visible:outline-focus aria-pressed:bg-raised aria-pressed:text-fg;
+		@apply flex cursor-pointer items-center justify-center gap-1 border-line px-2 text-xs font-medium whitespace-nowrap text-fg-muted transition-colors duration-100 not-first:border-l hover:bg-hover hover:text-fg has-checked:bg-raised-hover has-checked:text-fg has-focus-visible:outline-1 has-focus-visible:-outline-offset-1 has-focus-visible:outline-focus aria-pressed:bg-raised-hover aria-pressed:text-fg;
 	}
 
 	& > label > input {
@@ -271,28 +279,24 @@
 	}
 
 	& > button > span {
-		@apply font-mono text-2xs text-fg-faint;
-	}
-
-	& > [aria-pressed="true"] > span {
-		@apply text-fg-muted;
+		@apply font-mono text-2xs text-fg-muted;
 	}
 }
 
 @utility list-toolbar {
-	@apply flex min-h-10 shrink-0 items-center gap-2 border-b border-line-subtle px-3 py-1.5;
+	@apply flex min-h-10 shrink-0 items-center gap-2 border-b border-line-subtle px-3 py-1;
 }
 
 @utility list-row {
 	@apply relative transition-colors duration-100 hover:bg-hover data-open:bg-hover;
 
 	&::before {
-		@apply pointer-events-none absolute inset-y-0 left-0 w-0.5 scale-y-0 bg-accent transition-transform duration-150 ease-out;
+		@apply pointer-events-none absolute inset-y-0 left-0 w-0.5 scale-y-0 bg-accent transition-transform duration-75 ease-in-out;
 		content: "";
 	}
 
-	&:is([aria-selected="true"], [data-selected]) {
-		@apply bg-active before:scale-y-100 hover:bg-hover;
+	&:is([aria-selected="true"], [aria-current="page"], [data-selected]) {
+		@apply bg-active before:scale-y-100 before:duration-150 before:ease-out hover:bg-hover;
 	}
 }
 
@@ -338,23 +342,23 @@
 	@apply relative flex shrink-0 items-center justify-center gap-2 px-3 text-xs font-medium whitespace-nowrap text-fg-muted transition-colors duration-100 hover:text-fg aria-selected:text-fg aria-[current=page]:text-fg;
 
 	&::after {
-		@apply pointer-events-none absolute inset-x-3 bottom-0 h-0.5 scale-x-0 bg-accent transition-transform duration-150 ease-out;
+		@apply pointer-events-none absolute inset-x-3 bottom-0 h-0.5 scale-x-0 bg-accent transition-transform duration-75 ease-in-out;
 		content: "";
 	}
 
 	&:is([aria-current="page"], [aria-selected="true"])::after {
-		@apply scale-x-100;
+		@apply scale-x-100 duration-150 ease-out;
 	}
 }
 
 /* An item tile: the image well is the tile, and the name sits below it. The
    button that carries tile also carries group/tile. */
 @utility tile {
-	@apply flex h-full w-full min-w-0 flex-col gap-1.5 rounded-lg text-left aria-disabled:cursor-not-allowed aria-disabled:opacity-45;
+	@apply flex h-full w-full min-w-0 flex-col gap-1.5 rounded-sm text-left aria-disabled:cursor-not-allowed aria-disabled:opacity-45;
 }
 
 @utility tile-image {
-	@apply relative grid aspect-square w-full place-items-center overflow-hidden rounded-lg border border-line-subtle bg-raised transition-colors duration-100 group-hover/tile:border-line group-hover/tile:bg-raised-hover group-aria-disabled/tile:border-line-subtle group-aria-disabled/tile:bg-raised group-data-selected/tile:border-accent data-[shape=wide]:aspect-video;
+	@apply relative grid aspect-square w-full place-items-center overflow-hidden rounded-sm border border-line-subtle bg-raised transition-colors duration-100 group-hover/tile:border-line group-hover/tile:bg-raised-hover group-aria-disabled/tile:border-line-subtle group-aria-disabled/tile:bg-raised group-data-selected/tile:border-accent data-[shape=wide]:aspect-video;
 }
 
 @utility tile-zoom {
@@ -369,16 +373,20 @@
 	@apply flex h-9 shrink-0 items-stretch border-b border-line-subtle;
 }
 
-@utility sub-tab {
-	@apply flex h-6 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap text-fg-muted transition-colors duration-100 hover:text-fg aria-selected:bg-raised aria-selected:text-fg;
+/* popover is the surface of everything that floats over a page beside its
+   trigger. Add the width and the padding that its content needs. */
+@utility popover {
+	@apply rounded-md border border-line-strong bg-overlay shadow-menu;
 }
 
 @utility menu {
-	@apply w-48 overflow-visible rounded-xl border border-line-strong bg-overlay p-1 shadow-menu;
+	@apply w-48 overflow-visible popover py-1;
 }
 
+/* menu-item is one row of anything that opens as a list: a menu, a dropdown, or
+   suggestions below a field. */
 @utility menu-item {
-	@apply flex h-7 w-full items-center gap-2 rounded-md px-2 text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg disabled:bg-transparent aria-pressed:bg-active aria-pressed:text-fg;
+	@apply flex min-h-7 w-full items-center gap-2 px-3 text-left text-xs font-medium text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg focus-visible:bg-hover focus-visible:text-fg disabled:bg-transparent aria-pressed:bg-active aria-pressed:text-fg aria-selected:bg-active aria-selected:text-fg;
 
 	& > span {
 		@apply min-w-0 truncate;
@@ -398,7 +406,7 @@
 }
 
 @utility menu-heading {
-	@apply mx-1 mt-2 mb-1 flex items-center gap-2 text-2xs font-semibold text-fg-faint before:h-px before:w-2 before:bg-line-subtle after:h-px after:flex-1 after:bg-line-subtle;
+	@apply flex items-center px-3 pt-3 pb-1 text-2xs font-semibold text-fg-faint;
 }
 
 @utility submenu {
@@ -425,7 +433,42 @@
 }
 
 @utility menu-separator {
-	@apply mx-1 my-1 h-px bg-line-subtle;
+	@apply my-1 h-px bg-line-subtle;
+}
+
+/* link-row is a row outside a selectable list that opens something. Its hover
+   fill reaches past both ends, so that the row lines up with its heading. */
+@utility link-row {
+	@apply relative isolate flex min-w-0 items-center gap-2 text-left;
+
+	&::before {
+		@apply pointer-events-none absolute -inset-x-2 inset-y-0 -z-10 rounded-sm transition-colors duration-100;
+		content: "";
+	}
+
+	&:hover::before {
+		@apply bg-hover;
+	}
+}
+
+/* profile-rows lists ProfileRow components in as many columns as fit. */
+@utility profile-rows {
+	@apply grid gap-x-4;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, --spacing(60)), 1fr));
+
+	:where(&) > li {
+		@apply min-w-0 border-t border-line-subtle;
+	}
+}
+
+/* dialog-list frames the rows of a list in a dialog that scrolls or that the
+   user selects from. Limit the height of the part that scrolls. */
+@utility dialog-list {
+	@apply overflow-hidden rounded-sm border border-line text-xs;
+
+	:where(&) > * + * {
+		@apply border-t border-line-subtle;
+	}
 }
 
 @utility dialog-backdrop {
@@ -433,7 +476,7 @@
 }
 
 @utility dialog-card {
-	@apply grid max-h-full w-full max-w-sm grid-rows-1 overflow-hidden rounded-xl border border-line bg-overlay shadow-float;
+	@apply grid max-h-full w-full max-w-sm grid-rows-1 overflow-hidden rounded-md border border-line bg-overlay shadow-float;
 }
 
 @utility dialog-content {
@@ -451,7 +494,7 @@
 }
 
 @utility notice {
-	@apply rounded-md border p-2 text-left text-xs select-text;
+	@apply rounded-sm border p-2 text-left text-xs select-text;
 }
 
 @utility notice-note {
@@ -463,7 +506,7 @@
 }
 
 @utility empty-state {
-	@apply flex min-w-0 flex-col items-center justify-center gap-2 p-4 text-center text-fg-muted;
+	@apply flex min-w-0 flex-col items-center justify-center gap-2 px-4 py-8 text-center text-fg-muted;
 
 	:where(&) > svg {
 		@apply animate-bloom;
@@ -478,40 +521,57 @@
 	}
 }
 
-@utility tag-pill {
-	@apply inline-flex h-6 max-w-56 items-center gap-1 rounded-sm border border-line-subtle bg-fill px-2 text-xs font-medium whitespace-nowrap text-fg-muted;
+@utility chip {
+	@apply inline-flex h-6 max-w-56 items-center gap-1 rounded-sm border border-line-strong bg-raised pr-0.5 pl-1 text-xs font-medium whitespace-nowrap text-fg-muted;
 
 	& > span {
 		@apply min-w-0 truncate;
 	}
 
 	& > svg {
-		@apply shrink-0 text-fg-faint;
+		@apply shrink-0;
+	}
+
+	& > button {
+		@apply button-ghost size-5;
 	}
 }
 
-@utility tag-pill-favorite {
-	@apply tag-pill border-line-strong bg-raised text-accent-strong;
+/* thumbnail frames the small image of a user, a group, a game, or an item.
+   Add its size. */
+@utility thumbnail {
+	@apply relative grid shrink-0 place-items-center overflow-hidden rounded-sm border border-line-strong bg-raised;
+}
+
+/* badge states a short fact about the thing beside it, such as Premium. Set
+   data-tone for a warning or danger fact. On an image, add bg-overlay. */
+@utility badge {
+	@apply inline-flex h-5 max-w-full shrink-0 items-center gap-1 rounded-sm border border-line-strong bg-raised px-1 text-2xs font-medium whitespace-nowrap text-fg-muted;
+
+	& > span {
+		@apply min-w-0 truncate;
+	}
 
 	& > svg {
-		@apply text-accent-strong;
+		@apply shrink-0;
+	}
+
+	&[data-tone="success"] {
+		@apply border-success/30 bg-success/5 text-success;
+	}
+
+	&[data-tone="warning"] {
+		@apply border-warning/30 bg-warning/5 text-warning;
+	}
+
+	&[data-tone="danger"] {
+		@apply border-danger/40 bg-danger/10 text-danger-muted;
 	}
 }
 
-@utility tag-pill-success {
-	@apply tag-pill text-fg;
-
-	& > svg {
-		@apply text-success;
-	}
-}
-
-@utility tag-pill-warning {
-	@apply tag-pill text-fg;
-
-	& > svg {
-		@apply text-warning;
-	}
+/* count-badge counts what waits behind a tab, a row, or a button. */
+@utility count-badge {
+	@apply grid h-4 min-w-4 shrink-0 animate-bloom place-items-center rounded-sm bg-solid px-1 text-2xs font-bold text-on-solid tabular-nums;
 }
 
 /* A readout docked in a corner of an image or 3D frame. It shares the border
@@ -522,18 +582,20 @@
 }
 
 @utility frame-readout-top-left {
-	@apply frame-readout top-0 left-0 rounded-br-md border-r border-b;
+	@apply frame-readout top-0 left-0 rounded-br-sm border-r border-b;
 }
 
 @utility frame-readout-bottom-left {
-	@apply frame-readout bottom-0 left-0 rounded-tr-md border-t border-r;
+	@apply frame-readout bottom-0 left-0 rounded-tr-sm border-t border-r;
 }
 
+/* text-block shows a longer text. Code and raw values sit on a fill. Set
+   data-variant="prose" for text that people write, which has none. */
 @utility text-block {
-	@apply rounded-lg border border-line bg-fill px-3 py-2 font-mono text-xs leading-5 wrap-anywhere whitespace-pre-wrap text-fg select-text;
+	@apply rounded-sm bg-fill px-3 py-2 font-mono text-xs leading-5 wrap-anywhere whitespace-pre-wrap text-fg select-text;
 
 	&[data-variant="prose"] {
-		@apply font-sans text-sm leading-normal;
+		@apply rounded-none bg-transparent p-0 font-sans text-sm leading-normal;
 	}
 }
 
@@ -566,6 +628,10 @@
 
 @utility facts {
 	@apply text-xs leading-normal;
+
+	.section-heading + & {
+		@apply border-t border-line-subtle;
+	}
 
 	& > div {
 		@apply grid min-w-0 items-start gap-4 py-2;
@@ -615,8 +681,9 @@
 	}
 }
 
+/* nav-item is a row of a sidebar navigation list. */
 @utility nav-item {
-	@apply flex min-h-7 w-full items-center gap-2 rounded-md border border-transparent px-2 text-left text-xs text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg aria-[current=page]:border-line aria-[current=page]:bg-active aria-[current=page]:font-medium aria-[current=page]:text-fg data-current-branch:text-fg;
+	@apply list-row flex min-h-7 w-full items-center gap-2 px-3 text-left text-xs text-fg-muted hover:text-fg aria-[current=page]:font-medium aria-[current=page]:text-fg data-current-branch:text-fg;
 
 	& > span {
 		@apply truncate;
@@ -624,7 +691,7 @@
 }
 
 @utility radio-option {
-	@apply flex min-h-7 cursor-pointer items-center gap-2 rounded-md px-2 text-xs text-fg transition-colors duration-100 hover:bg-hover data-disabled:cursor-not-allowed data-disabled:opacity-45 data-disabled:hover:bg-transparent;
+	@apply flex min-h-7 cursor-pointer items-center gap-2 rounded-sm px-2 text-xs text-fg transition-colors duration-100 hover:bg-hover data-disabled:cursor-not-allowed data-disabled:opacity-45 data-disabled:hover:bg-transparent;
 }
 
 @utility metadata-line {
@@ -641,11 +708,20 @@
 	@apply font-mono text-2xs font-normal text-fg-faint;
 }
 
-/* The heading of a section sits above its bordered group, in a row the
-   section reserves for it, so that the heading stays first in the document
-   for screen readers. The row fits one line and controls up to h-8. */
+/* count-line says how much a list shows, such as "0 of 26 owned". Wrap the
+   number that matters in strong. */
+@utility count-line {
+	@apply text-2xs text-fg-muted tabular-nums;
+
+	& strong {
+		@apply font-semibold text-fg;
+	}
+}
+
+/* A section starts with a line. Its heading sits above the line, in a row that
+   the section reserves for it. The row fits one line of text and a control. */
 @utility settings-section {
-	@apply relative flex w-full shrink-0 animate-enter flex-col rounded-lg border border-line bg-surface;
+	@apply relative flex w-full shrink-0 animate-enter flex-col border-t border-line-subtle;
 
 	&:has(> h3) {
 		@apply mt-8;
@@ -656,12 +732,17 @@
 		bottom: calc(100% + 1px);
 	}
 
+	/* A control in the heading keeps clear of the line. */
+	:where(&) > h3:has(.button, .select-trigger) {
+		@apply h-9;
+	}
+
 	:where(&) > :not(h3, .settings-rows, form) {
-		@apply mx-3 mt-3 last:mb-3;
+		@apply mt-3;
 	}
 
 	:where(&) > .facts {
-		@apply my-1;
+		@apply mt-0;
 	}
 
 	:where(&) > :not(h3, .settings-rows) + :is(.settings-rows, form) {
@@ -678,7 +759,7 @@
 }
 
 @utility settings-row {
-	@apply flex min-h-11 items-center justify-between gap-4 border-b border-line-subtle px-3 py-2.5 last:border-b-0;
+	@apply flex min-h-11 items-center justify-between gap-4 border-b border-line-subtle py-2.5 last:border-b-0;
 
 	&:has(+ .settings-suboptions) {
 		@apply border-b-0;
@@ -690,16 +771,16 @@
 	@apply flex flex-col border-b border-line-subtle pb-1 last:border-b-0;
 
 	& > .settings-row {
-		@apply relative min-h-0 border-b-0 pt-1.5 pb-2.5 pl-10;
+		@apply relative min-h-0 border-b-0 pt-1.5 pb-2.5 pl-7;
 	}
 
 	& > .settings-row::before {
-		@apply pointer-events-none absolute top-0 left-5 h-4 w-3 rounded-bl-md border-b border-l border-line-strong;
+		@apply pointer-events-none absolute top-0 left-2 h-4 w-3 rounded-bl-sm border-b border-l border-line-strong;
 		content: "";
 	}
 
 	& > .settings-row:not(:last-child)::after {
-		@apply pointer-events-none absolute inset-y-0 left-5 border-l border-line-strong;
+		@apply pointer-events-none absolute inset-y-0 left-2 border-l border-line-strong;
 		content: "";
 	}
 }
@@ -729,15 +810,15 @@
 }
 
 @utility settings-sidebar {
-	@apply h-full min-h-0 w-(--sidebar-width) shrink-0 overflow-y-auto bg-surface;
+	@apply h-full min-h-0 w-(--sidebar-width) shrink-0 scrollbar-stable overflow-y-auto bg-surface;
 }
 
 @utility settings-nav {
-	@apply flex flex-col gap-1 px-3 pb-3;
+	@apply flex flex-col pb-3;
 }
 
 @utility settings-content {
-	@apply flex h-full min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-3;
+	@apply flex h-full min-h-0 min-w-0 flex-1 scrollbar-stable flex-col gap-4 overflow-y-auto p-3;
 
 	:where(&) > * {
 		@apply animate-enter;
@@ -799,33 +880,17 @@
 	@apply grid h-11 min-w-(--server-min-width) grid-cols-(--server-columns) items-center gap-3 border-b border-line-subtle bg-canvas px-3 transition-colors duration-75 hover:bg-hover data-open:bg-hover;
 }
 
-@utility server-tag {
-	@apply rounded-sm border border-line-strong px-1 font-sans text-2xs leading-3.5 font-medium text-fg-muted;
-
-	&[data-tone="success"] {
-		@apply border-success/40 text-success;
-	}
-
-	&[data-tone="warning"] {
-		@apply border-warning/40 text-warning;
-	}
-
-	&[data-tone="danger"] {
-		@apply border-danger/40 text-danger-muted;
-	}
-}
-
 /* The scrolling list of server tiles. */
 @utility server-tiles {
 	@apply @container relative flex min-h-0 flex-1 flex-col overflow-auto;
 
 	& > ol {
-		@apply flex flex-col gap-2 p-3 transition-opacity duration-100 data-loading:opacity-55;
+		@apply flex flex-col border-t border-line-subtle transition-opacity duration-100 data-loading:opacity-55;
 	}
 }
 
 @utility server-tile {
-	@apply flex min-w-0 flex-col gap-2 rounded-lg border border-line-subtle bg-surface p-3 transition-colors duration-100 hover:border-line data-open:border-line-strong;
+	@apply flex min-w-0 flex-col gap-2 border-b border-line-subtle p-3 transition-colors duration-100 hover:bg-hover data-open:bg-hover;
 }
 
 /* The headline numbers of a server tile, in as many columns as fit. */
@@ -973,9 +1038,9 @@
 }
 
 @utility progress-bar {
-	@apply mt-1 h-1.5 w-full overflow-hidden rounded-sm bg-raised;
+	@apply block h-1 w-full overflow-hidden bg-line-strong;
 
-	:where(&) > div {
-		@apply h-full origin-left bg-accent transition-transform duration-150;
+	:where(&) > * {
+		@apply block h-full origin-left bg-fg-muted transition-transform duration-150;
 	}
 }

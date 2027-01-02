@@ -144,7 +144,7 @@
 					data-tooltip="Leave group"
 					disabled={pendingAction !== null}
 					onclick={confirmLeave}>
-					<Icon svg={signOutIcon} size={14} aria-hidden="true" />
+					<Icon svg={signOutIcon} size={16} aria-hidden="true" />
 				</button>
 			{:else}
 				{const joinLabel = $derived(
@@ -160,7 +160,7 @@
 					<Icon
 						svg={pendingAction === "join" ? circleNotchIcon : signInIcon}
 						class={pendingAction === "join" ? "spinner" : undefined}
-						size={14}
+						size={16}
 						aria-hidden="true" />
 				</button>
 			{/if}
@@ -207,7 +207,7 @@
 	{/snippet}
 
 	{#if loadError}
-		<div class="empty-state py-6">
+		<div class="empty-state">
 			<Icon svg={warningIcon} size={28} aria-hidden="true" />
 			<h3>Group unavailable</h3>
 			<button class="button" type="button" onclick={() => loadCount++}
@@ -246,7 +246,7 @@
 			</dl>
 		</section>
 	{:else}
-		<span class="h-24 w-full skeleton rounded-lg" role="status"
+		<span class="h-24 w-full skeleton rounded-sm" role="status"
 			><span class="sr-only">Loading group…</span></span>
 	{/if}
 </ProfilePreviewLayout>

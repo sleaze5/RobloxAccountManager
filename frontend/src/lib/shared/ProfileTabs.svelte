@@ -58,9 +58,7 @@
 					if (!tab.unavailableReason) onLeave(() => pages.openPage(tab.id))
 				}}>
 				{tab.label}
-				{#if tab.unreadCount}<span
-						class="min-w-4 animate-bloom rounded-sm bg-solid px-0.5 text-center text-2xs leading-4 font-bold text-on-solid"
-						aria-hidden="true"
+				{#if tab.unreadCount}<span class="count-badge" aria-hidden="true"
 						>{tab.unreadCount > 99 ? "99+" : tab.unreadCount}</span
 					>{/if}
 			</button>

@@ -10,8 +10,7 @@
 </script>
 
 <figure class="flex flex-col items-center gap-1">
-	<div
-		class="relative grid size-28 place-items-center overflow-hidden rounded-lg border border-line-subtle bg-canvas">
+	<div class="thumbnail size-28 bg-canvas">
 		{#if url && failedUrl !== url}
 			{#key url}
 				<img

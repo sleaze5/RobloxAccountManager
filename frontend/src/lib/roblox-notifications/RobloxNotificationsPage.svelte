@@ -86,12 +86,6 @@
 		titleId="roblox-notifications-title"
 		title="Notifications"
 		subtitle={`@${account.username}`}>
-		<Select
-			className="w-36"
-			label="Notification type"
-			value={stream.category}
-			options={categories}
-			onChange={(category) => (stream.category = category)} />
 		<button
 			class="button-ghost"
 			type="button"
@@ -115,16 +109,25 @@
 		</button>
 	</ProfilePageHeader>
 
+	<div class="list-toolbar">
+		<Select
+			className="w-36"
+			label="Notification type"
+			value={stream.category}
+			options={categories}
+			onChange={(category) => (stream.category = category)} />
+	</div>
+
 	<div
-		class="min-h-0 flex-1 overflow-y-auto"
+		class="min-h-0 flex-1 scrollbar-stable overflow-y-auto"
 		data-load-more-root
 		aria-busy={stream.loading}>
 		{#if stream.loading && stream.notifications.length === 0}
-			<div class="p-3">
+			<div>
 				<SkeletonList label="Loading notifications…" rowCount={5}>
 					{#snippet row(index)}
-						<div class="mb-2 flex gap-3 rounded-lg border border-line p-3">
-							<span class="size-9 shrink-0 skeleton rounded-md"></span>
+						<div class="flex gap-3 border-b border-line-subtle p-3">
+							<span class="size-9 shrink-0 skeleton rounded-sm"></span>
 							<div class="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
 								<span
 									><span
@@ -150,7 +153,7 @@
 				<Icon svg={warningIcon} size={28} aria-hidden="true" />
 				<h2>Notifications unavailable</h2>
 				<button
-					class="button-primary"
+					class="button"
 					type="button"
 					onclick={() => void stream.refresh()}>Try again</button>
 			</div>
@@ -161,21 +164,21 @@
 				<p>Invites, friend updates, and group posts from Roblox appear here.</p>
 			</div>
 		{:else}
-			<div class="flex flex-col gap-2 p-3">
+			<div class="flex flex-col">
 				{#if stream.visibleNotifications.length === 0 && !stream.nextStartIndex}
-					<div class="empty-state py-10">
+					<div class="empty-state">
 						<Icon svg={funnelIcon} size={28} aria-hidden="true" />
 						<h2>No {categoryNoun}</h2>
 						<p>Select All types to see every notification.</p>
 						<button
-							class="button-primary"
+							class="button"
 							type="button"
 							onclick={() =>
 								(stream.category = RobloxNotificationCategory.$zero)}
 							>Show all types</button>
 					</div>
 				{:else}
-					<ul class="flex flex-col gap-2" aria-label="Notifications">
+					<ul class="flex flex-col" aria-label="Notifications">
 						{#each stream.visibleNotifications as notification (notification.id)}
 							<RobloxNotificationCard
 								{notification}

@@ -33,7 +33,7 @@
 
 {#if join.hasVisibleServer || join.canFollowUser}
 	<button
-		class="button-primary animate-enter"
+		class="button animate-enter"
 		type="button"
 		aria-label={`Join. ${tooltip}`}
 		data-tooltip={tooltip}

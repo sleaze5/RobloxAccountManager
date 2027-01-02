@@ -2,7 +2,6 @@
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import LoadMore from "../shared/LoadMore.svelte"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
-	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
 	import userMinusIcon from "@phosphor-icons/core/regular/user-minus.svg?raw"
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
@@ -14,6 +13,7 @@
 	import { CursorPagedList } from "../shared/cursor-paged-list.svelte"
 	import { errorMessage } from "../shared/errors"
 	import Icon from "../shared/Icon.svelte"
+	import ProfileSummary from "../shared/ProfileSummary.svelte"
 	import ProfileImage from "../shared/ProfileImage.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
 	import Select from "../shared/Select.svelte"
@@ -22,6 +22,7 @@
 	import ConfirmationDialog from "../shared/ConfirmationDialog.svelte"
 	import ProfilePageHeader from "../shared/ProfilePageHeader.svelte"
 	import type { GroupsStore } from "./groups-store.svelte"
+	import { MemberHeadshots } from "./member-headshots.svelte"
 
 	let {
 		store,
@@ -36,12 +37,12 @@
 		membership = profile.membership,
 		roles = profile.roles ?? [],
 		previews = getProfilePreviews(),
+		headshots = new MemberHeadshots(untrack(() => store.scope!)),
 		exactNumbers = new Intl.NumberFormat("en-US"),
 		allRolesValue = 0
 
 	let roleFilterId = $state(allRolesValue),
 		members = $state.raw(untrack(() => membersOf(null))),
-		imageUrlByUserId = $state.raw(new Map<number, string>()),
 		changingUserId = $state(0),
 		memberError = $state(""),
 		removedMember = $state<GroupMember | null>(null),
@@ -89,25 +90,6 @@
 		members = membersOf(roles.find((role) => role.roleId === roleId) ?? null)
 		memberListElement?.scrollTo({ top: 0 })
 		void members.refresh()
-	}
-
-	async function loadImages(loadedMembers: GroupMember[]): Promise<void> {
-		const userIds = loadedMembers
-			.map((member) => member.user.userId)
-			.filter((userId) => !imageUrlByUserId.has(userId))
-		if (userIds.length === 0 || !store.scope) return
-		try {
-			const headshots = await store.scope.track(
-				accountBackend.GetAvatarHeadshots(userIds),
-			)
-			const nextImageUrlByUserId = new Map(imageUrlByUserId)
-			for (const headshot of headshots ?? []) {
-				nextImageUrlByUserId.set(headshot.robloxUserId, headshot.imageUrl)
-			}
-			imageUrlByUserId = nextImageUrlByUserId
-		} catch {
-			// The rows show the default image, and the backend logs the failure.
-		}
 	}
 
 	async function changeRole(member: GroupMember, roleId: number): Promise<void> {
@@ -176,8 +158,8 @@
 	}
 
 	$effect(() => {
-		const loadedMembers = members.items
-		untrack(() => void loadImages(loadedMembers))
+		const userIds = members.items.map((member) => member.user.userId)
+		untrack(() => void headshots.load(userIds))
 	})
 
 	onMount(() => void members.refresh())
@@ -213,9 +195,8 @@
 			className="w-56"
 			disabled={roles.length === 0}
 			onChange={showRole} />
-		<span class="ml-auto font-mono text-2xs text-fg-muted"
-			><strong class="font-semibold text-fg"
-				>{exactNumbers.format(group.memberCount)}</strong> members in total</span>
+		<span class="ml-auto count-line"
+			><strong>{exactNumbers.format(group.memberCount)}</strong> members in total</span>
 	</div>
 	<div
 		class="min-h-0 flex-1 scrollbar-stable overflow-y-auto"
@@ -251,34 +232,19 @@
 					<li
 						class="flex h-12 items-center gap-2 border-b border-line-subtle px-3 transition-colors duration-100 hover:bg-hover">
 						<button
-							class="flex min-w-0 flex-1 items-center gap-2 rounded-md text-left"
+							class="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left"
 							type="button"
 							data-tooltip="Show profile"
 							data-tooltip-strong={member.user.displayName ||
 								member.user.username}
 							onclick={() =>
 								previews.show({ kind: "User", ...member.user })}>
-							<span
-								class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-								aria-hidden="true">
-								<ProfileImage
-									url={imageUrlByUserId.get(member.user.userId) ??
-										""} />
-							</span>
-							<span class="flex min-w-0 flex-col leading-snug">
-								<strong
-									class="inline-flex min-w-0 items-center gap-1 text-xs font-semibold text-fg"
-									><span class="truncate"
-										>{member.user.displayName ||
-											member.user.username}</span
-									>{#if member.user.hasVerifiedBadge}<Icon
-											svg={sealCheckIcon}
-											class="shrink-0 text-fg-muted"
-											size={12}
-											aria-label="Verified user" />{/if}</strong>
-								<span class="truncate text-2xs text-fg-muted"
-									>@{member.user.username}</span>
-							</span>
+							<ProfileSummary
+								kind="User"
+								imageUrl={headshots.imageUrl(member.user.userId)}
+								title={member.user.displayName || member.user.username}
+								subtitle={`@${member.user.username}`}
+								hasVerifiedBadge={member.user.hasVerifiedBadge} />
 						</button>
 						{#if isManaged && membership.permissions.canChangeRank && assignableRoles.length > 0}
 							<Select

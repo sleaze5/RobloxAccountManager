@@ -164,7 +164,7 @@
 <div
 	class={[
 		"relative min-h-0 scrollbar-stable overflow-y-auto",
-		store.isAccountSelectionShown && "pb-12",
+		store.isAccountSelectionShown && "pb-10",
 	]}
 	data-list
 	aria-busy={store.loadingAccounts || store.loadingMore}
@@ -286,8 +286,7 @@
 									onVerify={() =>
 										store.verifyVoiceSuspension(account.id)} />{/if}
 						</strong>
-						<small
-							class="block truncate text-2xs text-fg-faint group-hover/row:text-fg-muted group-data-selected/row:text-fg-muted"
+						<small class="block truncate text-2xs text-fg-muted"
 							>@{account.username}</small>
 						{#if moderated}<ModerationLine
 								moderation={account.moderation} />{:else if attention}<small
@@ -313,7 +312,7 @@
 			</SkeletonList>
 		{:else}
 			<div
-				class="flex h-24 flex-col items-center justify-center gap-0.5 text-xs text-fg-faint">
+				class="flex h-24 flex-col items-center justify-center gap-0.5 text-xs text-fg-muted">
 				{#if !store.vault.unlocked}
 					<span>Unlock the vault to see accounts.</span>
 				{:else if !store.accountListError && (store.query || store.selectedTagIds.length > 0)}

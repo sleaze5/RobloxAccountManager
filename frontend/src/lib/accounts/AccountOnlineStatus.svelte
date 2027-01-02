@@ -131,7 +131,7 @@
 		<button
 			bind:this={trigger}
 			type="button"
-			class="flex min-w-0 items-center gap-1 rounded-md text-left tabular-nums focus-visible:outline-offset-2"
+			class="flex min-w-0 items-center gap-1 rounded-sm text-left tabular-nums focus-visible:outline-offset-2"
 			aria-label={`${summary}, show details`}
 			aria-haspopup="dialog"
 			aria-expanded={!!cardOpenedBy}
@@ -156,7 +156,7 @@
 	{:else}
 		<button
 			type="button"
-			class="flex min-w-0 cursor-help items-center gap-1 rounded-md text-left focus-visible:outline-offset-2"
+			class="flex min-w-0 cursor-help items-center gap-1 rounded-sm text-left focus-visible:outline-offset-2"
 			aria-label={tooltip}
 			data-tooltip={tooltip}>{@render status()}</button>
 	{/if}

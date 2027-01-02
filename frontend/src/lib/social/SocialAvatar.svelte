@@ -11,9 +11,7 @@
 </script>
 
 <span class={["relative block shrink-0", className]}>
-	<span
-		class="relative grid size-full place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-		aria-hidden="true">
+	<span class="thumbnail size-full" aria-hidden="true">
 		<ProfileImage url={imageUrl} />
 	</span>
 	{#if onlineStatus}

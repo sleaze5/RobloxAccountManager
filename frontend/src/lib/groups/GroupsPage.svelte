@@ -4,8 +4,6 @@
 	import arrowRightIcon from "@phosphor-icons/core/regular/arrow-right.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import magnifyingGlassIcon from "@phosphor-icons/core/regular/magnifying-glass.svg?raw"
-	import sealCheckIcon from "@phosphor-icons/core/regular/seal-check.svg?raw"
-	import starFillIcon from "@phosphor-icons/core/fill/star-fill.svg?raw"
 	import usersThreeIcon from "@phosphor-icons/core/regular/users-three.svg?raw"
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
 	import signOutIcon from "@phosphor-icons/core/regular/sign-out.svg?raw"
@@ -22,6 +20,7 @@
 	import CheckboxMark from "../shared/CheckboxMark.svelte"
 	import ConfirmationDialog from "../shared/ConfirmationDialog.svelte"
 	import Icon from "../shared/Icon.svelte"
+	import ProfileSummary from "../shared/ProfileSummary.svelte"
 	import { isMultiSelectGesture } from "../shared/list-selection.svelte"
 	import { moveListFocus } from "../shared/move-shortcut"
 	import SelectionActionsMenu from "../shared/SelectionActionsMenu.svelte"
@@ -173,13 +172,6 @@
 		if (accounts.vault.unlocked) store.bindAccount(account.id)
 	})
 
-	// A new group or subpage starts at the top of the detail pane.
-	$effect(() => {
-		void store.selectedGroupId
-		void store.subpage
-		detailPane?.scrollTo({ top: 0 })
-	})
-
 	const groupSubpages: GroupSubpage[] = [
 		"members",
 		"games",
@@ -213,6 +205,20 @@
 			if (subpage) store.subpage = subpage
 		},
 		openOverview: () => void closeSubpage(),
+		menu: {
+			owner: "data-group-menu",
+			get isOpen() {
+				return !!store.menu?.isFromProfile
+			},
+			get isDisabled() {
+				return !store.profile
+			},
+			toggle: (event) => {
+				if (store.menu) store.closeMenu()
+				else if (store.profile)
+					store.openMenu(event, store.profile.details.group, true)
+			},
+		},
 	}
 	setProfilePages(profilePages)
 
@@ -277,21 +283,13 @@
 </script>
 
 {#snippet groupSummary(group: GroupSummary, detail: string)}
-	<GroupIcon url={group.iconUrl} />
-	<span class="flex min-w-0 flex-col leading-snug">
-		<strong
-			class="inline-flex min-w-0 items-center gap-1 text-xs font-semibold text-fg"
-			><span class="truncate">{group.name}</span>{#if group.hasVerifiedBadge}<Icon
-					svg={sealCheckIcon}
-					class="shrink-0 text-fg-muted"
-					size={12}
-					aria-label="Verified group" />{/if}{#if store.myGroups?.primaryGroupId === group.groupId}<Icon
-					svg={starFillIcon}
-					class="shrink-0 animate-pop text-accent-strong"
-					size={12}
-					aria-label="Primary group" />{/if}</strong>
-		<span class="truncate text-2xs text-fg-muted">{detail}</span>
-	</span>
+	<ProfileSummary
+		kind="Group"
+		imageUrl={group.iconUrl}
+		title={group.name}
+		subtitle={detail}
+		hasVerifiedBadge={group.hasVerifiedBadge}
+		isFavorite={store.myGroups?.primaryGroupId === group.groupId} />
 {/snippet}
 
 <main class="flex min-h-0 flex-1 flex-col bg-canvas" aria-label="Groups">
@@ -372,7 +370,7 @@
 					</div>
 					{#if isSearchMode}
 						<button
-							class="button-icon size-8 shrink-0"
+							class="button-icon shrink-0"
 							type="submit"
 							aria-label="Search Roblox groups"
 							aria-busy={store.isSearching}
@@ -415,7 +413,7 @@
 				<div
 					class={[
 						"min-h-0 scrollbar-stable overflow-y-auto",
-						(selection.isSelecting || hasSearch) && "pb-12",
+						(selection.isSelecting || hasSearch) && "pb-10",
 					]}
 					role="group"
 					aria-label={isSearchMode ? "Group search results" : "My groups"}
@@ -532,8 +530,10 @@
 		</WorkbenchSidebar>
 		<div
 			class={[
-				"@container min-w-0 flex-1 border-l border-line-subtle",
-				store.subpage ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto",
+				"@container min-w-0 flex-1",
+				store.selectedGroupId
+					? "overflow-hidden"
+					: "overflow-x-hidden overflow-y-auto",
 			]}
 			bind:this={detailPane}>
 			{#if !store.selectedGroupId && !isListLoading && rows.length === 0}
@@ -587,7 +587,13 @@
 								onclick={() => {
 									store.show("search")
 									searchInput?.focus()
-								}}>Search groups</button>
+								}}>
+								<Icon
+									svg={magnifyingGlassIcon}
+									size={14}
+									aria-hidden="true" />
+								Search groups
+							</button>
 						{/if}
 					</div>
 				{/if}
@@ -626,7 +632,7 @@
 				{/key}
 			{:else}
 				{#key store.selectedGroupId}
-					<div class="animate-enter">
+					<div class="h-full animate-enter">
 						<GroupProfileView {store} />
 					</div>
 				{/key}

@@ -60,7 +60,7 @@
 <button
 	type="button"
 	class={[
-		"inline-flex shrink-0 cursor-help items-center rounded-md font-mono text-xs whitespace-pre tabular-nums focus-visible:outline-offset-2",
+		"inline-flex shrink-0 cursor-help items-center rounded-sm font-mono text-xs whitespace-pre tabular-nums focus-visible:outline-offset-2",
 		unavailable ? "text-fg-faint" : "text-fg",
 	]}
 	aria-label={tooltip}

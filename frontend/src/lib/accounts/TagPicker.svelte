@@ -87,7 +87,7 @@
 				{@render mark(state)}
 			</button>
 		{:else}
-			<div class="p-2 text-xs text-fg-faint">No custom tags</div>
+			<div class="px-3 py-1.5 text-xs text-fg-muted">No custom tags</div>
 		{/each}
 	</div>
 	<div class="menu-separator"></div>

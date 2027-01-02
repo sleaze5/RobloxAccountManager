@@ -29,15 +29,13 @@
 		onShowCreations: (username: string) => void
 	} = $props()
 
-	const accountSubpage = $derived(
-		workspace.accountPage !== "profile" &&
-			store.selectedAccount.id !== 0 &&
-			store.vault.unlocked,
+	const isProfileShown = $derived(
+		!store.multipleSelected && store.selectedAccount.id !== 0,
 	)
 </script>
 
 <main
-	class="flex min-h-0 flex-1"
+	class="flex min-h-0 flex-1 bg-canvas"
 	aria-label="Accounts"
 	style={`--sidebar-width: ${workspace.sidebarCollapsed ? 44 : workspace.sidebarWidth}px;`}>
 	<AccountSidebar
@@ -48,16 +46,15 @@
 		onBrowser={(accountId) => void dialogs.openManagedBrowser(accountId)}
 		onImportFile={() => void dialogs.openImportFile()} />
 
-	<div class="flex min-w-0 flex-1 flex-col overflow-hidden bg-canvas">
+	<div class="flex min-w-0 flex-1 flex-col overflow-hidden">
 		<div
 			class={[
 				"@container min-h-0 flex-1",
-				accountSubpage
+				isProfileShown
 					? "overflow-hidden"
 					: "overflow-x-hidden overflow-y-auto",
-			]}
-			data-workspace-scroll>
-			{#if store.multipleSelected || store.selectedAccount.id === 0}
+			]}>
+			{#if !isProfileShown}
 				<AccountPlaceholder
 					{store}
 					{workspace}
@@ -66,11 +63,7 @@
 					onImportFile={() => void dialogs.openImportFile()} />
 			{:else}
 				{#key store.selectedAccountId}
-					<div
-						class={[
-							"animate-enter",
-							accountSubpage ? "h-full" : "min-h-full",
-						]}>
+					<div class="h-full animate-enter">
 						<AccountProfile
 							{store}
 							{workspace}

@@ -10,6 +10,7 @@ import type { CatalogSearch, CategorizedInventoryItem } from "../backend/bridge"
 import type { AccountStore } from "../accounts/account-store.svelte"
 import { errorMessage } from "../shared/errors"
 import { isFresh } from "../shared/freshness"
+import { robloxMarketplaceUrl } from "../shared/roblox-pages"
 import { pageSidebarMinimumWidth } from "../layout/sidebar-widths"
 
 export function defaultCatalogSearch(): CatalogSearch {
@@ -50,6 +51,9 @@ export class CatalogStore {
 	items = $state.raw<CategorizedInventoryItem[]>([])
 	nextCursor = $state("")
 	hasResults = $state(false)
+	// pageUrl is the Roblox page with the same search, or the Marketplace until
+	// the results load.
+	pageUrl = $state(robloxMarketplaceUrl)
 	loading = $state(false)
 	loadingMore = $state(false)
 	error = $state("")
@@ -138,6 +142,7 @@ export class CatalogStore {
 		this.error = ""
 		if (isNewSearch) {
 			this.hasResults = false
+			this.pageUrl = robloxMarketplaceUrl
 			this.resultsVersion++
 		}
 		try {
@@ -146,6 +151,7 @@ export class CatalogStore {
 			const items = page.items ?? []
 			this.items = isMore ? [...this.items, ...items] : items
 			this.nextCursor = page.nextCursor
+			this.pageUrl = page.pageUrl
 			this.hasResults = true
 			if (!isMore) this.#fetchedAt = Date.now()
 		} catch (error) {

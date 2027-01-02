@@ -3,7 +3,7 @@
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
 	import Icon from "../shared/Icon.svelte"
 	import Dialog from "../shared/Dialog.svelte"
-	import ProfileImage from "../shared/ProfileImage.svelte"
+	import ProfileSummary from "../shared/ProfileSummary.svelte"
 	import type { SocialUser } from "../backend/bridge"
 	import {
 		relationshipActionsById,
@@ -65,17 +65,14 @@
 			<Icon svg={xIcon} size={14} aria-hidden="true" />
 		</button>
 	</div>
-	<div
-		class="mt-1 flex items-center gap-2 rounded-md border border-line bg-fill px-2 py-1.5 text-xs">
-		<span
-			class="relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised"
-			aria-hidden="true"><ProfileImage url={person.imageUrl} /></span>
-		<span class="flex min-w-0 flex-1 flex-col leading-snug">
-			<span class="truncate font-medium text-fg">{personName(person)}</span>
-			{#if person.username}<span class="truncate text-2xs text-fg-faint"
-					>@{person.username}</span
-				>{/if}
-		</span>
+	<div class="mt-3 flex border-y border-line-subtle py-1.5">
+		<ProfileSummary
+			kind="User"
+			imageUrl={person.imageUrl}
+			title={personName(person)}
+			subtitle={person.username ? `@${person.username}` : `ID ${person.userId}`}
+			hasVerifiedBadge={person.hasVerifiedBadge}
+			isCompact />
 	</div>
 	<AccountConfirmationActions {account}>
 		<button class="button" type="button" disabled={pending} onclick={close}

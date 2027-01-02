@@ -348,7 +348,7 @@
 		{/if}
 		{#if avatar.isEditable && avatar.draftHistory.length > 0}
 			<button
-				class="button-icon animate-enter"
+				class="button-ghost animate-enter"
 				type="button"
 				aria-label="Undo"
 				aria-keyshortcuts="Control+Z"
@@ -370,7 +370,7 @@
 		{/if}
 		{#if avatar.isEditable}
 			<button
-				class="button-primary"
+				class="button"
 				type="button"
 				aria-busy={avatar.isSaving}
 				aria-keyshortcuts="Control+S"
@@ -417,7 +417,7 @@
 
 			<div class="@container flex min-w-0 flex-1 flex-col">
 				<div
-					class="tab-bar items-center gap-0.5 overflow-x-auto px-1"
+					class="tab-bar overflow-x-auto"
 					role="tablist"
 					aria-label="Avatar sections"
 					tabindex="-1"
@@ -425,7 +425,7 @@
 					{#each tabs as option (option.id)}
 						<button
 							id={`${elementIdPrefix}-avatar-tab-${option.id}`}
-							class="sub-tab"
+							class="tab"
 							type="button"
 							role="tab"
 							aria-selected={tab === option.id}

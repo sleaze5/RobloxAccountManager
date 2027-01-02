@@ -10,6 +10,17 @@ export interface ProfilePages {
 	currentPage: string
 	openPage: (page: string) => void
 	openOverview: () => void
+	menu: ProfileMenu
+}
+
+// ProfileMenu is the More actions menu of the profile. owner is the data
+// attribute that marks the menu and its button, so that a click on the button
+// toggles the menu.
+interface ProfileMenu {
+	owner: string
+	isOpen: boolean
+	isDisabled: boolean
+	toggle: (event: MouseEvent) => void
 }
 
 export const [getProfilePages, setProfilePages] = createContext<ProfilePages>()

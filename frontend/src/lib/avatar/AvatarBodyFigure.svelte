@@ -19,7 +19,7 @@
 
 	// The figure faces the viewer, so the right arm and leg are on the left.
 	const partClasses: Record<BodyPart, string> = {
-			head: "col-span-4 mb-0.5 size-10 justify-self-center rounded-md",
+			head: "col-span-4 mb-0.5 size-10 justify-self-center rounded-sm",
 			rightArm: "h-16 w-8 rounded-sm",
 			torso: "col-span-2 h-16 w-full rounded-sm",
 			leftArm: "h-16 w-8 rounded-sm",

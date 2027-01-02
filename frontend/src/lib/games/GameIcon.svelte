@@ -7,18 +7,13 @@
 
 	const sizes: Record<Size, string> = {
 		xs: "size-5 rounded-sm",
-		sm: "size-6 rounded-sm",
-		md: "size-9 rounded-md",
-		xl: "size-24 rounded-md",
+		sm: "size-6",
+		md: "size-9",
+		xl: "size-24",
 	}
 </script>
 
-<span
-	class={[
-		"grid shrink-0 place-items-center overflow-hidden border border-line-strong bg-raised text-fg-faint",
-		sizes[size],
-	]}
-	aria-hidden="true">
+<span class={["thumbnail text-fg-faint", sizes[size]]} aria-hidden="true">
 	{#if url && failed !== url}
 		<img
 			class="size-full object-cover"

@@ -1,4 +1,13 @@
 <script lang="ts">
+	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
+	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
+	import type { MenuAction } from "../shared/AnchoredActionMenu.svelte"
+	import { copyValue } from "../shared/clipboard"
+	import {
+		getRobloxPageOpener,
+		openInBrowserAction,
+		robloxGameDashboardUrl,
+	} from "../shared/roblox-pages"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
 	import warningIcon from "@phosphor-icons/core/regular/warning.svg?raw"
 	import xIcon from "@phosphor-icons/core/regular/x.svg?raw"
@@ -12,6 +21,7 @@
 	import Dialog from "../shared/Dialog.svelte"
 	import { errorMessage } from "../shared/errors"
 	import Icon from "../shared/Icon.svelte"
+	import MoreActionsMenu from "../shared/MoreActionsMenu.svelte"
 	import SettingChangeList from "../shared/SettingChangeList.svelte"
 	import type { SettingChange } from "../shared/SettingChangeList.svelte"
 	import SettingRow from "../shared/SettingRow.svelte"
@@ -37,7 +47,8 @@
 
 	const maxNameLength = 50,
 		maxDescriptionLength = 1000,
-		dialogId = $props.id()
+		dialogId = $props.id(),
+		robloxPages = getRobloxPageOpener()
 
 	let settings = $state.raw<GameSettings | null>(null),
 		loadError = $state(""),
@@ -102,7 +113,28 @@
 			return listed
 		}),
 		isNameValid = $derived(name.trim().length > 0),
-		isNameErrorShown = $derived(isNameTouched && !isNameValid)
+		isNameErrorShown = $derived(isNameTouched && !isNameValid),
+		pageUrl = $derived(robloxGameDashboardUrl(universeId)),
+		moreActions = $derived<MenuAction[]>([
+			openInBrowserAction(robloxPages, pageUrl),
+			{
+				label: "Universe ID",
+				icon: hashIcon,
+				section: "Copy",
+				detail: String(universeId),
+				accessibleLabel: "Copy universe ID",
+				onSelect: () =>
+					void copyValue(notifications, String(universeId), "Universe ID"),
+			},
+			{
+				label: "Creator Dashboard link",
+				icon: linkIcon,
+				section: "Copy",
+				accessibleLabel: "Copy creator Dashboard link",
+				onSelect: () =>
+					void copyValue(notifications, pageUrl, "Creator Dashboard link"),
+			},
+		])
 
 	onMount(() => {
 		void load()
@@ -206,13 +238,22 @@
 					<h2 id={`${dialogId}-title`}>Manage game</h2>
 					<p>Changes save on Roblox after you review them.</p>
 				</div>
-				<button type="button" aria-label="Close dialog" onclick={close}>
-					<Icon svg={xIcon} size={14} aria-hidden="true" />
-				</button>
+				<div class="flex shrink-0 items-center gap-1">
+					<MoreActionsMenu
+						label="Manage game actions"
+						actions={moreActions} />
+					<button
+						class="ml-1 button-close"
+						type="button"
+						aria-label="Close dialog"
+						onclick={close}>
+						<Icon svg={xIcon} size={14} aria-hidden="true" />
+					</button>
+				</div>
 			</div>
 
 			{#if !settings && !isLoading}
-				<div class="empty-state py-8">
+				<div class="empty-state">
 					<Icon svg={warningIcon} size={28} aria-hidden="true" />
 					<h2>Game settings unavailable</h2>
 					<button class="button" type="button" onclick={() => void load()}
@@ -253,14 +294,14 @@
 				{:else}
 					<div class="dialog-field" aria-hidden="true">
 						<span>Name</span>
-						<span class="block h-8 skeleton rounded-md"></span>
+						<span class="block h-7 skeleton rounded-sm"></span>
 					</div>
 					<div class="dialog-field" aria-hidden="true">
 						<span>Description</span>
-						<span class="block h-28 skeleton rounded-md"></span>
+						<span class="block h-28 skeleton rounded-sm"></span>
 					</div>
 				{/if}
-				<div class="mt-3 settings-rows rounded-lg border border-line">
+				<div class="mt-3 settings-rows border-t border-line-subtle">
 					<SettingRow
 						id={`${dialogId}-public`}
 						label="Public"

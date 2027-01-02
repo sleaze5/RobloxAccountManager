@@ -101,7 +101,7 @@ Escape handles that Escape itself. -->
 	</div>
 	<div
 		bind:this={frameElement}
-		class="relative grid h-(--expanded-frame-height) w-(--expanded-frame-width) place-items-center overflow-hidden rounded-lg border border-line-subtle bg-canvas"
+		class="thumbnail h-(--expanded-frame-height) w-(--expanded-frame-width) bg-canvas"
 		style:--expanded-frame-width={`${frameWidth}px`}
 		style:--expanded-frame-height={`${Math.floor(frameWidth / aspectRatio)}px`}>
 		{@render frame()}

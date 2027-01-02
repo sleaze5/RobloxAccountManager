@@ -19,18 +19,16 @@
 </script>
 
 {#if chat.loading && chat.conversations.length === 0}
-	<div class="-mx-2">
-		<SkeletonList label="Loading chats…">
-			{#snippet row(index)}<SkeletonMediaRow {index} />{/snippet}
-		</SkeletonList>
-	</div>
+	<SkeletonList label="Loading chats…">
+		{#snippet row(index)}<SkeletonMediaRow {index} />{/snippet}
+	</SkeletonList>
 {:else if chat.conversations.length > 0 || chat.listError}
-	<ul class="-mx-2 flex flex-col" aria-label="Chats" data-list>
+	<ul class="flex flex-col" aria-label="Chats" data-list>
 		{#each chat.conversations as conversation (conversation.id)}
 			<li>
 				<button
 					type="button"
-					class="group/row list-row flex min-h-12 w-full items-center gap-2 border-b border-line-subtle px-3 py-2 text-left"
+					class="group/row list-row flex h-12 w-full items-center gap-2 border-b border-line-subtle px-3 text-left"
 					data-selected={chat.openId === conversation.id || undefined}
 					data-unread={conversation.unreadCount > 0 || undefined}
 					aria-current={chat.openId === conversation.id ? "true" : undefined}
@@ -39,23 +37,21 @@
 					onclick={() => void chat.open(conversation.id)}
 					onkeydown={moveListFocus}>
 					<ChatAvatar {conversation} selfUserId={chat.selfUserId} />
-					<span class="flex min-w-0 flex-1 flex-col">
+					<span class="flex min-w-0 flex-1 flex-col leading-snug">
 						<span class="flex min-w-0 items-center gap-2">
 							<strong
 								class="min-w-0 flex-1 truncate text-sm font-medium text-fg group-data-unread/row:font-semibold group-data-unread/row:text-fg-bright"
 								>{conversation.title}</strong>
-							<time
-								class="shrink-0 text-xs text-fg-faint group-hover/row:text-fg-muted group-data-selected/row:text-fg-muted">
+							<time class="shrink-0 text-2xs text-fg-muted">
 								{chatListTime(conversation.updatedAtMs)}
 							</time>
 						</span>
 						<span class="flex min-w-0 items-center gap-2">
-							<span
-								class="min-w-0 flex-1 truncate text-xs text-fg-faint group-hover/row:text-fg-muted group-data-selected/row:text-fg-muted group-data-unread/row:text-fg-muted"
+							<span class="min-w-0 flex-1 truncate text-2xs text-fg-muted"
 								>{conversation.preview}</span>
 							{#if conversation.unreadCount > 0}
 								<span
-									class="min-w-5 animate-bloom rounded-sm bg-solid px-1 text-center text-2xs leading-4 font-bold text-on-solid"
+									class="count-badge"
 									role="img"
 									aria-label={`${conversation.unreadCount} unread`}>
 									{conversation.unreadCount > 99

@@ -353,7 +353,7 @@
 					{const emote = $derived(customization.emote)}
 					<dd class="flex min-w-0 flex-col items-start gap-1">
 						<button
-							class="group/row list-row flex h-12 w-full max-w-sm min-w-0 items-center gap-2 rounded-lg border border-line-subtle bg-surface px-3 text-left"
+							class="group/row link-row w-full max-w-sm pb-1.5"
 							type="button"
 							aria-label={`${emoteLabel}. Show details`}
 							onclick={() =>

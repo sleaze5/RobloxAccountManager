@@ -248,7 +248,7 @@
 			</dl>
 		</section>
 	{:else if sections.isLoading}
-		<span class="h-16 w-full skeleton rounded-lg" role="status"
+		<span class="h-16 w-full skeleton rounded-sm" role="status"
 			><span class="sr-only">Loading profile…</span></span>
 	{:else if sections.error}
 		<p class="text-xs text-fg-muted">Details unavailable</p>

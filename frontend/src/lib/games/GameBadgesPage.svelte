@@ -153,7 +153,7 @@
 		{/if}
 	</div>
 
-	<div class="min-h-0 flex-1 overflow-auto">
+	<div class="min-h-0 flex-1 scrollbar-stable overflow-auto">
 		{#if universeBadges.error && !universeBadges.badges}
 			<div class="empty-state h-full">
 				<Icon svg={warningIcon} size={28} aria-hidden="true" />
@@ -208,7 +208,7 @@
 							onclick={() => (shown = badge)}>
 							<span
 								class={[
-									"grid size-9 shrink-0 place-items-center overflow-hidden rounded-md border border-line-strong bg-raised",
+									"thumbnail size-9",
 									!badge.enabled && "opacity-45",
 								]}
 								aria-hidden="true">
@@ -218,15 +218,15 @@
 							</span>
 							<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 								<strong
-									class="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-fg">
+									class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-fg">
 									<span class="truncate"
 										>{badge.name || "Unnamed badge"}</span>
 									{#if badge.isModerated}<span
-											class="shrink-0 server-tag"
+											class="badge"
 											data-tooltip="Roblox moderated this badge and deleted its icon"
 											>Deleted</span
-										>{:else if !badge.enabled}<span
-											class="shrink-0 server-tag">Disabled</span
+										>{:else if !badge.enabled}<span class="badge"
+											>Disabled</span
 										>{/if}
 								</strong>
 								{#if badge.description}
@@ -236,7 +236,7 @@
 										>{badge.description}</span>
 								{/if}
 								<span
-									class="flex flex-wrap items-center gap-x-1 font-mono text-2xs text-fg-faint">
+									class="flex flex-wrap items-center gap-x-1 font-mono text-2xs text-fg-muted">
 									<span
 										>Won by {percent.format(
 											badge.pastDayWinFraction,

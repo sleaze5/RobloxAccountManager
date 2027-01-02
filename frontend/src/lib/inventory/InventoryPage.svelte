@@ -234,15 +234,14 @@
 		<section
 			class="@container flex min-h-0 min-w-0 flex-1 flex-col"
 			aria-labelledby={`${elementIdPrefix}-inventory-category-title`}>
-			<div
-				class="flex h-11 shrink-0 items-center gap-3 border-b border-line-subtle px-3">
+			<div class="list-toolbar">
 				<h2
 					id={`${elementIdPrefix}-inventory-category-title`}
 					class="flex min-w-0 items-baseline gap-2 text-sm font-semibold text-fg">
 					<span class="truncate">{category.label}</span>
 					{#if items.length > 0}
 						<span
-							class="shrink-0 animate-enter font-mono text-2xs font-normal text-fg-muted"
+							class="shrink-0 animate-enter count-line font-normal"
 							aria-live="polite">{itemCountLabel}</span>
 					{/if}
 				</h2>
@@ -317,11 +316,9 @@
 			{:else if !page && !inventory.error}
 				<!-- The filters take their place while the first page loads, so
 				     the items do not move down when they arrive. -->
-				<div
-					class="flex h-10 shrink-0 items-center gap-2 border-b border-line-subtle px-3"
-					aria-hidden="true">
-					<span class="h-7 w-28 skeleton rounded-md"></span>
-					<span class="h-7 w-32 skeleton rounded-md"></span>
+				<div class="list-toolbar" aria-hidden="true">
+					<span class="h-7 w-28 skeleton rounded-sm"></span>
+					<span class="h-7 w-32 skeleton rounded-sm"></span>
 				</div>
 			{/if}
 

@@ -267,7 +267,7 @@
 	</div>
 	{#if sessions.length === 0 && candidates.length === 0}
 		<div
-			class="empty-state rounded-md border border-dashed border-line-strong py-8"
+			class="empty-state rounded-sm border border-dashed border-line-strong"
 			aria-busy={browser.loading}>
 			<Icon svg={browserIcon} size={28} aria-hidden="true" />
 			<h2>No browser open</h2>
@@ -280,10 +280,9 @@
 				>{browser.loading ? "Opening…" : "Open browser"}</button>
 		</div>
 	{:else}
-		<ul class="overflow-hidden rounded-md border border-line bg-fill">
+		<ul class="dialog-list">
 			{#each sessions as session, index (session.id)}
-				<li
-					class="flex min-h-12 animate-enter items-center gap-2 border-b border-line-subtle px-2 py-1.5">
+				<li class="flex min-h-12 animate-enter items-center gap-2 px-3 py-1.5">
 					<span
 						class="grid size-6 shrink-0 place-items-center text-fg-faint"
 						aria-hidden="true">
@@ -304,7 +303,7 @@
 						<p class="text-xs font-medium text-fg">
 							Browser {index + 1}
 						</p>
-						<p class="text-2xs text-fg-faint">
+						<p class="text-2xs text-fg-muted">
 							{sessionStatus[session.lifecycle]}
 						</p>
 						{#if session.checkpointWarning}<p
@@ -338,7 +337,7 @@
 			<li>
 				<button
 					type="button"
-					class="flex h-9 w-full items-center gap-2 px-2 text-xs text-fg-muted transition-colors duration-100 hover:bg-hover hover:text-fg"
+					class="menu-item h-9"
 					disabled={browser.loading || saving}
 					onclick={() => void browser.startLogin()}>
 					<span class="grid size-6 place-items-center" aria-hidden="true"
@@ -355,14 +354,14 @@
 				disabled={saving}
 				onToggle={toggleCandidate}
 				onToggleAll={toggleAll} />
-			{#if activeLoginSessions.length > 0}<p class="mt-2 text-xs text-fg-faint">
+			{#if activeLoginSessions.length > 0}<p class="mt-2 text-xs text-fg-muted">
 					Saving closes {activeLoginSessions.length === 1
 						? "the browser"
 						: "all browsers"}.
 				</p>{/if}
 		{:else}
 			<p
-				class="mt-3 rounded-md border border-dashed border-line-strong px-3 py-6 text-center text-xs text-fg-faint">
+				class="mt-3 rounded-sm border border-dashed border-line-strong px-3 py-6 text-center text-xs text-fg-muted">
 				Accounts appear here after you sign in.
 			</p>
 		{/if}

@@ -145,7 +145,7 @@ and a press outside it closes it. -->
 
 {#snippet playbackTimeline()}
 	<button
-		class="button-icon"
+		class="button-ghost"
 		type="button"
 		aria-label={playLabel}
 		aria-busy={isAnimationLoading}
@@ -186,7 +186,7 @@ and a press outside it closes it. -->
 	<div bind:this={speedArea} class="relative shrink-0">
 		<button
 			bind:this={speedButton}
-			class="button-icon"
+			class="button-ghost"
 			type="button"
 			aria-label={`Playback speed: ${speedLabel}`}
 			aria-expanded={isSpeedPanelOpen}
@@ -200,7 +200,7 @@ and a press outside it closes it. -->
 		{#if isSpeedPanelOpen}
 			<div
 				id={speedPanelId}
-				class="absolute right-0 bottom-full z-20 mb-2 flex w-52 animate-enter flex-col gap-1 rounded-xl border border-line-strong bg-overlay py-2 pr-2 pl-3 shadow-menu"
+				class="absolute right-0 bottom-full z-20 mb-2 flex w-52 animate-enter flex-col gap-1 popover py-2 pr-2 pl-3"
 				role="group"
 				aria-label="Playback speed"
 				data-closes-on-escape>

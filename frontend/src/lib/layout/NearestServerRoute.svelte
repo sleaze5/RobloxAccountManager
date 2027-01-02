@@ -208,7 +208,7 @@
 	</div>
 	{#if search.phase === "found"}
 		<div
-			class="mt-2 flex animate-enter items-center gap-2 rounded-lg bg-success/5 px-3 py-2"
+			class="mt-2 flex animate-enter items-center gap-2 rounded-sm bg-success/5 px-3 py-2"
 			role="status">
 			<span class="text-xs font-medium text-success">Found</span>
 			<span class="truncate font-mono text-2xs text-fg-muted"
@@ -237,7 +237,7 @@
 				? "Finding servers…"
 				: `Checking ${currentCheck.servers.length} ${currentCheck.servers.length === 1 ? "server" : "servers"}…`}
 		</div>
-		<p class="mt-2 h-4 text-2xs leading-4 text-fg-faint">
+		<p class="mt-2 h-4 text-2xs leading-4 text-fg-muted">
 			{#if nextCheck}Next: {nextCheck.nearbyRegion.region.name}, {distanceLabel(
 					nextCheck,
 				)}{/if}

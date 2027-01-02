@@ -15,6 +15,8 @@
 	import MenuItem from "../shared/MenuItem.svelte"
 	import MenuSection from "../shared/MenuSection.svelte"
 	import { browserStore } from "../browser/browser-store.svelte"
+	import { robloxHomeUrl } from "../shared/roblox-pages"
+	import { robloxAccountPageUrl } from "./account-pages"
 	import type { AccountStore } from "./account-store.svelte"
 	import type { Account } from "./account-model"
 	import TagPicker from "./TagPicker.svelte"
@@ -48,7 +50,7 @@
 		onManageTags: (accountId: number) => void
 		onRemove: (accountId: number) => void
 		onRenewCookie: (accountId: number) => void
-		onBrowser: (accountId: number | null) => void
+		onBrowser: (accountId: number, pageUrl: string) => void
 	} = $props()
 	const sessionId = $derived(browserStore.accountSessionId(account.id)),
 		browserOpen = $derived(!!sessionId),
@@ -131,20 +133,34 @@
 		</div>
 	</div>
 {/if}
-{#if browserOpen}
+<!-- The button of a profile page opens the Roblox page that shows the same, in
+a new tab when the browser is already open. -->
+{#if browserOpen && !isFromProfile}
 	<MenuItem
 		label="Focus browser"
 		icon={cornersOutIcon}
 		onSelect={() => void browserStore.focus(sessionId)} />
-	<MenuItem
-		label="Close browser"
-		icon={xIcon}
-		onSelect={() => void browserStore.close(sessionId)} />
 {:else}
 	<MenuItem
 		label="Open in browser"
 		icon={globeHemisphereWestIcon}
-		onSelect={() => onBrowser(account.id)} />
+		onSelect={() =>
+			onBrowser(
+				account.id,
+				isFromProfile
+					? robloxAccountPageUrl(
+							workspace.accountPage,
+							account.userId,
+							workspace.accountSettingsPage,
+						)
+					: robloxHomeUrl,
+			)} />
+{/if}
+{#if browserOpen}
+	<MenuItem
+		label="Close browser"
+		icon={xIcon}
+		onSelect={() => void browserStore.close(sessionId)} />
 {/if}
 
 <MenuSection heading="Copy" accessibleLabel="Copy account details">

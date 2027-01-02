@@ -12,7 +12,6 @@
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
 	import circleNotchIcon from "@phosphor-icons/core/regular/circle-notch.svg?raw"
 	import diamondIcon from "@phosphor-icons/core/regular/diamond.svg?raw"
-	import globeHemisphereWestIcon from "@phosphor-icons/core/regular/globe-hemisphere-west.svg?raw"
 	import hourglassIcon from "@phosphor-icons/core/regular/hourglass.svg?raw"
 	import hashIcon from "@phosphor-icons/core/regular/hash.svg?raw"
 	import linkIcon from "@phosphor-icons/core/regular/link.svg?raw"
@@ -53,7 +52,7 @@
 	} from "../backend/bridge"
 	import type { LabeledBadge } from "../shared/labeled-badge"
 	import CreatorByline from "../shared/CreatorByline.svelte"
-	import ProfileCard from "../shared/ProfileCard.svelte"
+	import ProfileRow from "../shared/ProfileRow.svelte"
 	import ProfileStats from "../shared/ProfileStats.svelte"
 	import type { ProfileStat } from "../shared/ProfileStats.svelte"
 	import Dialog from "../shared/Dialog.svelte"
@@ -89,10 +88,7 @@
 	} from "./inventory-categories"
 	import { getNotificationCenter } from "../notifications/notification-center.svelte"
 	import { copyValue } from "../shared/clipboard"
-	import {
-		getRobloxPageOpener,
-		openInBrowserUnavailableReason,
-	} from "../shared/roblox-pages"
+	import { getRobloxPageOpener, openInBrowserAction } from "../shared/roblox-pages"
 	import type { InventoryCategoryOption } from "./inventory-categories"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import InventoryItemTile from "./InventoryItemTile.svelte"
@@ -258,15 +254,7 @@
 		itemPage = $derived(inventoryItemPage(category.id, item)),
 		creatorLabel = $derived(item.creatorType === "Group" ? "Group" : "Creator"),
 		moreActions = $derived<MenuAction[]>([
-			{
-				label: "Open in browser",
-				icon: globeHemisphereWestIcon,
-				disabled: !robloxPages.canOpen,
-				tooltip: robloxPages.canOpen
-					? undefined
-					: openInBrowserUnavailableReason,
-				onSelect: () => robloxPages.open(itemPage.pageUrl),
-			},
+			openInBrowserAction(robloxPages, itemPage.pageUrl),
 			{
 				label: "Name",
 				icon: textTIcon,
@@ -713,7 +701,7 @@
 				message="Preview unavailable"
 				onRetry={() => void inventory.tryOnItem(item, category.id)} />
 		{:else}
-			<span class="absolute inset-3 skeleton rounded-md" role="status">
+			<span class="absolute inset-3 skeleton rounded-sm" role="status">
 				<span class="sr-only">Trying on the item</span>
 			</span>
 		{/if}
@@ -771,7 +759,7 @@
 	{/if}
 	{#if !isExpandedView}
 		<button
-			class="button-icon"
+			class="button-ghost"
 			type="button"
 			aria-label="Expand item image"
 			data-tooltip="Expand"
@@ -945,10 +933,7 @@
 			<div class="flex items-start gap-4">
 				<div class="flex w-96 shrink-0 flex-col gap-2">
 					<div
-						class={[
-							"relative grid size-96 place-items-center overflow-hidden rounded-lg border border-line-subtle",
-							isModelShown ? "bg-canvas" : "bg-raised",
-						]}
+						class={["thumbnail size-96", isModelShown && "bg-canvas"]}
 						aria-hidden={isModelShown || isTryOnShown ? undefined : true}>
 						{@render imageFrame(false)}
 					</div>
@@ -1010,7 +995,7 @@
 													void showConfirmation("purchase")}>
 												<Icon
 													svg={shoppingCartIcon}
-													size={14}
+													size={16}
 													aria-hidden="true" />
 											</button>
 										{/if}
@@ -1036,12 +1021,12 @@
 													<Icon
 														svg={starFillIcon}
 														class="animate-pop text-accent-strong"
-														size={14}
+														size={16}
 														aria-hidden="true" />
 												{:else}
 													<Icon
 														svg={starIcon}
-														size={14}
+														size={16}
 														aria-hidden="true" />
 												{/if}
 											</button>
@@ -1058,7 +1043,7 @@
 													void showConfirmation("deletion")}>
 												<Icon
 													svg={trashIcon}
-													size={14}
+													size={16}
 													aria-hidden="true" />
 											</button>
 										{/if}
@@ -1066,7 +1051,7 @@
 								{/if}
 								{#if badge && badge.awardingPlaceId > 0}
 									<button
-										class="button-icon"
+										class="button-ghost"
 										type="button"
 										aria-label="Show game"
 										data-tooltip="Show game"
@@ -1084,7 +1069,7 @@
 								{/if}
 								{#if category.id === InventoryCategory.InventoryGamePasses}
 									<button
-										class="button-icon"
+										class="button-ghost"
 										type="button"
 										aria-label="Show game"
 										aria-busy={inventory.isFindingGamePassPlace}
@@ -1104,7 +1089,7 @@
 								{/if}
 								{#if canExplore}
 									<button
-										class="button-icon"
+										class="button-ghost"
 										type="button"
 										aria-label="Open explorer"
 										aria-haspopup="dialog"
@@ -1125,7 +1110,7 @@
 									)}
 									<button
 										bind:this={downloadButton}
-										class="button-icon"
+										class="button-ghost"
 										type="button"
 										aria-label={onlyDownloadAction?.label ??
 											"Download"}
@@ -1205,10 +1190,10 @@
 						<ProfileStats label="Item numbers" stats={itemStats} />
 
 						<ul
-							class="mt-2 flex min-h-6 flex-wrap gap-1"
+							class="mt-2 flex min-h-5 flex-wrap gap-1"
 							aria-label="Status">
 							{#if isRemoved}
-								<li class="tag-pill-warning animate-pop">
+								<li class="badge animate-pop" data-tone="warning">
 									<Icon
 										svg={prohibitIcon}
 										size={12}
@@ -1217,7 +1202,7 @@
 								</li>
 							{/if}
 							{#if isOwnInventory}
-								<li class="tag-pill-success">
+								<li class="badge" data-tone="success">
 									<Icon
 										svg={checkCircleFillIcon}
 										size={12}
@@ -1225,12 +1210,12 @@
 									<span>Owned</span>
 								</li>
 							{:else if isOwnedByAccount === undefined}
-								<li class="h-6 w-24 skeleton rounded-sm">
+								<li class="h-5 w-24 skeleton rounded-sm">
 									<span class="sr-only"
 										>Checking whether you own this</span>
 								</li>
 							{:else if isOwnedByAccount}
-								<li class="tag-pill-success animate-pop">
+								<li class="badge animate-pop" data-tone="success">
 									<Icon
 										svg={checkCircleFillIcon}
 										size={12}
@@ -1239,7 +1224,7 @@
 								</li>
 							{/if}
 							{#if isWorn}
-								<li class="tag-pill-success">
+								<li class="badge" data-tone="success">
 									<Icon
 										svg={tShirtIcon}
 										size={12}
@@ -1248,7 +1233,7 @@
 								</li>
 							{/if}
 							{#if item.isOnHold}
-								<li class="tag-pill-warning">
+								<li class="badge" data-tone="warning">
 									<Icon
 										svg={hourglassIcon}
 										size={12}
@@ -1257,12 +1242,12 @@
 								</li>
 							{/if}
 							{#if badge && !badge.isEnabled}
-								<li class="tag-pill">
+								<li class="badge">
 									<span>Disabled</span>
 								</li>
 							{/if}
 							{#if market?.isLimited}
-								<li class="tag-pill">
+								<li class="badge">
 									<Icon
 										svg={diamondIcon}
 										size={12}
@@ -1410,10 +1395,10 @@
 								class="section-heading">
 								Resellers
 							</h3>
-							<ul class="grid grid-cols-2 gap-2">
+							<ul class="profile-rows">
 								{#each details.resellers as reseller, index (index)}
-									<li class="min-w-0">
-										<ProfileCard
+									<li>
+										<ProfileRow
 											kind="User"
 											imageUrl={reseller.imageUrl}
 											title={reseller.displayName ||

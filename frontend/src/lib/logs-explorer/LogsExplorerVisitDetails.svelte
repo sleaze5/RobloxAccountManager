@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { LogsExplorerVisit } from "../backend/bridge"
-	import GameCard from "../games/GameCard.svelte"
+	import GameRow from "../games/GameRow.svelte"
 
 	let { visit }: { visit: LogsExplorerVisit } = $props()
 
@@ -11,7 +11,7 @@
 
 <div class="flex flex-col gap-2">
 	{#if validId(universeId) && validId(placeId)}<div class="w-72 max-w-full">
-			<GameCard {universeId} {placeId} />
+			<GameRow {universeId} {placeId} />
 		</div>{/if}
 	<dl class="detail-grid" aria-label="Game IDs">
 		<div>

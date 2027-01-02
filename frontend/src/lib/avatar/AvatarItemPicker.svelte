@@ -144,7 +144,7 @@
 	<div class="flex h-80 min-h-40 gap-3">
 		{#if categories.length > 1}
 			<nav
-				class="flex w-40 shrink-0 flex-col gap-1 overflow-y-auto"
+				class="flex w-40 shrink-0 flex-col overflow-y-auto"
 				aria-label="Item categories">
 				{#each categories as option (option.id)}
 					<button
@@ -277,8 +277,7 @@
 				{wornCount === 1 ? "item" : "items"} on the avatar. Save the avatar to keep
 				changes.
 			</p>
-			<button class="button-primary" type="button" onclick={onClose}
-				>Close</button>
+			<button class="button" type="button" onclick={onClose}>Close</button>
 		</div>
 	{/if}
 </Dialog>

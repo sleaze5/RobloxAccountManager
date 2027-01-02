@@ -29,7 +29,7 @@
 
 <div class="flex min-h-0 flex-1 flex-col">
 	{#if servers.error}
-		<div class="empty-state">
+		<div class="empty-state flex-1">
 			<Icon svg={warningIcon} size={28} aria-hidden="true" />
 			<h2>RBXServers servers unavailable</h2>
 			<button class="button" type="button" onclick={() => void servers.load()}
@@ -38,15 +38,13 @@
 	{:else if !servers.page}
 		<ServerListSkeleton label="Loading RBXServers servers…" />
 	{:else if !shown.length}
-		<div class="empty-state" role="status">
+		<div class="empty-state flex-1" role="status">
 			<Icon svg={lockKeyIcon} size={28} aria-hidden="true" />
 			<h2>No servers listed</h2>
 			<p>Nobody has shared a private server of this place on RBXServers.</p>
 		</div>
 	{:else}
-		<p
-			class="flex flex-wrap gap-x-1 px-3 pt-2 font-mono text-2xs text-fg-faint"
-			role="status">
+		<p class="flex flex-wrap gap-x-1 px-3 py-2 count-line" role="status">
 			<span
 				>{numbers.format(shown.length)}
 				{shown.length === 1 ? "server" : "servers"}</span>
@@ -73,7 +71,7 @@
 							data-tooltip={server.name || undefined}
 							>{server.name || "Unnamed server"}</span>
 						<span
-							class="truncate font-mono text-2xs text-fg-faint select-text"
+							class="truncate font-mono text-2xs text-fg-muted select-text"
 							data-tooltip={server.id}>{server.id}</span>
 						<ServerActionsButton
 							open={activeKey === server.id}

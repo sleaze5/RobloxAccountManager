@@ -113,7 +113,7 @@
 		{#each candidates as candidate (candidate.mode)}
 			<label
 				class={[
-					"relative flex cursor-pointer items-start gap-2 rounded-md border px-3 py-2 transition-colors duration-100 has-focus-visible:outline-1 has-focus-visible:outline-offset-1 has-focus-visible:outline-focus",
+					"relative flex cursor-pointer items-start gap-2 rounded-sm border px-3 py-2 transition-colors duration-100 has-focus-visible:outline-1 has-focus-visible:outline-offset-1 has-focus-visible:outline-focus",
 					selected === candidate.mode
 						? "border-line-strong bg-active"
 						: "border-line",

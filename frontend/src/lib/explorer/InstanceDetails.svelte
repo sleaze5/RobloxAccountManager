@@ -9,11 +9,11 @@
 	import { ModelPropertyKind } from "../backend/bridge"
 	import type { ModelProperty } from "../backend/bridge"
 	import Icon from "../shared/Icon.svelte"
+	import ResizeHandle from "../shared/ResizeHandle.svelte"
 	import { matchesSearch, searchTerms } from "../shared/search"
 	import { instancePath, nodeName } from "./explorer-tree"
 	import type { ExplorerNode } from "./explorer-tree"
 	import { classIcon } from "./instance-class-icons"
-	import PropertyColumnResizer from "./PropertyColumnResizer.svelte"
 	import PropertyValue from "./PropertyValue.svelte"
 
 	// InstanceDetails shows the properties of the selected instance in the
@@ -116,12 +116,14 @@ Screen readers hear the name of the vector before each axis. -->
 
 {#if !instance}
 	{const model = $derived(node.model)}
-	<div class="flex min-h-0 flex-1 animate-enter flex-col gap-4 overflow-y-auto p-3">
+	<div
+		class="flex min-h-0 flex-1 animate-enter scrollbar-stable flex-col gap-4 overflow-y-auto p-3">
 		<header class="flex items-center gap-3">
-			<span
-				class="grid size-9 shrink-0 place-items-center rounded-md border border-line bg-raised text-fg-muted">
-				<Icon svg={packageIcon} size={16} aria-hidden="true" />
-			</span>
+			<Icon
+				svg={packageIcon}
+				class="shrink-0 text-fg-muted"
+				size={16}
+				aria-hidden="true" />
 			<div class="min-w-0">
 				<h3 class="truncate text-sm font-semibold text-fg">
 					{nodeName(node) || "Unnamed asset"}
@@ -152,16 +154,13 @@ Screen readers hear the name of the vector before each axis. -->
 {:else}
 	<header class="flex shrink-0 flex-col gap-2 border-b border-line-subtle p-3">
 		<div class="flex items-center gap-3">
-			<span
-				class="grid size-9 shrink-0 place-items-center rounded-md border border-line bg-raised text-fg">
-				{#key instance.className}
-					<Icon
-						svg={classIcon(instance.className)}
-						size={16}
-						class="animate-pop"
-						aria-hidden="true" />
-				{/key}
-			</span>
+			{#key instance.className}
+				<Icon
+					svg={classIcon(instance.className)}
+					size={16}
+					class="shrink-0 animate-pop"
+					aria-hidden="true" />
+			{/key}
 			<div class="min-w-0 flex-1">
 				<h3 class="truncate text-sm font-semibold text-fg select-text">
 					{instance.name}
@@ -174,7 +173,7 @@ Screen readers hear the name of the vector before each axis. -->
 						>{instancePath(node)}</span>
 				</p>
 			</div>
-			<div class="search-field h-7 w-44 flex-none lg:w-56">
+			<div class="search-field w-44 flex-none lg:w-56">
 				<Icon svg={funnelSimpleIcon} size={14} aria-hidden="true" />
 				<input
 					bind:this={searchInput}
@@ -197,7 +196,7 @@ Screen readers hear the name of the vector before each axis. -->
 		{#if (instance.tags ?? []).length > 0}
 			<ul class="flex flex-wrap gap-1" aria-label="Tags">
 				{#each instance.tags ?? [] as tag (tag)}
-					<li class="tag-pill">
+					<li class="badge">
 						<Icon svg={tagIcon} size={12} aria-hidden="true" />
 						<span>{tag}</span>
 					</li>
@@ -211,13 +210,17 @@ Screen readers hear the name of the vector before each axis. -->
 		style:--property-name-width={`${propertyNameWidth}px`}
 		bind:clientWidth={propertiesWidth}>
 		{#if groups.length > 0}
-			<PropertyColumnResizer
+			<!-- It lies over the hairline that the rows draw between the columns. -->
+			<ResizeHandle
 				bind:width={propertyNameWidth}
 				minimumWidth={minimumNameWidth}
 				maximumWidth={Math.max(
 					minimumNameWidth,
 					propertiesWidth - minimumValueWidth,
-				)} />
+				)}
+				label="Resize the property name column"
+				tooltip="Drag to resize the name column"
+				class="absolute inset-y-0 left-(--property-name-width) z-20 -translate-x-px" />
 		{/if}
 		<div
 			class="min-h-0 flex-1 scrollbar-stable overflow-y-auto overscroll-contain pb-3">
@@ -231,7 +234,7 @@ Screen readers hear the name of the vector before each axis. -->
 						)}
 						<li class="w-20 shrink-0">
 							<button
-								class="group flex w-full flex-col gap-1 rounded-lg text-left"
+								class="group flex w-full flex-col gap-1 rounded-sm text-left"
 								type="button"
 								aria-label={isOpening
 									? `Loading ${property.name} details…`
@@ -241,7 +244,7 @@ Screen readers hear the name of the vector before each axis. -->
 								disabled={openingAssetId !== 0}
 								onclick={() => onOpenAsset(property.assetId)}>
 								<span
-									class="relative grid size-20 place-items-center overflow-hidden rounded-lg border border-line-subtle bg-raised transition-colors duration-100 group-enabled:group-hover:border-line-strong">
+									class="thumbnail size-20 transition-colors duration-100 group-enabled:group-hover:border-line-strong">
 									<img
 										class="size-full animate-pop object-contain"
 										src={imageUrlByAssetId.get(property.assetId)}
@@ -274,7 +277,7 @@ Screen readers hear the name of the vector before each axis. -->
 					This instance has no properties.
 				</p>
 			{:else if groups.length === 0}
-				<div class="empty-state animate-enter py-6">
+				<div class="empty-state animate-enter">
 					<Icon svg={funnelSimpleIcon} size={28} aria-hidden="true" />
 					<h2>No matching properties</h2>
 					<p>Filter by the name or the value of a property.</p>
@@ -314,8 +317,7 @@ Screen readers hear the name of the vector before each axis. -->
 												aria-hidden="true" />
 										</span>
 										<span class="truncate">{group}</span>
-										<span
-											class="ml-auto font-mono text-2xs font-normal text-fg-faint tabular-nums"
+										<span class="ml-auto heading-count tabular-nums"
 											>{groupProperties?.length ?? 0}</span>
 									</button>
 								</h4>

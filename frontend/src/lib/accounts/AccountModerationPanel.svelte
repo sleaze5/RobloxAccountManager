@@ -75,21 +75,19 @@
 
 <section
 	class={[
-		"flex animate-enter flex-col gap-3 rounded-lg border p-3",
+		"flex animate-enter flex-col gap-3 rounded-sm border p-3",
 		isWarning ? "border-warning/30 bg-warning/5" : "border-danger/40 bg-danger/5",
 	]}
 	aria-labelledby="account-moderation-title">
 	<div class="flex items-start gap-3">
-		<span
+		<Icon
+			svg={icon}
 			class={[
-				"grid size-8 shrink-0 animate-bloom place-items-center rounded-md border",
-				isWarning
-					? "border-warning/30 text-warning"
-					: "border-danger/40 text-danger-muted",
+				"mt-0.5 shrink-0 animate-bloom",
+				isWarning ? "text-warning" : "text-danger-muted",
 			]}
-			aria-hidden="true">
-			<Icon svg={icon} size={16} aria-hidden="true" />
-		</span>
+			size={16}
+			aria-hidden="true" />
 		<div class="flex min-w-0 flex-1 flex-col gap-0.5">
 			<h3 id="account-moderation-title" class="text-sm font-semibold text-fg">
 				{title}
@@ -104,10 +102,7 @@
 					>{formatClock(remainingSeconds, "days")}</span>
 			</div>
 		{:else if inBrowser}
-			<button
-				class="button-primary shrink-0"
-				type="button"
-				onclick={onOpenBrowser}>
+			<button class="button shrink-0" type="button" onclick={onOpenBrowser}>
 				<Icon svg={globeHemisphereWestIcon} size={14} aria-hidden="true" />
 				Open in browser
 			</button>
@@ -119,7 +114,7 @@
 				Message from Roblox
 			</figcaption>
 			<blockquote
-				class="text-xs leading-relaxed whitespace-pre-line text-fg select-text">
+				class="text-xs leading-snug whitespace-pre-line text-fg select-text">
 				{moderation.message}
 			</blockquote>
 		</figure>

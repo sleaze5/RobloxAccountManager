@@ -10,7 +10,7 @@ When this file does not cover a case, copy the closest existing pattern in the a
 
 Design the interface as one system. Take every value from a token, and judge every change against the full screen. These principles tell you how to apply the rules and how to decide cases that the rules do not cover. If a principle and a rule conflict, obey the rule.
 
-1. Geometric harmony: Derive each radius, inset, border width, and proportion from adjacent elements. Keep nested corners concentric: inner radius = outer radius − padding − border width. Use one radius for each component family.
+1. Geometric harmony: Derive each radius, inset, border width, and proportion from adjacent elements. Use one radius for everything that sits on the page, and one for everything that floats over it.
 2. Optical precision: Align to perceived edges and visual weight, not to bounding boxes. Center asymmetric glyphs optically. Align adjacent text on one baseline. Balance icon size and stroke against adjacent text.
 3. System-wide consistency: Use one spacing scale, type scale, set of color roles, elevation order, radius scale, and motion set. A one-off value is a defect. Give a role the same appearance and behavior on all screens.
 4. Intentional microdetails: Hairlines, separators, icon stroke, shadows, focus rings, and interaction states are part of the design. Fix each small inconsistency, because they accumulate.
@@ -64,8 +64,11 @@ The user must never see UI that looks or behaves like an exposed embedded browse
 - At the minimum size, the detail pane next to a default-width sidebar is about 830px wide. A profile shows one column there and adds its right-hand column from `@4xl`. Make tables and fixed-column grids fit that width. Hide or truncate lower-priority columns before you add horizontal scrolling.
 - Use `bg-surface` for persistent chrome: the title bar, page tabs, sidebars, tool rails, and status strip. Use `bg-canvas` for the main content plane. Keep the step between them small, and separate regions mainly with borders.
 - Use `bg-overlay` for dialogs, menus, popovers, and other floating surfaces, which sit one step above the content. Use `bg-raised` for compact opaque controls. Inputs have no fill of their own.
-- Separate regions with a background step and a 1px border, not with large shadows. Use `border-line` by default, `border-line-subtle` between rows and shell regions, and `border-line-strong` for selected controls and floating surfaces that need extra separation. Avoid bright outlines.
-- Keep the shell flat. The title bar and every `tab-bar` are `h-9`, and the status strip is `h-6`. A page sidebar is 248px wide by default, so that its title fits a three-digit count beside four icon actions.
+- Separate regions with a background step and a 1px border, not with large shadows. The lines get stronger with what they enclose: `border-line-subtle` between rows, sections, and shell regions, `border-line` around controls, and `border-line-strong` around floating surfaces, small images, and selected controls. Avoid bright outlines.
+- Draw each line once. Two lines that touch or sit a few pixels apart read as one thick line, and two `border-line-subtle` lines on top of each other look brighter than the others. Let one of the two regions draw the line.
+- Draw a full border only around something that the user can press or type in, an image, a badge, a notice, a scrolling list in a dialog, or a floating surface. Group information with a heading, space, and hairlines between rows. Do not box it into cards, tiles, or grids of cells.
+- Start each row at the edge of its heading. A row that highlights under the pointer extends its fill past that edge: to the edges of the pane, or by 8px with `link-row`.
+- Keep the shell flat. The title bar and every `tab-bar` are `h-9`, a `list-toolbar` and a docked bar are `h-10`, and the status strip is `h-6`. A page sidebar is 248px wide by default, so that its title fits a three-digit count beside four icon actions.
 - Show each value once per screen. For example, do not show the same count in a sidebar header and in the status strip.
 - Offer each destination and action once per screen. Do not add a button for a page that a tab already opens. A More actions menu leaves out what the profile already shows as a button, a tab, or a link. A context menu on a list row keeps every action, because the row is where the pointer is.
 - A pane that changes its layout with container variants, such as `@4xl:grid-cols-3`, sits inside an element with `@container`, usually its scroll region. Without one, the wide layout never applies.
@@ -103,7 +106,7 @@ Menus, context menus, dropdowns, and tooltips open in the top layer of the brows
 - Bundle both fonts as local, normal-style WOFF2 variable fonts from the pinned release of Vercel, with weights 100 through 900. Preload Geist in `frontend/index.html`. Do not fetch fonts at runtime. Keep the pinned upstream sources in `THIRD_PARTY_NOTICES.md` and the font license in `THIRD_PARTY_LICENSES.txt`.
 - Use the text scale: `text-2xs` (11px), `text-xs` (12px), `text-sm` (13px), `text-base` (15px), and `text-lg` (16px).
 - Use `text-sm` for body text and list-row titles, and `text-xs` for controls, compact labels, and helper text. Use `text-2xs` for status-strip text, tooltips, badges, and compact technical text. Use `text-2xs` or `text-xs` monospace for technical text.
-- Use `text-base font-semibold` for page, pane, and dialog titles. Use `text-sm font-semibold text-fg` for subheadings: sub-page titles, card titles, chat thread titles, and empty-state titles. Use `text-xs font-semibold text-fg-muted` for section headings inside a page or pane. Use `text-lg font-semibold` only for the name of the selected account or game in its detail header. Do not use other heading sizes.
+- Use `text-base font-semibold` for page, pane, and dialog titles. Use `text-sm font-semibold text-fg` for subheadings: sub-page titles, chat thread titles, and empty-state titles. Use `text-xs font-semibold text-fg-muted` for section headings inside a page or pane. Use `text-lg font-semibold` only for the name of the selected account or game in its detail header. Do not use other heading sizes.
 - Use `font-normal` for body text. Use `font-medium` for buttons, menu items, control labels, selected navigation, and compact emphasis. Use `font-semibold` for headings, names, and strong labels. Use `font-bold` only for numeric count badges.
 - Create hierarchy with weight, color, spacing, and grouping, not oversized text.
 
@@ -112,7 +115,7 @@ Text colors:
 - Use `text-fg` for body text, names, and important labels.
 - Use `text-fg-muted` for timestamps, helper text, metadata, and secondary labels.
 - Use `text-fg-faint` for placeholders, inactive navigation, file paths, and tertiary information, only on `bg-deep`, `bg-surface`, `bg-canvas`, and `bg-overlay`. On raised, hover, and selected fills, use `text-fg-muted` or a stronger color.
-- Use `text-fg-bright` sparingly, for primary buttons and the strongest emphasis.
+- Use `text-fg-bright` sparingly, for the strongest emphasis.
 - Do not use accent colors or opacity modifiers for text.
 
 ## Icons
@@ -130,43 +133,42 @@ Text colors:
 - Use the 4px spacing scale: `1` (4px) for tight internal spacing, `2` (8px) for compact controls, `3` (12px) for row and group gaps, and `4` (16px) for larger internal padding.
 - Inset the content of a page or pane by `3`, the same as a sidebar, so that neighboring regions share one left edge. Keep padding inside a surface between `3` and `5`, and use `4` to `6` between major content groups.
 - Prefer `gap` over margins for rows and columns.
-- Use `size-6` (24px) controls for compact icon actions, `h-7` (28px) controls for ordinary buttons and menu rows, and `h-8` (32px) controls for text fields and dominant actions.
-- Keep nested curves concentric: child radius = outer radius − inset. A menu is `rounded-xl` with `p-1`, so its items are `rounded-md`.
+- Make every control 28px tall (`h-7`): buttons, text fields, dropdowns, segmented options, and menu rows, so that controls side by side line up. Use 24px (`size-6`) only for an icon action inside a line of text, a heading, or a badge.
 
-Use the radius scale:
+Keep corners sharp. Use the radius scale:
 
-- `rounded-sm` (2px): chips, tags, badges, checkboxes, and segmented-control items
-- `rounded-md` (4px): buttons, inputs, menu items, sub-tabs, inline notices, avatars, and tooltips
-- `rounded-lg` (6px): item tiles, panels, setting groups, and text blocks
-- `rounded-xl` (8px): menus, popovers, dialogs, notifications, and large surfaces
-- `rounded-full`: status dots, radio buttons, switch thumbs, and the switch track
+- `rounded-sm` (2px): everything that sits on a page or inside a dialog, such as buttons, inputs, badges, images, and item tiles
+- `rounded-md` (4px): everything that floats over the page: menus, popovers, dialogs, notifications, and tooltips
+- `rounded-full`: status dots, route markers, radio buttons, and the preview of a profile picture, which Roblox shows as a circle
+- No radius: a row, a tab, or a bar that touches the edges of its region, and a part that fills another control, such as the thumb of a switch or the fill of a progress bar
 
-Do not use other radius values, and do not turn other controls into pills.
+Do not use other radius values, and do not turn a control into a pill.
 
 ## Controls and states
 
 Inputs:
 
-- Style inputs as outlines: a transparent background, a 1px `border-line` border, `rounded-md`, and `text-fg-faint` placeholders. On focus, use `border-line-focus`, which keeps a 3:1 contrast on every surface. The `field` building block does this.
+- Style inputs as outlines: a transparent background, a 1px `border-line` border, `rounded-sm`, and `text-fg-faint` placeholders. On focus, use `border-line-focus`, which keeps a 3:1 contrast on every surface. The `field` building block does this.
 - Draw the boundary of an unchecked checkbox, radio button, or switch track with `border-line-control`, which keeps a 3:1 contrast on every surface. The `checkbox`, `radio`, and `switch` building blocks do this.
 - Give every text field a visible label. With a visible label, the field border may stay subtle.
 
 Buttons:
 
-- Style the primary button with a `bg-raised` fill, a `border-line-strong` border, and `text-fg-bright` text. On hover, use `bg-raised-hover` and `border-line-focus`. Use at most one primary button in a dialog, drawer, or empty state.
+- Style the primary button as the only light shape on the screen: a `bg-fg` fill with `text-canvas` text, and `bg-fg-bright` on hover. Use at most one primary button in a dialog, drawer, form, or empty state. On Accounts, the Launch button is the primary button, so the profile above it uses `button` and `button-warning`.
 - Keep secondary buttons quiet: a transparent background, a `border-line` border, and `text-fg-muted` text. On hover, use `bg-hover` and `text-fg`.
-- Reserve `solid` and `on-solid` for checked checkboxes, count badges, and text selection. Do not use them for buttons.
+- Give a button with words a border, and a lone icon none. An icon button keeps its border only when it belongs to the field beside it, such as the search button.
+- Reserve `solid` and `on-solid` for checked checkboxes, count badges, and text selection. The primary button uses the softer `fg`.
 
 Hover and selection:
 
 - Keep hover and active feedback low contrast, with `bg-hover` and `bg-active`. Do not use large brightness changes, and do not replace hover states with shadows.
+- Show a selection in one way for each kind of control: a bar on the left edge for a list, an underline for tabs, and a filled cell for a choice between two to four values that stay visible.
 - Mark the selected row in a list with a 2px `accent` bar on the left edge that grows in, and a `bg-active` fill. The bar carries the selection. Keep the fill quieter than `bg-hover`, because a brighter fill makes the list heavy.
 - When the pointer is over a selected row, show the `bg-hover` fill and keep the bar.
-- Draw the selection bar the same way in every list, with `list-row`. The bar must not shift the row content.
-- Mark the selected page tab with a 2px `accent` bar on its bottom edge, under its label, which the `tab` building block draws. Do not separate tabs with borders.
-- Mark the selected `sub-tab` with a `bg-raised` fill. Use `tab` for the pages of a page or profile, and `sub-tab` for a second level of tabs inside a pane, so that the two levels never look alike.
+- Draw the selection bar the same way in every list, with `list-row`. A sidebar navigation list is a list too, and its `nav-item` rows draw the same bar. The bar must not shift the row content.
+- Mark the selected tab with a 2px `accent` bar on its bottom edge, under its label, which the `tab` building block draws. Use it for every level of tabs. Do not separate tabs with borders.
+- Mark the chosen option of a `segmented` control with a `bg-raised-hover` fill. Hairlines separate the options.
 - Keep a tab row at the same position, height, and background on every page that shows it, so that it does not move when the user switches tabs.
-- Mark the selected item in a sidebar navigation list with a `bg-active` fill, a `border-line` border, and `font-medium`.
 
 Disabled and other states:
 
@@ -187,19 +189,24 @@ Color:
 ### Profiles
 
 - Give each role the pattern that it has elsewhere:
-    - The profile header, with its actions at the top right
+    - `ProfileToolbar` for the tabs and the actions of a profile, in one row that stays at the top of every page of the profile
+    - `ProfileHeader` for the picture, the name, and the lines below the name
     - `ProfileStats` for headline numbers
-    - `ProfileTabs` for the pages of a profile
     - `CreatorByline` for a creator or owner
     - `facts` for details
-- Do not box information into cards, tiles, or grids of cells only to group it.
-- A card, a tile, or a link that stands for something with details, such as a user, a group, a game, an item, or an event, opens only its details in a dialog. A user, a group, or a game opens its preview through `getProfilePreviews().show`. Another thing opens its details dialog. A click on it never opens another page, never opens a browser, and never starts an action, such as Join or Buy.
+- Order the actions of a profile the same everywhere: the actions that change Roblox, a divider, the actions that change the app, refresh, and More actions.
+- Scroll only the content below `ProfileToolbar`, so that the tabs and the actions stay in place.
+- Keep filters and choices that belong to one page of a profile out of `ProfileToolbar`, so that the tabs never lose room. Put them in a `list-toolbar` below it.
+- Show the picture of a profile, a preview, or a details dialog at 96px (`size-24`).
+- A row, a tile, or a link that stands for something with details, such as a user, a group, a game, an item, or an event, opens only its details in a dialog. A user, a group, or a game opens its preview through `getProfilePreviews().show`. Another thing opens its details dialog. A click on it never opens another page, never opens a browser, and never starts an action, such as Join or Buy.
 - When the app has a page with more details about the thing, such as the profile of a user, a group, or a game, its dialog offers a button that opens that page.
 - Never open a link in the system browser. Only the Discord and GitHub buttons in the title bar open the system browser. A Roblox page opens through Open in browser. Offer any other link, such as a social link or a link in a description, as a link to copy.
-- Give every details dialog and every profile page a More actions menu, through `MoreActionsMenu`, with Open in browser and, in its Copy section, the link of the page, such as "Game link". Open in browser opens the Roblox page of the thing through `getRobloxPageOpener`, in the browser of the selected account, signed in. The link copies the address of that page.
+- Give every details dialog, every page of a profile, and every other page with a counterpart on the Roblox website a More actions menu with Open in browser, so that the user can do there what the app cannot. Its Copy section has the link, such as "Game link".
+- Open in browser opens the Roblox page that matches what the app shows, such as the store of a group from its Items page. When Roblox has no matching page, it opens the closest one. Build the action with `openInBrowserAction`, which opens the page in the browser of the selected account, signed in. Keep every Roblox address in `lib/shared/roblox-pages.ts`.
 
 ### Lists
 
+- Show every user, group, and game in a list with the same row: a picture, the name in `text-sm font-semibold`, a second line in `text-2xs`, badges, and a caret when the row opens something. `ProfileSummary` draws it.
 - Give list rows the `list-row` building block, `h-12` with `size-9` thumbnails, and a 1px `border-line-subtle` separator. A row whose online status names a game or place is `h-16`, with three lines: name, username, and online status.
 - Set `aria-selected="true"` or `data-selected` on the selected row, and `data-open` while its menu is open. `list-row` draws the hover and selection treatment.
 - Make a list one tab stop. Give the selected row `tabindex="0"`, or the first row when no row is selected, and every other row `tabindex="-1"`. Mark the list container with `data-list` and its rows with `data-list-item`, and move between them with `ArrowUp`, `ArrowDown`, `Home`, and `End` through `moveListFocus`.
@@ -210,7 +217,7 @@ Color:
 - In a grid of item tiles, make every tile in a row the same height. Keep the badges on a tile in one row, so that they never overlap, and let the lower-priority badge truncate.
 - Build an item tile with `ItemTile.svelte`. The image well is the tile: the name and details sit below it, with no card around them. Place controls and badges on the well 4px from its edges.
 - Show the empty, no-matches, and unavailable states of a sidebar list in the detail pane, not in the sidebar.
-- Dock a bar that acts on a sidebar list, such as the selection toolbar, at the bottom of the list. Make it an `h-11` `bg-overlay` strip with a top border.
+- Dock a bar that acts on a sidebar list, such as the selection toolbar, at the bottom of the list. Make it an `h-10` `bg-overlay` strip with a top border.
 - When the user switches a tab or category that replaces the content of a scrolling region, scroll the region back to the top.
 - Give each new setting a search entry in `lib/settings/settings-search.ts`, with its label, its description, and other words that people use for the same thing, and add the entry to its category. The account settings pages keep their search words next to each section.
 
@@ -219,7 +226,7 @@ Color:
 - Open a menu from its trigger on click. Open a context menu on right-click, `Shift+F10`, and the `ContextMenu` key.
 - Move between menu items with the arrow keys, `Home`, and `End`. `Escape` closes the menu and returns focus to the trigger.
 - Do not make right-click the only way to reach an important action. Also offer the action from a visible control, such as a More actions button.
-- Build menus from `menu` and `menu-item`: 28px items with `text-xs` medium text, a 16px icon on the left, and a check on the right for a toggled item.
+- Build menus from `menu` and `menu-item`: 28px items across the full width, with `text-xs` medium text, a 16px icon on the left, and a check on the right for a chosen or toggled item. The options of a dropdown and the suggestions below a field are the same rows.
 - Put destructive items last, after a `menu-separator`, with `text-danger`.
 
 ### Dialogs
@@ -325,7 +332,7 @@ These are examples, not a complete list.
 - Changed content: When the selected account, settings category, or filtered settings result changes, use `animate-enter` on the new content. Do not animate the outgoing content.
 - Added items: Use `animate-enter` on an item added to a list, such as a browser or a tag.
 - Indicators: Use `animate-pop` for an icon that appears in place or a status indicator that changes. Use `animate-bloom` for a check mark, a count badge, or a confirmation icon, such as Copied. Empty-state icons bloom in. Checkbox marks grow from `scale-50`.
-- Selection: The selection bar of a `list-row` and the underline of a page `tab` grow in with `scale`.
+- Selection: The selection bar of a `list-row` and the underline of a `tab` grow in with `scale`.
 - Hover: Mark a refresh icon with `data-turn`, and a directional arrow or caret with `data-nudge="left"` or `data-nudge="right"`. Base styles turn the icon or nudge it 2px while the pointer is over its button.
 - Disclosure: Rotate the caret 180 degrees with `transition-transform`, and use `animate-enter` on the revealed content.
 - Press: An icon-only button may scale to `scale-95` while pressed.
@@ -367,8 +374,8 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 
 - `button-primary`: the one dominant action in a dialog, drawer, or empty state, such as the Launch button.
 - `button`: a bordered secondary button with a text label.
-- `button-icon`: a bordered icon-only button.
-- `button-ghost`: a borderless icon-only button. `button-ghost-sm` is its 24px form.
+- `button-ghost`: an icon-only button. `button-ghost-sm` is its 24px form. Add `bg-overlay` on an image.
+- `button-icon`: an icon-only button with a border, for one that belongs to the field beside it.
 - `name-link`: a name inside text that opens the preview of a user, a group, or a game, as `CreatorByline` shows it.
 - `button-close`: the 24px close button of a dialog, notice, or error. It inherits the text color.
 - `button-text`: a borderless text button for a secondary action below a field, such as Show password or Recovery options.
@@ -377,28 +384,30 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 
 ### Inputs
 
-- `field`: a text field. `search-field` wraps a search input with a leading icon and a clear button.
+- `field`: a text field. `search-field` wraps a search input with a leading icon and a clear button. Add `flex-none` to it in a column.
 - `lib/shared/Select.svelte`: a dropdown. Use it instead of `<select>`. Pass its width with `className`. Set `variant="status-strip"` for its compact, borderless form in a status strip.
+- `select-trigger`: the box that opens a list of choices, in `Select.svelte` and the animation picker.
 - `lib/shared/NumberStepper.svelte`: a numeric input.
 - `lib/shared/TimeField.svelte`: a time of day or a duration in hours, minutes, and optionally seconds, as one dropdown for each part. `lib/shared/DateField.svelte` is a date, as one dropdown each for the month, the day, and the year. Do not use a calendar or a text field for a time or a date.
 - `range`: a slider. Set `--range-fill` to the filled share of the track, such as `40%`, because the track cannot read the value of its input. Set `--range-fill-start` where the fill begins when it grows from a value inside the range, such as `50%`.
 - `checkbox`: a checkbox. `check-option` is a checkbox with a label and an optional description. Render the check mark with `lib/shared/CheckboxMark.svelte`, and set `isIndeterminate` for a partial selection.
 - `switch`: a switch. Its input has `role="switch"`.
 - `radio` inside `radio-option`: a radio button with its label.
-- `action-strip` with `lib/shared/RobloxActionStrip.svelte`: the bordered strip that holds every action that changes Roblox for the selected account, as icon-only buttons with a tooltip that names the action. Set `aria-pressed` on a toggled action and `data-tone` on a destructive or warning one. Set `aria-disabled` instead of `disabled` on an action that Roblox refuses, and name the reason in its label, so that the keyboard reaches the reason.
+- `action-strip` with `lib/shared/RobloxActionStrip.svelte`: every action that changes Roblox for the selected account, as icon-only buttons with a tooltip that names the action. A divider ends the strip, and the actions that change only the app follow it. Set `aria-pressed` on a toggled action and `data-tone` on a destructive or warning one. Set `aria-disabled` instead of `disabled` on an action that Roblox refuses, and name the reason in its label, so that the keyboard reaches the reason.
 - `segmented`: two to four mutually exclusive options that stay visible, as buttons with `aria-pressed` or as labels around radio inputs.
 - `checklist`: requirements that turn valid or invalid as the user types, with `data-touched` and `data-valid`.
 
 ### Surfaces and feedback
 
-- `menu`, `menu-item`, `menu-item-danger`, `menu-item-warning`, `menu-heading`, and `menu-separator`: menus and context menus. `submenu` opens beside a menu item on hover or focus.
+- `popover`: the surface of everything that floats over a page beside its trigger, such as the list of a `Select` or the Filters panel. `menu` uses it.
+- `menu`, `menu-item`, `menu-item-danger`, `menu-item-warning`, `menu-heading`, and `menu-separator`: menus and context menus. `menu-item` is also an option of a dropdown or a suggestion, and `menu-heading` also heads a group in a sidebar navigation list. `submenu` opens beside a menu item on hover or focus.
 - `lib/shared/Dialog.svelte`, with `dialog-backdrop`, `dialog-card`, `dialog-heading`, `dialog-field`, and `dialog-actions`: dialogs, as [Dialogs](#dialogs) describes.
 - `lib/shared/ConfirmationDialog.svelte`: every confirmation that needs only a title, a description, and one action, and optionally the account that acts on Roblox and a list of the changes.
 - `notice-warning` and `notice-note`: inline notices. Never show an error in a notice.
 - `lib/notifications/notification-center.svelte.ts`: notifications.
 - `lib/notifications/error-notifications.svelte.ts`: `notifyErrors`, which shows each error message of a component as an error notification.
 - `lib/shared/Tooltip.svelte`: tooltips, through the `data-tooltip` attribute.
-- `transfer` and `progress-bar`: download and install progress.
+- `transfer`: the progress of a download or an installation. `progress-bar`: a square bar for any share, such as the progress of a download or the players in a server.
 - `spinner`: the busy spinner on an icon. `lib/shared/RefreshIcon.svelte` shows the refresh icon, or the spinner while `isRefreshing` is true.
 - `skeleton` and `skeleton-line`: placeholders for content that is loading. `skeleton` is a pulsing block that takes its size and radius from utilities. `skeleton-line` is as tall as a line of the surrounding text.
 - `lib/shared/Skeleton.svelte`: one `skeleton-line` with a screen reader label. Pass its width with `className`.
@@ -411,29 +420,37 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 ### Content
 
 - `empty-state`: empty, loading, and unavailable states for a page or pane.
-- `section-heading`: the heading of a section inside a page, pane, or dialog. `settings-section` uses it for its `h3`.
+- `section-heading`: the heading of a section inside a page, pane, or dialog, as text with an optional `heading-count` and action, without an icon. `settings-section` uses it for its `h3`.
 - `heading-count`: the count beside a section heading or a sidebar title.
+- `count-line`: how much a list shows, as a sentence, such as "0 of 26 owned". A bare number beside a heading uses `heading-count`.
 - `metadata-line`: the technical line under the title of a profile, preview, or details dialog, such as the username and the IDs.
 - `lib/shared/ProfileStats.svelte`: the headline numbers of a profile, as one line of numbers with their labels.
-- `lib/shared/ProfileTabs.svelte`: the tabs of the pages of a profile. `lib/shared/ProfilePageHeader.svelte` heads a page of a profile with these tabs.
+- `lib/shared/ProfileToolbar.svelte`: the top row of a profile and of each of its pages, with `lib/shared/ProfileTabs.svelte` on the left, the actions on the right, and More actions at the end. `lib/shared/ProfilePageHeader.svelte` is the toolbar with the title of the page for screen readers.
+- `lib/shared/ProfileHeader.svelte`: the picture, the name, and the lines below the name at the top of the Overview of an account, a user, a group, or a game.
 - `lib/shared/CreatorByline.svelte`: the creator or owner of a game, an item, or a group, in one line with a link to their preview.
-- `lib/shared/MoreActionsMenu.svelte`: the More actions button at the top right of a profile or a details dialog, with its menu.
+- `lib/shared/MoreActionsMenu.svelte`: the More actions button at the top right of a details dialog or a page, with its menu. A profile opens its own menu from `ProfileToolbar`.
 - `lib/shared/LinkButton.svelte`: a link that a page shows, such as a social link. It opens a Roblox page through Open in browser, and copies any other link.
-- `lib/shared/ProfileCard.svelte`: the card of a user, a group, or a game, with its image, its name, a line below the name, and badges. With an action, the whole card is a button that ends in a caret. `lib/shared/CreatorCard.svelte` shows a user or a group by ID, `lib/games/GameCard.svelte` shows a place by ID, and `lib/shared/ProfileCardSkeleton.svelte` stands in for a card while it loads.
+- `lib/shared/ProfileSummary.svelte`: the content of every row that shows a user, a group, or a game: its image, its name, a line below the name, and badges. Set `isCompact` in a list inside a dialog or another row.
+- `lib/shared/ProfileRow.svelte`: a `ProfileSummary` outside a selectable list. With an action, the whole row is a button that ends in a caret. List the rows in `profile-rows`, where each row starts with a line. `lib/shared/CreatorRow.svelte` shows a user or a group by ID, `lib/games/GameRow.svelte` shows a place by ID, and `lib/shared/ProfileRowSkeleton.svelte` stands in for a row while it loads.
+- `link-row`: a row outside a selectable list that opens something. Its hover fill reaches 8px past both ends, so that the row lines up with its heading.
+- `dialog-list`: the frame of a list in a dialog that scrolls or that the user selects from.
 - `lib/shared/SavedAccountRelations.svelte`: the Saved accounts section of a user, a game, or an item, with badges that name how each other saved account relates to it.
 - `lib/shared/AccountConfirmationActions.svelte`: the bottom row of a confirmation that changes Roblox or spends Robux, with the saved account that acts on the left and the actions on the right.
 - `lib/shared/SettingChangeList.svelte`: the list of changed settings, each with its value before and after, that a confirmation shows before it saves.
-- `tag-pill` and `tag-pill-favorite`: tags. `tag-pill-success` and `tag-pill-warning` are status pills that color only their icon.
+- `thumbnail`: the frame of every image that is not an item tile, such as an avatar, a group icon, or the 3D view of an item. Add its size. Add `bg-canvas` for a large one.
+- `badge`: a 20px label that states a short fact about the thing beside it, such as Premium or Edited. Set `data-tone` for a success, warning, or danger fact, and add `bg-overlay` on an image. `lib/shared/LabeledBadges.svelte` shows a set of badges with icons and tooltips.
+- `count-badge`: the count on a tab, a row, or a button, such as unread chats. Add `bg-accent-strong` for a count of active filters.
+- `chip`: a choice that the user can remove, such as an active filter or a selected friend, with its remove button at the end.
 - `lib/shared/ItemTile.svelte`, with `tile`, `tile-image`, and `tile-zoom`: item tiles in a grid. The button carries `group/tile` and `tile`, its image well `tile-image`, and the image inside the well `tile-zoom`. Set `isWide` for a 16:9 image, such as the image of an event.
 - `list-row`: a row in a selectable list, with `data-selected` and `data-open`. Show a drop position while dragging with `shadow-drop-before` or `shadow-drop-after`.
 - `list-toolbar`: the row of filters and counts above a list or grid in a pane.
-- `facts`: a list of labels and values, written as a `<dl>`. Set `data-tone` on a row for a success, warning, danger, or muted value.
+- `facts`: a list of labels and values, written as a `<dl>`. Below a `section-heading`, it starts with a line, as a `settings-section` does. Set `data-tone` on a row for a success, warning, danger, or muted value.
 - `detail-grid`: compact label and value pairs in columns.
-- `timeline`: a two-column timeline of markers and cards.
-- `server-table`, `server-columns`, `server-row`, and `server-tag`: the game server tables. Set `data-tone` on a `server-tag` for a success, warning, or danger status.
-- `lib/games/ServerTile.svelte`, with `server-tiles`, `server-tile`, `server-stats`, and `server-health`: the Roblox, RoValra, and friends' server lists, one tile per server with its location, status tags, friends, headline numbers, and expandable details. Set `data-density="compact"` on `server-stats` for the details, `data-tone` on a cell for a warning or danger value, and `data-font="sans"` on a value that is interface text.
-- `lib/games/ServerFriend.svelte`: a friend in a server, as a button that opens their preview.
-- `text-block`: multi-line technical text.
+- `timeline`: a two-column timeline of markers and events.
+- `server-table`, `server-columns`, and `server-row`: the game server tables.
+- `lib/games/ServerTile.svelte`, with `server-tiles`, `server-tile`, `server-stats`, and `server-health`: the Roblox, RoValra, and friends' server lists, one block per server, split by hairlines, with its location, status badges, friends, headline numbers, and expandable details. Set `data-density="compact"` on `server-stats` for the details, `data-tone` on a cell for a warning or danger value, and `data-font="sans"` on a value that is interface text.
+- `lib/games/ServerFriend.svelte`: a friend in a server, as a compact `ProfileRow` that opens their preview.
+- `text-block`: a longer text. Code and raw values sit on a `bg-fill` block. With `data-variant="prose"`, a description or another text that people write has no fill and no border.
 - `lib/shared/Timestamp.svelte`, `lib/shared/CompactNumber.svelte`, and `lib/shared/SensitiveValue.svelte`: formatted dates, compact numbers, and hidden secrets.
 - `lib/model-viewer/ModelFrame.svelte`: the one 3D viewer, with its toolbar for coordinates, reset view, and camera and lighting. Show every 3D model through it.
 - `lib/model-viewer/AnimationControls.svelte`: the playback bar of a 3D avatar, with play and pause, the animation, the speed, and a seek bar.
@@ -441,17 +458,17 @@ Paths are relative to `frontend/src/`. Entries without a path are `@utility` cla
 
 ### Layout
 
-- `tab`: a page tab, with `aria-current="page"` on the selected tab.
-- `tab-bar`: the 36px row that holds the page tabs, the tabs of a profile, or a row of `sub-tab` buttons.
-- `sub-tab`: a tab of a second level inside a pane, such as the sections of the avatar editor, with `aria-selected` on the selected tab.
+- `tab`: a tab of any level, with `aria-current="page"` on the selected page tab, or `aria-selected` on the selected tab of a pane, such as a section of the avatar editor.
+- `tab-bar`: the 36px row that holds a row of `tab` elements.
 - The workbench: the sidebar and detail pane layout of Accounts, Social, Groups, Games, Marketplace, and Logs Explorer, with `lib/layout/SidebarResizer.svelte` as the resizer and `lib/layout/StatusBar.svelte` as the status strip of Accounts.
+- `lib/shared/ResizeHandle.svelte`: the 1px line between two regions that resizes the region on its left. `SidebarResizer.svelte` places it beside a sidebar, and the instance explorer places it between two columns.
 - `status-strip`: the `h-6` strip at the bottom of a workbench page.
 - `lib/layout/AccountSwitcher.svelte`: the account switcher at the left of the status strip of Social, Groups, Games, Marketplace, and Logs Explorer.
 - `settings-page`, `settings-header`, `settings-layout`, `settings-sidebar`, `settings-nav` with `nav-item`, and `settings-content`: Settings, account settings, chats, and other sub-pages with a navigation sidebar.
-- `settings-section`, `settings-rows`, `settings-row`, and `settings-row-copy`: groups of settings. The `h3` of a `settings-section` shows above its bordered group. Put a setting that refines the setting before it, such as an update interval under its switch, in `settings-suboptions`.
+- `settings-section`, `settings-rows`, `settings-row`, and `settings-row-copy`: groups of settings. A `settings-section` starts with a line, and its `h3` shows above the line. Put a setting that refines the setting before it, such as an update interval under its switch, in `settings-suboptions`.
 - `lib/shared/SettingRow.svelte`: one setting in `settings-rows`, as a switch, a list of options, or a control that the page passes, such as a `TimeField` with a Save button. It shows the saved value until the change saves.
 - `lib/shared/NoMatchingSettings.svelte`: the no-matches state of a settings search, with a Clear search button.
-- `scrollbar-stable`: reserves the scrollbar gutter in a scrolling list.
+- `scrollbar-stable`: reserves the scrollbar gutter in a scrolling region, so that its content keeps its width on every page.
 
 ## Design checklist
 
@@ -459,7 +476,7 @@ Review the full screen, then each component in each state, in a 1080px by 600px 
 
 - [ ] The UI is usable without instructions, and each screen reads as one system that matches its neighbors in anatomy, alignment axes, and spacing rhythm.
 - [ ] All values come from tokens or stock scales, and the change reuses building blocks. A new pattern has a name and a reason.
-- [ ] Each radius matches its role, and nested corners are concentric. Borders are 1px, or 2px for indicators.
+- [ ] Each radius matches its role. Borders are 1px, or 2px for indicators.
 - [ ] Control, row, and thumbnail sizes match across adjacent components. Related items are closer than unrelated items, and sibling surfaces use the same padding.
 - [ ] Edges share axes across components, with no 1px or 2px near-misses. Adjacent text shares a baseline. Icons look centered.
 - [ ] The layout holds at the minimum window size, truncates in priority order, and does not shift on load.

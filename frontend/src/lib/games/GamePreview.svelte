@@ -154,8 +154,15 @@
 {#snippet quickActions()}
 	{#if place}
 		{const bookmarkPlace = $derived(place)}
+		{#if robloxActions}
+			<GameRobloxActions
+				actions={robloxActions}
+				account={accounts.selectedAccount}
+				gameName={place.name}
+				onManage={null} />
+		{/if}
 		<button
-			class="button-icon"
+			class="button-ghost"
 			type="button"
 			aria-label={isBookmarked ? "Remove bookmark" : "Bookmark"}
 			aria-pressed={isBookmarked}
@@ -176,13 +183,6 @@
 				<Icon svg={bookmarkIcon} size={16} aria-hidden="true" />
 			{/if}
 		</button>
-		{#if robloxActions}
-			<GameRobloxActions
-				actions={robloxActions}
-				account={accounts.selectedAccount}
-				gameName={place.name}
-				onManage={null} />
-		{/if}
 	{/if}
 {/snippet}
 
@@ -229,7 +229,7 @@
 	{/snippet}
 
 	{#if loadError}
-		<div class="empty-state py-6">
+		<div class="empty-state">
 			<Icon svg={warningIcon} size={28} aria-hidden="true" />
 			<h3>Game unavailable</h3>
 			<button class="button" type="button" onclick={() => loadCount++}
@@ -285,7 +285,7 @@
 		</section>
 		{#if !rootPlace}<GameSubplaces universeId={game.place.universeId} />{/if}
 	{:else}
-		<span class="h-24 w-full skeleton rounded-lg" role="status"
+		<span class="h-24 w-full skeleton rounded-sm" role="status"
 			><span class="sr-only">Loading game…</span></span>
 	{/if}
 </ProfilePreviewLayout>

@@ -125,7 +125,7 @@
 
 <div
 	id={panelId}
-	class="fixed w-80 rounded-xl border border-line-strong bg-overlay p-3 shadow-menu"
+	class="fixed w-80 popover p-3"
 	role="dialog"
 	aria-label="Marketplace filters"
 	{@attach fromAction(floatMenu, () => ({ anchor, align: "end" as const }))}
@@ -195,7 +195,7 @@
 					bind:value={maxPriceText}
 					oninput={recheckPrices} />
 				<button
-					class="button h-8 shrink-0"
+					class="button shrink-0"
 					type="button"
 					aria-pressed={minPriceText === "0" && maxPriceText === "0"}
 					onclick={() => {

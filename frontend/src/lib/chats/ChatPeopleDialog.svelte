@@ -173,7 +173,7 @@
 	{const checked = $derived(selectedIds.includes(person.userId))}
 	<label
 		class={[
-			"group/row list-row flex h-12 w-full cursor-pointer items-center gap-2 border-b border-line-subtle px-3 last:border-b-0",
+			"list-row flex h-12 w-full cursor-pointer items-center gap-2 border-b border-line-subtle px-3 last:border-b-0",
 			!checked && full && "cursor-not-allowed opacity-45",
 		]}
 		data-selected={checked || undefined}>
@@ -189,13 +189,11 @@
 		<SocialAvatar
 			imageUrl={person.imageUrl}
 			onlineStatus={person.onlineStatus ?? undefined}
-			className="size-8" />
+			className="size-9" />
 		<span class="flex min-w-0 flex-1 flex-col leading-snug">
-			<span class="truncate text-sm font-medium text-fg"
+			<span class="truncate text-sm font-semibold text-fg"
 				>{person.nickname || person.displayName}</span>
-			<span
-				class="truncate text-2xs text-fg-faint group-hover/row:text-fg-muted group-data-selected/row:text-fg-muted"
-				>@{person.username}</span>
+			<span class="truncate text-2xs text-fg-muted">@{person.username}</span>
 		</span>
 		<span class="shrink-0 text-2xs text-fg-faint">{note}</span>
 	</label>
@@ -234,14 +232,11 @@
 		}}>
 		<div class="flex min-h-7 flex-wrap items-center gap-1" aria-live="polite">
 			{#each selected as person (person.userId)}
-				<span
-					class="inline-flex h-7 animate-enter items-center gap-1.5 rounded-md border border-line-strong bg-raised pr-0.5 pl-1 text-xs font-medium text-fg">
-					<span
-						class="relative grid size-5 shrink-0 place-items-center overflow-hidden rounded-sm border border-line bg-raised"
-						aria-hidden="true"><ProfileImage url={person.imageUrl} /></span>
-					<span class="max-w-28 truncate">{person.displayName}</span>
+				<span class="chip animate-enter">
+					<span class="thumbnail size-4" aria-hidden="true"
+						><ProfileImage url={person.imageUrl} /></span>
+					<span>{person.displayName}</span>
 					<button
-						class="button-ghost-sm"
 						type="button"
 						aria-label={`Remove ${person.displayName}`}
 						data-tooltip={`Remove ${person.displayName}`}
@@ -251,13 +246,13 @@
 					</button>
 				</span>
 			{:else}
-				<span class="text-xs text-fg-faint">Nobody selected yet.</span>
+				<span class="text-xs text-fg-muted">Nobody selected yet.</span>
 			{/each}
-			<span class="ml-auto font-mono text-2xs text-fg-faint"
+			<span class="ml-auto heading-count"
 				>{selected.length}/{selectionLimit}</span>
 		</div>
 
-		<div class="search-field">
+		<div class="search-field flex-none">
 			<Icon svg={magnifyingGlassIcon} size={16} aria-hidden="true" /><input
 				bind:value={query}
 				bind:this={searchInput}
@@ -284,12 +279,12 @@
 		</div>
 
 		<div
-			class="overflow-hidden rounded-md border border-line bg-fill"
+			class="dialog-list"
 			aria-busy={chat.friendsLoading || lookupStatus === "loading"}>
 			<div class="max-h-64 min-h-24 overflow-y-auto">
 				{#if lookupStatus === "waiting" || lookupStatus === "loading"}
 					<p
-						class="flex h-12 items-center gap-2 border-b border-line-subtle px-3 text-xs text-fg-faint">
+						class="flex h-12 items-center gap-2 border-b border-line-subtle px-3 text-xs text-fg-muted">
 						<Icon
 							svg={circleNotchIcon}
 							class="spinner"
@@ -311,7 +306,7 @@
 				{/if}
 				{#if chat.friendsLoading && chat.friends.length === 0}
 					<p
-						class="flex h-12 items-center gap-2 px-3 text-xs text-fg-faint"
+						class="flex h-12 items-center gap-2 px-3 text-xs text-fg-muted"
 						role="status">
 						<Icon
 							svg={circleNotchIcon}

@@ -1,12 +1,10 @@
 <script lang="ts">
 	import { fromAction } from "svelte/attachments"
 	import { notifyErrors } from "../notifications/error-notifications.svelte"
-	import arrowSquareOutIcon from "@phosphor-icons/core/regular/arrow-square-out.svg?raw"
 	import calendarDotsIcon from "@phosphor-icons/core/regular/calendar-dots.svg?raw"
 	import clockCounterClockwiseIcon from "@phosphor-icons/core/regular/clock-counter-clockwise.svg?raw"
 	import certificateIcon from "@phosphor-icons/core/regular/certificate.svg?raw"
 	import copyIcon from "@phosphor-icons/core/regular/copy.svg?raw"
-	import dotsThreeIcon from "@phosphor-icons/core/regular/dots-three.svg?raw"
 	import footprintsIcon from "@phosphor-icons/core/regular/footprints.svg?raw"
 	import gitCommitIcon from "@phosphor-icons/core/regular/git-commit.svg?raw"
 	import hardDrivesIcon from "@phosphor-icons/core/regular/hard-drives.svg?raw"
@@ -33,6 +31,8 @@
 	import { AccountScope } from "../accounts/account-scope"
 	import type { AccountStore } from "../accounts/account-store.svelte"
 	import Icon from "../shared/Icon.svelte"
+	import ProfileToolbar from "../shared/ProfileToolbar.svelte"
+	import ProfileHeader from "../shared/ProfileHeader.svelte"
 	import LinkButton from "../shared/LinkButton.svelte"
 	import Skeleton from "../shared/Skeleton.svelte"
 	import RefreshIcon from "../shared/RefreshIcon.svelte"
@@ -69,8 +69,7 @@
 		accounts: AccountStore
 		onSearchUniverse: (universeId: number) => void
 	} = $props()
-	const numbers = new Intl.NumberFormat(),
-		graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" })
+	const numbers = new Intl.NumberFormat()
 
 	const notifications = getNotificationCenter(),
 		previews = getProfilePreviews()
@@ -166,14 +165,6 @@
 		isWaitingForGame = $derived(!game && !store.detailsError),
 		isBookmarked = $derived(place ? store.isBookmarked(place.placeId) : false),
 		nickname = $derived(place ? store.nicknameFor(place.placeId) : ""),
-		// Keep the final character and star together, even when a long word wraps.
-		nameSplit = $derived(
-			Array.from(graphemes.segment(place?.name.trimEnd() ?? "")).at(-1)?.index ??
-				0,
-		),
-		nameStart = $derived(place?.name.slice(0, nameSplit) ?? ""),
-		nameEnd = $derived(place?.name.slice(nameSplit).trimEnd() ?? ""),
-		menuOpen = $derived(!!place && store.menu?.place.placeId === place.placeId),
 		rootPlace = $derived(game?.rootPlace ?? null),
 		// The develop API lists an unlisted game without its counts and genre.
 		listedGame = $derived(game?.isUnlisted ? undefined : game),
@@ -439,7 +430,7 @@
 			{:else if fact.isLoading || isWaitingForGame}
 				<Skeleton className="w-28" />
 			{:else}
-				<span class="text-fg-faint">Unavailable</span>
+				<span class="text-fg-muted">Unavailable</span>
 			{/if}
 		</dd>
 	</div>
@@ -457,7 +448,7 @@
 			{:else if isWaitingForGame}
 				<Skeleton className="w-28" />
 			{:else}
-				<span class="text-fg-faint">Unavailable</span>
+				<span class="text-fg-muted">Unavailable</span>
 			{/if}
 		</dd>
 	</div>
@@ -465,27 +456,77 @@
 
 {#if place}
 	<section
-		class="@container min-h-0 min-w-0 animate-enter overflow-y-auto"
+		class="@container flex min-h-0 min-w-0 animate-enter flex-col"
 		aria-label={store.displayName(place)}
 		aria-busy={store.loadingDetails}>
-		<div class="flex flex-col gap-4 p-3">
-			<div class="flex items-start gap-4">
-				<ImageMenuTarget
-					imageUrl={place.iconUrl}
-					label={`${store.displayName(place)} icon`}>
-					<GameIcon url={place.iconUrl} size="xl" />
-				</ImageMenuTarget>
-				<div class="flex min-w-0 flex-1 flex-col gap-1">
-					<div class="min-w-0 leading-6">
-						<h2
-							class="mr-1 inline text-lg font-semibold tracking-tight wrap-anywhere text-fg">
-							{nameStart}<span class="whitespace-nowrap"
-								>{nameEnd}{#if isBookmarked}<Icon
-										svg={bookmarkFillIcon}
-										class="relative top-px ml-1 inline-block animate-pop text-accent-strong"
-										size={16}
-										aria-label="Bookmarked" />{/if}</span>
-						</h2>
+		<ProfileToolbar>
+			{#if robloxActions}
+				<GameRobloxActions
+					actions={robloxActions}
+					account={accounts.selectedAccount}
+					gameName={store.displayName(place)}
+					onManage={!rootPlace && game && robloxActions.status?.canManage
+						? () => (isManaging = true)
+						: null} />
+			{/if}
+			<button
+				class="button-ghost aria-pressed:text-fg"
+				type="button"
+				aria-label={isBookmarked ? "Remove bookmark" : "Bookmark"}
+				aria-pressed={isBookmarked}
+				aria-busy={store.savingBookmark}
+				data-tooltip={isBookmarked ? "Remove bookmark" : "Bookmark in the app"}
+				disabled={store.savingBookmark ||
+					store.savingNickname ||
+					!store.bookmarksLoaded}
+				onclick={() => {
+					if (isBookmarked) bookmarkRemovalPlace = place
+					else void store.toggleBookmark(place)
+				}}>
+				{#if isBookmarked}
+					<Icon
+						svg={bookmarkFillIcon}
+						class="animate-pop text-accent-strong"
+						size={16}
+						aria-hidden="true" />
+				{:else}
+					<Icon svg={bookmarkIcon} size={16} aria-hidden="true" />
+				{/if}
+			</button>
+			<button
+				class="button-ghost"
+				type="button"
+				aria-label={store.loadingDetails
+					? "Refreshing game details…"
+					: "Refresh game details"}
+				aria-busy={store.loadingDetails}
+				data-tooltip="Refresh game details"
+				disabled={store.loadingDetails}
+				onclick={refreshGameDetails}>
+				<RefreshIcon isRefreshing={store.loadingDetails} />
+			</button>
+		</ProfileToolbar>
+		<div
+			class="relative min-h-0 flex-1 scrollbar-stable overflow-x-hidden overflow-y-auto">
+			<div class="flex flex-col gap-4 p-3">
+				<ProfileHeader
+					titleId="game-name"
+					name={place.name || `Place ${place.placeId}`}>
+					{#snippet picture()}
+						<ImageMenuTarget
+							imageUrl={place.iconUrl}
+							label={`${store.displayName(place)} icon`}>
+							<GameIcon url={place.iconUrl} size="xl" />
+						</ImageMenuTarget>
+					{/snippet}
+					{#snippet marks()}
+						{#if isBookmarked}<Icon
+								svg={bookmarkFillIcon}
+								class="relative top-px ml-1 inline-block animate-pop text-accent-strong"
+								size={16}
+								aria-label="Bookmarked" />{/if}
+					{/snippet}
+					{#snippet nicknameLine()}
 						{#if isBookmarked}
 							<span
 								class="inline-flex max-w-full min-w-0 items-center gap-0.5 align-top text-sm text-fg-muted">
@@ -494,7 +535,7 @@
 									>{/if}
 								{#if editing}
 									<input
-										class="h-6 w-44 min-w-0 rounded-md border border-line-strong bg-transparent px-1.5 text-sm text-fg placeholder:text-fg-faint"
+										class="-my-0.5 field w-44"
 										type="text"
 										autocomplete="off"
 										placeholder="Nickname"
@@ -535,7 +576,7 @@
 									>{/if}
 							</span>
 						{/if}
-					</div>
+					{/snippet}
 					<PlaceIDs
 						placeId={place.placeId}
 						universeId={place.universeId}
@@ -565,7 +606,7 @@
 					{#if game && playabilityWarning}
 						<p
 							class="flex animate-enter flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
-							<span class="tag-pill-warning">
+							<span class="badge" data-tone="warning">
 								<Icon svg={prohibitIcon} size={12} aria-hidden="true" />
 								<span>{playabilityWarning.label}</span>
 							</span>
@@ -575,259 +616,191 @@
 					{#if !rootPlace}
 						<ProfileStats label="Game numbers" stats={headlineStats} />
 					{/if}
-				</div>
-				<div class="relative flex shrink-0 items-center gap-1">
-					<button
-						class="button-icon aria-pressed:text-fg"
-						type="button"
-						aria-label={isBookmarked ? "Remove bookmark" : "Bookmark"}
-						aria-pressed={isBookmarked}
-						aria-busy={store.savingBookmark}
-						data-tooltip={isBookmarked
-							? "Remove bookmark"
-							: "Bookmark in the app"}
-						disabled={store.savingBookmark ||
-							store.savingNickname ||
-							!store.bookmarksLoaded}
-						onclick={() => {
-							if (isBookmarked) bookmarkRemovalPlace = place
-							else void store.toggleBookmark(place)
-						}}>
-						{#if isBookmarked}
-							<Icon
-								svg={bookmarkFillIcon}
-								class="animate-pop text-accent-strong"
-								size={16}
-								aria-hidden="true" />
-						{:else}
-							<Icon svg={bookmarkIcon} size={16} aria-hidden="true" />
-						{/if}
-					</button>
-					{#if robloxActions}
-						<GameRobloxActions
-							actions={robloxActions}
-							account={accounts.selectedAccount}
-							gameName={store.displayName(place)}
-							onManage={!rootPlace &&
-							game &&
-							robloxActions.status?.canManage
-								? () => (isManaging = true)
-								: null} />
-					{/if}
-					<span class="mx-1 h-4 w-px bg-line-strong" aria-hidden="true"
-					></span>
-					<button
-						class="button-icon"
-						type="button"
-						aria-label={store.loadingDetails
-							? "Refreshing game details…"
-							: "Refresh game details"}
-						aria-busy={store.loadingDetails}
-						data-tooltip="Refresh game details"
-						disabled={store.loadingDetails}
-						onclick={refreshGameDetails}>
-						<RefreshIcon isRefreshing={store.loadingDetails} />
-					</button>
-					<button
-						class="button-icon"
-						type="button"
-						aria-label="More actions"
-						aria-haspopup="menu"
-						aria-expanded={menuOpen}
-						data-open={menuOpen || undefined}
-						data-tooltip="More actions"
-						data-tooltip-side="bottom-end"
-						data-game-menu
-						onclick={(event) => {
-							if (menuOpen) store.closeMenu()
-							else store.openMenu(event, place, true)
-						}}>
-						<Icon svg={dotsThreeIcon} size={16} aria-hidden="true" />
-					</button>
-				</div>
-			</div>
+				</ProfileHeader>
 
-			<div class="-mx-3 tab-bar">
-				<ProfileTabs />
-			</div>
+				{#if rootPlace}
+					<p
+						class="flex min-w-0 items-center gap-1 text-xs text-fg-muted"
+						role="note">
+						<Icon
+							svg={treeStructureIcon}
+							class="shrink-0 text-fg-muted"
+							size={14}
+							aria-hidden="true" />
+						<span
+							>Subplace of <button
+								class="name-link text-fg"
+								type="button"
+								data-tooltip="Show game"
+								onclick={() =>
+									previews.show({
+										kind: "Place",
+										placeId: rootPlace.placeId,
+										universeId: rootPlace.universeId,
+									})}>{store.displayName(rootPlace)}</button
+							></span>
+					</p>
+				{/if}
 
-			{#if rootPlace}
-				<p
-					class="inline-flex max-w-full items-center gap-1 self-start rounded-md border border-line bg-raised px-2 py-0.5 text-xs text-fg"
-					role="note">
-					<Icon
-						svg={treeStructureIcon}
-						class="shrink-0 text-fg-muted"
-						size={14}
-						aria-hidden="true" />
-					<span
-						>Subplace of <button
-							class="rounded-sm underline underline-offset-2 hover:text-fg focus-visible:outline-offset-2"
-							type="button"
-							data-tooltip="Show game"
-							onclick={() =>
-								previews.show({
-									kind: "Place",
-									placeId: rootPlace.placeId,
-									universeId: rootPlace.universeId,
-								})}>{store.displayName(rootPlace)}</button
-						></span>
-				</p>
-			{/if}
+				{#if !rootPlace}
+					<GameMedia
+						universeId={place.universeId}
+						gameName={store.displayName(place)}
+						accountId={accounts.selectedAccount.id}
+						refreshCount={detailsRefreshCount} />
+					<GameSongs
+						universeId={place.universeId}
+						gameName={store.displayName(place)}
+						accountId={accounts.selectedAccount.id}
+						refreshCount={detailsRefreshCount} />
+				{/if}
 
-			{#if !rootPlace}
-				<GameMedia
-					universeId={place.universeId}
-					gameName={store.displayName(place)}
-					accountId={accounts.selectedAccount.id}
-					refreshCount={detailsRefreshCount} />
-				<GameSongs
-					universeId={place.universeId}
-					gameName={store.displayName(place)}
-					accountId={accounts.selectedAccount.id}
-					refreshCount={detailsRefreshCount} />
-			{/if}
-
-			<div
-				class={[
-					"grid min-w-0 items-start gap-4 @4xl:gap-x-6",
-					!rootPlace && "@4xl:grid-cols-3",
-				]}>
 				<div
 					class={[
-						"flex min-w-0 flex-col gap-4",
-						!rootPlace && "@4xl:col-span-2",
+						"grid min-w-0 items-start gap-4 @4xl:gap-x-6",
+						!rootPlace && "@4xl:grid-cols-3",
 					]}>
-					{#if game && game.description.trim()}
+					<div
+						class={[
+							"flex min-w-0 flex-col gap-4",
+							!rootPlace && "@4xl:col-span-2",
+						]}>
+						{#if game && game.description.trim()}
+							<section
+								class="flex flex-col gap-1"
+								aria-labelledby="game-description">
+								<h3 id="game-description" class="section-heading">
+									Description
+								</h3>
+								<p
+									bind:this={descriptionElement}
+									class={[
+										"text-block",
+										!isDescriptionExpanded && "line-clamp-6",
+									]}
+									data-variant="prose">
+									{game.description.trim()}
+								</p>
+								{#if isDescriptionClamped || isDescriptionExpanded}
+									<button
+										class="button-text self-start"
+										type="button"
+										aria-expanded={isDescriptionExpanded}
+										onclick={() =>
+											(isDescriptionExpanded =
+												!isDescriptionExpanded)}>
+										{isDescriptionExpanded
+											? "Show less"
+											: "Show full description"}
+									</button>
+								{/if}
+							</section>
+						{:else if isWaitingForGame}
+							<section class="flex flex-col gap-1" aria-busy="true">
+								<h3 class="section-heading">Description</h3>
+								<p class="text-block" data-variant="prose">
+									<Skeleton
+										className="w-72"
+										label="Loading description…" />
+								</p>
+							</section>
+						{/if}
+
 						<section
 							class="flex flex-col gap-1"
-							aria-labelledby="game-description">
-							<h3 id="game-description" class="section-heading">
-								Description
+							aria-labelledby="game-information">
+							<h3 id="game-information" class="section-heading">
+								Details
 							</h3>
-							<p
-								bind:this={descriptionElement}
-								class={[
-									"text-block",
-									!isDescriptionExpanded && "line-clamp-6",
-								]}
-								data-variant="prose">
-								{game.description.trim()}
-							</p>
-							{#if isDescriptionClamped || isDescriptionExpanded}
-								<button
-									class="button-text self-start"
-									type="button"
-									aria-expanded={isDescriptionExpanded}
-									onclick={() =>
-										(isDescriptionExpanded =
-											!isDescriptionExpanded)}>
-									{isDescriptionExpanded
-										? "Show less"
-										: "Show full description"}
-								</button>
-							{/if}
+							<dl class="facts">
+								{#if !rootPlace}
+									{#each universeDetails as fact (fact.label)}{@render row(
+											fact,
+										)}{/each}
+								{/if}
+								{#if !rootPlace && accounts.selectedAccount.id > 0}
+									<div>
+										<dt>
+											<Icon
+												svg={linkIcon}
+												size={16}
+												aria-hidden="true" />Social links
+										</dt>
+										<dd>
+											{#if socialLinks?.links?.length}
+												{#each socialLinks.links as link (link.url)}
+													<LinkButton
+														label={link.title || link.type}
+														url={link.url} />
+												{/each}
+											{:else if socialLinks?.isHiddenByAge}
+												<span class="text-fg-muted"
+													>Not shared by Roblox</span>
+												<small
+													>Roblox shows them only to accounts
+													that it knows are over 12</small>
+											{:else if socialLinks}
+												<span class="text-fg-muted">None</span>
+											{:else if socialLinksFailed}
+												<span class="text-fg-muted"
+													>Unavailable</span>
+											{:else}
+												<Skeleton
+													className="w-28"
+													label="Loading social links…" />
+											{/if}
+										</dd>
+									</div>
+								{/if}
+								{#if !rootPlace}
+									{#each dates as fact (fact.label)}{@render dateRow(
+											fact,
+										)}{/each}
+								{/if}
+								{#each versions as fact (fact.label)}{@render row(
+										fact,
+										true,
+									)}{/each}
+							</dl>
 						</section>
-					{:else if isWaitingForGame}
-						<section class="flex flex-col gap-1" aria-busy="true">
-							<h3 class="section-heading">Description</h3>
-							<p class="text-block" data-variant="prose">
-								<Skeleton
-									className="w-72"
-									label="Loading description…" />
-							</p>
+					</div>
+
+					{#if !rootPlace && (game || isWaitingForGame)}
+						<section
+							class="flex min-w-0 flex-col gap-1"
+							aria-labelledby="game-features">
+							<h3 id="game-features" class="section-heading">
+								Access and features
+							</h3>
+							<dl class="facts">
+								{#each features as fact (fact.label)}{@render row(
+										fact,
+									)}{/each}
+							</dl>
 						</section>
 					{/if}
-
-					<section
-						class="flex flex-col gap-1"
-						aria-labelledby="game-information">
-						<h3 id="game-information" class="section-heading">Details</h3>
-						<dl class="facts">
-							{#if !rootPlace}
-								{#each universeDetails as fact (fact.label)}{@render row(
-										fact,
-									)}{/each}
-							{/if}
-							{#if !rootPlace && accounts.selectedAccount.id > 0}
-								<div>
-									<dt>
-										<Icon
-											svg={linkIcon}
-											size={16}
-											aria-hidden="true" />Social links
-									</dt>
-									<dd>
-										{#if socialLinks?.links?.length}
-											{#each socialLinks.links as link (link.url)}
-												<LinkButton
-													label={link.title || link.type}
-													url={link.url} />
-											{/each}
-										{:else if socialLinks?.isHiddenByAge}
-											<span class="text-fg-muted"
-												>Not shared by Roblox</span>
-											<small
-												>Roblox shows them only to accounts that
-												it knows are over 12</small>
-										{:else if socialLinks}
-											<span class="text-fg-muted">None</span>
-										{:else if socialLinksFailed}
-											<span class="text-fg-faint"
-												>Unavailable</span>
-										{:else}
-											<Skeleton
-												className="w-28"
-												label="Loading social links…" />
-										{/if}
-									</dd>
-								</div>
-							{/if}
-							{#if !rootPlace}
-								{#each dates as fact (fact.label)}{@render dateRow(
-										fact,
-									)}{/each}
-							{/if}
-							{#each versions as fact (fact.label)}{@render row(
-									fact,
-									true,
-								)}{/each}
-						</dl>
-					</section>
 				</div>
 
-				{#if !rootPlace && (game || isWaitingForGame)}
-					<section
-						class="flex min-w-0 flex-col gap-1"
-						aria-labelledby="game-features">
-						<h3 id="game-features" class="section-heading">
-							Access and features
-						</h3>
-						<dl class="facts">
-							{#each features as fact (fact.label)}{@render row(
-									fact,
-								)}{/each}
-						</dl>
-					</section>
+				{#if !rootPlace}
+					<GameEvents
+						account={accounts.selectedAccount}
+						source={{
+							universeId: place.universeId,
+							gameName: store.displayName(place),
+						}}
+						refreshCount={detailsRefreshCount} />
+					<GameSubplaces universeId={place.universeId} />
+					<GameRecommendations
+						{accounts}
+						universeId={place.universeId}
+						refreshCount={detailsRefreshCount} />
 				{/if}
-			</div>
 
-			{#if !rootPlace}
-				<GameEvents
-					account={accounts.selectedAccount}
-					source={{
-						universeId: place.universeId,
-						gameName: store.displayName(place),
-					}}
-					refreshCount={detailsRefreshCount} />
-				<GameSubplaces universeId={place.universeId} />
-				<GameRecommendations
+				<GameSavedAccounts
 					{accounts}
-					universeId={place.universeId}
+					{place}
 					refreshCount={detailsRefreshCount} />
-			{/if}
-
-			<GameSavedAccounts {accounts} {place} refreshCount={detailsRefreshCount} />
+			</div>
 		</div>
 	</section>
 {/if}
